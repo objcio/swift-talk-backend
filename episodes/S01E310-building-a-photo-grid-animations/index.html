@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Photo Grid: Animations - Swift Talk - objc.io</title>
+  <meta name="description" content="We add smooth animations from the photo grid to the detail view and back.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jun 24, 2022"><meta data-pagefind-meta="duration[content]" content="20 min"><meta data-pagefind-meta="number[content]" content="310"><meta data-pagefind-meta="synopsis[content]" content="We add smooth animations from the photo grid to the detail view and back."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1447760038-9c8b17c1bcc1f9f1f9a0d4dc0df36e4da62c9522beb088bc3f0f9db6366f151c-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E310-building-a-photo-grid-animations">
+  <meta property="og:title" content="Building a Photo Grid: Animations"><meta property="og:description" content="We add smooth animations from the photo grid to the detail view and back.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E310-building-a-photo-grid-animations">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1447760038-9c8b17c1bcc1f9f1f9a0d4dc0df36e4da62c9522beb088bc3f0f9db6366f151c-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 310</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Photo Grid: Animations</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/718606303?dnt=1" title="Building a Photo Grid: Animations — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:15</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="24" href="?t=24#video"><span class="hover-cascade__underline">Transition States</span><span class="ml-auto color-orange pl-">00:24</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="435" href="?t=435#video"><span class="hover-cascade__underline">Activating the Matched Geometry Effect</span><span class="ml-auto color-orange pl-">07:15</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="715" href="?t=715#video"><span class="hover-cascade__underline">Aspect Ratio</span><span class="ml-auto color-orange pl-">11:55</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1035" href="?t=1035#video"><span class="hover-cascade__underline">Fixing Some Details</span><span class="ml-auto color-orange pl-">17:15</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1181" href="?t=1181#video"><span class="hover-cascade__underline">Next</span><span class="ml-auto color-orange pl-">19:41</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add smooth animations from the photo grid to the detail view and back.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We're going to continue working on our photo grid layout. <a href="https://talk.objc.io/episodes/S01E309-building-a-photo-grid-square-grid-cells">Last week</a>, we tried to insert the matched geometry effect modifier to get the transition working between the grid and the detail view, but it didn't quite work.</p>
+<h2>Transition States</h2>
+<p id="t-24"><a data-pagefind-ignore href="?t=24#t-24" title="Play at 00:24">00:24</a> Usually, the matched geometry effect creates a transition between views being added and removed, but in our case, the matched geometry effect holds the detail view in place of the grid cell because the grid view never leaves the view hierarchy. So we need to find a way to first insert the detail with an active matched geometry effect and then inactivate the effect to let the detail view transition into its identity state.</p>
+<p id="t-77"><a data-pagefind-ignore href="?t=77#t-77" title="Play at 01:17">01:17</a> There's no flag to disable the effect, but we can switch the effect to using a faux namespace when we want it to become inactive:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">detail</span>: <span class="hljs-type">Int</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">slowAnimations</span> = <span class="hljs-keyword">false</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dummyNS</span>
+    
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    @<span class="hljs-type">ViewBuilder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">detailView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">detail</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;beach_</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                .<span class="hljs-identifier">resizable</span>()
+                .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">d</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">detail</span> == <span class="hljs-keyword">nil</span> ? <span class="hljs-identifier">namespace</span> : <span class="hljs-identifier">dummyNS</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                .<span class="hljs-identifier">onTapGesture</span> {
+                    <span class="hljs-identifier">detail</span> = <span class="hljs-keyword">nil</span>
+                }
+        }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">photoGrid</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-118"><a data-pagefind-ignore href="?t=118#t-118" title="Play at 01:58">01:58</a> But the views now just fade in and out, because we aren't inserting the detail view with the active matched geometry effect. When we select a photo, the view's state changes and the body is rerendered, which causes the detail view to be inserted. But it only gets inserted because <code>detail</code> is non-<code>nil</code>, so we're immediately using the faux namespace instead of starting out with the real namespace. And since the matched geometry effect isn't doing anything, we get the default transition of the view fading in.</p>
+<p id="t-157"><a data-pagefind-ignore href="?t=157#t-157" title="Play at 02:37">02:37</a> Rather than checking if the detail view is present, we want to let the view's transition state decide whether the matched geometry effect should be active. Each time a view is inserted, it goes through two states: the view starts out in the active state of its transition, and then it moves into the identity state. We can define what each of these states should look like with the <code>.modifier</code> transition, which lets us specify a custom view modifier for each state.</p>
+<p id="t-232"><a data-pagefind-ignore href="?t=232#t-232" title="Play at 03:52">03:52</a> We add the <code>.modifier</code> transition to the detail view, because this is the view that gets inserted and removed when we open and close a photo. And it's always a good idea to place the transition at the outermost level — so after the other view modifiers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    @<span class="hljs-type">ViewBuilder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">detailView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">detail</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;beach_</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                .<span class="hljs-identifier">resizable</span>()
+                .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">d</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">detail</span> == <span class="hljs-keyword">nil</span> ? <span class="hljs-identifier">namespace</span> : <span class="hljs-identifier">dummyNS</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                .<span class="hljs-identifier">onTapGesture</span> {
+                    <span class="hljs-identifier">detail</span> = <span class="hljs-keyword">nil</span>
+                }
+                .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">active</span>: <span class="hljs-comment">/*...*/</span>, <span class="hljs-identifier">identity</span>: <span class="hljs-comment">/*...*/</span>))
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-298"><a data-pagefind-ignore href="?t=298#t-298" title="Play at 04:58">04:58</a> We write a new view modifier that takes a Boolean indicating whether or not the transition is active. Inside the view modifier, we'll use this Boolean to animate between the transition states. Just to see if it works, we quickly add a red overlay when the transition should be active:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TransitionActive</span>: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">active</span> ? <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span> : <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>)
+    }
+}
+</code></pre>
+<p id="t-322"><a data-pagefind-ignore href="?t=322#t-322" title="Play at 05:22">05:22</a> We use the same modifier for both the active and identity states of the transition, but we pass in different values for the <code>active</code> parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">ViewBuilder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">detailView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">detail</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;beach_</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                <span class="hljs-comment">// ...
+</span>                .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">true</span>), <span class="hljs-identifier">identity</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">false</span>)))
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-399"><a data-pagefind-ignore href="?t=399#t-399" title="Play at 06:39">06:39</a> We basically constructed a &quot;fade-from-red&quot; transition: the view has a red overlay the moment it appears, and then the overlay fades away, revealing the view's own colors. But rather than fading an overlay, we want to toggle a matched geometry effect's active state.</p>
+<h2>Activating the Matched Geometry Effect</h2>
+<p id="t-435"><a data-pagefind-ignore href="?t=435#t-435" title="Play at 07:15">07:15</a> We can use the environment to propagate the transition state from the view modifier down to the view tree. For this, we have to create an environment key and a computed property on <code>EnvironmentValues</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TransitionIsActiveKey</span>: <span class="hljs-type">EnvironmentKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span> = <span class="hljs-keyword">false</span>
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">EnvironmentValues</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">transitionIsActive</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-keyword">self</span>[<span class="hljs-identifier">TransitionIsActiveKey</span>.<span class="hljs-keyword">self</span>] }
+        <span class="hljs-keyword">set</span> { <span class="hljs-keyword">self</span>[<span class="hljs-identifier">TransitionIsActiveKey</span>.<span class="hljs-keyword">self</span>] = <span class="hljs-identifier">newValue</span> }
+    }
+}
+</code></pre>
+<p id="t-493"><a data-pagefind-ignore href="?t=493#t-493" title="Play at 08:13">08:13</a> We set the environment value from within the <code>TransitionActive</code> view modifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TransitionActive</span>: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">transitionIsActive</span>, <span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<p id="t-503"><a data-pagefind-ignore href="?t=503#t-503" title="Play at 08:23">08:23</a> This propagates the Boolean down the view tree. So we can read it in <code>PhotosView</code> by adding an <code>@Environment</code> property, and then we can use it in the detail view. However, we'd prefer to read the value directly inside the declaration of the detail view, because it'd make our code cleaner and easier to read. One way to do this is to write something similar to a geometry reader — i.e. a view that reads and passes the environment value into a view builder:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TransitionReader</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Bool</span>) -&gt; <span class="hljs-type">Content</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">transitionIsActive</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">active</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>(<span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<p id="t-612"><a data-pagefind-ignore href="?t=612#t-612" title="Play at 10:12">10:12</a> After we wrap the image view in a <code>TransitionReader</code>, we can finally use the <code>active</code> Boolean to switch out the real and faux namespaces on the matched geometry effect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">ViewBuilder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">detailView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">detail</span> {
+            <span class="hljs-identifier">TransitionReader</span> { <span class="hljs-identifier">active</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;beach_</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                    .<span class="hljs-identifier">resizable</span>()
+                    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">d</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-identifier">namespace</span> : <span class="hljs-identifier">dummyNS</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                    .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                    .<span class="hljs-identifier">onTapGesture</span> {
+                        <span class="hljs-identifier">detail</span> = <span class="hljs-keyword">nil</span>
+                    }
+            }
+            .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">true</span>), <span class="hljs-identifier">identity</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">false</span>)))
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-641"><a data-pagefind-ignore href="?t=641#t-641" title="Play at 10:41">10:41</a> Something is happening, but the image view still isn't animating correctly. We think this is bug: for some reason, the environment value that gets propagated from the transition view modifier fails to be read by a direct child of the modifier. It does work when we wrap the reader in a <code>ZStack</code>, even though this really shouldn't make a difference:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">ViewBuilder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">detailView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">detail</span> {
+            <span class="hljs-identifier">ZStack</span> {
+                <span class="hljs-identifier">TransitionReader</span> { <span class="hljs-identifier">active</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;beach_</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                        .<span class="hljs-identifier">resizable</span>()
+                        .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">d</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-identifier">namespace</span> : <span class="hljs-identifier">dummyNS</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                        .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                        .<span class="hljs-identifier">onTapGesture</span> {
+                            <span class="hljs-identifier">detail</span> = <span class="hljs-keyword">nil</span>
+                        }
+                }
+            }
+            .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">true</span>), <span class="hljs-identifier">identity</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">false</span>)))
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Aspect Ratio</h2>
+<p id="t-715"><a data-pagefind-ignore href="?t=715#t-715" title="Play at 11:55">11:55</a> The view now animates between the correct positions and sizes, but the detail view is inserted without the square clipping behavior that we added to the grid cells. To make this transition smoother, we should add an aspect ratio modifier to the detail view and animate from a square crop to the photo's normal aspect ratio.</p>
+<p id="t-753"><a data-pagefind-ignore href="?t=753#t-753" title="Play at 12:33">12:33</a> It also seems that the larger photo fades out as it shrinks back into the grid when we close the detail view, but this is actually caused by the grid fading in on top of the detail view. This illusion goes away when we adjust the z-index of the detail view so that it's always placed over the grid:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">ViewBuilder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">detailView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">detail</span> {
+            <span class="hljs-identifier">ZStack</span> {
+                <span class="hljs-comment">// ...
+</span>            }
+            .<span class="hljs-identifier">zIndex</span>(<span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">true</span>), <span class="hljs-identifier">identity</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">false</span>)))
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-794"><a data-pagefind-ignore href="?t=794#t-794" title="Play at 13:14">13:14</a> Instead of clipping the detail view, it's easier to add a mask. We place a <code>Rectangle()</code> in the mask, which automatically fills the frame. We then turn the mask into a square by giving it an aspect ratio of <code>1</code>. Finally, if the transition is active, we make the square mask fit inside the frame. Otherwise, it should fill the frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;beach_</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    .<span class="hljs-identifier">resizable</span>()
+    .<span class="hljs-identifier">mask</span> {
+        <span class="hljs-identifier">Rectangle</span>().<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">contentMode</span>: <span class="hljs-identifier">active</span> ? .<span class="hljs-identifier">fit</span> : .<span class="hljs-identifier">fill</span>)
+    }
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-945"><a data-pagefind-ignore href="?t=945#t-945" title="Play at 15:45">15:45</a> It takes some mental gymnastics to understand how the above mask approach works, but it's just one way of transitioning the photo's clipping. An alternative could be to apply an aspect ratio of <code>1</code> when the transition is active, and then change it to the image's aspect ratio when the transition is in the identity state, but we'd have to find out the image's size first.</p>
+<p id="t-979"><a data-pagefind-ignore href="?t=979#t-979" title="Play at 16:19">16:19</a> We don't really like using a mask, because we imagine it involves offscreen rendering, making it slower than clipping the view. If we wanted to investigate the difference, we could try using the <code>.clipShape</code> modifier with a custom <code>Shape</code> type that takes an aspect ratio.</p>
+<h2>Fixing Some Details</h2>
+<p id="t-1035"><a data-pagefind-ignore href="?t=1035#t-1035" title="Play at 17:15">17:15</a> There are some small quirks we can still fix. The first one is caused by the fact that the transition is interruptible: we can quickly click on another photo while the detail view for our previous selection is still transitioning away. But when we do so, the new detail photo uses the previous selection's grid cell as the source for the matched geometry effect. In other words, the second detail animates into view from the wrong position.</p>
+<p id="t-1061"><a data-pagefind-ignore href="?t=1061#t-1061" title="Play at 17:41">17:41</a> The problem is that we have only one detail view, as far as SwiftUI is concerned. Luckily, there's an easy fix. By giving the detail view an explicit identity — using the <code>id</code> modifier — SwiftUI stops using the view's place in the view hierarchy to establish its identity:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">detail</span>: <span class="hljs-type">Int</span>? = <span class="hljs-keyword">nil</span>
+    <span class="hljs-comment">// ...
+</span>
+    @<span class="hljs-type">ViewBuilder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">detailView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">detail</span> {
+            <span class="hljs-identifier">ZStack</span> {
+                <span class="hljs-comment">// ...
+</span>            }
+            .<span class="hljs-identifier">zIndex</span>(<span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">id</span>(<span class="hljs-identifier">d</span>)
+            .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">true</span>), <span class="hljs-identifier">identity</span>: <span class="hljs-identifier">TransitionActive</span>(<span class="hljs-identifier">active</span>: <span class="hljs-keyword">false</span>)))
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1102"><a data-pagefind-ignore href="?t=1102#t-1102" title="Play at 18:22">18:22</a> Now each photo gets its own detail view. This means we can open the next photo while the previous one is in the middle of closing.</p>
+<p id="t-1107"><a data-pagefind-ignore href="?t=1107#t-1107" title="Play at 18:27">18:27</a> Another small problem can be seen when we tap just next to a landscape photo in the grid: the wrong photo opens. This happens because the clipped part of a photo is still clickable, even though it's invisible. By adding a content shape before the tap gesture modifier, we define a clickable area that's independent from the image beneath it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PhotosView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">photoGrid</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollView</span> {
+            <span class="hljs-identifier">LazyVGrid</span>(<span class="hljs-identifier">columns</span>: [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">adaptive</span>(<span class="hljs-identifier">minimum</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">maximum</span>: .<span class="hljs-identifier">infinity</span>), <span class="hljs-identifier">spacing</span>: <span class="hljs-number">3</span>)], <span class="hljs-identifier">spacing</span>: <span class="hljs-number">3</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">1</span>..&lt;<span class="hljs-number">11</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;beach_</span>\<span class="hljs-string">(</span><span class="hljs-identifier">ix</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                        .<span class="hljs-identifier">resizable</span>()
+                        .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">ix</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+                        .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fill</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">minHeight</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+                        .<span class="hljs-identifier">clipped</span>()
+                        .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                        .<span class="hljs-identifier">contentShape</span>(<span class="hljs-identifier">Rectangle</span>())
+                        .<span class="hljs-identifier">onTapGesture</span> {
+                            <span class="hljs-identifier">detail</span> = <span class="hljs-identifier">ix</span>
+                        }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Next</h2>
+<p id="t-1181"><a data-pagefind-ignore href="?t=1181#t-1181" title="Play at 19:41">19:41</a> In the next episode, we want to add support for dragging the enlarged photo around. If we drag it up, we want the photo to snap back to its fullscreen position. But if we drag the photo down, it should transition back to the grid.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode310.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E309-building-a-photo-grid-animations" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E309-building-a-photo-grid-animations">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.6</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 24, 2022</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

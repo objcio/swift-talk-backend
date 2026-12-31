@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Mac App: Evaluating Transactions - Swift Talk - objc.io</title>
+  <meta name="description" content="Writing the code for evaluating transactions required continuous refactoring to keep our code simple and clean.">
+  <meta data-pagefind-meta="collection[content]" content="Ledger Mac App"><meta data-pagefind-meta="date[content]" content="Aug 19, 2016"><meta data-pagefind-meta="duration[content]" content="26 min"><meta data-pagefind-meta="number[content]" content="12"><meta data-pagefind-meta="synopsis[content]" content="Writing the code for evaluating transactions required continuous refactoring to keep our code simple and clean."><meta data-pagefind-filter="collection[content]" content="ledger-mac-app"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731753452-31bfda940110b08f0097dd2b94f331ea185ff5c0229ce70dad5d93edfe15ea66-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E12-evaluating-transactions">
+  <meta property="og:title" content="Ledger Mac App: Evaluating Transactions"><meta property="og:description" content="Writing the code for evaluating transactions required continuous refactoring to keep our code simple and clean.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E12-evaluating-transactions">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731753452-31bfda940110b08f0097dd2b94f331ea185ff5c0229ce70dad5d93edfe15ea66-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 12</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Ledger Mac App: Evaluating Transactions</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294540366?dnt=1" title="Ledger Mac App: Evaluating Transactions — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">25:43</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="7" href="?t=7#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="175" href="?t=175#video"><span class="hover-cascade__underline">The ExpressionContext</span><span class="ml-auto color-orange pl-">02:55</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="424" href="?t=424#video"><span class="hover-cascade__underline">Detecting Non-Balanced Transactions</span><span class="ml-auto color-orange pl-">07:04</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="781" href="?t=781#video"><span class="hover-cascade__underline">Refactoring evaluate</span><span class="ml-auto color-orange pl-">13:01</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="959" href="?t=959#video"><span class="hover-cascade__underline">Implicit Postings</span><span class="ml-auto color-orange pl-">15:59</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1400" href="?t=1400#video"><span class="hover-cascade__underline">More Refactoring</span><span class="ml-auto color-orange pl-">23:20</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>Writing the code for evaluating transactions required continuous refactoring to keep our code simple and clean.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-7"><a data-pagefind-ignore href="?t=7#t-7" title="Play at 0:07">0:07</a> Let's continue to work on the code from the <a href="https://talk.objc.io/episodes/S01E11-evaluating-expressions">previous episode</a>, where we dealt with expression evaluation. We have to evaluate more than just expressions: we have to evaluate entire transactions. In order to do that, we first evaluate postings. In the transaction evaluation, we need to check things as well: all postings have to balance out, and postings without an amount need to be computed.</p>
+<p id="t-42"><a data-pagefind-ignore href="?t=42#t-42" title="Play at 0:42">0:42</a> As a first step, we take a <code>Posting</code> struct. This contains an optional <code>Expression</code>, which we want to transform into an <code>EvaluatedPosting</code>. In <code>EvaluatedPosting</code>, we have an <code>amount</code> that's an <code>Amount</code> and not an <code>Expression</code>, and it's non-optional:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Posting</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">account</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">amount</span>: <span class="hljs-type">Expression</span>?
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">EvaluatedPosting</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">account</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">amount</span>: <span class="hljs-type">Amount</span>
+}
+</code></pre>
+<p id="t-65"><a data-pagefind-ignore href="?t=65#t-65" title="Play at 1:05">1:05</a> We have to find a way to transform one into the other, and for that we can leverage the code from the last episode.
+1:23 We'll start by adding an extension on <code>Posting</code> and adding a method called <code>evaluate</code>. This method will return an <code>EvaluatedPosting</code>. The first thing we'll have to check is whether or not our <code>Posting</code> has a non-nil <code>amount</code>, because the <code>amount</code> is optional. We'll <code>assert</code> this, because if we call <code>evaluate</code> on a posting without an amount, it's our fault, since it's a programming error. In case the <code>amount</code> is <code>nil</code>, we stop execution.</p>
+<p id="t-131"><a data-pagefind-ignore href="?t=131#t-131" title="Play at 2:11">2:11</a> Once we know we have a non-<code>nil</code> amount, we can force-unwrap it and call <code>evaluate</code> on the amount. This method takes a context, which we introduced last time; this means our <code>evaluate</code> method on <code>Posting</code> also needs this context. Additionally, we have to call <code>amount!.evaluate</code> with <code>try</code>, because it's marked as <code>throws</code>. Finally, we need to add the <code>context</code> parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: [<span class="hljs-type">String</span>: <span class="hljs-type">Amount</span>]) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedPosting</span> {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">amount</span> != <span class="hljs-keyword">nil</span>, <span class="hljs-string">&quot;Cannot call evaluate on posting without amount&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedAmount</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">amount</span>!.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>)
+        <span class="hljs-comment">// ....
+</span>    }
+</code></pre>
+<h2>The <code>ExpressionContext</code></h2>
+<p id="t-175"><a data-pagefind-ignore href="?t=175#t-175" title="Play at 2:55">2:55</a> We can pull the context type out into a <code>typealias</code>, because we'll be using it over and over again. We call it <code>ExpressionContext</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">typealias</span> <span class="hljs-identifier">ExpressionContext</span> = [<span class="hljs-type">String</span>: <span class="hljs-type">Amount</span>]
+</code></pre>
+<p id="t-202"><a data-pagefind-ignore href="?t=202#t-202" title="Play at 3:22">3:22</a> We now have an <code>evaluatedAmount</code>, and we only need to return an <code>EvaluatedPosting</code> with the computed values.
+3:38 This compiles, so we'll test this implicitly later on once we test <code>evaluate</code> on <code>Transaction</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Posting</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedPosting</span> {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">amount</span> != <span class="hljs-keyword">nil</span>, <span class="hljs-string">&quot;Cannot call evaluate on posting without amount&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedAmount</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">amount</span>!.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">EvaluatedPosting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-identifier">account</span>, <span class="hljs-identifier">amount</span>: <span class="hljs-identifier">evaluatedAmount</span>)
+    }
+}
+</code></pre>
+<p id="t-231"><a data-pagefind-ignore href="?t=231#t-231" title="Play at 3:51">3:51</a> Let's continue with evaluating transactions.
+3:54 We can start with the first transaction — the simplest possible transaction — which is balanced and has two postings. One posting has an amount of <code>10 EUR</code>, and the other has an amount of <code>-10 EUR</code>:</p>
+<pre><code>2016/07/25 Lunch
+    Expenses:Food     10 EUR
+    Assets:Checking  -10 EUR
+</code></pre>
+<p id="t-258"><a data-pagefind-ignore href="?t=258#t-258" title="Play at 4:18">4:18</a> Let's write a test for evaluating the above.
+4:22 In order to test the transaction, we first need to create a sample <code>Transaction</code>, as well as a sample <code>EvaluatedTransaction</code> to compare against.
+4:30 The <code>Transaction</code> has two postings that we predefined, and the <code>EvaluatedTransaction</code> has matching postings, but they're evaluated:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">TransactionEvaluationTests</span>: <span class="hljs-type">XCTestCase</span> {
+
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">food10</span> = <span class="hljs-identifier">Posting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-string">&quot;Expenses:Food&quot;</span>, <span class="hljs-identifier">amount</span>: .<span class="hljs-identifier">amount</span>(<span class="hljs-number">10</span>.<span class="hljs-identifier">eur</span>))
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">checkingMinus10</span> = <span class="hljs-identifier">Posting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-string">&quot;Assets:Checking&quot;</span>, <span class="hljs-identifier">amount</span>: .<span class="hljs-identifier">amount</span>((<span class="hljs-number">-10</span>).<span class="hljs-identifier">eur</span>))
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedFood10</span> = <span class="hljs-identifier">EvaluatedPosting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-string">&quot;Expenses:Food&quot;</span>, <span class="hljs-identifier">amount</span>: <span class="hljs-number">10</span>.<span class="hljs-identifier">eur</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedCheckingMinus10</span> = <span class="hljs-identifier">EvaluatedPosting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-string">&quot;Assets:Checking&quot;</span>, <span class="hljs-identifier">amount</span>: (<span class="hljs-number">-10</span>).<span class="hljs-identifier">eur</span>)
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testTransaction</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">transaction</span> = <span class="hljs-identifier">Transaction</span>(<span class="hljs-identifier">postings</span>: [<span class="hljs-identifier">food10</span>, <span class="hljs-identifier">checkingMinus10</span>])
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span>! <span class="hljs-identifier">transaction</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: [:]), <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: [<span class="hljs-identifier">evaluatedFood10</span>, <span class="hljs-identifier">evaluatedCheckingMinus10</span>]))
+    }
+}
+</code></pre>
+<p id="t-347"><a data-pagefind-ignore href="?t=347#t-347" title="Play at 5:47">5:47</a> Now we need to write the <code>evaluate</code> method to make this work.
+5:54 We'll write it as an extension on <code>Transaction</code>. The method takes a context, is marked as <code>throws</code>, and returns an <code>EvaluatedTransaction</code>.
+6:16 As the first step, we evaluate each posting with a <code>map</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Transaction</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedTransaction</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedPostings</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">try</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>) }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: <span class="hljs-identifier">evaluatedPostings</span>)
+    }
+}
+</code></pre>
+<h2>Detecting Non-Balanced Transactions</h2>
+<p id="t-424"><a data-pagefind-ignore href="?t=424#t-424" title="Play at 7:04">7:04</a> This was an easy transaction. The next transaction will be non-balanced, and we want our tests to detect that it's not balanced. In double-entry bookkeeping, all values need to add up to zero, but we have two postings that don't:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-number">2016</span>/<span class="hljs-number">07</span>/<span class="hljs-number">26</span> <span class="hljs-identifier">Non</span>-<span class="hljs-identifier">balanced</span> <span class="hljs-identifier">lunch</span> ; <span class="hljs-keyword">throws</span> <span class="hljs-identifier">an</span> <span class="hljs-identifier">error</span>!
+   <span class="hljs-identifier">Expenses</span>:<span class="hljs-identifier">Food</span>  <span class="hljs-number">5</span> <span class="hljs-identifier">EUR</span>
+   <span class="hljs-identifier">Assets</span>:<span class="hljs-identifier">Checking</span>  <span class="hljs-number">-10</span> <span class="hljs-identifier">EUR</span>
+</code></pre>
+<p id="t-451"><a data-pagefind-ignore href="?t=451#t-451" title="Play at 7:31">7:31</a> In this instance, we want to test that it throws an error. We take the previous test and modify the second posting. Instead of testing it against an evaluated transaction, we test that it returns an error by using <code>try?</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testUnbalancedTransaction</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">transaction</span> = <span class="hljs-identifier">Transaction</span>(<span class="hljs-identifier">postings</span>: [<span class="hljs-identifier">Posting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-string">&quot;Expenses:Food&quot;</span>, <span class="hljs-identifier">amount</span>: .<span class="hljs-identifier">amount</span>(<span class="hljs-number">5</span>.<span class="hljs-identifier">eur</span>)), <span class="hljs-identifier">checkingMinus10</span>])
+    <span class="hljs-identifier">XCTAssertNil</span>(<span class="hljs-keyword">try</span>? <span class="hljs-identifier">transaction</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: [:]))
+}
+</code></pre>
+<p id="t-529"><a data-pagefind-ignore href="?t=529#t-529" title="Play at 8:49">8:49</a> To fix our code, we can change our <code>evaluate</code> method. We need to check that all evaluated postings add up to zero. What complicates this is that we can have multiple commodities in a single transaction. We can't simply calculate a running total, but instead have to calculate a running total per currency. To do this, we create a dictionary with type <code>[Commodity:LedgerDouble]</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Transaction</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedTransaction</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedPostings</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">try</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>) }
+        
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">total</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] = [:]
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-576"><a data-pagefind-ignore href="?t=576#t-576" title="Play at 9:36">9:36</a> Now we can loop over all our evaluated postings. In the loop, we have to add each amount to the running total for the corresponding commodity. First we get the current total out of the dictionary. Then we can add the new value to it. Finally, we have to update our dictionary. Because the current total might not yet be initialized, we'll start with a default value of zero:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedTransaction</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedPostings</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">try</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>) }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">total</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] = [:]
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">posting</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">evaluatedPostings</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">commodityTotal</span> = <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] ?? <span class="hljs-number">0</span>
+        <span class="hljs-identifier">commodityTotal</span> += <span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] = <span class="hljs-identifier">commodityTotal</span>
+    }
+
+    <span class="hljs-comment">// TODO
+</span>    
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: <span class="hljs-identifier">evaluatedPostings</span>)
+}
+</code></pre>
+<p id="t-697"><a data-pagefind-ignore href="?t=697#t-697" title="Play at 11:37">11:37</a> Now that we have all the totals, we can simply loop over the dictionary and check whether each commodity has a total of zero. Otherwise, we throw an error:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedTransaction</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedPostings</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">try</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>) }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">total</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] = [:]
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">posting</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">evaluatedPostings</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">commodityTotal</span> = <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] ?? <span class="hljs-number">0</span>
+        <span class="hljs-identifier">commodityTotal</span> += <span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] = <span class="hljs-identifier">commodityTotal</span>
+    }
+    
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">value</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">total</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">value</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-string">&quot;Transaction does not balance&quot;</span> }
+    }
+    
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: <span class="hljs-identifier">evaluatedPostings</span>)
+}
+</code></pre>
+<p id="t-742"><a data-pagefind-ignore href="?t=742#t-742" title="Play at 12:22">12:22</a> The test succeeds, but we can see that our evaluate method has become quite complicated. It's important that the code is correct and that it's understandable, as it contains typical business logic. However, business logic easily gets out of hand unless you constantly refactor.</p>
+<h2>Refactoring <code>evaluate</code></h2>
+<p id="t-781"><a data-pagefind-ignore href="?t=781#t-781" title="Play at 13:01">13:01</a> To fix this, we could pull out the balancing check and put it into a separate method that's on <code>EvaluatedTransaction</code>. Our <code>evaluate</code> method now looks like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Transaction</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedTransaction</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedPostings</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">try</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>) }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedTransaction</span> = <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: <span class="hljs-identifier">evaluatedPostings</span>)
+        
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">evaluatedTransaction</span>.<span class="hljs-identifier">verify</span>()
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">evaluatedTransaction</span>
+    }
+}
+</code></pre>
+<p id="t-829"><a data-pagefind-ignore href="?t=829#t-829" title="Play at 13:49">13:49</a> Our <code>verify</code> method contains all the verification logic that we previously had in <code>evaluate</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">EvaluatedTransaction</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">verify</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">total</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] = [:]
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">posting</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">postings</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">commodityTotal</span> = <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] ?? <span class="hljs-number">0</span>
+            <span class="hljs-identifier">commodityTotal</span> += <span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">value</span>
+            <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] = <span class="hljs-identifier">commodityTotal</span>
+        }
+        
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">value</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">total</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">value</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-string">&quot;Transaction does not balance&quot;</span> }
+        }
+    }
+}
+</code></pre>
+<p id="t-849"><a data-pagefind-ignore href="?t=849#t-849" title="Play at 14:09">14:09</a> We could have chosen to return a boolean value, but by marking the method as <code>throws</code>, we can also provide a detailed error message. Let's continue with the next transaction.</p>
+<p id="t-890"><a data-pagefind-ignore href="?t=890#t-890" title="Play at 14:50">14:50</a> The next transaction, a multi-commodity transaction, should already work because we already wrote all the code for it. Here, we want to verify that all the different commodities add up to zero:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// 2016/07/27 International lunch
+</span><span class="hljs-comment">//    Expenses:Food  10 EUR
+</span><span class="hljs-comment">//    Expenses:Food  20 USD
+</span><span class="hljs-comment">//    Assets:Checking  -10 EUR
+</span><span class="hljs-comment">//    Assets:Checking  -20 USD
+</span><span class="hljs-keyword">func</span> <span class="hljs-identifier">testMultiCommodityTransaction</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">transaction</span> = <span class="hljs-identifier">Transaction</span>(<span class="hljs-identifier">postings</span>: [<span class="hljs-identifier">food10</span>, <span class="hljs-identifier">food20USD</span>, <span class="hljs-identifier">checkingMinus10</span>, <span class="hljs-identifier">checkingMinus20USD</span>])
+    <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span>! <span class="hljs-identifier">transaction</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: [:]), <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: [<span class="hljs-identifier">evaluatedFood10</span>, <span class="hljs-identifier">evaluatedCheckingMinus10</span>]))
+}
+</code></pre>
+<h2>Implicit Postings</h2>
+<p id="t-959"><a data-pagefind-ignore href="?t=959#t-959" title="Play at 15:59">15:59</a> We left the hardest part for last: transactions with implicit postings. In Ledger, transactions need to add up to zero. If we have a posting without an amount, Ledger should sum up all the other postings and create an evaluated posting with an amount that balances out the sum.</p>
+<p id="t-988"><a data-pagefind-ignore href="?t=988#t-988" title="Play at 16:28">16:28</a> We'll start by writing a test. We create a transaction that has a regular posting, along with a new posting with a <code>nil</code> amount. In the <code>EvaluatedPosting</code>, nothing changes, as we still want to have a posting with an evaluated amount:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// 2016/07/25 Implicit lunch
+</span><span class="hljs-comment">//    Expenses:Food  10 EUR
+</span><span class="hljs-comment">//    Assets:Checking
+</span><span class="hljs-keyword">func</span> <span class="hljs-identifier">testImplicitTransaction</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">transaction</span> = <span class="hljs-identifier">Transaction</span>(<span class="hljs-identifier">postings</span>: [<span class="hljs-identifier">food10</span>, <span class="hljs-identifier">Posting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-string">&quot;Assets:Checking&quot;</span>, <span class="hljs-identifier">amount</span>: <span class="hljs-keyword">nil</span>)])
+    <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span>! <span class="hljs-identifier">transaction</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: [:]), <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: [<span class="hljs-identifier">evaluatedFood10</span>, <span class="hljs-identifier">evaluatedCheckingMinus10</span>]))
+}
+</code></pre>
+<p id="t-1036"><a data-pagefind-ignore href="?t=1036#t-1036" title="Play at 17:16">17:16</a> We get stuck on the <code>assert</code> we wrote before because we call <code>evaluate</code> on a posting that doesn't have a value. It's good that the <code>assert</code> is there.</p>
+<p id="t-1049"><a data-pagefind-ignore href="?t=1049#t-1049" title="Play at 17:29">17:29</a> In our <code>evaluate</code> method on <code>Transaction</code>, we'll have to change things around a bit. To avoid crashing on the <code>assert</code>, we start by creating an array for all the postings with an amount, and also by creating an array with all the postings that don't have an amount.</p>
+<p id="t-1114"><a data-pagefind-ignore href="?t=1114#t-1114" title="Play at 18:34">18:34</a> We need to add a condition, too: we can only accept a maximum of one posting without an amount. Otherwise, it's undefined how the money should be distributed between the accounts:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Transaction</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedTransaction</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">postingsWithAmount</span> = <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">amount</span> != <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">postingsWithoutAmount</span> = <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">amount</span> == <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">postingsWithoutAmount</span>.<span class="hljs-identifier">count</span> &lt;= <span class="hljs-number">1</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-string">&quot;Transaction can only contain one posting without amount&quot;</span> }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1149"><a data-pagefind-ignore href="?t=1149#t-1149" title="Play at 19:09">19:09</a> Now we can use <code>postingsWithAmount</code> in order to compute our <code>evaluatedTransaction</code>. This way, we're no longer crashing:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedPostings</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">try</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>) }
+</code></pre>
+<p id="t-1170"><a data-pagefind-ignore href="?t=1170#t-1170" title="Play at 19:30">19:30</a> In order to balance the transaction, we'll need to insert postings for each commodity. We already have most of the logic there: when we wrote <code>verify</code>, we computed the balance. We can reuse that to add the corresponding postings for an implicit posting. We can then pull the balance out into a separate computed property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">EvaluatedTransaction</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">balance</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">total</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] = [:]
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">posting</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">postings</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">commodityTotal</span> = <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] ?? <span class="hljs-number">0</span>
+            <span class="hljs-identifier">commodityTotal</span> += <span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">value</span>
+            <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>] = <span class="hljs-identifier">commodityTotal</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">total</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">verify</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">value</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">balance</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">value</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-string">&quot;Transaction does not balance&quot;</span> }
+        }
+    }
+}
+</code></pre>
+<p id="t-1238"><a data-pagefind-ignore href="?t=1238#t-1238" title="Play at 20:38">20:38</a> It might not be immediately obvious that one implicit posting might end up as multiple evaluated postings. If we have a multi-commodity balance, we'll need to add one evaluated posting for each non-zero total.</p>
+<p id="t-1257"><a data-pagefind-ignore href="?t=1257#t-1257" title="Play at 20:57">20:57</a> If we have an implicit posting, then we loop over each commodity in the <code>balance</code>, and for each commodity, we create an <code>EvaluatedPosting</code>. We can construct an amount out of the commodity and the current total, but we have to negate the <code>value</code> so that everything will add up to zero:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Transaction</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">ExpressionContext</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">EvaluatedTransaction</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">postingsWithAmount</span> = <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">amount</span> != <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">postingsWithoutAmount</span> = <span class="hljs-identifier">postings</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">amount</span> == <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">postingsWithoutAmount</span>.<span class="hljs-identifier">count</span> &lt;= <span class="hljs-number">1</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-string">&quot;Transaction can only contain one posting without amount&quot;</span> }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evaluatedPostings</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">postingsWithAmount</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">try</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">evaluate</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>) }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">evaluatedTransaction</span> = <span class="hljs-identifier">EvaluatedTransaction</span>(<span class="hljs-identifier">postings</span>: <span class="hljs-identifier">evaluatedPostings</span>)
+        
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">posting</span> = <span class="hljs-identifier">postingsWithoutAmount</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-keyword">for</span> (<span class="hljs-identifier">commodity</span>, <span class="hljs-identifier">value</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">evaluatedTransaction</span>.<span class="hljs-identifier">balance</span> {
+                <span class="hljs-identifier">evaluatedTransaction</span>.<span class="hljs-identifier">postings</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">EvaluatedPosting</span>(<span class="hljs-identifier">account</span>: <span class="hljs-identifier">posting</span>.<span class="hljs-identifier">account</span>, <span class="hljs-identifier">amount</span>: <span class="hljs-identifier">Amount</span>(<span class="hljs-identifier">value</span>: -<span class="hljs-identifier">value</span>, <span class="hljs-identifier">commodity</span>: <span class="hljs-identifier">commodity</span>)))
+            }
+        }
+        
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">evaluatedTransaction</span>.<span class="hljs-identifier">verify</span>()
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">evaluatedTransaction</span>
+    }
+}
+</code></pre>
+<p id="t-1382"><a data-pagefind-ignore href="?t=1382#t-1382" title="Play at 23:02">23:02</a> Our <code>evaluate</code> method still ended up complicated, and it's far from complete. We're missing support for automated transactions and many other things. But pulling out the balancing really helped.</p>
+<h2>More Refactoring</h2>
+<p id="t-1400"><a data-pagefind-ignore href="?t=1400#t-1400" title="Play at 23:20">23:20</a> As a final step, we'll do another refactoring of the <code>balance</code> computed property. The code that handles the dictionary is a bit hard to read, but we can solve this with an extension on dictionary. We could add a custom subscript that takes not only a <code>Key</code> but also a default value. In doing so, the return type doesn't need to be optional:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Dictionary</span> {
+    <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>, <span class="hljs-identifier">or</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>[<span class="hljs-identifier">key</span>] ?? <span class="hljs-identifier">value</span>
+        }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-keyword">self</span>[<span class="hljs-identifier">key</span>] = <span class="hljs-identifier">newValue</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-1475"><a data-pagefind-ignore href="?t=1475#t-1475" title="Play at 24:35">24:35</a> This allows us to refactor our <code>balance</code> property, and we won't need to introduce the intermediate value anymore. It's a bit of an obscure feature, but it works well and cleans up our code:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">balance</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">total</span>: [<span class="hljs-type">Commodity</span>: <span class="hljs-type">LedgerDouble</span>] = [:]
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">posting</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">postings</span> {
+        <span class="hljs-identifier">total</span>[<span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">commodity</span>, <span class="hljs-identifier">or</span>: <span class="hljs-number">0</span>] += <span class="hljs-identifier">posting</span>.<span class="hljs-identifier">amount</span>.<span class="hljs-identifier">value</span>
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">total</span>
+}
+</code></pre>
+<p id="t-1527"><a data-pagefind-ignore href="?t=1527#t-1527" title="Play at 25:27">25:27</a> As we continue working on this, we'll have to keep pulling out more and more things to keep our business logic readable.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode12.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/s01e12-evaluating-transactions" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/s01e12-evaluating-transactions">Sample Project</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/ledger-mac-app" aria-label="Ledger Mac App"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Ledger%20Mac%20App.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/ledger-mac-app">Ledger Mac App</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">9 Episodes<span class="ph---">·</span>3h09min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E10-introduction">Introduction</a></span><span class="flex-none pl- pv- color-gray-70">07:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E11-evaluating-expressions">Evaluating Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:36</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E12-evaluating-transactions">Evaluating Transactions</a></span><span class="flex-none pl- pv- color-gray-70">25:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E13-parsing-techniques">Parsing Techniques</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E14-growing-trees-with-classes-and-structs">Growing Trees with Classes and Structs</a></span><span class="flex-none pl- pv- color-gray-70">28:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E15-building-parser-combinators-part-1">Building Parser Combinators (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:22</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E16-building-parser-combinators-part-2">Building Parser Combinators (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E17-architecture">Architecture</a></span><span class="flex-none pl- pv- color-gray-70">18:31</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E18-adding-search">Adding Search</a></span><span class="flex-none pl- pv- color-gray-70">16:00</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 19, 2016</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Shooting</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/rickminnich">Rick Minnich</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Mac App - Swift Talk - objc.io</title>
+  <meta name="description" content="Ledger is a popular command-line accounting system that we use for all our bookkeeping. While we love the text-based nature of it, we wanted to build a simple GUI around it to get better visibility into our data. Along with the basic AppKit shell, this project uses lots of functional parsing and evaluation code.">
+  
+  <link rel="canonical" href="https://talk.objc.io/collections/ledger-mac-app">
+  <meta property="og:title" content="Ledger Mac App"><meta property="og:description" content="Ledger is a popular command-line accounting system that we use for all our bookkeeping. While we love the text-based nature of it, we wanted to build a simple GUI around it to get better visibility into our data. Along with the basic AppKit shell, this project uses lots of functional parsing and evaluation code.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://talk.objc.io/collections/ledger-mac-app">
+  
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-collection">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="pattern-illustration overflow-hidden" style="background-image:url('/assets/images/collections/Ledger%20Mac%20App@4x.png')"><div class="wrapper"><header class="offset-content offset-header pv++ bgcolor-white">
+  <p class="ms1 color-gray-70 links clearfix"><a class="bold" href="/">Swift Talk</a>&#8202; <a href="/collections">Collection</a></p>
+  <h1 class="ms5 bold color-black mt--- lh-110 mb-">Ledger Mac App</h1><p class="ms1 color-gray-40 text-wrapper lh-135">Ledger is a popular command-line accounting system that we use for all our bookkeeping. While we love the text-based nature of it, we wanted to build a simple GUI around it to get better visibility into our data. Along with the basic AppKit shell, this project uses lots of functional parsing and evaluation code.</p>
+  <p class="color-gray-65 lh-125 mt">9 Episodes<span class="ph---">·</span>3h09min</p>
+</header></div></div>
+<div class="wrapper pt++"><ul class="offset-content"><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">1.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E10-introduction" aria-label="Watch Ledger Mac App: Introduction">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/790458441-28f4e4dd26068d36e4a9a6021deefeee61a5d62238694e4a3e9624172bf7e7b3-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">8 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E10-introduction">Introduction</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We give a quick introduction to Ledger itself and to the Mac app we&#39;re going to build.</p>
+    <p class="color-gray-65 ">Episode 10<span class="ph---">·</span><time datetime="2016-08-12">Aug 12 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">2.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E11-evaluating-expressions" aria-label="Watch Ledger Mac App: Evaluating Expressions">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753510-621470f438afa3a01d9494ef5c5d9a26dcb708a417608c90185985a0cb5bd3a6-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">30 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E11-evaluating-expressions">Evaluating Expressions</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">Expressions are at the heart of Ledger. We write an evaluator for this expression language in a test-driven way.</p>
+    <p class="color-gray-65 ">Episode 11<span class="ph---">·</span><time datetime="2016-08-12">Aug 12 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">3.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E12-evaluating-transactions" aria-label="Watch Ledger Mac App: Evaluating Transactions">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753452-31bfda940110b08f0097dd2b94f331ea185ff5c0229ce70dad5d93edfe15ea66-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">26 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E12-evaluating-transactions">Evaluating Transactions</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">Writing the code for evaluating transactions required continuous refactoring to keep our code simple and clean.</p>
+    <p class="color-gray-65 ">Episode 12<span class="ph---">·</span><time datetime="2016-08-19">Aug 19 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">4.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E13-parsing-techniques" aria-label="Watch Ledger Mac App: Parsing Techniques">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753421-e66c388bc01f0e43299b1d22d335160eecf8a2a3fc6499069bb9a76c339a35c4-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">25 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E13-parsing-techniques">Parsing Techniques</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We look at two different techniques to parse a simple expression language: handwritten parsers and parser combinators.</p>
+    <p class="color-gray-65 ">Episode 13<span class="ph---">·</span><time datetime="2016-08-26">Aug 26 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">5.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E14-growing-trees-with-classes-and-structs" aria-label="Watch Ledger Mac App: Growing Trees with Classes and Structs">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753366-20f839ff770bf7e2113e46acbc4297fed79158577cfa26e6458c2faaf617d467-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">28 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E14-growing-trees-with-classes-and-structs">Growing Trees with Classes and Structs</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We build a tree structure from an array of Ledger account names. We first implement the tree using a class, and then we refactor it to a struct and discuss the differences and tradeoffs involved.</p>
+    <p class="color-gray-65 ">Episode 14<span class="ph---">·</span><time datetime="2016-09-02">Sep 02 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">6.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E15-building-parser-combinators-part-1" aria-label="Watch Ledger Mac App: Building Parser Combinators (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753338-d3dc3a68dac0f437f4b345db66b652720aa97574fb58222a585ca2da1420b120-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E15-building-parser-combinators-part-1">Building Parser Combinators (Part 1)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">Join us in the functional programming gym to stretch your object-oriented comfort zone while we lay the groundwork for a parser combinator library.</p>
+    <p class="color-gray-65 ">Episode 15<span class="ph---">·</span><time datetime="2016-09-09">Sep 09 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">7.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E16-building-parser-combinators-part-2" aria-label="Watch Ledger Mac App: Building Parser Combinators (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753306-adf8ce44fb67ded81bd0f179cdc4ad4bd1356127cd42e82e9699e65e1b010750-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">22 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E16-building-parser-combinators-part-2">Building Parser Combinators (Part 2)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We implement some of the more challenging parts of parser combinators.</p>
+    <p class="color-gray-65 ">Episode 16<span class="ph---">·</span><time datetime="2016-09-16">Sep 16 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">8.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E17-architecture" aria-label="Watch Ledger Mac App: Architecture">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753226-dd15c6f9ea15c4fda74ef6f873eef65da07597708fd0494a1cfee23ba9d10a25-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">19 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E17-architecture">Architecture</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We connect multiple view controllers using a coordinator and callback functions. We simplify the control flow by refactoring the UI state into its own struct.</p>
+    <p class="color-gray-65 ">Episode 17<span class="ph---">·</span><time datetime="2016-09-23">Sep 23 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">9.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E18-adding-search" aria-label="Watch Ledger Mac App: Adding Search">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731753174-5716cf4312871963abbf76a9d31fcc28245ee44cecce77a89fade9e15ffe2fe1-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E18-adding-search">Adding Search</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We leverage the existing infrastructure of our app to add a search field with very little code.</p>
+    <p class="color-gray-65 ">Episode 18<span class="ph---">·</span><time datetime="2016-09-30">Sep 30 2016</time></p>
+  </div>
+</article></li></ul></div></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

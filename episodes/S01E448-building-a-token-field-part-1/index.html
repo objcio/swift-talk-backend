@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Token Field (Part 1) - Swift Talk - objc.io</title>
+  <meta name="description" content="We lay the groundwork for a token field built using pure SwiftUI.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Apr 4, 2025"><meta data-pagefind-meta="duration[content]" content="23 min"><meta data-pagefind-meta="number[content]" content="448"><meta data-pagefind-meta="synopsis[content]" content="We lay the groundwork for a token field built using pure SwiftUI."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/2000440521-0fa08e3bbf98a0e55a59569070f3b722d496d52bf13983b4f62b01abbc6f11aa-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E448-building-a-token-field-part-1">
+  <meta property="og:title" content="Building a Token Field (Part 1)"><meta property="og:description" content="We lay the groundwork for a token field built using pure SwiftUI.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E448-building-a-token-field-part-1">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/2000440521-0fa08e3bbf98a0e55a59569070f3b722d496d52bf13983b4f62b01abbc6f11aa-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 448</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Token Field (Part 1)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1071670408?dnt=1" title="Building a Token Field (Part 1) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">23:10</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="82" href="?t=82#video"><span class="hover-cascade__underline">Token Views</span><span class="ml-auto color-orange pl-">01:22</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="277" href="?t=277#video"><span class="hover-cascade__underline">Insertion Point</span><span class="ml-auto color-orange pl-">04:37</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="721" href="?t=721#video"><span class="hover-cascade__underline">Moving the Selection</span><span class="ml-auto color-orange pl-">12:01</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="783" href="?t=783#video"><span class="hover-cascade__underline">Checking Bounds</span><span class="ml-auto color-orange pl-">13:03</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1281" href="?t=1281#video"><span class="hover-cascade__underline">More Keypresses</span><span class="ml-auto color-orange pl-">21:21</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We lay the groundwork for a token field built using pure SwiftUI.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll start building a token view. We can find such an input view in the Mac Mail app, which lets us type in a search term, and it turns the term into a blue bubble. The original Mac version is implemented using <code>NSTextView</code>, which takes care of a lot of the functionality, but we want to see how far we can get in pure SwiftUI.</p>
+<p id="t-56"><a data-pagefind-ignore href="?t=56#t-56" title="Play at 00:56">00:56</a> Currently, one of the problems with the state of SwiftUI is that we can't really use an existing component, like <code>NSTextView</code>, and customize it for our use case. So, because we can't hook into a text field, we have to basically start from scratch.</p>
+<h2>Token Views</h2>
+<p id="t-82"><a data-pagefind-ignore href="?t=82#t-82" title="Play at 01:22">01:22</a> Our <code>TokenField</code> view will be generic over a <code>Token</code> type, which is <code>Identifiable</code>, and over a <code>TokenView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-103"><a data-pagefind-ignore href="?t=103#t-103" title="Play at 01:43">01:43</a> We add properties to accept an array of tokens and a view builder. We call the view builder to generate a view for each token, placing those views in an <code>HStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-142"><a data-pagefind-ignore href="?t=142#t-142" title="Play at 02:22">02:22</a> We write a sample <code>MyToken</code> struct, and we create some sample values to work with:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyToken</span>: <span class="hljs-type">Identifiable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span>
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">sample</span> = [
+    <span class="hljs-string">&quot;mail@objc.io&quot;</span>,
+    <span class="hljs-string">&quot;mail@apple.com&quot;</span>,
+    <span class="hljs-string">&quot;test@test.example&quot;</span>
+].<span class="hljs-identifier">map</span> { <span class="hljs-identifier">MyToken</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">$0</span>) }
+</code></pre>
+<p id="t-172"><a data-pagefind-ignore href="?t=172#t-172" title="Play at 02:52">02:52</a> In our <code>ContentView</code>, we add a <code>TokenField</code>, and we pass in the sample tokens:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TokenField</span>(<span class="hljs-identifier">tokens</span>: <span class="hljs-identifier">sample</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-193"><a data-pagefind-ignore href="?t=193#t-193" title="Play at 03:13">03:13</a> In the view builder closure of the <code>TokenView</code>, we output each token's text in a <code>Text</code> view with some small padding and a light blue background with rounded corners:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TokenField</span>(<span class="hljs-identifier">tokens</span>: <span class="hljs-identifier">sample</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">token</span>.<span class="hljs-identifier">text</span>)
+                .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">horizontal</span>, <span class="hljs-number">8</span>)
+                .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">vertical</span>, <span class="hljs-number">4</span>)
+                .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>.<span class="hljs-identifier">opacity</span>(<span class="hljs-number">0.2</span>), <span class="hljs-identifier">in</span>: .<span class="hljs-identifier">rect</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">4</span>))
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/448-1.jpg" alt="" /></p>
+<h2>Insertion Point</h2>
+<p id="t-277"><a data-pagefind-ignore href="?t=277#t-277" title="Play at 04:37">04:37</a> Next, we want to be able to navigate the token field with a cursor, or an insertion point. Since we're not in an actual text field, we'll fake the cursor by creating our own view for it. The position of this cursor will be defined by a state property, <code>selection</code>. For now, we'll use an integer to represent this position, where <code>0</code> means the cursor is in front of the first token view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-364"><a data-pagefind-ignore href="?t=364#t-364" title="Play at 06:04">06:04</a> We create an <code>InsertionPoint</code> view consisting of a rectangle that's two points wide, and we add it in an overlay over the <code>HStack</code> of tokens:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+            }
+        }
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-identifier">InsertionPoint</span>()
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">InsertionPoint</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+    }
+}
+</code></pre>
+<p id="t-407"><a data-pagefind-ignore href="?t=407#t-407" title="Play at 06:47">06:47</a> The insertion point shows up in the middle, but we want to align it to the selection. Let's do this by applying a matched geometry effect between the tokens and the insertion point. We add the effect to each token view using the token's ID as the identifier for the effect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+                    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">token</span>.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+            }
+        }
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-identifier">InsertionPoint</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-451"><a data-pagefind-ignore href="?t=451#t-451" title="Play at 07:31">07:31</a> One of these instances of the matched geometry effect will be used as the source for the insertion point's geometry, depending on the selected token. We add a computed property that returns the ID of the token at the position marked by <code>selection</code>, so we can use it for the insertion point's matched geometry effect. We also define this effect to not be the source, so that it will take on the selected token view's geometry:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">spacing</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">6</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+                    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">token</span>.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+            }
+        }
+        .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">trailing</span>, <span class="hljs-identifier">spacing</span>)
+        .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;endPosition&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-identifier">InsertionPoint</span>()
+                .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">selectedID</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-537"><a data-pagefind-ignore href="?t=537#t-537" title="Play at 08:57">08:57</a> This moves the insertion point, but it's still not at the leading edge of the first token view. We can try specifying a leading anchor point for the matched geometry effect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-identifier">InsertionPoint</span>()
+    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">selectedID</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>, <span class="hljs-identifier">anchor</span>: .<span class="hljs-identifier">leading</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-569"><a data-pagefind-ignore href="?t=569#t-569" title="Play at 09:29">09:29</a> Still not quite right. We instead add a flexible frame around the two-points-wide insertion point, and we give the frame a <code>.leading</code> alignment:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-identifier">InsertionPoint</span>()
+    .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>)
+    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">selectedID</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-597"><a data-pagefind-ignore href="?t=597#t-597" title="Play at 09:57">09:57</a> Now it sits at the beginning of the token view. If we look closely at what Mail does, we see that the insertion point should be centered to the leading edge of the token view. We achieve this by giving it an offset of one point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-identifier">InsertionPoint</span>()
+    .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">-1</span>)
+    .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>)
+    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">selectedID</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-642"><a data-pagefind-ignore href="?t=642#t-642" title="Play at 10:42">10:42</a> To make the rectangle look more like an insertion point, we want to make it blink. In <code>onAppear</code>, we set a <code>didAppear</code> state property to <code>true</code>, and we use this property to change the opacity of the rectangle. By wrapping the mutation of <code>didAppear</code> in a <code>withAnimation</code> block, and by using an repeating animation, the cursor starts to blink:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">InsertionPoint</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">didAppear</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">opacity</span>(<span class="hljs-identifier">didAppear</span> ? <span class="hljs-number">0</span> : <span class="hljs-number">1</span>)
+            .<span class="hljs-identifier">onAppear</span> {
+                <span class="hljs-identifier">withAnimation</span>(.<span class="hljs-identifier">linear</span>(<span class="hljs-identifier">duration</span>: <span class="hljs-number">8</span>/<span class="hljs-number">60</span>).<span class="hljs-identifier">delay</span>(<span class="hljs-number">0.4</span>).<span class="hljs-identifier">repeatForever</span>()) {
+                    <span class="hljs-identifier">didAppear</span> = <span class="hljs-keyword">true</span>
+                }
+            }
+    }
+}
+</code></pre>
+<h2>Moving the Selection</h2>
+<p id="t-721"><a data-pagefind-ignore href="?t=721#t-721" title="Play at 12:01">12:01</a> Now we need a way to move the cursor between the token views. Using the <code>onKeyPress</code> modifier, we can define an action to be called when the user presses a key on their keyboard. If the pressed key is the right arrow key, we increment the <code>selection</code> integer by one — and we'll check that we don't go out of bounds later on:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">press</span>.<span class="hljs-identifier">key</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">rightArrow</span>:
+                <span class="hljs-identifier">selection</span> += <span class="hljs-number">1</span>
+                <span class="hljs-keyword">return</span> .<span class="hljs-identifier">handled</span>
+            <span class="hljs-keyword">default</span>:
+                <span class="hljs-keyword">return</span> .<span class="hljs-identifier">ignored</span>
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-760"><a data-pagefind-ignore href="?t=760#t-760" title="Play at 12:40">12:40</a> This isn't working yet, because we need to make our view focusable first. We also disable the focus effect so that we don't see a blue ring around the <code>TokenField</code> view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">focusable</span>()
+        .<span class="hljs-identifier">focusEffectDisabled</span>()
+        .<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">press</span>.<span class="hljs-identifier">key</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">rightArrow</span>:
+                <span class="hljs-identifier">selection</span> += <span class="hljs-number">1</span>
+                <span class="hljs-keyword">return</span> .<span class="hljs-identifier">handled</span>
+            <span class="hljs-keyword">default</span>:
+                <span class="hljs-keyword">return</span> .<span class="hljs-identifier">ignored</span>
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Checking Bounds</h2>
+<p id="t-783"><a data-pagefind-ignore href="?t=783#t-783" title="Play at 13:03">13:03</a> To prevent crashing when we press the arrow key too many times, we check if the selection is smaller than the number of tokens. This still allows a crash if the button is pressed when the cursor is at the last token, but we'll want to handle this as a special case:</p>
+<pre class="highlight"><code class="swift language-swift">.<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">switch</span> <span class="hljs-identifier">press</span>.<span class="hljs-identifier">key</span> {
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">rightArrow</span>:
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> {
+            <span class="hljs-identifier">selection</span> += <span class="hljs-number">1</span>
+        }
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">handled</span>
+    <span class="hljs-keyword">default</span>:
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">ignored</span>
+    }
+}
+</code></pre>
+<p id="t-821"><a data-pagefind-ignore href="?t=821#t-821" title="Play at 13:41">13:41</a> We want to allow the insertion point to be placed after the last token, which means we have to make the <code>selectedID</code> optional. If it's <code>nil</code>, we know that we have to draw the insertion point at the end of the token field, ready for new input:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span>? {
+    <span class="hljs-keyword">guard</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+}
+</code></pre>
+<p id="t-878"><a data-pagefind-ignore href="?t=878#t-878" title="Play at 14:38">14:38</a> When <code>selectedID</code> returns <code>nil</code>, we could use a matched geometry effect on an extra view at the end of the <code>HStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+                    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-identifier">token</span>.<span class="hljs-identifier">id</span>), <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+            }
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">0</span>)
+                .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;endPosition&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+        }
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">focusable</span>()
+        .<span class="hljs-identifier">focusEffectDisabled</span>()
+        .<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-972"><a data-pagefind-ignore href="?t=972#t-972" title="Play at 16:12">16:12</a> In the overlay, we adjust the insertion point's matched geometry effect to use the <code>&quot;endPosition&quot;</code> ID in case <code>selectID</code> is <code>nil</code>. But to make this possible, we have to wrap both IDs in <code>AnyHashable</code>, because the nil-coalescing operator requires the same type of value to be returned from both sides of the operator:</p>
+<pre class="highlight"><code class="swift language-swift">.<span class="hljs-identifier">overlay</span> {
+    <span class="hljs-identifier">InsertionPoint</span>()
+        .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">-1</span>)
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">selectedID</span> == <span class="hljs-keyword">nil</span> ? .<span class="hljs-identifier">trailing</span> : .<span class="hljs-identifier">leading</span>)
+        .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">selectedID</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-identifier">$0</span>) } ?? <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-string">&quot;endPosition&quot;</span>) , <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+}
+</code></pre>
+<p id="t-1058"><a data-pagefind-ignore href="?t=1058#t-1058" title="Play at 17:38">17:38</a> Our cursor is now as tall as the window, because it adopts the geometry of the <code>Color.clear</code> shape, which accepts all the available space proposed to it. So perhaps it's not a good idea to use this view as a source for the geometry. Instead, we can place the matched geometry effect on the <code>HStack</code>, so that the cursor becomes only as tall as the maximum height of the token views:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+                    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-identifier">token</span>.<span class="hljs-identifier">id</span>), <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+            }
+        }
+        .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;endPosition&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">focusable</span>()
+        .<span class="hljs-identifier">focusEffectDisabled</span>()
+        .<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1111"><a data-pagefind-ignore href="?t=1111#t-1111" title="Play at 18:31">18:31</a> Then we change the alignment of the flexible frame around the insertion point to <code>.trailing</code> if <code>selectID</code> is <code>nil</code>, which places the cursor at the end of the stack view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+                    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-identifier">token</span>.<span class="hljs-identifier">id</span>), <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+            }
+        }
+        .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">trailing</span>, <span class="hljs-identifier">spacing</span>)
+        .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;endPosition&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-identifier">InsertionPoint</span>()
+                .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">-1</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">selectedID</span> == <span class="hljs-keyword">nil</span> ? .<span class="hljs-identifier">trailing</span> : .<span class="hljs-identifier">leading</span>)
+                .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">selectedID</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-identifier">$0</span>) } ?? <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-string">&quot;endPosition&quot;</span>) , <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+        }
+        .<span class="hljs-identifier">focusable</span>()
+        .<span class="hljs-identifier">focusEffectDisabled</span>()
+        .<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1127"><a data-pagefind-ignore href="?t=1127#t-1127" title="Play at 18:47">18:47</a> That works, but something's off when we try to move the cursor to one of the token views. Perhaps we can display some debug information to see what's going on. Using the <code>safeAreaInset</code> modifier, we can easily attach a text view to the bottom of the <code>TokenField</code>. We can use this text view to display the current value of <code>selection</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>        .<span class="hljs-identifier">safeAreaInset</span>(<span class="hljs-identifier">edge</span>: .<span class="hljs-identifier">bottom</span>) {
+            <span class="hljs-identifier">debugInfo</span>
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">debugInfo</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">selection</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-1225"><a data-pagefind-ignore href="?t=1225#t-1225" title="Play at 20:25">20:25</a> The selection changes correctly when we press the right arrow key, so something must be off with our matched geometry effects. And indeed, we forgot to also wrap the IDs of the token views in <code>AnyHashable</code>, so there was a mismatch between the effect ID of the insertion point and the IDs of the source effects:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+            .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-identifier">token</span>.<span class="hljs-identifier">id</span>), <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+        }
+    }
+}
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-1246"><a data-pagefind-ignore href="?t=1246#t-1246" title="Play at 20:46">20:46</a> That fixes the navigation, so now we only have to add some extra padding at the end of the stack view to create some space between the last token view and the cursor:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TokenField</span>&lt;<span class="hljs-identifier">Token</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">TokenView</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokens</span>: [<span class="hljs-type">Token</span>]
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tokenView</span>: (<span class="hljs-type">Token</span>) -&gt; <span class="hljs-type">TokenView</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">namespace</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedID</span>: <span class="hljs-type">Token</span>.<span class="hljs-type">ID</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">tokens</span>[<span class="hljs-identifier">selection</span>].<span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">spacing</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">6</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-identifier">spacing</span>) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tokens</span>) { <span class="hljs-identifier">token</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tokenView</span>(<span class="hljs-identifier">token</span>)
+                    .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">AnyHashable</span>(<span class="hljs-identifier">token</span>.<span class="hljs-identifier">id</span>), <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+            }
+        }
+        .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">trailing</span>, <span class="hljs-identifier">spacing</span>)
+        .<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;endPosition&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">namespace</span>)
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/448-2.jpg" alt="" /></p>
+<h2>More Keypresses</h2>
+<p id="t-1281"><a data-pagefind-ignore href="?t=1281#t-1281" title="Play at 21:21">21:21</a> Let's also listen for presses of the left arrow key to move the cursor back:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span>.<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">switch</span> <span class="hljs-identifier">press</span>.<span class="hljs-identifier">key</span> {
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">leftArrow</span>:
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">selection</span> &gt; <span class="hljs-number">0</span> {
+            <span class="hljs-identifier">selection</span> -= <span class="hljs-number">1</span>
+        }
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">handled</span>
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">rightArrow</span>:
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> {
+            <span class="hljs-identifier">selection</span> += <span class="hljs-number">1</span>
+        }
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">handled</span>
+    <span class="hljs-keyword">default</span>:
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">ignored</span>
+    }
+}
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-1298"><a data-pagefind-ignore href="?t=1298#t-1298" title="Play at 21:38">21:38</a> We need to return <code>.handled</code> or <code>.ignored</code> from the modifier's closure to tell the system if the key press event should bubble up further. By returning <code>.handled</code>, we consume the event, and we prevent other actions from being triggered by the same key press.</p>
+<p id="t-1311"><a data-pagefind-ignore href="?t=1311#t-1311" title="Play at 21:51">21:51</a> Holding down the command key should make the cursor jump to the beginning or the end of the token field. This can be easily supported by checking the <code>modifiers</code> property of the key press:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span>.<span class="hljs-identifier">onKeyPress</span> { <span class="hljs-identifier">press</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">switch</span> <span class="hljs-identifier">press</span>.<span class="hljs-identifier">key</span> {
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">leftArrow</span>:
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">press</span>.<span class="hljs-identifier">modifiers</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">command</span>) {
+            <span class="hljs-identifier">selection</span> = <span class="hljs-number">0</span>
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">selection</span> &gt; <span class="hljs-number">0</span> {
+            <span class="hljs-identifier">selection</span> -= <span class="hljs-number">1</span>
+        }
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">handled</span>
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">rightArrow</span>:
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">press</span>.<span class="hljs-identifier">modifiers</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">command</span>) {
+            <span class="hljs-identifier">selection</span> = <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span>
+        } <span class="hljs-keyword">else</span>  <span class="hljs-keyword">if</span> <span class="hljs-identifier">selection</span> &lt; <span class="hljs-identifier">tokens</span>.<span class="hljs-identifier">count</span> {
+            <span class="hljs-identifier">selection</span> += <span class="hljs-number">1</span>
+        }
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">handled</span>
+    <span class="hljs-keyword">default</span>:
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">ignored</span>
+    }
+}
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-1352"><a data-pagefind-ignore href="?t=1352#t-1352" title="Play at 22:32">22:32</a> We now have basic navigation in place. A next step could be to abstract away the selection logic and add a range to the selection so that we can highlight the tokens. By pulling the logic out, we'll make it possible to test the token field's behavior in response to key presses.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode448.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E448-building-a-token-field-part-1" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E448-building-a-token-field-part-1">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">April 4, 2025</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

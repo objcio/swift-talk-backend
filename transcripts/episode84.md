@@ -1,0 +1,1 @@
+00:06 Please read the [announcement blog post](https://www.objc.io/blog/2018/01/19/new-book-ios-app-architecture/) to learn all about our [new book](https://www.objc.io/books/app-architecture)!

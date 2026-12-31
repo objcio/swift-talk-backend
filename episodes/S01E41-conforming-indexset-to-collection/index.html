@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conforming IndexSet to Collection - Swift Talk - objc.io</title>
+  <meta name="description" content="To conform IndexSet to the Collection protocol we implement a custom index type along the way.">
+  <meta data-pagefind-meta="collection[content]" content="Collection Protocols"><meta data-pagefind-meta="date[content]" content="Mar 17, 2017"><meta data-pagefind-meta="duration[content]" content="17 min"><meta data-pagefind-meta="number[content]" content="41"><meta data-pagefind-meta="synopsis[content]" content="To conform IndexSet to the Collection protocol we implement a custom index type along the way."><meta data-pagefind-filter="collection[content]" content="collection-protocols"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731746087-7ebec4ce7c3ad4ac6149559260c6ce65f4f3417ffd5fa558e78b5383100942af-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E41-conforming-indexset-to-collection">
+  <meta property="og:title" content="Conforming IndexSet to Collection"><meta property="og:description" content="To conform IndexSet to the Collection protocol we implement a custom index type along the way.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E41-conforming-indexset-to-collection">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731746087-7ebec4ce7c3ad4ac6149559260c6ce65f4f3417ffd5fa558e78b5383100942af-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 41</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Conforming IndexSet to Collection</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294533928?dnt=1" title="Conforming IndexSet to Collection — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">16:51</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="142" href="?t=142#video"><span class="hover-cascade__underline">Creating startIndex and endIndex</span><span class="ml-auto color-orange pl-">02:22</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="299" href="?t=299#video"><span class="hover-cascade__underline">Comparable</span><span class="ml-auto color-orange pl-">04:59</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="458" href="?t=458#video"><span class="hover-cascade__underline">Subscript</span><span class="ml-auto color-orange pl-">07:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="507" href="?t=507#video"><span class="hover-cascade__underline">Advancing with index(after:)</span><span class="ml-auto color-orange pl-">08:27</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="784" href="?t=784#video"><span class="hover-cascade__underline">Choosing Protocols</span><span class="ml-auto color-orange pl-">13:04</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>To conform IndexSet to the Collection protocol we implement a custom index type along the way.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we'll continue adding functionality to <code>IndexSet</code> by conforming to more protocols. By conforming to <code>Sequence</code> in the <a href="/episodes/S01E38-custom-collections-indexset-as-sequence">last episode</a>, we were able to iterate over the values, and we gained helper methods like <code>map</code>, <code>filter</code>, and <code>contains</code>.</p>
+<p>Now we want to make our <code>IndexSet</code> conform to <code>Collection</code> as well, which will look similar to a lot of stuff we did when we implemented <code>SortedArray</code>, which was our first example of a custom collection. This time, it'll be more complicated because <code>IndexSet</code> doesn't have a simple index type like <code>Int</code>. We need a new index type that allows us to index into the ranges and consequently into an element of a range.</p>
+<p id="t-97"><a data-pagefind-ignore href="?t=97#t-97" title="Play at 01:37">01:37</a> We create an <code>Index</code> struct nested inside <code>IndexSet</code>. It has two properties: an index for the range, and one for the element in that range, for which we use the index type of <a href="/episodes/S01E38-custom-collections-indexset-as-sequence">episode #38</a>'s <code>RangeType</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span> {
+	<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Index</span> {
+		<span class="hljs-keyword">let</span> <span class="hljs-identifier">rangeIndex</span>: <span class="hljs-type">Int</span>
+		<span class="hljs-keyword">let</span> <span class="hljs-identifier">elementIndex</span>: <span class="hljs-type">RangeType</span>.<span class="hljs-type">Index</span>
+	}
+}
+</code></pre>
+<p>To conform to the <code>Collection</code> protocol, we have to implement <code>startIndex</code>, <code>endIndex</code>, <code>subscript</code>, and <code>index(after:)</code>.</p>
+<h2>Creating startIndex and endIndex</h2>
+<p id="t-142"><a data-pagefind-ignore href="?t=142#t-142" title="Play at 02:22">02:22</a> The <code>startIndex</code> is the index of the first element of the first range, so its <code>rangeIndex</code> will simply be the <code>startIndex</code> of <code>ranges</code>, and the <code>elementIndex</code> is the first range's <code>startIndex</code>. However, this is an optional because there could be no ranges at all. In such a case, we return a zero for <code>elementIndex</code>, which isn't an integer but rather a <code>RangeType.Index</code>. For this dummy zero index, we return the <code>startIndex</code> of a fake range:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">startIndex</span>: <span class="hljs-type">Index</span> {
+	<span class="hljs-keyword">let</span> <span class="hljs-identifier">zero</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">0</span>).<span class="hljs-identifier">startIndex</span>
+	<span class="hljs-keyword">return</span> <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">rangeIndex</span>: <span class="hljs-identifier">ranges</span>.<span class="hljs-identifier">startIndex</span>, <span class="hljs-identifier">elementIndex</span>: <span class="hljs-identifier">ranges</span>.<span class="hljs-identifier">first</span>)?.<span class="hljs-identifier">startIndex</span> ?? <span class="hljs-identifier">zero</span>
+}
+</code></pre>
+<p id="t-220"><a data-pagefind-ignore href="?t=220#t-220" title="Play at 03:40">03:40</a> The <code>endIndex</code> is somewhat similar but perhaps less straightforward. It has to meet three conditions:</p>
+<ul>
+<li>
+<p>The <code>endIndex</code> must be out of bounds.</p>
+</li>
+<li>
+<p>The <code>endIndex</code> must be equal to <code>startIndex</code> if the collection is empty.</p>
+</li>
+<li>
+<p>All valid indices of the collection should compare as less than the <code>endIndex</code>.</p>
+</li>
+</ul>
+<p>For the <code>rangeIndex</code>, we can return the <code>endIndex</code> of <code>ranges</code>, which already places the entire index out of bounds. For <code>elementIndex</code>, we can use the same dummy value as before, which satisfies the second condition:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">endIndex</span>: <span class="hljs-type">Index</span> {
+	<span class="hljs-keyword">let</span> <span class="hljs-identifier">zero</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">0</span>).<span class="hljs-identifier">startIndex</span>
+	<span class="hljs-keyword">return</span> <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">rangeIndex</span>: <span class="hljs-identifier">ranges</span>.<span class="hljs-identifier">endIndex</span>, <span class="hljs-identifier">elementIndex</span>: <span class="hljs-identifier">zero</span>)
+}
+</code></pre>
+<h2>Comparable</h2>
+<p id="t-299"><a data-pagefind-ignore href="?t=299#t-299" title="Play at 04:59">04:59</a> To meet the third condition, the index type needs to be <code>Comparable</code>. We make our <code>Index</code> conform to this protocol in another extension by writing the functions <code>==</code> and <code>&lt;</code>. The equals function is pretty easy; it's true if both subindices are equal:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>.<span class="hljs-type">Index</span>: <span class="hljs-type">Comparable</span> {
+	<span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> ==(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">IndexSet</span>.<span class="hljs-type">Index</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">IndexSet</span>.<span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Bool</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">rangeIndex</span> == <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">rangeIndex</span> &amp;&amp; <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">elementIndex</span> == <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">elementIndex</span>
+	}
+	
+	<span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p>The less than comparison has some more cases to consider. Firstly, we can compare the <code>rangeIndex</code> of both sides — if they compare less than, we can already return <code>true</code>. If they compare equal, we're in the same range and we can return the comparison of the two sides' <code>elementIndex</code>. In all other cases, we can return <code>false</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>.<span class="hljs-type">Index</span>: <span class="hljs-type">Comparable</span> {
+	<span class="hljs-comment">// ...
+</span>	
+	<span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> &lt;(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">IndexSet</span>.<span class="hljs-type">Index</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">IndexSet</span>.<span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Bool</span> {
+		<span class="hljs-keyword">if</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">rangeIndex</span> &lt; <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">rangeIndex</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+		<span class="hljs-keyword">if</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">rangeIndex</span> == <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">rangeIndex</span> {
+			<span class="hljs-keyword">return</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">elementIndex</span> &lt; <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">elementIndex</span>
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>
+	}
+}
+</code></pre>
+<h2>Subscript</h2>
+<p id="t-458"><a data-pagefind-ignore href="?t=458#t-458" title="Play at 07:38">07:38</a> The <code>subscript</code> function takes an <code>Index</code> and returns the collection's element type: <code>Int</code>. We can simply return the corresponding value without checking the bounds. This means we can cause a crash, but that's actually the expected behavior:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">index</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Int</span> {
+	<span class="hljs-keyword">return</span> <span class="hljs-identifier">ranges</span>[<span class="hljs-identifier">index</span>.<span class="hljs-identifier">rangeIndex</span>][<span class="hljs-identifier">index</span>.<span class="hljs-identifier">elementIndex</span>]
+}
+</code></pre>
+<h2>Advancing with index(after:)</h2>
+<p id="t-507"><a data-pagefind-ignore href="?t=507#t-507" title="Play at 08:27">08:27</a> The tricky part is <code>index(after:)</code>, in which we have to return the next index. Again, there are a few cases: we have to return either a next index within the same range or the first index of a next range, or we should return <code>endIndex</code>, which signifies the end of the collection.</p>
+<p>First we'll take the range of the given <code>Index</code>. If the range's next index is still in bounds, we can return it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">index</span>(<span class="hljs-identifier">after</span> <span class="hljs-identifier">index</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Index</span> {
+	<span class="hljs-keyword">let</span> <span class="hljs-identifier">range</span> = <span class="hljs-identifier">ranges</span>[<span class="hljs-identifier">index</span>.<span class="hljs-identifier">rangeIndex</span>]
+	<span class="hljs-keyword">let</span> <span class="hljs-identifier">nextElementIndex</span> = <span class="hljs-identifier">range</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">after</span>: <span class="hljs-identifier">index</span>.<span class="hljs-identifier">elementIndex</span>)
+	<span class="hljs-keyword">if</span> <span class="hljs-identifier">nextElement</span> &lt; <span class="hljs-identifier">range</span>.<span class="hljs-identifier">endIndex</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">rangeIndex</span>: <span class="hljs-identifier">index</span>.<span class="hljs-identifier">rangeIndex</span>, <span class="hljs-identifier">elementIndex</span>: <span class="hljs-identifier">nextElementIndex</span>)
+	}
+	<span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p>Otherwise, we try to get the next range's index, which could be within or out of bounds. If it's within bounds, we return the first index of that range. Otherwise, we can return our <code>endIndex</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">index</span>(<span class="hljs-identifier">after</span> <span class="hljs-identifier">index</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Index</span> {
+	<span class="hljs-comment">// ...
+</span>	<span class="hljs-keyword">let</span> <span class="hljs-identifier">nextRangeIndex</span> = <span class="hljs-identifier">ranges</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">after</span>: <span class="hljs-identifier">index</span>.<span class="hljs-identifier">rangeIndex</span>)
+	<span class="hljs-keyword">if</span> <span class="hljs-identifier">nextRangeIndex</span> &lt; <span class="hljs-identifier">ranges</span>.<span class="hljs-identifier">endIndex</span> {
+		<span class="hljs-keyword">let</span> <span class="hljs-identifier">nextRange</span> = <span class="hljs-identifier">ranges</span>[<span class="hljs-identifier">nextRangeIndex</span>]
+		<span class="hljs-keyword">return</span> <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">rangeIndex</span>: <span class="hljs-identifier">nextRangeIndex</span>, <span class="hljs-identifier">elementIndex</span>: <span class="hljs-identifier">nextRange</span>.<span class="hljs-identifier">startIndex</span>)
+	} <span class="hljs-keyword">else</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-identifier">endIndex</span>
+	}
+}
+</code></pre>
+<p id="t-695"><a data-pagefind-ignore href="?t=695#t-695" title="Play at 11:35">11:35</a> That's a lot of typing, and it's easy to make mistakes here. Plus, writing an integer-based collection would be less complicated than our compound index type, so the question is how much we've gained by doing it this way. For example, we can try to use <code>subscript</code> with <code>startIndex</code> to get the first index element out:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">set</span> = <span class="hljs-identifier">IndexSet</span>()
+<span class="hljs-identifier">set</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-number">4</span>...<span class="hljs-number">5</span>)
+<span class="hljs-identifier">set</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-number">0</span>...<span class="hljs-number">2</span>)
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">idx</span> = <span class="hljs-identifier">set</span>.<span class="hljs-identifier">startIndex</span>
+<span class="hljs-identifier">set</span>[<span class="hljs-identifier">idx</span>] <span class="hljs-comment">// returns 0
+</span></code></pre>
+<p id="t-751"><a data-pagefind-ignore href="?t=751#t-751" title="Play at 12:31">12:31</a> We have to remember to actually declare our <code>Collection</code> conformance:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>: <span class="hljs-type">Collection</span> {
+	<span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Choosing Protocols</h2>
+<p id="t-784"><a data-pagefind-ignore href="?t=784#t-784" title="Play at 13:04">13:04</a> By implementing <code>Collection</code> on top of <code>Sequence</code>, we didn't really gain a lot of extra functionality. We can <code>count</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">set</span>.<span class="hljs-identifier">count</span> <span class="hljs-comment">// returns 5
+</span></code></pre>
+<p>But for other methods, like <code>last</code>, we'd have to also implement <code>BidirectionalCollection</code> by adding <code>index(before:)</code>.</p>
+<p id="t-848"><a data-pagefind-ignore href="?t=848#t-848" title="Play at 14:08">14:08</a> You could look at conforming to protocols as a statement about your type, and not just as a means to gain functionality. By implementing <code>Collection</code>, you're saying it's OK to iterate over this type multiple times. With a <code>Sequence</code>, you might only be able to iterate over it once, e.g. standard input. Our <code>IndexSet</code> can be iterated over as many times as we want, so making it into a <code>Collection</code> makes more sense.</p>
+<p id="t-879"><a data-pagefind-ignore href="?t=879#t-879" title="Play at 14:39">14:39</a> Also, a <code>Collection</code> promises that using <code>subscript</code> takes a constant time, which, in this case, is a requirement we can fulfill. <code>Array</code>, on the other hand, also implements <code>RandomAccessCollection</code>, which we could technically implement, but the protocol has the soft requirement that you can perform <code>count</code> in constant time. We can't promise that because our type has different characteristics. As such, we shouldn't conform to that protocol.</p>
+<p id="t-917"><a data-pagefind-ignore href="?t=917#t-917" title="Play at 15:17">15:17</a> Another important aspect to note when working with indices is the fact that stored indices might become invalid when you mutate the collection. For example, if you remove an element from an <code>IndexSet</code>, its range could split into two ranges. The same goes for <code>Arrays</code>: if you remove an element, all the indices after that element will point to different elements or they'll be out of bounds.</p>
+<p id="t-981"><a data-pagefind-ignore href="?t=981#t-981" title="Play at 16:21">16:21</a> So that's it for our custom collection type. Implementing these protocols turned out to be not much work. If you have a data type that works like a collection, it could be worth the effort to improve readability or encapsulate functionality.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode41.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E41-custom-collections-indexset-as-collection-collections-6/" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E41-custom-collections-indexset-as-collection-collections-6/">Playground</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/collection-protocols" aria-label="Collection Protocols"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Collection%20Protocols.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/collection-protocols">Collection Protocols</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>1h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E41-conforming-indexset-to-collection">Conforming IndexSet to Collection</a></span><span class="flex-none pl- pv- color-gray-70">16:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E38-conforming-indexset-to-sequence">Conforming IndexSet to Sequence</a></span><span class="flex-none pl- pv- color-gray-70">14:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E37-building-a-custom-indexset-collection">Building a Custom IndexSet Collection</a></span><span class="flex-none pl- pv- color-gray-70">18:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E35-sorted-arrays">Sorted Arrays</a></span><span class="flex-none pl- pv- color-gray-70">16:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E33-sequence-iterator">Sequence &amp; Iterator</a></span><span class="flex-none pl- pv- color-gray-70">16:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E32-array-arrayslice-collection">Array, ArraySlice &amp; Collection</a></span><span class="flex-none pl- pv- color-gray-70">15:16</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">March 17, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Technical Review</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://oleb.net">Ole Begemann</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

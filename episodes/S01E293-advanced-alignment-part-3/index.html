@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advanced Alignment (Part 3) - Swift Talk - objc.io</title>
+  <meta name="description" content="We use type-level programming to specify the alignment for each level of the tree diagram separately.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Feb 25, 2022"><meta data-pagefind-meta="duration[content]" content="20 min"><meta data-pagefind-meta="number[content]" content="293"><meta data-pagefind-meta="synopsis[content]" content="We use type-level programming to specify the alignment for each level of the tree diagram separately."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1375270717-3b6cbc7589ee4858a97ec145e320c56c71862d1d3c718f6af655315cf73d35dd-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E293-advanced-alignment-part-3">
+  <meta property="og:title" content="Advanced Alignment (Part 3)"><meta property="og:description" content="We use type-level programming to specify the alignment for each level of the tree diagram separately.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E293-advanced-alignment-part-3">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1375270717-3b6cbc7589ee4858a97ec145e320c56c71862d1d3c718f6af655315cf73d35dd-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 293</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Advanced Alignment (Part 3)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/678630741?dnt=1" title="Advanced Alignment (Part 3) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:21</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="247" href="?t=247#video"><span class="hover-cascade__underline">Fixing Line Drawing</span><span class="ml-auto color-orange pl-">04:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="546" href="?t=546#video"><span class="hover-cascade__underline">Fixing Alignment</span><span class="ml-auto color-orange pl-">09:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1118" href="?t=1118#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">18:38</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We use type-level programming to specify the alignment for each level of the tree diagram separately.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we'll finish working on our tree diagram. Off-camera, we've made the tree interactive so that we can click a node to add a child to it. This will make it easier to demonstrate what needs to be fixed: line drawing and node positioning.</p>
+<p id="t-32"><a data-pagefind-ignore href="?t=32#t-32" title="Play at 00:32">00:32</a> Using a custom alignment ID, we've already managed to lay out a tree with one or two levels. If a node has an odd number of children, we center it above its middle child, and if there's an even number of children, we center the node above its middle two children:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-1.png" alt="" />
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-2.png" alt="" /></p>
+<p id="t-57"><a data-pagefind-ignore href="?t=57#t-57" title="Play at 00:57">00:57</a> But when we add more levels to the tree and we make the tree unbalanced, not every parent node is positioned correctly — not every node is centered above its middle children. There's also something funny going on with the lines between nodes — the lines from some nodes are no longer symmetrical:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-3.png" alt="" /></p>
+<p id="t-93"><a data-pagefind-ignore href="?t=93#t-93" title="Play at 01:33">01:33</a> We can make it easier to see what's going wrong by drawing a border around each subtree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Diagram</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">nodeCenter</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">node</span>(<span class="hljs-identifier">tree</span>)
+                .<span class="hljs-identifier">measureFrame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-identifier">coordinateSpace</span>), <span class="hljs-identifier">id</span>: <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span>)
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">guideIDs</span> = <span class="hljs-identifier">computeGuideIDs</span>()
+                <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+                    <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>) { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">subtree</span> = <span class="hljs-identifier">Diagram</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>)
+                            .<span class="hljs-identifier">measureFrame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-identifier">coordinateSpace</span>), <span class="hljs-identifier">id</span>: <span class="hljs-identifier">child</span>.<span class="hljs-identifier">id</span>)
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment</span> = <span class="hljs-identifier">guideIDs</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">child</span>.<span class="hljs-identifier">id</span>) ? .<span class="hljs-identifier">nodeCenter</span> : .<span class="hljs-identifier">center</span>
+                        <span class="hljs-identifier">subtree</span>
+                            .<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">alignment</span>) { <span class="hljs-identifier">$0</span>[<span class="hljs-identifier">HorizontalAlignment</span>.<span class="hljs-identifier">center</span>] }
+                            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">green</span>)
+                    }
+                }
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-127"><a data-pagefind-ignore href="?t=127#t-127" title="Play at 02:07">02:07</a> The line from the root node to its first child goes to the center of the entire left subtree, instead of to the center of the first child itself:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-4.png" alt="" /></p>
+<p id="t-139"><a data-pagefind-ignore href="?t=139#t-139" title="Play at 02:19">02:19</a> This happens because we're measuring the frame of the subtree, including children. We do this because we only looked at a single level and we wanted to draw the lines from the level's root node to the child nodes. But this doesn't work if child nodes have children of their own.</p>
+<p id="t-191"><a data-pagefind-ignore href="?t=191#t-191" title="Play at 03:11">03:11</a> We should simplify our logic by propagating all frames of the individual nodes up to the root level and then drawing all lines at once. That way, we can keep using a single coordinate space for measuring and drawing instead of having to create a different coordinate space for each level of the tree.</p>
+<h2>Fixing Line Drawing</h2>
+<p id="t-247"><a data-pagefind-ignore href="?t=247#t-247" title="Play at 04:07">04:07</a> We start by removing the measurement from subtrees, renaming the <code>Diagram</code> view to <code>DiagramHelper</code>, and creating a new <code>Diagram</code> view, the latter of which defines a coordinate space for the entire tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">coordinateSpaceName</span> = <span class="hljs-string">&quot;diagram&quot;</span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Diagram</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: (<span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Node</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">DiagramHelper</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">tree</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>)
+            .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">coordinateSpaceName</span>)
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: (<span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Node</span>
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">nodeCenter</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">node</span>(<span class="hljs-identifier">tree</span>)
+                .<span class="hljs-identifier">measureFrame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-identifier">coordinateSpaceName</span>), <span class="hljs-identifier">id</span>: <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span>)
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">guideIDs</span> = <span class="hljs-identifier">computeGuideIDs</span>()
+                <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+                    <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>) { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment</span> = <span class="hljs-identifier">guideIDs</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">child</span>.<span class="hljs-identifier">id</span>) ? .<span class="hljs-identifier">nodeCenter</span> : .<span class="hljs-identifier">center</span>
+                        <span class="hljs-identifier">DiagramHelper</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>)
+                            .<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">alignment</span>) { <span class="hljs-identifier">$0</span>[<span class="hljs-identifier">HorizontalAlignment</span>.<span class="hljs-identifier">center</span>] }
+                            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">green</span>)
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-365"><a data-pagefind-ignore href="?t=365#t-365" title="Play at 06:05">06:05</a> Next, we remove the line-drawing code from <code>DiagramHelper</code>, because we want to draw all lines in one go in the <code>Diagram</code> view. Since we want to draw the lines recursively for each level of the tree, we create a new <code>Vertices</code> view that takes a tree and the measured frames:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Diagram</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: (<span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Node</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">DiagramHelper</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">tree</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>)
+            .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">coordinateSpaceName</span>)
+            .<span class="hljs-identifier">backgroundPreferenceValue</span>(<span class="hljs-identifier">FrameKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">frames</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Vertices</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">tree</span>, <span class="hljs-identifier">frames</span>: <span class="hljs-identifier">frames</span>)
+            }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Vertices</span>&lt;<span class="hljs-identifier">A</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">frames</span>: [<span class="hljs-type">UUID</span>: <span class="hljs-type">CGRect</span>]
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">rootFrame</span> = <span class="hljs-identifier">frames</span>[<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span>]!
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">childFrames</span>: [(<span class="hljs-type">UUID</span>, <span class="hljs-type">CGRect</span>)] = <span class="hljs-identifier">frames</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">key</span> != <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span> }
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">childFrames</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">childFrame</span>) <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Line</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">rootFrame</span>[.<span class="hljs-identifier">bottom</span>], <span class="hljs-identifier">to</span>: <span class="hljs-identifier">childFrame</span>[.<span class="hljs-identifier">top</span>])
+                    .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">1</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p>Now, the <code>Vertices</code> view draws a line from the root node to every other node:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-5.png" alt="" /></p>
+<p id="t-477"><a data-pagefind-ignore href="?t=477#t-477" title="Play at 07:57">07:57</a> Instead of looping over child frames, we should be looping over the children of the given tree. We then take each child's frame and draw a line to it. Finally, we add a <code>Vertices</code> view for the child tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Vertices</span>&lt;<span class="hljs-identifier">A</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">frames</span>: [<span class="hljs-type">UUID</span>: <span class="hljs-type">CGRect</span>]
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">rootFrame</span> = <span class="hljs-identifier">frames</span>[<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span>]!
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>) { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">childFrame</span> = <span class="hljs-identifier">frames</span>[<span class="hljs-identifier">child</span>.<span class="hljs-identifier">id</span>]!
+                <span class="hljs-identifier">Line</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">rootFrame</span>[.<span class="hljs-identifier">bottom</span>], <span class="hljs-identifier">to</span>: <span class="hljs-identifier">childFrame</span>[.<span class="hljs-identifier">top</span>])
+                    .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">1</span>)
+                <span class="hljs-identifier">Vertices</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">frames</span>: <span class="hljs-identifier">frames</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-6.png" alt="" /></p>
+<p id="t-530"><a data-pagefind-ignore href="?t=530#t-530" title="Play at 08:50">08:50</a> We still have the problem of misaligned parent nodes, but at least the lines are now drawn correctly.</p>
+<h2>Fixing Alignment</h2>
+<p id="t-546"><a data-pagefind-ignore href="?t=546#t-546" title="Play at 09:06">09:06</a> If a tree is unbalanced, we can see that the parent node isn't correctly centered above its children:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-7.png" alt="" /></p>
+<p id="t-563"><a data-pagefind-ignore href="?t=563#t-563" title="Play at 09:23">09:23</a> On each level of the tree, we're setting our custom alignment guide on the root node and on its one or two middle child nodes. This causes the root node to be centered to the middle child or between the middle two children, because alignment guides take the average value of all instances. But if one of the child nodes also has children, then their alignment values also propagate up and are considered, messing up our layout. To prevent this, we need a different alignment guide for each level.</p>
+<p id="t-619"><a data-pagefind-ignore href="?t=619#t-619" title="Play at 10:19">10:19</a> We need to fix this on the type level, because an alignment guide is a type construct. So we remove the <code>nodeCenter</code> helper, because we'll be creating different guides — one per level:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">HorizontalAlignment</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">nodeCenter</span> = <span class="hljs-keyword">Self</span>(<span class="hljs-identifier">NodeCenter</span>.<span class="hljs-keyword">self</span>)
+}
+</code></pre>
+<p id="t-671"><a data-pagefind-ignore href="?t=671#t-671" title="Play at 11:11">11:11</a> To dynamically create new alignment guides, we add a type parameter, <code>Level</code>, to our alignment guide:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-identifier">Level</span>&gt;: <span class="hljs-type">AlignmentID</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">defaultValue</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-type">ViewDimensions</span>) -&gt; <span class="hljs-type">CGFloat</span> {
+        <span class="hljs-identifier">context</span>[<span class="hljs-identifier">HorizontalAlignment</span>.<span class="hljs-identifier">center</span>]
+    }
+}
+</code></pre>
+<p id="t-706"><a data-pagefind-ignore href="?t=706#t-706" title="Play at 11:46">11:46</a> For this type parameter, we can construct different types by nesting a zero type in any number of successor types. This is a strange way of counting, but it works:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">Zero</span> { }
+<span class="hljs-keyword">enum</span> <span class="hljs-identifier">Suc</span>&lt;<span class="hljs-identifier">A</span>&gt; { }
+</code></pre>
+<p id="t-757"><a data-pagefind-ignore href="?t=757#t-757" title="Play at 12:37">12:37</a> In <code>Diagram</code>, we specify <code>Zero</code> as the type parameter for the alignment guide of the first level:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Diagram</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: (<span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Node</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-type">Zero</span>, <span class="hljs-type">A</span>, <span class="hljs-type">Node</span>&gt;(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">tree</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>, <span class="hljs-identifier">isMiddleChild</span>: <span class="hljs-keyword">true</span>)
+            .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">coordinateSpaceName</span>)
+            .<span class="hljs-identifier">backgroundPreferenceValue</span>(<span class="hljs-identifier">FrameKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">frames</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Vertices</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">tree</span>, <span class="hljs-identifier">frames</span>: <span class="hljs-identifier">frames</span>)
+            }
+    }
+}
+</code></pre>
+<p id="t-773"><a data-pagefind-ignore href="?t=773#t-773" title="Play at 12:53">12:53</a> In <code>DiagramHelper</code>, we need to construct the alignment guide using the passed-in <code>Level</code> type:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-identifier">Level</span>, <span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: (<span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Node</span>
+
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">HorizontalAlignment</span>(<span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-type">Level</span>&gt;.<span class="hljs-keyword">self</span>), <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-801"><a data-pagefind-ignore href="?t=801#t-801" title="Play at 13:21">13:21</a> Within the <code>VStack</code>, we need to do things a little bit differently. Instead of setting an alignment guide on a subtree, we need to set it on the root node. But we only want to do so if this node is one of the middle children of its parent node, so we also need to pass in a Boolean indicating whether this is the case:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-identifier">Level</span>, <span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: (<span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Node</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isMiddleChild</span>: <span class="hljs-type">Bool</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">computeGuideIDs</span>() -&gt; <span class="hljs-type">Set</span>&lt;<span class="hljs-type">UUID</span>&gt; {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">ids</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">UUID</span>&gt; = []
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">centerIdx</span> = <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>/<span class="hljs-number">2</span>
+        <span class="hljs-identifier">ids</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>[<span class="hljs-identifier">centerIdx</span>].<span class="hljs-identifier">id</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>.<span class="hljs-identifier">isMultiple</span>(<span class="hljs-identifier">of</span>: <span class="hljs-number">2</span>) {
+            <span class="hljs-identifier">ids</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>[<span class="hljs-identifier">centerIdx</span> - <span class="hljs-number">1</span>].<span class="hljs-identifier">id</span>)
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ids</span>
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">HorizontalAlignment</span>(<span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-type">Level</span>&gt;.<span class="hljs-keyword">self</span>), <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">node</span>(<span class="hljs-identifier">tree</span>)
+                .<span class="hljs-identifier">measureFrame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-identifier">coordinateSpaceName</span>), <span class="hljs-identifier">id</span>: <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span>)
+                .<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">isMiddleChild</span> ? <span class="hljs-identifier">HorizontalAlignment</span>(<span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-type">Level</span>&gt;.<span class="hljs-keyword">self</span>) : .<span class="hljs-identifier">center</span>, <span class="hljs-identifier">computeValue</span>: {
+                    <span class="hljs-identifier">$0</span>[<span class="hljs-identifier">HorizontalAlignment</span>.<span class="hljs-identifier">center</span>]
+                })
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">guideIDs</span> = <span class="hljs-identifier">computeGuideIDs</span>()
+                <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+                    <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>) { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">isMiddleChild</span> = <span class="hljs-identifier">guideIDs</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">child</span>.<span class="hljs-identifier">id</span>)
+                        <span class="hljs-identifier">DiagramHelper</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>, <span class="hljs-identifier">isMiddleChild</span>: <span class="hljs-identifier">isMiddleChild</span>)
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p>In <code>Diagram</code>, it doesn't really matter how we set the first node's <code>isMiddleChild</code> value, but we'll pass in <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Diagram</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span>: <span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: (<span class="hljs-type">Tree</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Node</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-type">Zero</span>, <span class="hljs-type">A</span>, <span class="hljs-type">Node</span>&gt;(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">tree</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>, <span class="hljs-identifier">isMiddleChild</span>: <span class="hljs-keyword">true</span>)
+            .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">coordinateSpaceName</span>)
+            .<span class="hljs-identifier">backgroundPreferenceValue</span>(<span class="hljs-identifier">FrameKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">frames</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Vertices</span>(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">tree</span>, <span class="hljs-identifier">frames</span>: <span class="hljs-identifier">frames</span>)
+            }
+    }
+}
+</code></pre>
+<p id="t-954"><a data-pagefind-ignore href="?t=954#t-954" title="Play at 15:54">15:54</a> This compiles, but it isn't correct yet. We're setting an alignment guide on the root node using the <code>Level</code> parameter, but the <code>VStack</code> should align the node and its children using the alignment guide of one level further down the tree. So we specify the successor of the current level for the alignment of the <code>VStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-identifier">Level</span>, <span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">HorizontalAlignment</span>(<span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-type">Suc</span>&lt;<span class="hljs-type">Level</span>&gt;&gt;.<span class="hljs-keyword">self</span>), <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">node</span>(<span class="hljs-identifier">tree</span>)
+                .<span class="hljs-identifier">measureFrame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-identifier">coordinateSpaceName</span>), <span class="hljs-identifier">id</span>: <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span>)
+                .<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">isMiddleChild</span> ? <span class="hljs-identifier">HorizontalAlignment</span>(<span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-type">Level</span>&gt;.<span class="hljs-keyword">self</span>) : .<span class="hljs-identifier">center</span>, <span class="hljs-identifier">computeValue</span>: {
+                    <span class="hljs-identifier">$0</span>[<span class="hljs-identifier">HorizontalAlignment</span>.<span class="hljs-identifier">center</span>]
+                })
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1054"><a data-pagefind-ignore href="?t=1054#t-1054" title="Play at 17:34">17:34</a> Finally, we need to increase the level as we recursively move down the tree, which we do by specifying the successor of the current level for the alignment of the child trees:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-identifier">Level</span>, <span class="hljs-identifier">A</span>, <span class="hljs-identifier">Node</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">HorizontalAlignment</span>(<span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-type">Level</span>&gt;.<span class="hljs-keyword">self</span>), <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">node</span>(<span class="hljs-identifier">tree</span>)
+                .<span class="hljs-identifier">measureFrame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-identifier">coordinateSpaceName</span>), <span class="hljs-identifier">id</span>: <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">id</span>)
+                .<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">isMiddleChild</span> ? <span class="hljs-identifier">HorizontalAlignment</span>(<span class="hljs-identifier">NodeCenter</span>&lt;<span class="hljs-type">Level</span>&gt;.<span class="hljs-keyword">self</span>) : .<span class="hljs-identifier">center</span>, <span class="hljs-identifier">computeValue</span>: {
+                    <span class="hljs-identifier">$0</span>[<span class="hljs-identifier">HorizontalAlignment</span>.<span class="hljs-identifier">center</span>]
+                })
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">guideIDs</span> = <span class="hljs-identifier">computeGuideIDs</span>()
+                <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+                    <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">children</span>) { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">isMiddleChild</span> = <span class="hljs-identifier">guideIDs</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">child</span>.<span class="hljs-identifier">id</span>)
+                        <span class="hljs-identifier">DiagramHelper</span>&lt;<span class="hljs-type">Suc</span>&lt;<span class="hljs-type">Level</span>&gt;, <span class="hljs-type">A</span>, <span class="hljs-type">Node</span>&gt;(<span class="hljs-identifier">tree</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">node</span>: <span class="hljs-identifier">node</span>, <span class="hljs-identifier">isMiddleChild</span>: <span class="hljs-identifier">isMiddleChild</span>)
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1093"><a data-pagefind-ignore href="?t=1093#t-1093" title="Play at 18:13">18:13</a> This looks much better. We're now correctly centering a node above its middle child or its middle two children:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/293-8.png" alt="" /></p>
+<h2>Conclusion</h2>
+<p id="t-1118"><a data-pagefind-ignore href="?t=1118#t-1118" title="Play at 18:38">18:38</a> This involved some very tricky code. It might be a good idea to package this up into a library so that we no longer need to think about the implementation. The API of <code>Diagram</code> is still very simple: we just need to give it a tree and specify how a node should be created.</p>
+<p id="t-1145"><a data-pagefind-ignore href="?t=1145#t-1145" title="Play at 19:05">19:05</a> We could also allow the user to define how vertices should be created by passing in a function that receives two points. That way, something fancier than drawing a simple line could be done.</p>
+<p id="t-1162"><a data-pagefind-ignore href="?t=1162#t-1162" title="Play at 19:22">19:22</a> Beyond this project, the technique of creating alignment IDs that we discussed may be useful whenever we need to generate a random number of distinct alignment guides at runtime and we don't know up front how many we need.</p>
+<p id="t-1186"><a data-pagefind-ignore href="?t=1186#t-1186" title="Play at 19:46">19:46</a> Something that's hard to do with the current setup is to compress the diagram. Sometimes, there's unnecessary space between sibling subtrees, because the stack views we use for subtrees always sit next to each other. But we've been able to get far using standard SwiftUI components. Next time, we'll focus on a new topic.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode293.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E293-advanced-alignment-part-3" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E293-advanced-alignment-part-3">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.5</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">February 25, 2022</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

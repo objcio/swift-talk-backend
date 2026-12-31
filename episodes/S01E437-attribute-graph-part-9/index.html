@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attribute Graph (Part 9) - Swift Talk - objc.io</title>
+  <meta name="description" content="We finish the layout modifier and implement a fixed frame layout on top of it.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jan 17, 2025"><meta data-pagefind-meta="duration[content]" content="32 min"><meta data-pagefind-meta="number[content]" content="437"><meta data-pagefind-meta="synopsis[content]" content="We finish the layout modifier and implement a fixed frame layout on top of it."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1971372038-e53410deaa051305b3f7a11b2fb157bc621a3b5c9affa67290ab3501301b0d23-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E437-attribute-graph-part-9">
+  <meta property="og:title" content="Attribute Graph (Part 9)"><meta property="og:description" content="We finish the layout modifier and implement a fixed frame layout on top of it.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E437-attribute-graph-part-9">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1971372038-e53410deaa051305b3f7a11b2fb157bc621a3b5c9affa67290ab3501301b0d23-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 437</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Attribute Graph (Part 9)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1047418088?dnt=1" title="Attribute Graph (Part 9) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">32:16</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="72" href="?t=72#video"><span class="hover-cascade__underline">Fixed Frame Layout</span><span class="ml-auto color-orange pl-">01:12</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="302" href="?t=302#video"><span class="hover-cascade__underline">Frame Method</span><span class="ml-auto color-orange pl-">05:02</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="367" href="?t=367#video"><span class="hover-cascade__underline">Implementing Layout Modifier</span><span class="ml-auto color-orange pl-">06:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="799" href="?t=799#video"><span class="hover-cascade__underline">Child Geometries</span><span class="ml-auto color-orange pl-">13:19</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1331" href="?t=1331#video"><span class="hover-cascade__underline">Using Layout Computers</span><span class="ml-auto color-orange pl-">22:11</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1714" href="?t=1714#video"><span class="hover-cascade__underline">Fixing the Fixed Frame</span><span class="ml-auto color-orange pl-">28:34</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We finish the layout modifier and implement a fixed frame layout on top of it.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we're building upon our <code>MyView</code> protocol from last time by implementing layout modifiers. In the end, we'll be able to evaluate our sample view — a blue color shape with a frame around it — into an attribute graph.</p>
+<p id="t-32"><a data-pagefind-ignore href="?t=32#t-32" title="Play at 00:32">00:32</a> Currently, we're proposing a root size of 200 by 100 points. When we add a 50-by-50 frame around our blue shape, it should become that size and get centered within the root size. Defining the frame layout will be quick, but we'll spend most of our time on the <code>LayoutModifier</code> view. Once that works, we'll be able to build all kinds of layouts, including padding, flexible frames, and stack views.</p>
+<h2>Fixed Frame Layout</h2>
+<p id="t-72"><a data-pagefind-ignore href="?t=72#t-72" title="Play at 01:12">01:12</a> Let's start by implementing the easy part, a <code>FixedFrameLayout</code>. To conform to <code>MyLayout</code>, we need a <code>sizeThatFits</code> method and a <code>place</code> method. Additionally, the layout struct has optional properties for a width and a height. In <code>sizeThatFits</code>, we construct a size proposal for the child view by overriding the received proposal's width and height with the <code>width</code> and <code>height</code> properties, but only if they're set to non-<code>nil</code> values. We also assert that there's a single subview, because otherwise there's something wrong with our implementation of the frame modifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedFrameLayout</span>: <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;frame&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>?
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">count</span> == <span class="hljs-number">1</span>, <span class="hljs-string">&quot;TODO&quot;</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">childProposal</span> = <span class="hljs-identifier">proposedSize</span>
+        <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">width</span> ?? <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">width</span>
+        <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">height</span> = <span class="hljs-identifier">height</span> ?? <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">height</span>
+
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">childProposal</span>)
+
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">place</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">rect</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) {
+        
+    }
+}
+</code></pre>
+<p id="t-147"><a data-pagefind-ignore href="?t=147#t-147" title="Play at 02:27">02:27</a> Before returning the size reported by the child view, we again override the width and height with the frame's values. That way, whatever size was specified for the frame, that's what it reports back to the outside world:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedFrameLayout</span>: <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;frame&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>?
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">count</span> == <span class="hljs-number">1</span>, <span class="hljs-string">&quot;TODO&quot;</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">childProposal</span> = <span class="hljs-identifier">proposedSize</span>
+        <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">width</span> ?? <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">width</span>
+        <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">height</span> = <span class="hljs-identifier">height</span> ?? <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">height</span>
+
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">childProposal</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">width</span> ?? <span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span>
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">height</span> = <span class="hljs-identifier">height</span> ?? <span class="hljs-identifier">result</span>.<span class="hljs-identifier">height</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">place</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">rect</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) {
+        
+    }
+}
+</code></pre>
+<p id="t-167"><a data-pagefind-ignore href="?t=167#t-167" title="Play at 02:47">02:47</a> SwiftUI's version of the <code>place</code> method has separate parameters for the frame and the size proposal, but we only have the <code>rect</code> parameter, and we're using its size as the proposal. Again, we have to ask the child view for its size to fit inside the given rect, and we're assuming that this rect uses the size computed in the above <code>sizeThatFits</code> method, so its dimensions should already take the specified frame <code>width</code> and <code>height</code> into account:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedFrameLayout</span>: <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;frame&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>?
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">place</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">rect</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">size</span>))
+
+    }
+}
+</code></pre>
+<p id="t-237"><a data-pagefind-ignore href="?t=237#t-237" title="Play at 03:57">03:57</a> We compute the origin at which to place the subview by subtracting the child view's width and height from the given rect's width and height and dividing the results by two. We then call <code>place</code> on the subview:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedFrameLayout</span>: <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;frame&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">place</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">rect</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">size</span>))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">origin</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: (<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">width</span>-<span class="hljs-identifier">childSize</span>.<span class="hljs-identifier">width</span>)/<span class="hljs-number">2</span>, <span class="hljs-identifier">y</span>: (<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">height</span>-<span class="hljs-identifier">childSize</span>.<span class="hljs-identifier">height</span>)/<span class="hljs-number">2</span>)
+        <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">place</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">childSize</span>))
+    }
+}
+</code></pre>
+<p id="t-264"><a data-pagefind-ignore href="?t=264#t-264" title="Play at 04:24">04:24</a> This effectively hardcodes a center alignment for our fixed frames. In an actual implementation, we'd have to use the alignment guides to compute an origin that takes the view's alignment into account.</p>
+<h2>Frame Method</h2>
+<p id="t-302"><a data-pagefind-ignore href="?t=302#t-302" title="Play at 05:02">05:02</a> In an extension of <code>MyView</code>, we write a helper method that wraps a view in a fixed frame, using the <code>LayoutModifier</code> wrapper, which we outlined last week:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">MyView</span> {
+        <span class="hljs-identifier">LayoutModifier</span>(<span class="hljs-identifier">layout</span>: <span class="hljs-identifier">FixedFrameLayout</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">height</span>), <span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>)
+    }
+}
+</code></pre>
+<p id="t-336"><a data-pagefind-ignore href="?t=336#t-336" title="Play at 05:36">05:36</a> And then we can define our sample view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">colorValue</span> = <span class="hljs-identifier">MyColor</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;blue&quot;</span>)
+    .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">60</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">60</span>)
+</code></pre>
+<h2>Implementing Layout Modifier</h2>
+<p id="t-367"><a data-pagefind-ignore href="?t=367#t-367" title="Play at 06:07">06:07</a> Running this, we hit the fatal error placeholders in <code>LayoutModifier</code>, so let's actually implement this view. To provide a layout computer and a display list, we first need to create a node for the wrapped content view and call <code>makeView</code> with it. To call <code>makeView</code>, we need to construct view inputs with a frame, and for now, we just use the frame from the <code>inputs</code> parameter, which is incorrect, but at least it'll make our code compile:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>) <span class="hljs-comment">// TODO
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<p id="t-562"><a data-pagefind-ignore href="?t=562#t-562" title="Play at 09:22">09:22</a> Now we can get the display list from the content view's outputs:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>) <span class="hljs-comment">// TODO
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">DisplayList</span>&gt; = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;displayList (</span>\<span class="hljs-string">(</span><span class="hljs-identifier">L</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>) {
+            <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">displayList</span>.<span class="hljs-identifier">wrappedValue</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<p id="t-581"><a data-pagefind-ignore href="?t=581#t-581" title="Play at 09:41">09:41</a> This can be simplified because we don't need a separate node for the modifier's display list. Instead, we can output the content view's display list node directly:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>) <span class="hljs-comment">// TODO
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">displayList</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+
+</code></pre>
+<p id="t-621"><a data-pagefind-ignore href="?t=621#t-621" title="Play at 10:21">10:21</a> Next, let's try setting up the layout computer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>) <span class="hljs-comment">// TODO
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">layoutComputer</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;layout computer (</span>\<span class="hljs-string">(</span><span class="hljs-identifier">L</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>) {
+            <span class="hljs-identifier">LayoutComputer</span> { <span class="hljs-identifier">proposal</span> <span class="hljs-keyword">in</span>
+
+            } <span class="hljs-identifier">place</span>: { <span class="hljs-identifier">rect</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">fatalError</span>()
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">displayList</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<p id="t-709"><a data-pagefind-ignore href="?t=709#t-709" title="Play at 11:49">11:49</a> In the layout computer's <code>sizeThatFits</code> closure, we want to call the <code>sizeThatFits</code> method of the modifier's <code>layout</code>, which we can access through the <code>node</code> parameter. Calling the method, we have to pass in an array of subviews, which are defined as <code>LayoutProxy</code>, which is a type alias for <code>LayoutComputer</code>. This will be an array with a single element; the layout computer of the modifier's <code>content</code> view, which we get from the view outputs we already computed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>) <span class="hljs-comment">// TODO
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">layoutComputer</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;layout computer (</span>\<span class="hljs-string">(</span><span class="hljs-identifier">L</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">layout</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lc</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">layoutComputer</span>.<span class="hljs-identifier">wrappedValue</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">LayoutComputer</span> { <span class="hljs-identifier">proposal</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">layout</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-identifier">lc</span>]
+            } <span class="hljs-identifier">place</span>: { <span class="hljs-identifier">rect</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">fatalError</span>()
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">displayList</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<h2>Child Geometries</h2>
+<p id="t-799"><a data-pagefind-ignore href="?t=799#t-799" title="Play at 13:19">13:19</a> So far, we only implemented a <code>place</code> method by writing frames into a global variable, but that isn't going to work anymore in this generic implementation. If we look into the OpenSwiftUI framework, we can see that layout computers don't actually have a <code>place</code> method. Instead, they have a method called <code>childGeometries</code>, which takes a frame and returns the frames, and maybe more, for the child views.</p>
+<p id="t-887"><a data-pagefind-ignore href="?t=887#t-887" title="Play at 14:47">14:47</a> Let's explore that approach. We'll have to separate the <code>LayoutComputer</code> and <code>LayoutProxy</code> types, because the proxies should have a <code>place</code> method, just like in SwiftUI's <code>Layout</code> protocol, and the layout computer should provide storage for the results of calling <code>place</code> on the view proxies.</p>
+<p id="t-920"><a data-pagefind-ignore href="?t=920#t-920" title="Play at 15:20">15:20</a> First, we get rid of the <code>LayoutProxy</code> type alias, and we replace it with a struct that stores a layout computer. In its <code>sizeThatFits</code> method, it can call the layout computer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutProxy</span>: <span class="hljs-type">CustomStringConvertible</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">computer</span>: <span class="hljs-type">LayoutComputer</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">place</span>: (<span class="hljs-type">CGRect</span>) -&gt; ()
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-type">ProposedViewSize</span>) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">computer</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">description</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+}
+</code></pre>
+<p id="t-978"><a data-pagefind-ignore href="?t=978#t-978" title="Play at 16:18">16:18</a> <code>LayoutComputer</code> now gets a method called <code>childGeometries</code>, a function from <code>CGRect</code> to an array of child geometries, which for now can just be an array of <code>CGRect</code>s. For a layout computer of an <code>HStack</code>, for example, the input parameter would contain the frame for the stack view itself, and the returned array would contain the frames of the stack's child views:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutComputer</span>: <span class="hljs-type">CustomStringConvertible</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sizeThatFits</span>: (<span class="hljs-type">ProposedViewSize</span>) -&gt; <span class="hljs-type">CGSize</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">childGeometries</span>: (<span class="hljs-type">CGRect</span>) -&gt; [<span class="hljs-type">CGRect</span>]
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">description</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+}
+</code></pre>
+<p id="t-1005"><a data-pagefind-ignore href="?t=1005#t-1005" title="Play at 16:45">16:45</a> Let's update the <code>layoutComputer</code> helper on <code>MyLayout</code> by defining a <code>childGeometries</code> closure instead of a <code>place</code> closure. This helper should receive an array of layout computers as a parameter, and it builds an array of proxies. This is also where we define the storage for the <code>place</code> methods of the proxies:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layoutComputer</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutComputer</span>]) -&gt; <span class="hljs-type">LayoutComputer</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">storage</span>: [<span class="hljs-type">CGRect</span>] = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">proxies</span>: [<span class="hljs-type">LayoutProxy</span>] = <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">subview</span>) <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">LayoutProxy</span>(<span class="hljs-identifier">computer</span>: <span class="hljs-identifier">subview</span>, <span class="hljs-identifier">place</span>: {
+                <span class="hljs-identifier">storage</span>[<span class="hljs-identifier">ix</span>] = <span class="hljs-identifier">$0</span>
+            })
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1095"><a data-pagefind-ignore href="?t=1095#t-1095" title="Play at 18:15">18:15</a> Then, we have to define the <code>childGeometries</code> closure for the returned <code>LayoutComputer</code>. In this closure, we have to ask every child view for its geometries for the rect stored in the <code>storage</code> array and combine those child geometries into a flattened array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layoutComputer</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutComputer</span>]) -&gt; <span class="hljs-type">LayoutComputer</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">storage</span>: [<span class="hljs-type">CGRect</span>] = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">proxies</span>: [<span class="hljs-type">LayoutProxy</span>] = <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">subview</span>) <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">LayoutProxy</span>(<span class="hljs-identifier">computer</span>: <span class="hljs-identifier">subview</span>, <span class="hljs-identifier">place</span>: {
+                <span class="hljs-identifier">storage</span>[<span class="hljs-identifier">ix</span>] = <span class="hljs-identifier">$0</span>
+            })
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">LayoutComputer</span> { <span class="hljs-identifier">proposal</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">proxies</span>)
+        } <span class="hljs-identifier">childGeometries</span>: { <span class="hljs-identifier">rect</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">flatMap</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">subview</span>) <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">subview</span>.<span class="hljs-identifier">childGeometries</span>(<span class="hljs-identifier">storage</span>[<span class="hljs-identifier">ix</span>])
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1214"><a data-pagefind-ignore href="?t=1214#t-1214" title="Play at 20:14">20:14</a> We work our way through the compiler errors. In <code>MyColor</code>, we have to replace the layout computer's <code>place</code> closure with a <code>childGeometries</code> closure. Here, we want to return the frame as we receive it, because shape views accept any proposed size:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyColor</span>: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">MyColor</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">layoutComputer</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;layout computer&quot;</span>) {
+            <span class="hljs-identifier">LayoutComputer</span> { <span class="hljs-identifier">proposal</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">replacingUnspecifiedDimensions</span>()
+            } <span class="hljs-identifier">childGeometries</span>: {
+                [<span class="hljs-identifier">$0</span>]
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;display list&quot;</span>) {
+            <span class="hljs-identifier">DisplayList</span>(<span class="hljs-identifier">items</span>: [.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">name</span>, <span class="hljs-identifier">frame</span>: <span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">wrappedValue</span>)])
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<p id="t-1241"><a data-pagefind-ignore href="?t=1241#t-1241" title="Play at 20:41">20:41</a> It makes more sense that we only have to return the child geometries now, because before, we were struggling with how to implement a <code>place</code> function.</p>
+<p id="t-1259"><a data-pagefind-ignore href="?t=1259#t-1259" title="Play at 20:59">20:59</a> In <code>LayoutModifier</code>, we were trying to define a layout computer for the child views, but that's exactly why we wrote the <code>layoutComputer</code> helper, so let's use it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutComputer</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutComputer</span>&gt;!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childFrame</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;child geometry&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">geometries</span> = <span class="hljs-identifier">layoutComputer</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">childGeometries</span>(<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">wrappedValue</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">geometries</span>[<span class="hljs-number">0</span>]
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">childFrame</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-identifier">layoutComputer</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;layout computer (</span>\<span class="hljs-string">(</span><span class="hljs-identifier">L</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">layout</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lc</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">layoutComputer</span>.<span class="hljs-identifier">wrappedValue</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">layout</span>.<span class="hljs-identifier">layoutComputer</span>([<span class="hljs-identifier">lc</span>])
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">displayList</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<h2>Using Layout Computers</h2>
+<p id="t-1331"><a data-pagefind-ignore href="?t=1331#t-1331" title="Play at 22:11">22:11</a> There's a big &quot;todo&quot; in <code>LayoutModifier</code>, and that is to compute a frame for the content view, instead of passing on the frame from the received view inputs. For this, we have to call <code>childGeometries</code> on the layout computer constructed a bit further down in the <code>makeView</code> function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childFrame</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;child geometry&quot;</span>) {
+            <span class="hljs-comment">// todo
+</span>            <span class="hljs-keyword">let</span> <span class="hljs-identifier">geometries</span> = <span class="hljs-identifier">layoutComputer</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">childGeometries</span>(<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">wrappedValue</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">geometries</span>[<span class="hljs-number">0</span>]
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">childFrame</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">layoutComputer</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;layout computer (</span>\<span class="hljs-string">(</span><span class="hljs-identifier">L</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">layout</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lc</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">layoutComputer</span>.<span class="hljs-identifier">wrappedValue</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">layout</span>.<span class="hljs-identifier">layoutComputer</span>([<span class="hljs-identifier">lc</span>])
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">displayList</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<p id="t-1468"><a data-pagefind-ignore href="?t=1468#t-1468" title="Play at 24:28">24:28</a> This feels like we're getting into a bit of a loop, because we can only construct the layout computer after we have the outputs from the content view. However, since <code>childFrame</code> is a node in the attribute graph, it'll only be evaluated when it's needed, so we can still declare the property for our layout computer above just to make the compiler happy, and it'll be there once we compute the child frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutModifier</span>&lt;<span class="hljs-identifier">L</span>: <span class="hljs-type">MyLayout</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">MyView</span>&gt;: <span class="hljs-type">MyView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutModifier</span>&gt;, <span class="hljs-identifier">inputs</span>: <span class="hljs-type">ViewInputs</span>) -&gt; <span class="hljs-type">ViewOutputs</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">graph</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentNode</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;content&quot;</span>) {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">content</span>
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutComputer</span>: <span class="hljs-type">Node</span>&lt;<span class="hljs-type">LayoutComputer</span>&gt;!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childFrame</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;child geometry&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">geometries</span> = <span class="hljs-identifier">layoutComputer</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">childGeometries</span>(<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">wrappedValue</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">geometries</span>[<span class="hljs-number">0</span>]
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">inputs</span> = <span class="hljs-identifier">ViewInputs</span>(<span class="hljs-identifier">frame</span>: <span class="hljs-identifier">childFrame</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">outputs</span> = <span class="hljs-identifier">Content</span>.<span class="hljs-identifier">makeView</span>(<span class="hljs-identifier">node</span>: <span class="hljs-identifier">contentNode</span>, <span class="hljs-identifier">inputs</span>: <span class="hljs-identifier">inputs</span>)
+        <span class="hljs-identifier">layoutComputer</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">rule</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;layout computer (</span>\<span class="hljs-string">(</span><span class="hljs-identifier">L</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">layout</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lc</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">layoutComputer</span>.<span class="hljs-identifier">wrappedValue</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">layout</span>.<span class="hljs-identifier">layoutComputer</span>([<span class="hljs-identifier">lc</span>])
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">displayList</span> = <span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">displayList</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewOutputs</span>(<span class="hljs-identifier">layoutComputer</span>: <span class="hljs-identifier">layoutComputer</span>, <span class="hljs-identifier">displayList</span>: <span class="hljs-identifier">displayList</span>)
+    }
+}
+</code></pre>
+<p id="t-1564"><a data-pagefind-ignore href="?t=1564#t-1564" title="Play at 26:04">26:04</a> The attribute graph now shows the frame's layout computer's dependencies on the root node and the color view's layout computer. But although the structure of the graph looks alright, the frame's child geometry still shows up as <code>CGRect.zero</code>:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/437-1.jpg" alt="" /></p>
+<p id="t-1620"><a data-pagefind-ignore href="?t=1620#t-1620" title="Play at 27:00">27:00</a> This looks like the initial value of the child frame in the layout computer's storage, which should be overwritten from the proxy's <code>place</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layoutComputer</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutComputer</span>]) -&gt; <span class="hljs-type">LayoutComputer</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">storage</span>: [<span class="hljs-type">CGRect</span>] = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">proxies</span>: [<span class="hljs-type">LayoutProxy</span>] = <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">subview</span>) <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">LayoutProxy</span>(<span class="hljs-identifier">computer</span>: <span class="hljs-identifier">subview</span>, <span class="hljs-identifier">place</span>: {
+                <span class="hljs-identifier">storage</span>[<span class="hljs-identifier">ix</span>] = <span class="hljs-identifier">$0</span>
+            })
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">LayoutComputer</span> { <span class="hljs-identifier">proposal</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">proxies</span>)
+        } <span class="hljs-identifier">childGeometries</span>: { <span class="hljs-identifier">rect</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">flatMap</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">subview</span>) <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">subview</span>.<span class="hljs-identifier">childGeometries</span>(<span class="hljs-identifier">storage</span>[<span class="hljs-identifier">ix</span>])
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1642"><a data-pagefind-ignore href="?t=1642#t-1642" title="Play at 27:22">27:22</a> The problem is that we aren't calling <code>place</code> yet. Once we do so in the <code>childGeometries</code> closure, the <code>storage</code> array gets populated:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layoutComputer</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutComputer</span>]) -&gt; <span class="hljs-type">LayoutComputer</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">storage</span>: [<span class="hljs-type">CGRect</span>] = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">proxies</span>: [<span class="hljs-type">LayoutProxy</span>] = <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">subview</span>) <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">LayoutProxy</span>(<span class="hljs-identifier">computer</span>: <span class="hljs-identifier">subview</span>, <span class="hljs-identifier">place</span>: {
+                <span class="hljs-identifier">storage</span>[<span class="hljs-identifier">ix</span>] = <span class="hljs-identifier">$0</span>
+            })
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">LayoutComputer</span> { <span class="hljs-identifier">proposal</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">proxies</span>)
+        } <span class="hljs-identifier">childGeometries</span>: { <span class="hljs-identifier">rect</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">place</span>(<span class="hljs-identifier">in</span>: <span class="hljs-identifier">rect</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">proxies</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">flatMap</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">subview</span>) <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">subview</span>.<span class="hljs-identifier">childGeometries</span>(<span class="hljs-identifier">storage</span>[<span class="hljs-identifier">ix</span>])
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1689"><a data-pagefind-ignore href="?t=1689#t-1689" title="Play at 28:09">28:09</a> Now we see some geometry values in the graph:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/437-2.jpg" alt="" /></p>
+<p>But the blue shape shows the wrong geometry; its size should be 60-by-60 points, and its origin should be at zero. We're probably doing something wrong in the <code>place</code> method of the <code>FixedFrameLayout</code>.</p>
+<h2>Fixing the Fixed Frame</h2>
+<p id="t-1714"><a data-pagefind-ignore href="?t=1714#t-1714" title="Play at 28:34">28:34</a> In this case, the fixed frame layout receives a frame of 200-by-100 points, and instead of passing that on to the frame's content view, we should be overriding the proposal with the frame's <code>width</code> and <code>height</code> properties:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedFrameLayout</span>: <span class="hljs-type">MyLayout</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;frame&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">count</span> == <span class="hljs-number">1</span>, <span class="hljs-string">&quot;TODO&quot;</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">childProposal</span> = <span class="hljs-identifier">proposedSize</span>
+        <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">width</span> ?? <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">width</span>
+        <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">height</span> = <span class="hljs-identifier">height</span> ?? <span class="hljs-identifier">childProposal</span>.<span class="hljs-identifier">height</span>
+
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-identifier">childProposal</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">width</span> ?? <span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span>
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">height</span> = <span class="hljs-identifier">height</span> ?? <span class="hljs-identifier">result</span>.<span class="hljs-identifier">height</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">place</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">rect</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">subviews</span>: [<span class="hljs-type">LayoutProxy</span>]) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childProposal</span> = <span class="hljs-identifier">ProposedViewSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span> ?? <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">height</span> ?? <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">height</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposedSize</span>: <span class="hljs-identifier">childProposal</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">origin</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: (<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">width</span>-<span class="hljs-identifier">childSize</span>.<span class="hljs-identifier">width</span>)/<span class="hljs-number">2</span>, <span class="hljs-identifier">y</span>: (<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">height</span>-<span class="hljs-identifier">childSize</span>.<span class="hljs-identifier">height</span>)/<span class="hljs-number">2</span>)
+        <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">place</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">childSize</span>))
+    }
+}
+</code></pre>
+<p id="t-1807"><a data-pagefind-ignore href="?t=1807#t-1807" title="Play at 30:07">30:07</a> That's better — the blue shape is 60-by-60 points large, and its origin lies at 70-by-20 points, which means it's centered in the root size of 200-by-100 points:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/437-3.jpg" alt="" /></p>
+<p id="t-1830"><a data-pagefind-ignore href="?t=1830#t-1830" title="Play at 30:30">30:30</a> When we change the root size to 300 wide, the root frame, the frame's child geometry, and the blue shape's display list are invalidated. The layout computer nodes don't change. The layout computers are called again, but their nodes don't need to be recomputed:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/437-4.jpg" alt="" /></p>
+<p id="t-1861"><a data-pagefind-ignore href="?t=1861#t-1861" title="Play at 31:01">31:01</a> After reevaluation of the display list, the blue shape correctly reports its new geometry:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/437-5.jpg" alt="" /></p>
+<p id="t-1885"><a data-pagefind-ignore href="?t=1885#t-1885" title="Play at 31:25">31:25</a> So, our fixed frame seems to work. We can now see how quickly we can add other layouts, such as paddings, flexible frames, and offsets. Let's give those a try next time.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode437.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E437-attribute-graph-part-9" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E437-attribute-graph-part-9">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">January 17, 2025</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

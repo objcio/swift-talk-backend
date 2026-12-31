@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tweakable Values: Generics - Swift Talk - objc.io</title>
+  <meta name="description" content="We make our tweakable helper generic so that we can adjust any type of value.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Dec 22, 2023"><meta data-pagefind-meta="duration[content]" content="29 min"><meta data-pagefind-meta="number[content]" content="386"><meta data-pagefind-meta="synopsis[content]" content="We make our tweakable helper generic so that we can adjust any type of value."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1770682301-8598715797660709c4e213b306a7bff19962c273066853862704a1e5100c3c9e-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E386-tweakable-values-generics">
+  <meta property="og:title" content="Tweakable Values: Generics"><meta property="og:description" content="We make our tweakable helper generic so that we can adjust any type of value.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E386-tweakable-values-generics">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1770682301-8598715797660709c4e213b306a7bff19962c273066853862704a1e5100c3c9e-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 386</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Tweakable Values: Generics</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/895780699?dnt=1" title="Tweakable Values: Generics — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">28:35</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="59" href="?t=59#video"><span class="hover-cascade__underline">TweakableType</span><span class="ml-auto color-orange pl-">00:59</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="300" href="?t=300#video"><span class="hover-cascade__underline">Updating the Preference Key</span><span class="ml-auto color-orange pl-">05:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="496" href="?t=496#video"><span class="hover-cascade__underline">Constructing the Form</span><span class="ml-auto color-orange pl-">08:16</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="601" href="?t=601#video"><span class="hover-cascade__underline">Propagating Editor Views</span><span class="ml-auto color-orange pl-">10:01</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1218" href="?t=1218#video"><span class="hover-cascade__underline">The Equatable Issue</span><span class="ml-auto color-orange pl-">20:18</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1460" href="?t=1460#video"><span class="hover-cascade__underline">Tweakable Colors</span><span class="ml-auto color-orange pl-">24:20</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1658" href="?t=1658#video"><span class="hover-cascade__underline">Coming Up</span><span class="ml-auto color-orange pl-">27:38</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We make our tweakable helper generic so that we can adjust any type of value.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we want to make our <code>Tweakable</code> modifier generic so that we can also use it to tweak values of types other than <code>CGFloat</code>. It'd be nice if we could tweak a <code>Color</code>, for example.</p>
+<p id="t-21"><a data-pagefind-ignore href="?t=21#t-21" title="Play at 00:21">00:21</a> Currently, the <code>tweakable</code> helper hardcodes a <code>CGFloat</code> value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">tweakable</span>&lt;<span class="hljs-identifier">Output</span>: <span class="hljs-type">View</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">CGFloat</span>, @<span class="hljs-type">ViewBuilder</span> <span class="hljs-identifier">content</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">AnyView</span>, <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-type">Output</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Tweakable</span>(<span class="hljs-identifier">label</span>: <span class="hljs-identifier">label</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">initialValue</span>, <span class="hljs-identifier">run</span>: <span class="hljs-identifier">content</span>))
+    }
+}
+</code></pre>
+<p id="t-41"><a data-pagefind-ignore href="?t=41#t-41" title="Play at 00:41">00:41</a> Since we want this helper to make various types of values tweakable, we need a protocol to which those types can conform. The protocol allows each type to specify an editor view for in the tweakable UI — e.g. a slider for <code>CGFloat</code> and a color picker for <code>Color</code>.</p>
+<h2>TweakableType</h2>
+<p id="t-59"><a data-pagefind-ignore href="?t=59#t-59" title="Play at 00:59">00:59</a> We call the protocol <code>TweakableType</code>, and we add a static function that takes a label and a binding for the tweakable value. We add the type of view returned by the <code>edit</code> function to the protocol as an associated type, and this makes the protocol generic:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">TweakableType</span> {
+    <span class="hljs-keyword">associatedtype</span> <span class="hljs-identifier">V</span>: <span class="hljs-type">View</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">edit</span>(<span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">binding</span>: <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">Self</span>&gt;) -&gt; <span class="hljs-type">V</span>
+}
+</code></pre>
+<p id="t-174"><a data-pagefind-ignore href="?t=174#t-174" title="Play at 02:54">02:54</a> We conform <code>CGFloat</code> by returning the same kind of slider we were already using before:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">CGFloat</span>: <span class="hljs-type">TweakableType</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">edit</span>(<span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">binding</span>: <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">Self</span>&gt;) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">binding</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">300</span>) { <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">label</span>) }
+    }
+}
+</code></pre>
+<p id="t-248"><a data-pagefind-ignore href="?t=248#t-248" title="Play at 04:08">04:08</a> Then we update the <code>tweakable</code> helper to work with any value type that conforms to <code>TweakableType</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">tweakable</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">TweakableType</span>, <span class="hljs-identifier">Output</span>: <span class="hljs-type">View</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Value</span>, @<span class="hljs-type">ViewBuilder</span> <span class="hljs-identifier">content</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">AnyView</span>, <span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Output</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Tweakable</span>(<span class="hljs-identifier">label</span>: <span class="hljs-identifier">label</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">initialValue</span>, <span class="hljs-identifier">run</span>: <span class="hljs-identifier">content</span>))
+    }
+}
+</code></pre>
+<p id="t-281"><a data-pagefind-ignore href="?t=281#t-281" title="Play at 04:41">04:41</a> We also update the properties of the <code>Tweakable</code> modifier, and we'll fix the implementation of <code>body</code> in a bit:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Tweakable</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">TweakableType</span>, <span class="hljs-identifier">Output</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Value</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">run</span>: (<span class="hljs-type">AnyView</span>, <span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Output</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">tweakables</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">tweakables</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Updating the Preference Key</h2>
+<p id="t-300"><a data-pagefind-ignore href="?t=300#t-300" title="Play at 05:00">05:00</a> The difficult part is changing the preference and environment keys to work with any tweakable type. We might have to create a type-erased wrapper for the tweakable values, since we'll be collecting values of different conforming types. But we can first see how far we can get when we store the values of the dictionary as <code>any TweakableType</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TweakablePreference</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: [<span class="hljs-type">String</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>] = [:]
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Value</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Value</span>) {
+        <span class="hljs-identifier">value</span>.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">nextValue</span>(), <span class="hljs-identifier">uniquingKeysWith</span>: { <span class="hljs-identifier">$1</span> })
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">TweakableValuesKey</span>: <span class="hljs-type">EnvironmentKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: [<span class="hljs-type">String</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>] = [:]
+}
+</code></pre>
+<p id="t-479"><a data-pagefind-ignore href="?t=479#t-479" title="Play at 07:59">07:59</a> In the <code>Tweakable</code> modifier, where we take a value out of the dictionary, we need to cast it from <code>any TweakableType</code> to <code>Value</code>. This works as long as we don't have two values of different types that use the same label, and if the cast fails, we can fall back to the initial value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Tweakable</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">TweakableType</span> &amp; <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Output</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Value</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">run</span>: (<span class="hljs-type">AnyView</span>, <span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Output</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">tweakables</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">tweakables</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">run</span>(<span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">content</span>), (<span class="hljs-identifier">tweakables</span>[<span class="hljs-identifier">label</span>] <span class="hljs-keyword">as</span>? <span class="hljs-type">Value</span>) ?? <span class="hljs-identifier">initialValue</span>)
+            .<span class="hljs-identifier">transformPreference</span>(<span class="hljs-identifier">TweakablePreference</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">value</span>[<span class="hljs-identifier">label</span>] = <span class="hljs-identifier">initialValue</span>
+            }
+    }
+}
+</code></pre>
+<h2>Constructing the Form</h2>
+<p id="t-496"><a data-pagefind-ignore href="?t=496#t-496" title="Play at 08:16">08:16</a> We also have to update the <code>TweakableGUI</code> modifier that creates the interface for tweaking values. Specifically, in the <code>ForEach</code>, we now end up with a <code>Binding&lt;any TweakableType&gt;</code> by subscripting into the <code>values</code> dictionary, and the question is, how we do we extract an editor view from it for the form:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TweakableGUI</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">values</span>: [<span class="hljs-type">String</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>] = [:]
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">tweakables</span>, <span class="hljs-identifier">values</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+            .<span class="hljs-identifier">safeAreaInset</span>(<span class="hljs-identifier">edge</span>: .<span class="hljs-identifier">bottom</span>) {
+                <span class="hljs-identifier">Form</span> {
+                    <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">values</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>(), <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">key</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">Binding</span>&lt;<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>&gt; = 
+                        <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">$values</span>[<span class="hljs-identifier">key</span>])!
+                        <span class="hljs-comment">// ?
+</span>                    }
+                }
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxHeight</span>: <span class="hljs-number">200</span>)
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TweakablePreference</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">values</span> = <span class="hljs-identifier">value</span>
+            })
+    }
+}
+</code></pre>
+<p id="t-509"><a data-pagefind-ignore href="?t=509#t-509" title="Play at 08:29">08:29</a> We could try writing a helper in an extension of <code>Binding</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Binding</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Value</span>: <span class="hljs-type">TweakableType</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">edit</span>() -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Value</span>.<span class="hljs-identifier">edit</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;TODO&quot;</span>, <span class="hljs-identifier">binding</span>: <span class="hljs-keyword">self</span>)
+    }
+}
+</code></pre>
+<p id="t-592"><a data-pagefind-ignore href="?t=592#t-592" title="Play at 09:52">09:52</a> But then we still can't call <code>b.edit</code>, because a binding of <code>any TweakableType</code> isn't the same as a binding of <code>TweakableType</code>.</p>
+<h2>Propagating Editor Views</h2>
+<p id="t-601"><a data-pagefind-ignore href="?t=601#t-601" title="Play at 10:01">10:01</a> We've worked ourselves into a corner by propagating <code>any TweakableType</code> values and we need a different approach. Let's see what happens when we wrap tweakable values together with the editor views and thus propagate them up together.</p>
+<p id="t-627"><a data-pagefind-ignore href="?t=627#t-627" title="Play at 10:27">10:27</a> Inside the wrapper, we can still store <code>any Tweakable</code>, but by making the wrapper's initializer generic, we get type safety at the call site where we use the wrapper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PreferenceValue</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">edit</span>: (<span class="hljs-type">String</span>, <span class="hljs-type">Binding</span>&lt;<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>&gt;) -&gt; <span class="hljs-type">AnyView</span>
+
+    <span class="hljs-keyword">init</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">TweakableType</span>&gt;(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">T</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">initialValue</span> = <span class="hljs-identifier">initialValue</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">edit</span> = <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-711"><a data-pagefind-ignore href="?t=711#t-711" title="Play at 11:51">11:51</a> We just have to construct the <code>edit</code> function that receives a <code>Binding&lt;any TweakableType&gt;</code>. Since, inside the initializer, we know the concrete value type — i.e. <code>T</code> — we're able to transform the passed-in binding into a <code>Binding&lt;T&gt;</code> by casting the value in the getter to <code>T</code>. And once we have the right type of binding, we can pass it to the <code>edit</code> function on <code>T</code> to get an editor view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PreferenceValue</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">edit</span>: (<span class="hljs-type">String</span>, <span class="hljs-type">Binding</span>&lt;<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>&gt;) -&gt; <span class="hljs-type">AnyView</span>
+
+    <span class="hljs-keyword">init</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">TweakableType</span>&gt;(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">T</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">initialValue</span> = <span class="hljs-identifier">initialValue</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">edit</span> = { <span class="hljs-identifier">label</span>, <span class="hljs-identifier">binding</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">T</span>&gt; = <span class="hljs-identifier">Binding</span>(
+                <span class="hljs-identifier">get</span>: { <span class="hljs-identifier">binding</span>.<span class="hljs-identifier">wrappedValue</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">T</span> }, 
+                <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">binding</span>.<span class="hljs-identifier">wrappedValue</span> = <span class="hljs-identifier">$0</span> }
+            )
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">T</span>.<span class="hljs-identifier">edit</span>(<span class="hljs-identifier">label</span>: <span class="hljs-identifier">label</span>, <span class="hljs-identifier">binding</span>: <span class="hljs-identifier">b</span>))
+        }
+    }
+}
+</code></pre>
+<p id="t-852"><a data-pagefind-ignore href="?t=852#t-852" title="Play at 14:12">14:12</a> Now we need to use <code>PreferenceValue</code> in the preference key's dictionary:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TweakablePreference</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: [<span class="hljs-type">String</span>: <span class="hljs-type">PreferenceValue</span>] = [:]
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Value</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Value</span>) {
+        <span class="hljs-identifier">value</span>.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">nextValue</span>(), <span class="hljs-identifier">uniquingKeysWith</span>: { <span class="hljs-identifier">$1</span> })
+    }
+}
+</code></pre>
+<p id="t-889"><a data-pagefind-ignore href="?t=889#t-889" title="Play at 14:49">14:49</a> The environment key doesn't need to change, because we just want to propagate editor views up as preferences, not down through the environment:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TweakableValuesKey</span>: <span class="hljs-type">EnvironmentKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: [<span class="hljs-type">String</span>:<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>] = [:]
+}
+</code></pre>
+<p id="t-908"><a data-pagefind-ignore href="?t=908#t-908" title="Play at 15:08">15:08</a> Where we actually set the preference, we have to wrap the initial value in a <code>PreferenceValue</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Tweakable</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">TweakableType</span>, <span class="hljs-identifier">Output</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Value</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">run</span>: (<span class="hljs-type">AnyView</span>, <span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Output</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">tweakables</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">tweakables</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">run</span>(<span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">content</span>), (<span class="hljs-identifier">tweakables</span>[<span class="hljs-identifier">label</span>] <span class="hljs-keyword">as</span>? <span class="hljs-type">Value</span>) ?? <span class="hljs-identifier">initialValue</span>)
+            .<span class="hljs-identifier">transformPreference</span>(<span class="hljs-identifier">TweakablePreference</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">value</span>[<span class="hljs-identifier">label</span>] = .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">initialValue</span>)
+            }
+    }
+}
+</code></pre>
+<p id="t-941"><a data-pagefind-ignore href="?t=941#t-941" title="Play at 15:41">15:41</a> In the <code>TweakableGUI</code> modifier, we have to match the type of the state property to the preference key's values. This is also where we pass the values to the environment, and for that, we have to map the dictionary's values from <code>PreferenceValue</code>s to their wrapped values. The name of the <code>initialValue</code> property is perhaps badly chosen, given the fact that we assign new values to this property as well, but it works for now:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TweakableGUI</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">values</span>: [<span class="hljs-type">String</span>: <span class="hljs-type">PreferenceValue</span>] = [:]
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">tweakables</span>, <span class="hljs-identifier">values</span>.<span class="hljs-identifier">mapValues</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">initialValue</span> })
+            <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1023"><a data-pagefind-ignore href="?t=1023#t-1023" title="Play at 17:03">17:03</a> For the form UI, we can now get the editor view for each tweakable value from its <code>PreferenceValue</code>. To do so, we can first create a <code>Binding&lt;PreferenceValue&gt;</code> from the dictionary value, and then append the <code>initialValue</code> property to turn it into a <code>Binding&lt;any TweakableType</code> that can be passed to the <code>edit</code> closure of the <code>PreferenceValue</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TweakableGUI</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">values</span>: [<span class="hljs-type">String</span>: <span class="hljs-type">PreferenceValue</span>] = [:]
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">tweakables</span>, <span class="hljs-identifier">values</span>.<span class="hljs-identifier">mapValues</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">initialValue</span> })
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+            .<span class="hljs-identifier">safeAreaInset</span>(<span class="hljs-identifier">edge</span>: .<span class="hljs-identifier">bottom</span>) {
+                <span class="hljs-identifier">Form</span> {
+                    <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">values</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>(), <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">key</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">PreferenceValue</span>&gt; = 
+                        <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">$values</span>[<span class="hljs-identifier">key</span>])!
+                        <span class="hljs-identifier">values</span>[<span class="hljs-identifier">key</span>]!.<span class="hljs-identifier">edit</span>(<span class="hljs-identifier">key</span>, <span class="hljs-identifier">b</span>.<span class="hljs-identifier">initialValue</span>)
+                    }
+                }
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxHeight</span>: <span class="hljs-number">200</span>)
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TweakablePreference</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">values</span> = <span class="hljs-identifier">value</span>
+            })
+    }
+}
+</code></pre>
+<p id="t-1104"><a data-pagefind-ignore href="?t=1104#t-1104" title="Play at 18:24">18:24</a> This doesn't yet compile because <code>onPreferenceChange</code> requires <code>PreferenceValue</code> to be <code>Equatable</code> so that it can compare values and determine that they've changed. We can't make <code>PreferenceValue</code> conform to <code>Equatable</code> automatically because it stores a function, but we could provide our own implementation that always returns <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PreferenceValue</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">edit</span>: (<span class="hljs-type">String</span>, <span class="hljs-type">Binding</span>&lt;<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>&gt;) -&gt; <span class="hljs-type">AnyView</span>
+
+    <span class="hljs-keyword">init</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">TweakableType</span>&gt;(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">T</span>) {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> ==(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">true</span> <span class="hljs-comment">// todo we can&#39;t compare closures
+</span>    }
+}
+</code></pre>
+<p id="t-1154"><a data-pagefind-ignore href="?t=1154#t-1154" title="Play at 19:14">19:14</a> Ignoring the <code>edit</code> function in the comparison isn't ideal, because if we'd want to dynamically change our editor while the view is onscreen, it won't update.</p>
+<p id="t-1188"><a data-pagefind-ignore href="?t=1188#t-1188" title="Play at 19:48">19:48</a> The compiler now only complains that <code>Double</code> should conform to <code>TweakableType</code>, because it infers the <code>10</code> value to be a <code>Double</code> instead of a <code>CGFloat</code>. We can fix this by simply moving the conformance over to <code>Double</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Double</span>: <span class="hljs-type">TweakableType</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">edit</span>(<span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">binding</span>: <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">Self</span>&gt;) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">binding</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">300</span>) { <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">label</span>) }
+    }
+}
+</code></pre>
+<h2>The Equatable Issue</h2>
+<p id="t-1218"><a data-pagefind-ignore href="?t=1218#t-1218" title="Play at 20:18">20:18</a> The code compiles and we can run our app, but the sliders are stuck — they don't move at all. So something is wrong, but we couldn't have made a mistake with the bindings, because the force-casting we do would cause our app to crash. The problem might have to do with the <code>Equatable</code> conformance of <code>PreferenceValue</code>: by always returning <code>true</code> from <code>==</code>, SwiftUI thinks the tweakable values don't change, so it doesn't update the view.</p>
+<p id="t-1299"><a data-pagefind-ignore href="?t=1299#t-1299" title="Play at 21:39">21:39</a> We can improve the <code>Equatable</code> conformance slightly by comparing the <code>initialValue</code> properties instead of blindly returning <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PreferenceValue</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">edit</span>: (<span class="hljs-type">String</span>, <span class="hljs-type">Binding</span>&lt;<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>&gt;) -&gt; <span class="hljs-type">AnyView</span>
+
+    <span class="hljs-keyword">init</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">TweakableType</span>&gt;(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">T</span>) {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> ==(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">initialValue</span> == <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">initialValue</span> <span class="hljs-comment">// todo we can&#39;t compare closures
+</span>    }
+}
+</code></pre>
+<p id="t-1336"><a data-pagefind-ignore href="?t=1336#t-1336" title="Play at 22:16">22:16</a> But we're only allowed to do this if the <code>initialValue</code> is <code>Equatable</code>. We could consider making <code>TweakableType</code> inherit from <code>Equatable</code>, but then we're still dealing with <code>any TweakableType</code>, which isn't the same as <code>TweakableType</code>. Another approach could be that we assign a comparing function in the initializer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PreferenceValue</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">edit</span>: (<span class="hljs-type">String</span>, <span class="hljs-type">Binding</span>&lt;<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>&gt;) -&gt; <span class="hljs-type">AnyView</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">compare</span>: (<span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>, <span class="hljs-keyword">any</span> <span class="hljs-type">TweakableType</span>) -&gt; <span class="hljs-type">Bool</span>
+
+    <span class="hljs-keyword">init</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">TweakableType</span> &amp; <span class="hljs-type">Equatable</span>&gt;(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">T</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">initialValue</span> = <span class="hljs-identifier">initialValue</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">compare</span> = { <span class="hljs-identifier">l</span>, <span class="hljs-identifier">r</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">l1</span> = <span class="hljs-identifier">l</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">T</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">r1</span> = <span class="hljs-identifier">r</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">T</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">l1</span> == <span class="hljs-identifier">r1</span>
+        }
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">edit</span> = <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> ==(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">compare</span>(<span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">initialValue</span>, <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">initialValue</span>) <span class="hljs-comment">// todo we can&#39;t compare closures
+</span>    }
+}
+</code></pre>
+<h2>Tweakable Colors</h2>
+<p id="t-1460"><a data-pagefind-ignore href="?t=1460#t-1460" title="Play at 24:20">24:20</a> Now the sliders work again, because SwiftUI knows when the tweakable values change. Another way to achieve this, which would also allow us to get rid of the <code>Equatable</code> conformance, is to separate the descriptions of the tweakable values of the preference key from the values we edit and propagate down to the environment.</p>
+<p id="t-1487"><a data-pagefind-ignore href="?t=1487#t-1487" title="Play at 24:47">24:47</a> This would have the advantage that we can also conform non-equatable types to <code>TweakableType</code>. For example, we're not sure if <code>Color</code> is <code>Equatable</code>, so let's test that:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Color</span>: <span class="hljs-type">TweakableType</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">edit</span>(<span class="hljs-identifier">label</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">binding</span>: <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">Self</span>&gt;) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ColorPicker</span>(<span class="hljs-identifier">label</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">binding</span>)
+    }
+}
+</code></pre>
+<p id="t-1514"><a data-pagefind-ignore href="?t=1514#t-1514" title="Play at 25:14">25:14</a> And then we add a tweakable foreground color to <code>ContentView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;padding&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-number">10</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">padding</span>(<span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;offset&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-number">10</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;foreground color&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">foregroundStyle</span>(<span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>)
+            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">TweakableGUI</span>())
+    }
+}
+</code></pre>
+<p id="t-1561"><a data-pagefind-ignore href="?t=1561#t-1561" title="Play at 26:01">26:01</a> This actually runs as expected, which means that <code>Color</code> does conform to <code>Equatable</code>. We can also make the background tweakable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;padding&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-number">10</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">padding</span>(<span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;offset&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-number">10</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;foreground color&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">foregroundStyle</span>(<span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;background&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">background</span>(<span class="hljs-identifier">$1</span>)
+            }
+<span class="hljs-comment">//            .background(Color.blue)
+</span>            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">TweakableGUI</span>())
+    }
+}
+</code></pre>
+<h2>Coming Up</h2>
+<p id="t-1658"><a data-pagefind-ignore href="?t=1658#t-1658" title="Play at 27:38">27:38</a> It was quite tricky to get the types right, but it finally works. And the trickiness and all the type-casting is hidden away in the library, which means we don't need to know about it when we use the <code>tweakable</code> modifier.</p>
+<p id="t-1672"><a data-pagefind-ignore href="?t=1672#t-1672" title="Play at 27:52">27:52</a> But there are also some weak points in the API. One is that it's easy to break the library if we use the same label for two different tweakable values. For example, if we repeat the &quot;padding&quot; label, we don't see a crash, but the padding entry gets overwritten in the preference dictionary, which means we don't get a slider for the view's padding:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;padding&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-number">10</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">padding</span>(<span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;offset&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-number">10</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;foreground color&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">foregroundStyle</span>(<span class="hljs-identifier">$1</span>)
+            }
+            .<span class="hljs-identifier">tweakable</span>(<span class="hljs-string">&quot;padding&quot;</span>, <span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>) {
+                <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">background</span>(<span class="hljs-identifier">$1</span>)
+            }
+<span class="hljs-comment">//            .background(Color.blue)
+</span>            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">TweakableGUI</span>())
+    }
+}
+</code></pre>
+<p id="t-1700"><a data-pagefind-ignore href="?t=1700#t-1700" title="Play at 28:20">28:20</a> That's something we should fix. We also want to drop the <code>Equatable</code> requirement for <code>TweakableType</code>, because that would allow us to tweak a view's alignment, or any other property that isn’t <code>Equatable</code>.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode386.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E386-tweakable-values-generics" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E386-tweakable-values-generics">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.9</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">December 22, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conforming IndexSet to Sequence - Swift Talk - objc.io</title>
+  <meta name="description" content="Conforming to the Sequence protocol allows us to efficiently iterate over the elements, and we gain all of its useful functionality.">
+  <meta data-pagefind-meta="collection[content]" content="Collection Protocols"><meta data-pagefind-meta="date[content]" content="Feb 24, 2017"><meta data-pagefind-meta="duration[content]" content="14 min"><meta data-pagefind-meta="number[content]" content="38"><meta data-pagefind-meta="synopsis[content]" content="Conforming to the Sequence protocol allows us to efficiently iterate over the elements, and we gain all of its useful functionality."><meta data-pagefind-filter="collection[content]" content="collection-protocols"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731751802-e35f416a30a98252e5a7f3db561c4871299a3c6309fbc37e9f2bbbf37462dede-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E38-conforming-indexset-to-sequence">
+  <meta property="og:title" content="Conforming IndexSet to Sequence"><meta property="og:description" content="Conforming to the Sequence protocol allows us to efficiently iterate over the elements, and we gain all of its useful functionality.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E38-conforming-indexset-to-sequence">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731751802-e35f416a30a98252e5a7f3db561c4871299a3c6309fbc37e9f2bbbf37462dede-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 38</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Conforming IndexSet to Sequence</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294555248?dnt=1" title="Conforming IndexSet to Sequence — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">14:08</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="51" href="?t=51#video"><span class="hover-cascade__underline">Building IndexSet.RangeView</span><span class="ml-auto color-orange pl-">00:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="201" href="?t=201#video"><span class="hover-cascade__underline">Conforming IndexSet to Sequence</span><span class="ml-auto color-orange pl-">03:21</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="588" href="?t=588#video"><span class="hover-cascade__underline">Refactoring to JoinedIterator</span><span class="ml-auto color-orange pl-">09:48</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="813" href="?t=813#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">13:33</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>Conforming to the Sequence protocol allows us to efficiently iterate over the elements, and we gain all of its useful functionality.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In a <a href="/episodes/S01E37-custom-collections-building-indexset">previous episode</a>, we started building a custom collection type by reimplementing <code>IndexSet</code>. Thus far, we've only been able to insert new elements into the set, so it's not yet very useful. Luckily, by conforming to the <code>Sequence</code> protocol, we can add a whole lot of functionality to make <code>IndexSet</code> a useful type.</p>
+<p id="t-32"><a data-pagefind-ignore href="?t=32#t-32" title="Play at 00:32">00:32</a> We'll approach this task in two steps, similar to how <code>IndexSet</code> in Foundation is implemented: first, we'll introduce an <code>IndexSet.RangeView</code> type, which allows us to iterate over the ranges of indexes contained in the index set without exposing implementation details. In a second step, we'll make <code>IndexSet</code> itself conform to the <code>Sequence</code> protocol so that we can operate on the individual indices contained within the set.</p>
+<h2>Building IndexSet.RangeView</h2>
+<p id="t-51"><a data-pagefind-ignore href="?t=51#t-51" title="Play at 00:51">00:51</a> We start by adding a nested struct — called <code>RangeView</code> — to <code>IndexSet</code>, which conforms to <code>Sequence</code>, i.e. it has to have a <code>makeIterator</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">RangeView</span>: <span class="hljs-type">Sequence</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">ranges</span>: [<span class="hljs-type">RangeType</span>]
+        
+        <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeIterator</span>() -&gt; <span class="hljs-comment">// ... to be defined
+</span>    }
+}
+</code></pre>
+<p>The <code>RangeView</code> struct stores the array of ranges in a property. Therefore, we could just return <code>ranges.makeIterator()</code> from the <code>makeIterator</code> method. However, the return type would be pretty complex. To hide the specific type of iterator returned by the <code>ranges</code> array, we wrap it in an <code>AnyIterator</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">RangeView</span>: <span class="hljs-type">Sequence</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">ranges</span>: [<span class="hljs-type">RangeType</span>]
+        
+        <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeIterator</span>() -&gt; <span class="hljs-type">AnyIterator</span>&lt;<span class="hljs-type">RangeType</span>&gt; {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">AnyIterator</span>(<span class="hljs-identifier">ranges</span>.<span class="hljs-identifier">makeIterator</span>())
+        }
+    }
+}
+</code></pre>
+<p id="t-130"><a data-pagefind-ignore href="?t=130#t-130" title="Play at 02:10">02:10</a> Now we just add a property, <code>rangeView</code>, to <code>IndexSet</code> to expose the range view to the outside world:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rangeView</span>: <span class="hljs-type">RangeView</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RangeView</span>(<span class="hljs-identifier">ranges</span>: <span class="hljs-identifier">ranges</span>)
+    }
+}
+</code></pre>
+<p id="t-146"><a data-pagefind-ignore href="?t=146#t-146" title="Play at 02:26">02:26</a> To follow the common pattern of the standard library, we'll change our implementation a bit and store the index set itself —  instead of ranges — in the <code>RangeView</code> struct. This way, we don't expose any implementation details of <code>IndexSet</code>:</p>
+<pre><code>extension IndexSet {
+    struct RangeView: Sequence {
+        var base: IndexSet
+        
+        func makeIterator() -&gt; AnyIterator&lt;RangeType&gt; {
+            return AnyIterator(base.ranges.makeIterator())
+        }
+    }
+    var rangeView: RangeView {
+        return RangeView(base: self)
+    }
+}
+</code></pre>
+<p id="t-180"><a data-pagefind-ignore href="?t=180#t-180" title="Play at 03:00">03:00</a> Now we can create a set and loop over the contained ranges using the <code>rangeView</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">set</span> = <span class="hljs-identifier">IndexSet</span>()
+<span class="hljs-identifier">set</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-number">4</span>...<span class="hljs-number">5</span>)
+<span class="hljs-identifier">set</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-number">0</span>...<span class="hljs-number">2</span>)
+
+<span class="hljs-keyword">for</span> <span class="hljs-identifier">range</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">set</span>.<span class="hljs-identifier">rangeView</span> {
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">range</span>)
+}
+<span class="hljs-comment">// prints: 0...2, 4...5
+</span></code></pre>
+<h2>Conforming IndexSet to Sequence</h2>
+<p id="t-201"><a data-pagefind-ignore href="?t=201#t-201" title="Play at 03:21">03:21</a> Next up, we'll make <code>IndexSet</code> itself conform to <code>Sequence</code> so that we can easily operate on all the contained index values.</p>
+<p id="t-217"><a data-pagefind-ignore href="?t=217#t-217" title="Play at 03:37">03:37</a> We start by adding an <code>Iterator</code> struct within <code>IndexSet</code>, which conforms to the <code>IteratorProtocol</code>. We choose to define a dedicated type for this iterator because it's a bit more complex:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Iterator</span>: <span class="hljs-type">IteratorProtocol</span> {
+        <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">next</span>() -&gt; <span class="hljs-type">Int</span>? {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-282"><a data-pagefind-ignore href="?t=282#t-282" title="Play at 04:42">04:42</a> For the implementation of <code>next</code>, we need to iterate over all the ranges within the set and then iterate over all the elements within each range. To do this, our iterator needs to store two iterators itself — a ranges iterator, and an elements iterator:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Iterator</span>: <span class="hljs-type">IteratorProtocol</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">rangeIterator</span>: <span class="hljs-type">RangeView</span>.<span class="hljs-type">Iterator</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">elementsIterator</span>: <span class="hljs-type">RangeType</span>.<span class="hljs-type">Iterator</span>? = <span class="hljs-keyword">nil</span>
+        
+        <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">next</span>() -&gt; <span class="hljs-type">Int</span>? {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p>For the <code>rangeIterator</code> property, we make use of the previously defined <code>RangeView</code> type and simply use its <code>Iterator</code> subtype. The <code>elementsIterator</code> iterates over the elements of one specific range, so we can use our <code>RangeType</code> type alias (which is a <code>CountableClosedRange</code>) to specify the correct iterator type. The <code>elementsIterator</code> is optional because we only have one once we start looking at the first range.</p>
+<p id="t-390"><a data-pagefind-ignore href="?t=390#t-390" title="Play at 06:30">06:30</a> With these two iterators, we can now implement the <code>next</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Iterator</span>: <span class="hljs-type">IteratorProtocol</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">rangeIterator</span>: <span class="hljs-type">RangeView</span>.<span class="hljs-type">Iterator</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">elementsIterator</span>: <span class="hljs-type">RangeType</span>.<span class="hljs-type">Iterator</span>? = <span class="hljs-keyword">nil</span>
+        
+        <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">next</span>() -&gt; <span class="hljs-type">Int</span>? {
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">element</span> = <span class="hljs-identifier">elementsIterator</span>?.<span class="hljs-identifier">next</span>() {
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">element</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">range</span> = <span class="hljs-identifier">rangeIterator</span>.<span class="hljs-identifier">next</span>() {
+                    <span class="hljs-identifier">elementsIterator</span> = <span class="hljs-identifier">range</span>.<span class="hljs-identifier">makeIterator</span>()
+                    <span class="hljs-keyword">return</span> <span class="hljs-identifier">elementsIterator</span>?.<span class="hljs-identifier">next</span>()
+                } <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+                }
+            }
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-482"><a data-pagefind-ignore href="?t=482#t-482" title="Play at 08:02">08:02</a> All that's left to do is define the <code>makeIterator</code> method to <code>IndexSet</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeIterator</span>() -&gt; <span class="hljs-type">Iterator</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Iterator</span>(<span class="hljs-identifier">rangeIterator</span>: <span class="hljs-identifier">rangeView</span>.<span class="hljs-identifier">makeIterator</span>(), <span class="hljs-identifier">elementsIterator</span>: <span class="hljs-keyword">nil</span>)
+    }
+}
+</code></pre>
+<p id="t-540"><a data-pagefind-ignore href="?t=540#t-540" title="Play at 09:00">09:00</a> Now we can loop over the elements of the set like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">for</span> <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">set</span> {
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">x</span>)
+}
+<span class="hljs-comment">// prints: 0, 1, 2, 4, 5
+</span></code></pre>
+<p id="t-557"><a data-pagefind-ignore href="?t=557#t-557" title="Play at 09:17">09:17</a> Beyond just iteration, conformance to <code>Sequence</code> adds lots of useful functionality, e.g. <code>contains</code>, <code>map</code>, <code>filter</code>, and much more.</p>
+<h2>Refactoring to JoinedIterator</h2>
+<p id="t-588"><a data-pagefind-ignore href="?t=588#t-588" title="Play at 09:48">09:48</a> It turns out there's a much simpler way to iterate over all the elements that isn't writing our custom <code>IndexSet.Iterator</code>, as we've done above. We can simply use the standard library's <code>joined</code> function on our range view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">for</span> <span class="hljs-identifier">idx</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">set</span>.<span class="hljs-identifier">rangeView</span>.<span class="hljs-identifier">joined</span>() {
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">idx</span>)
+}
+<span class="hljs-comment">// print: 0, 1, 2, 4, 5
+</span></code></pre>
+<p>The type of <code>rangeView</code> is a sequence that has elements that are sequences as well (since <code>ClosedCountableRange</code> is a sequence). Therefore, we can call <code>joined</code>, which produces a new sequence containing all the elements from all the ranges, flattened into one sequence.</p>
+<p id="t-631"><a data-pagefind-ignore href="?t=631#t-631" title="Play at 10:31">10:31</a> We can take the iterator code we've written above and build a <code>JoinedIterator</code> out of it to demonstrate how this works. First we pull it out of the <code>IndexSet</code> type and add a generic parameter, <code>S</code>, which is a sequence with elements that are sequences as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">JoinedIterator</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Sequence</span>&gt;: <span class="hljs-type">IteratorProtocol</span> <span class="hljs-keyword">where</span> <span class="hljs-type">S</span>.<span class="hljs-type">Iterator</span>.<span class="hljs-type">Element</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-705"><a data-pagefind-ignore href="?t=705#t-705" title="Play at 11:45">11:45</a> Now we just have to express the types of the two stored iterators in terms of <code>S</code>. The type of the <code>rangeIterator</code> property, which was <code>RangeView.Iterator</code> before, now becomes <code>S.Iterator</code>. The type of the <code>elementsIterator</code>, which was <code>RangeType.Iterator</code> before, now becomes <code>S.Iterator.Element.Iterator</code>. Lastly, the result type of the <code>next</code> function can also be expressed in terms of <code>S</code>. The rest of the implementation stays the same:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">JoinedIterator</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Sequence</span>&gt;: <span class="hljs-type">IteratorProtocol</span> <span class="hljs-keyword">where</span> <span class="hljs-type">S</span>.<span class="hljs-type">Iterator</span>.<span class="hljs-type">Element</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rangeIterator</span>: <span class="hljs-type">S</span>.<span class="hljs-type">Iterator</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">elementsIterator</span>: <span class="hljs-type">S</span>.<span class="hljs-type">Iterator</span>.<span class="hljs-type">Element</span>.<span class="hljs-type">Iterator</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">next</span>() -&gt; <span class="hljs-type">S</span>.<span class="hljs-type">Iterator</span>.<span class="hljs-type">Element</span>.<span class="hljs-type">Iterator</span>.<span class="hljs-type">Element</span>? {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">element</span> = <span class="hljs-identifier">elementsIterator</span>?.<span class="hljs-identifier">next</span>() {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">element</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">range</span> = <span class="hljs-identifier">rangeIterator</span>.<span class="hljs-identifier">next</span>() {
+                <span class="hljs-identifier">elementsIterator</span> = <span class="hljs-identifier">range</span>.<span class="hljs-identifier">makeIterator</span>()
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">elementsIterator</span>?.<span class="hljs-identifier">next</span>()
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-736"><a data-pagefind-ignore href="?t=736#t-736" title="Play at 12:16">12:16</a> We can write <code>IndexSet</code>'s <code>makeIterator</code> method using the <code>JoinedIterator</code>, which is now completely unspecific to <code>IndexSet</code>):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeIterator</span>() -&gt; <span class="hljs-type">JoinedIterator</span>&lt;<span class="hljs-type">RangeView</span>&gt; {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Iterator</span>(<span class="hljs-identifier">rangeIterator</span>: <span class="hljs-identifier">rangeView</span>.<span class="hljs-identifier">makeIterator</span>(), <span class="hljs-identifier">elementsIterator</span>: <span class="hljs-keyword">nil</span>)
+    }
+}
+</code></pre>
+<p id="t-750"><a data-pagefind-ignore href="?t=750#t-750" title="Play at 12:30">12:30</a> Writing the <code>JoinedIterator</code> was a useful exercise, but we actually don't need all this code since it's already built into the standard library. So we can simply write <code>makeIterator</code> as the following:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">IndexSet</span>: <span class="hljs-type">Sequence</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeIterator</span>() -&gt; <span class="hljs-type">AnyIterator</span>&lt;<span class="hljs-type">Int</span>&gt; {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">AnyIterator</span>(<span class="hljs-identifier">rangeView</span>.<span class="hljs-identifier">joined</span>().<span class="hljs-identifier">makeIterator</span>())
+    }
+}
+</code></pre>
+<p id="t-787"><a data-pagefind-ignore href="?t=787#t-787" title="Play at 13:07">13:07</a> We wrap the result in an <code>AnyIterator</code> again to hide the complicated type of the iterator returned by <code>rangeView.joined().makeIterator()</code>.</p>
+<h2>Conclusion</h2>
+<p id="t-813"><a data-pagefind-ignore href="?t=813#t-813" title="Play at 13:33">13:33</a> In the end, it wasn't very difficult to make <code>IndexSet</code> conform to <code>Sequence</code>: the <code>makeIterator</code> method turned out to be a one liner. Sometimes there are simple solutions like this, and you just have to keep digging for a while to find them. When we started out with this code, we hadn't yet realized it was so simple.</p>
+<p id="t-833"><a data-pagefind-ignore href="?t=833#t-833" title="Play at 13:53">13:53</a> Next time we'll work on making <code>IndexSet</code> conform to <code>Collection</code> to get subscripting capabilities and more.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode38.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E038-indexset-as-sequence" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E038-indexset-as-sequence">Playground</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/collection-protocols" aria-label="Collection Protocols"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Collection%20Protocols.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/collection-protocols">Collection Protocols</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>1h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E41-conforming-indexset-to-collection">Conforming IndexSet to Collection</a></span><span class="flex-none pl- pv- color-gray-70">16:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E38-conforming-indexset-to-sequence">Conforming IndexSet to Sequence</a></span><span class="flex-none pl- pv- color-gray-70">14:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E37-building-a-custom-indexset-collection">Building a Custom IndexSet Collection</a></span><span class="flex-none pl- pv- color-gray-70">18:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E35-sorted-arrays">Sorted Arrays</a></span><span class="flex-none pl- pv- color-gray-70">16:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E33-sequence-iterator">Sequence &amp; Iterator</a></span><span class="flex-none pl- pv- color-gray-70">16:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E32-array-arrayslice-collection">Array, ArraySlice &amp; Collection</a></span><span class="flex-none pl- pv- color-gray-70">15:16</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">February 24, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Technical Review</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://oleb.net">Ole Begemann</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

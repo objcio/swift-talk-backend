@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building Keyframe Animations (Part 3) - Swift Talk - objc.io</title>
+  <meta name="description" content="We use a timeline view to animate views using our own keyframe implementation.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Aug 18, 2023"><meta data-pagefind-meta="duration[content]" content="25 min"><meta data-pagefind-meta="number[content]" content="368"><meta data-pagefind-meta="synopsis[content]" content="We use a timeline view to animate views using our own keyframe implementation."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1698674436-2c4b3a5b4cc47f2f80b766204514fb6f142c1bf22b6135d32bd56f953f84c9cd-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E368-building-keyframe-animations-part-3">
+  <meta property="og:title" content="Building Keyframe Animations (Part 3)"><meta property="og:description" content="We use a timeline view to animate views using our own keyframe implementation.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E368-building-keyframe-animations-part-3">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1698674436-2c4b3a5b4cc47f2f80b766204514fb6f142c1bf22b6135d32bd56f953f84c9cd-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 368</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building Keyframe Animations (Part 3)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/845925398?dnt=1" title="Building Keyframe Animations (Part 3) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">24:36</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="23" href="?t=23#video"><span class="hover-cascade__underline">KeyframeAnimator</span><span class="ml-auto color-orange pl-">00:23</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="178" href="?t=178#video"><span class="hover-cascade__underline">MyKeyframeAnimator</span><span class="ml-auto color-orange pl-">02:58</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="858" href="?t=858#video"><span class="hover-cascade__underline">Suspending the Animation</span><span class="ml-auto color-orange pl-">14:18</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1371" href="?t=1371#video"><span class="hover-cascade__underline">Possible Improvements</span><span class="ml-auto color-orange pl-">22:51</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We use a timeline view to animate views using our own keyframe implementation.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We've spent two episodes building the infrastructure of our keyframe animation timeline, and now it's finally time to run our animations in a <code>TimelineView</code>.</p>
+<h2>KeyframeAnimator</h2>
+<p id="t-23"><a data-pagefind-ignore href="?t=23#t-23" title="Play at 00:23">00:23</a> But first, let's go back to our <code>ContentView</code>, where we showed how to do keyframe animations with pure SwiftUI. There are actually two different ways we can build up our animations. We already saw the <code>.keyframeAnimator</code> method, which lets us apply modifiers to animate a view. The other variant is the <code>KeyframeAnimator</code> view, which takes an entire view as its content view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">shakes</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundStyle</span>(.<span class="hljs-identifier">tint</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+            <span class="hljs-identifier">KeyframeAnimator</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">ShakeData</span>(), <span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">shakes</span>, <span class="hljs-identifier">content</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Shake&quot;</span>) {
+                    <span class="hljs-identifier">shakes</span> += <span class="hljs-number">1</span>
+                }
+                .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>)
+                .<span class="hljs-identifier">rotationEffect</span>(<span class="hljs-identifier">value</span>.<span class="hljs-identifier">rotation</span>)
+            }, <span class="hljs-identifier">keyframes</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">offset</span>) {
+                    <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>)
+                    <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+                    <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>)
+                }
+                <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">rotation</span>) {
+                    <span class="hljs-identifier">CubicKeyframe</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-number">30</span>), <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+                    <span class="hljs-identifier">CubicKeyframe</span>(.<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+                }
+            })
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-83"><a data-pagefind-ignore href="?t=83#t-83" title="Play at 01:23">01:23</a> It can be expensive to run this with the keyframes being defined in the view's body, because it means they get constructed over and over again, in every animation frame — but it works.</p>
+<p id="t-109"><a data-pagefind-ignore href="?t=109#t-109" title="Play at 01:49">01:49</a> Let's try to replicate this API. We add a copy of the animated view that uses our own version of the animator. Since we haven't yet implemented cubic keyframes, we use linear keyframes for both views to compare our animation to SwiftUI's animation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">shakes</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">KeyframeAnimator</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">ShakeData</span>(), <span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">shakes</span>, <span class="hljs-identifier">content</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Shake&quot;</span>) {
+                    <span class="hljs-identifier">shakes</span> += <span class="hljs-number">1</span>
+                }
+                .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>)
+                .<span class="hljs-identifier">rotationEffect</span>(<span class="hljs-identifier">value</span>.<span class="hljs-identifier">rotation</span>)
+            }, <span class="hljs-identifier">keyframes</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">offset</span>) {
+                    <span class="hljs-identifier">LinearKeyframe</span>(<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>)
+                    <span class="hljs-identifier">LinearKeyframe</span>(<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+                    <span class="hljs-identifier">LinearKeyframe</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>)
+                }
+                <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">rotation</span>) {
+                    <span class="hljs-identifier">LinearKeyframe</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-number">30</span>), <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+                    <span class="hljs-identifier">LinearKeyframe</span>(.<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+                }
+            })
+            <span class="hljs-identifier">MyKeyframeAnimator</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">ShakeData</span>(), <span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">shakes</span>, <span class="hljs-identifier">content</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Shake&quot;</span>) {
+                    <span class="hljs-identifier">shakes</span> += <span class="hljs-number">1</span>
+                }
+                .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>)
+                .<span class="hljs-identifier">rotationEffect</span>(<span class="hljs-identifier">value</span>.<span class="hljs-identifier">rotation</span>)
+            }, <span class="hljs-identifier">keyframes</span>: [
+                <span class="hljs-identifier">MyKeyframeTrack</span>(\<span class="hljs-identifier">ShakeData</span>.<span class="hljs-identifier">offset</span>, [
+                    <span class="hljs-identifier">MyLinearKeyframe</span>(<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>),
+                    <span class="hljs-identifier">MyLinearKeyframe</span>(<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>),
+                    <span class="hljs-identifier">MyLinearKeyframe</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>),
+                ]),
+                <span class="hljs-identifier">MyKeyframeTrack</span>(\.<span class="hljs-identifier">rotation</span>, [
+                    <span class="hljs-identifier">MyLinearKeyframe</span>(<span class="hljs-identifier">Angle</span>.<span class="hljs-identifier">degrees</span>(<span class="hljs-number">30</span>), <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>),
+                    <span class="hljs-identifier">MyLinearKeyframe</span>(<span class="hljs-identifier">Angle</span>.<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+                ])
+            ])
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<h2>MyKeyframeAnimator</h2>
+<p id="t-178"><a data-pagefind-ignore href="?t=178#t-178" title="Play at 02:58">02:58</a> Let's create the <code>MyKeyframeAnimator</code> view. It needs properties for an initial value, a trigger, a content view, and an array of keyframe tracks. The trigger value needs to be <code>Equatable</code>, so that we can use it with <code>onChange(of:)</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Root</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Root</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframeTracks</span>&lt;<span class="hljs-type">Root</span>&gt;]
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>(<span class="hljs-identifier">initialValue</span>)
+    }
+}
+</code></pre>
+<p id="t-278"><a data-pagefind-ignore href="?t=278#t-278" title="Play at 04:38">04:38</a> To remove the parameter labels, we add a custom initializer to <code>MyKeyframeTrack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeTrack</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Value</span>: <span class="hljs-type">Animatable</span>&gt;: <span class="hljs-type">MyKeyframeTracks</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">Root</span>, <span class="hljs-type">Value</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframes</span>&lt;<span class="hljs-type">Value</span>&gt;]
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">Root</span>, <span class="hljs-type">Value</span>&gt;, <span class="hljs-keyword">_</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframes</span>&lt;<span class="hljs-type">Value</span>&gt;]) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">keyPath</span> = <span class="hljs-identifier">keyPath</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">keyframes</span> = <span class="hljs-identifier">keyframes</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-378"><a data-pagefind-ignore href="?t=378#t-378" title="Play at 06:18">06:18</a> We also add initializers to our two keyframe types so that they match the APIs of SwiftUI:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyLinearKeyframe</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">Animatable</span>&gt;: <span class="hljs-type">MyKeyframes</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">to</span> = <span class="hljs-identifier">to</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">duration</span> = <span class="hljs-identifier">duration</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyMoveKeyframe</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">Animatable</span>&gt;: <span class="hljs-type">MyKeyframes</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">to</span> = <span class="hljs-identifier">to</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">duration</span> = <span class="hljs-identifier">duration</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-391"><a data-pagefind-ignore href="?t=391#t-391" title="Play at 06:31">06:31</a> Our code now compiles, but nothing happens if we run it, because the animator view only ever uses <code>initialValue</code> to construct its content view.</p>
+<p id="t-405"><a data-pagefind-ignore href="?t=405#t-405" title="Play at 06:45">06:45</a> To start animating, we add a <code>TimelineView</code> that runs on an animation schedule to the body of <code>MyKeyframeAnimator</code>. This timeline view executes its content closure 60 times per second, or whatever the display's refresh rate is. The closure receives a <code>context</code> parameter from which we can get the current time:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Root</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Root</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframeTracks</span>&lt;<span class="hljs-type">Root</span>&gt;]
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>) { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+
+        }
+    }
+}
+</code></pre>
+<p id="t-464"><a data-pagefind-ignore href="?t=464#t-464" title="Play at 07:44">07:44</a> We construct a <code>MyKeyframeTimeline</code> from the <code>initialValue</code> and the <code>keyframes</code> tracks in a computed property — which is an inefficient place to do so because it means the timeline gets reconstructed for every update, but it'll do for now:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Root</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Root</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframeTracks</span>&lt;<span class="hljs-type">Root</span>&gt;]
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">timeline</span>: <span class="hljs-type">MyKeyframeTimeline</span>&lt;<span class="hljs-type">Root</span>&gt; {
+        <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">initialValue</span>, <span class="hljs-identifier">tracks</span>: <span class="hljs-identifier">keyframes</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>) { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+
+        }
+    }
+}
+</code></pre>
+<p id="t-522"><a data-pagefind-ignore href="?t=522#t-522" title="Play at 08:42">08:42</a> To get an interpolated value from the timeline, we need to know how far along we are since the start of the animation. The animation should start when the trigger value changes. So, we pass this value to an <code>onChange(of:)</code> call, along with a <code>perform</code> closure that stores the current time in a <code>startDate</code> state property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Root</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Root</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframeTracks</span>&lt;<span class="hljs-type">Root</span>&gt;]
+
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">startDate</span>: <span class="hljs-type">Date</span>? = <span class="hljs-keyword">nil</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">timeline</span>: <span class="hljs-type">MyKeyframeTimeline</span>&lt;<span class="hljs-type">Root</span>&gt; {
+        <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">initialValue</span>, <span class="hljs-identifier">tracks</span>: <span class="hljs-identifier">keyframes</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>) { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+
+        }
+        .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">trigger</span>) { <span class="hljs-keyword">_</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">startDate</span> = <span class="hljs-identifier">Date</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-602"><a data-pagefind-ignore href="?t=602#t-602" title="Play at 10:02">10:02</a> We add a method to get the value for the animation's time from the timeline.  The animation time is the difference between <code>startDate</code> — if it's non-<code>nil</code> — and the current time, which we get from the <code>date</code> property of the timeline view's context. If <code>startDate</code> is <code>nil</code>, then we can just use <code>initialValue</code> to construct the content view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Root</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Root</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframeTracks</span>&lt;<span class="hljs-type">Root</span>&gt;]
+
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">startDate</span>: <span class="hljs-type">Date</span>? = <span class="hljs-keyword">nil</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">timeline</span>: <span class="hljs-type">MyKeyframeTimeline</span>&lt;<span class="hljs-type">Root</span>&gt; {
+        <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">initialValue</span>, <span class="hljs-identifier">tracks</span>: <span class="hljs-identifier">keyframes</span>)
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">date</span>: <span class="hljs-type">Date</span>) -&gt; <span class="hljs-type">Root</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">startDate</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">initialValue</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">timeline</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">date</span>.<span class="hljs-identifier">timeIntervalSince</span>(<span class="hljs-identifier">s</span>))
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>) { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">date</span>)
+            <span class="hljs-identifier">content</span>(<span class="hljs-identifier">value</span>)
+        }
+        .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">trigger</span>) { <span class="hljs-keyword">_</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">startDate</span> = <span class="hljs-identifier">Date</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-806"><a data-pagefind-ignore href="?t=806#t-806" title="Play at 13:26">13:26</a> When we run this in the simulator and tap either button, both buttons animate because they use the same trigger value. Additionally, the animations look very similar.</p>
+<p id="t-818"><a data-pagefind-ignore href="?t=818#t-818" title="Play at 13:38">13:38</a> To get a closer look, we can also place the two buttons on top of each other in a <code>ZStack</code>. Now we can see that there might be some minor differences in timing due to rounding errors, but it looks pretty good anyway.</p>
+<h2>Suspending the Animation</h2>
+<p id="t-858"><a data-pagefind-ignore href="?t=858#t-858" title="Play at 14:18">14:18</a> We can't see this onscreen, but the animation runs indefinitely — whether or not we have a <code>startDate</code>, and whether or not we're past the duration of the animation. This is obviously very inefficient, because the timeline view's content view is being reconstructed all the time. We should fix this by finding a way to pause the animation.</p>
+<p id="t-880"><a data-pagefind-ignore href="?t=880#t-880" title="Play at 14:40">14:40</a> We can see that the timeline view keeps updating if we print, for example, the current <code>date</code>. We'll see a continuous print output:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>(<span class="hljs-identifier">paused</span>: <span class="hljs-identifier">suspended</span>)) { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">print</span>(<span class="hljs-identifier">content</span>.<span class="hljs-identifier">date</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">date</span>)
+            <span class="hljs-identifier">content</span>(<span class="hljs-identifier">value</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-928"><a data-pagefind-ignore href="?t=928#t-928" title="Play at 15:28">15:28</a> The timeline view shouldn't immediately run, but it should wait for the trigger to change. We can create a computed property, <code>isPaused</code>, that returns <code>true</code> while the <code>startDate</code> property is still <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">startDate</span>: <span class="hljs-type">Date</span>? = <span class="hljs-keyword">nil</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isPaused</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">startDate</span> == <span class="hljs-keyword">nil</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>(<span class="hljs-identifier">paused</span>: <span class="hljs-identifier">isPaused</span>)) { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">print</span>(<span class="hljs-identifier">content</span>.<span class="hljs-identifier">now</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">date</span>)
+            <span class="hljs-identifier">content</span>(<span class="hljs-identifier">value</span>)
+        }
+        .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">trigger</span>) { <span class="hljs-keyword">_</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">startDate</span> = <span class="hljs-identifier">Date</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-958"><a data-pagefind-ignore href="?t=958#t-958" title="Play at 15:58">15:58</a> The <code>Animation</code> value passed to the timeline view can also take a <code>paused</code> parameter. If we pass <code>isPaused</code> to it, the timeline view waits with updating (after its first execution) until the first trigger.</p>
+<p id="t-975"><a data-pagefind-ignore href="?t=975#t-975" title="Play at 16:15">16:15</a> We now receive a single print when the view is first created, and no other prints until the trigger changes. From the moment the timeline view is unpaused, it never stops again.</p>
+<p id="t-1009"><a data-pagefind-ignore href="?t=1009#t-1009" title="Play at 16:49">16:49</a> But we want the updating to stop when we've gone past the duration of the timeline. For this, we turn <code>isPaused</code> into a function that receives the current time, and we let it return <code>false</code> if enough time has passed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">isPaused</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">date</span>: <span class="hljs-type">Date</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">startDate</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">time</span> = <span class="hljs-identifier">date</span>.<span class="hljs-identifier">timeIntervalSince</span>(<span class="hljs-identifier">s</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">time</span> &gt; <span class="hljs-identifier">timeline</span>.<span class="hljs-identifier">duration</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1112"><a data-pagefind-ignore href="?t=1112#t-1112" title="Play at 18:32">18:32</a> The timeline now needs a <code>duration</code> property whose value we can compute by mapping the tracks to their durations, and by taking the maximum duration from those. Or, if there are no tracks, we return <code>0</code> as the duration:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeTimeline</span>&lt;<span class="hljs-identifier">Root</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Root</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tracks</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframeTracks</span>&lt;<span class="hljs-type">Root</span>&gt;]
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span> {
+        <span class="hljs-identifier">tracks</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">duration</span> }.<span class="hljs-identifier">max</span>() ?? <span class="hljs-number">0</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1173"><a data-pagefind-ignore href="?t=1173#t-1173" title="Play at 19:33">19:33</a> In <code>MyKeyframeTrack</code>, we compute the track's duration by adding up the durations of the keyframes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeTrack</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Value</span>: <span class="hljs-type">Animatable</span>&gt;: <span class="hljs-type">MyKeyframeTracks</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">Root</span>, <span class="hljs-type">Value</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframes</span>&lt;<span class="hljs-type">Value</span>&gt;]
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span> {
+        <span class="hljs-identifier">keyframes</span>.<span class="hljs-identifier">reduce</span>(<span class="hljs-number">0</span>, { <span class="hljs-identifier">$0</span> + <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">duration</span> })
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1204"><a data-pagefind-ignore href="?t=1204#t-1204" title="Play at 20:04">20:04</a> This compiles and runs, but it doesn't pause the timeline view after the animation, because the body of <code>MyKeyframeAnimator</code> isn't reexecuted until we change any of its state.</p>
+<p id="t-1235"><a data-pagefind-ignore href="?t=1235#t-1235" title="Play at 20:35">20:35</a> We need to determine whether or not the animation should be paused from within the timeline view's content closure, because that's the closure that keeps being called. Whenever the result of <code>isPaused</code> changes, we update a state property. And then we use the value of this state property to suspend the timeline view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyKeyframeAnimator</span>&lt;<span class="hljs-identifier">Root</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialValue</span>: <span class="hljs-type">Root</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Root</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyframes</span>: [<span class="hljs-keyword">any</span> <span class="hljs-type">MyKeyframeTracks</span>&lt;<span class="hljs-type">Root</span>&gt;]
+
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">startDate</span>: <span class="hljs-type">Date</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">suspended</span> = <span class="hljs-keyword">true</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">timeline</span>: <span class="hljs-type">MyKeyframeTimeline</span>&lt;<span class="hljs-type">Root</span>&gt; {
+        <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">initialValue</span>, <span class="hljs-identifier">tracks</span>: <span class="hljs-identifier">keyframes</span>)
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">date</span>: <span class="hljs-type">Date</span>) -&gt; <span class="hljs-type">Root</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">startDate</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">initialValue</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">timeline</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">date</span>.<span class="hljs-identifier">timeIntervalSince</span>(<span class="hljs-identifier">s</span>))
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">isPaused</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">date</span>: <span class="hljs-type">Date</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">startDate</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">time</span> = <span class="hljs-identifier">date</span>.<span class="hljs-identifier">timeIntervalSince</span>(<span class="hljs-identifier">s</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">time</span> &gt; <span class="hljs-identifier">timeline</span>.<span class="hljs-identifier">duration</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>(<span class="hljs-identifier">paused</span>: <span class="hljs-identifier">suspended</span>)) { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">print</span>(<span class="hljs-identifier">Date</span>.<span class="hljs-identifier">now</span>.<span class="hljs-identifier">timeIntervalSince1970</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">date</span>)
+            <span class="hljs-identifier">content</span>(<span class="hljs-identifier">value</span>)
+                .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">isPaused</span>(<span class="hljs-identifier">context</span>.<span class="hljs-identifier">date</span>)) { <span class="hljs-keyword">_</span>, <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">suspended</span> = <span class="hljs-identifier">newValue</span>
+                }
+        }
+        .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">trigger</span>) { <span class="hljs-keyword">_</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">startDate</span> = <span class="hljs-identifier">Date</span>()
+            <span class="hljs-identifier">suspended</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-1353"><a data-pagefind-ignore href="?t=1353#t-1353" title="Play at 22:33">22:33</a> Now we stop getting prints after the animation ends, which means the timeline view actually stops updating at the appropriate time.</p>
+<h2>Possible Improvements</h2>
+<p id="t-1371"><a data-pagefind-ignore href="?t=1371#t-1371" title="Play at 22:51">22:51</a> Another thing we could improve is how we handle interrupted animations; if we change the trigger in the middle of the animation, we should capture the current value of the timeline and use that as the initial value for the next animation. This is how keyframe animations should work, according to the documentation.</p>
+<p id="t-1398"><a data-pagefind-ignore href="?t=1398#t-1398" title="Play at 23:18">23:18</a> The same holds true when the animation runs to its end: if the trigger changes again after that, we should use the timeline's last value as the initial value for the next animation. That way, the animation doesn't jump back to its original state before playing, but it'll continue from the end state of the previous animation.</p>
+<p id="t-1419"><a data-pagefind-ignore href="?t=1419#t-1419" title="Play at 23:39">23:39</a> Finally, we haven't talked much about cubic keyframes, which use Bézier curves to interpolate between key frames. Defining the cubic keyframe itself is easy, but making the timeline handle them correctly requires a lot of math. For example, to create a smooth curve when a linear and cubic keyframe are combined, we need to transition from the end velocity of the first keyframe to the start velocity of the second one. But that's a topic for another time.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode368.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E368-building-keyframe-animations-part-3" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E368-building-keyframe-animations-part-3">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.9</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 18, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Collection View (Part 1) - Swift Talk - objc.io</title>
+  <meta name="description" content="As a first step toward a collection view, we enable child views to communicate their sizes to a parent view.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Aug 30, 2019"><meta data-pagefind-meta="duration[content]" content="19 min"><meta data-pagefind-meta="number[content]" content="167"><meta data-pagefind-meta="synopsis[content]" content="As a first step toward a collection view, we enable child views to communicate their sizes to a parent view."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/808293423-1e0b0ab88e8c4587a22d0b85ba911bd1dcb2e748bfc5483fd5e238b59cc12856-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E167-building-a-collection-view-part-1">
+  <meta property="og:title" content="Building a Collection View (Part 1)"><meta property="og:description" content="As a first step toward a collection view, we enable child views to communicate their sizes to a parent view.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E167-building-a-collection-view-part-1">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/808293423-1e0b0ab88e8c4587a22d0b85ba911bd1dcb2e748bfc5483fd5e238b59cc12856-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 167</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Collection View (Part 1)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/355495070?dnt=1" title="Building a Collection View (Part 1) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">19:21</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="87" href="?t=87#video"><span class="hover-cascade__underline">Setup</span><span class="ml-auto color-orange pl-">01:27</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="501" href="?t=501#video"><span class="hover-cascade__underline">Getting the Label Sizes</span><span class="ml-auto color-orange pl-">08:21</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>As a first step toward a collection view, we enable child views to communicate their sizes to a parent view.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll start building a collection view in SwiftUI. The collection view should support various layouts, such as a grid layout or a flow layout.</p>
+<p id="t-28"><a data-pagefind-ignore href="?t=28#t-28" title="Play at 00:28">00:28</a> The flow layout is especially tricky, because before we can compute this layout, we need to know the sizes of all the elements in it. And calculating those sizes in SwiftUI isn't as straightforward as it is in UIKit.</p>
+<p id="t-50"><a data-pagefind-ignore href="?t=50#t-50" title="Play at 00:50">00:50</a> It's worth mentioning that we won't be working on the laziness that we know from <code>UICollectionView</code>; we're focusing only on the collection view's capability to lay out elements in various ways.</p>
+<h2>Setup</h2>
+<p id="t-87"><a data-pagefind-ignore href="?t=87#t-87" title="Play at 01:27">01:27</a> We start with an empty SwiftUI project, and we set up some sample data in the form of an array of strings of random lengths:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">strings</span>: [<span class="hljs-type">String</span>] = (<span class="hljs-number">1</span>...<span class="hljs-number">10</span>).<span class="hljs-identifier">map</span> {
+    <span class="hljs-string">&quot;Item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> &quot;</span> + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">10</span>)) 
+}
+</code></pre>
+<p id="t-182"><a data-pagefind-ignore href="?t=182#t-182" title="Play at 03:02">03:02</a> We first display the sample strings in labels, laid out horizontally in an <code>HStack</code>, with some padding and a gray background so that we can clearly see the sizes of the views:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">strings</span>: [<span class="hljs-type">String</span>] = (<span class="hljs-number">1</span>...<span class="hljs-number">10</span>).<span class="hljs-identifier">map</span> { <span class="hljs-string">&quot;Item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> &quot;</span> + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">10</span>)) }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">strings</span>, <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">$0</span>)
+                    .<span class="hljs-identifier">padding</span>(<span class="hljs-number">10</span>)
+                    .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-237"><a data-pagefind-ignore href="?t=237#t-237" title="Play at 03:57">03:57</a> SwiftUI tries to make these labels fit onscreen by aggressively wrapping the texts over multiple lines until the labels are narrow enough to all fit next to each other. In writing a flow layout, we want the labels to keep their natural widths and to be laid out over multiple rows.</p>
+<p id="t-256"><a data-pagefind-ignore href="?t=256#t-256" title="Play at 04:16">04:16</a> We write <code>CollectionView</code> with an API similar to <code>ForEach</code>: it takes a generic collection of elements that need to be displayed. As a second parameter, we take a function that can produce a view for any element — we can think of this function as our version of <code>cellForItem(at:)</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionView</span>&lt;<span class="hljs-identifier">Elements</span>, <span class="hljs-identifier">Content</span>&gt;: <span class="hljs-type">View</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Elements</span>: <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">Content</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span>: <span class="hljs-type">Elements</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Elements</span>.<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-377"><a data-pagefind-ignore href="?t=377#t-377" title="Play at 06:17">06:17</a> For the body view, we start in the same way as we did with our initial setup: we use a <code>ForEach</code> in an <code>HStack</code> to add all subviews. In order to pass the elements into <code>ForEach</code>, we have to specify that the elements conform to <code>Identifiable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionView</span>&lt;<span class="hljs-identifier">Elements</span>, <span class="hljs-identifier">Content</span>&gt;: <span class="hljs-type">View</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Elements</span>: <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">Content</span>: <span class="hljs-type">View</span>, <span class="hljs-type">Elements</span>.<span class="hljs-type">Element</span>: <span class="hljs-type">Identifiable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span>: <span class="hljs-type">Elements</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Elements</span>.<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">data</span>) {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">content</span>(<span class="hljs-identifier">$0</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-436"><a data-pagefind-ignore href="?t=436#t-436" title="Play at 07:16">07:16</a> Now we can use <code>CollectionView</code> in the <code>ContentView</code>, and we should get the same end result as before:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">strings</span>: [<span class="hljs-type">String</span>] = (<span class="hljs-number">1</span>...<span class="hljs-number">10</span>).<span class="hljs-identifier">map</span> { <span class="hljs-string">&quot;Item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> &quot;</span> + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">10</span>)) }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">CollectionView</span>(<span class="hljs-identifier">data</span>: <span class="hljs-identifier">strings</span>) {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">$0</span>)
+                .<span class="hljs-identifier">padding</span>(<span class="hljs-number">10</span>)
+                .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-474"><a data-pagefind-ignore href="?t=474#t-474" title="Play at 07:54">07:54</a> The compiler now reminds us that <code>String</code> needs to be <code>Identifiable</code> in order to use the sample strings as the elements of the collection view. As a shortcut, we simply add the conformance. This is a bad idea, but in an actual codebase, we wouldn't be using strings as elements; instead, we'd have our own data structure that could conform to <code>Identifiable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// todo hack
+</span><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span>: <span class="hljs-type">Identifiable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">String</span> { <span class="hljs-keyword">self</span> }
+}
+</code></pre>
+<p>We run the app, and the layout looks the same as before, but at least our basic setup works.</p>
+<h2>Getting the Label Sizes</h2>
+<p id="t-501"><a data-pagefind-ignore href="?t=501#t-501" title="Play at 08:21">08:21</a> The next step is finding out the sizes of the labels. We need a way to send this information from each rendered label up the view hierarchy and back to the collection view.</p>
+<p id="t-559"><a data-pagefind-ignore href="?t=559#t-559" title="Play at 09:19">09:19</a> We do this by wrapping each element's content view in a helper view that can read its own size and tell the collection view about it. By using a <code>GeometryReader</code>, we receive a proxy value with size information:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PropagateSize</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">V</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">content</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-636"><a data-pagefind-ignore href="?t=636#t-636" title="Play at 10:36">10:36</a> In order to send the size information up the view hierarchy, we can use the preference mechanism. We could think of this as the opposite of the environment object, which sends context down the hierarchy.</p>
+<p id="t-663"><a data-pagefind-ignore href="?t=663#t-663" title="Play at 11:03">11:03</a> The <code>preference</code> modifier can set a value for a certain key, and it uses types as keys. So we need to write a new type that we can use as our preference key:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionViewSizeKey</span>: <span class="hljs-type">PreferenceKey</span> {
+
+}
+</code></pre>
+<p id="t-731"><a data-pagefind-ignore href="?t=731#t-731" title="Play at 12:11">12:11</a> Then we have to decide the type of the value that belongs to the key. Because the preference value comprises all sizes of the collection view's elements, we choose an array of <code>CGSize</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionViewSizeKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Value</span> = [<span class="hljs-type">CGSize</span>]
+}
+</code></pre>
+<p id="t-780"><a data-pagefind-ignore href="?t=780#t-780" title="Play at 13:00">13:00</a> Having defined the type, we can further implement the key by supplying a default value, along with a <code>reduce</code> function that combines values. In this case, we will receive an array with a single size element, which we'll join together with the array that is the preference's value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionViewSizeKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Value</span> = [<span class="hljs-type">CGSize</span>]
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: [<span class="hljs-type">CGSize</span>] { [] }
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> [<span class="hljs-type">CGSize</span>], <span class="hljs-identifier">nextValue</span>: () -&gt; [<span class="hljs-type">CGSize</span>]) {
+        <span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">nextValue</span>())
+    }
+}
+</code></pre>
+<p id="t-865"><a data-pagefind-ignore href="?t=865#t-865" title="Play at 14:25">14:25</a> Now <code>PropagateSize</code> can use this key to pass its size (wrapped in an array) to the preference value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PropagateSize</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">V</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">CollectionViewSizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+        }
+    }
+}
+</code></pre>
+<p id="t-886"><a data-pagefind-ignore href="?t=886#t-886" title="Play at 14:46">14:46</a> In <code>CollectionView</code>, we wrap each content view in a <code>PropagateSize</code>, and we listen for changes to the size preference:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionView</span>&lt;<span class="hljs-identifier">Elements</span>, <span class="hljs-identifier">Content</span>&gt;: <span class="hljs-type">View</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Elements</span>: <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">Content</span>: <span class="hljs-type">View</span>, <span class="hljs-type">Elements</span>.<span class="hljs-type">Element</span>: <span class="hljs-type">Identifiable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span>: <span class="hljs-type">Elements</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Elements</span>.<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">data</span>) {
+                <span class="hljs-identifier">PropagateSize</span>(<span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">content</span>(<span class="hljs-identifier">$0</span>))
+            }
+        }.<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">CollectionViewSizeKey</span>.<span class="hljs-keyword">self</span>) {
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-940"><a data-pagefind-ignore href="?t=940#t-940" title="Play at 15:40">15:40</a> Running the app, we see an array of sizes printed to the console, but they're all the same size, which can't be correct.</p>
+<p id="t-968"><a data-pagefind-ignore href="?t=968#t-968" title="Play at 16:08">16:08</a> Let's look at the <code>PropagateSize</code> view again. Since we wrapped the <code>GeometryReader</code> around the content view, we're not getting the size of the content, but rather the size of the wrapping view. We have to turn this around somehow.</p>
+<p id="t-993"><a data-pagefind-ignore href="?t=993#t-993" title="Play at 16:33">16:33</a> We start with the content view and we add a background, which gets the same size as the content, to it. Then we use <code>Color.clear</code> to create an empty view upon which we can set the size preference:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PropagateSize</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">V</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">CollectionViewSizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+            })
+    }
+}
+
+<span class="hljs-comment">/*
+[(34.0, 283.5), (34.0, 327.5), (34.5, 107.5), (34.0, 305.5), ... ]
+*/</span>
+</code></pre>
+<p id="t-1062"><a data-pagefind-ignore href="?t=1062#t-1062" title="Play at 17:42">17:42</a> Now we receive an array of different sizes in the collection view. When we change the <code>HStack</code> into a <code>ZStack</code>, the labels are no longer squished to fit on the screen, but they're all placed over each other with their intrinsic sizes.</p>
+<p id="t-1118"><a data-pagefind-ignore href="?t=1118#t-1118" title="Play at 18:38">18:38</a> Up next: we'll store the sizes and start computing layouts from them, and we should be able to replicate the flow layout of <code>UICollectionView</code>.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode167.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E167-building-a-collection-view-part-1" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E167-building-a-collection-view-part-1">Sample Code</a></h3><p class="color-gray-50">Using Xcode 11 Beta 6</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 30, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

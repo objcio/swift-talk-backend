@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrapping libgit2 - Swift Talk - objc.io</title>
+  <meta name="description" content="We write a wrapper around the libgit2 C library to work with Git repositories from macOS and iOS apps — and for the fun of using Swift&#39;s pointer APIs!">
+  <meta data-pagefind-meta="collection[content]" content="Type-Safe API Wrappers"><meta data-pagefind-meta="date[content]" content="Jan 26, 2018"><meta data-pagefind-meta="duration[content]" content="34 min"><meta data-pagefind-meta="number[content]" content="85"><meta data-pagefind-meta="synopsis[content]" content="We write a wrapper around the libgit2 C library to work with Git repositories from macOS and iOS apps — and for the fun of using Swift&#39;s pointer APIs!"><meta data-pagefind-filter="collection[content]" content="type-safe-api-wrappers"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731748350-3e46b81e187a728098fc82281e9f268f7d5c6094d35de76313c75c16ce5003b9-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E85-wrapping-libgit2">
+  <meta property="og:title" content="Wrapping libgit2"><meta property="og:description" content="We write a wrapper around the libgit2 C library to work with Git repositories from macOS and iOS apps — and for the fun of using Swift&#39;s pointer APIs!">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E85-wrapping-libgit2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731748350-3e46b81e187a728098fc82281e9f268f7d5c6094d35de76313c75c16ce5003b9-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 85</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Wrapping libgit2</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294594242?dnt=1" title="Wrapping libgit2 — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">33:31</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="134" href="?t=134#video"><span class="hover-cascade__underline">Building libgit2</span><span class="ml-auto color-orange pl-">02:14</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="525" href="?t=525#video"><span class="hover-cascade__underline">Creating a Sample Repository</span><span class="ml-auto color-orange pl-">08:45</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="593" href="?t=593#video"><span class="hover-cascade__underline">Opening the Repository</span><span class="ml-auto color-orange pl-">09:53</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="869" href="?t=869#video"><span class="hover-cascade__underline">Reading a Reference</span><span class="ml-auto color-orange pl-">14:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1011" href="?t=1011#video"><span class="hover-cascade__underline">Memory Management</span><span class="ml-auto color-orange pl-">16:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1165" href="?t=1165#video"><span class="hover-cascade__underline">Error Handling</span><span class="ml-auto color-orange pl-">19:25</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1500" href="?t=1500#video"><span class="hover-cascade__underline">Using Classes</span><span class="ml-auto color-orange pl-">25:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1907" href="?t=1907#video"><span class="hover-cascade__underline">Wrapping Up</span><span class="ml-auto color-orange pl-">31:47</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We write a wrapper around the libgit2 C library to work with Git repositories from macOS and iOS apps — and for the fun of using Swift's pointer APIs!</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we're going to look at wrapping <a href="https://libgit2.github.com">libgit2</a> in order to use it for persistent storage in our Laufpark app.</p>
+<p>We want some way to update the app's (mostly static) data without going through the App Store. The simplest idea is to zip the entire data into one file, upload it to our server, and download it into the app. But the downside is, even if we're smart and check the zip file's hash to see if there are changes to process, we're still downloading all the data anytime something has changed.</p>
+<p id="t-42"><a data-pagefind-ignore href="?t=42#t-42" title="Play at 00:42">00:42</a> Instead, we'd like to explore using Git as our data storage. Since Git is such a proven technology, we get all the infrastructure around it for free. For example, by hosting the repository on GitHub, we can make branches, work on updates like adding new routes and landmarks, and accept pull requests against the data.</p>
+<p>On the client side, the app can do a <code>git pull</code> to check for updates and download just the changes — we can especially benefit from a differential download, because our data consists of lots of little files.</p>
+<p id="t-80"><a data-pagefind-ignore href="?t=80#t-80" title="Play at 01:20">01:20</a> Using Git is probably a bit of overkill for this small project, but it's fun to wrap a C library, so let's get started.</p>
+<p id="t-88"><a data-pagefind-ignore href="?t=88#t-88" title="Play at 01:28">01:28</a> The <a href="https://libgit2.github.com">libgit2</a> homepage offers great reference documentation of all the functions, as well as lots of examples of how to use the library. This comes in handy because many commands we're used to, like <code>git pull</code>, aren't available in libgit2. Under the hood, <code>git pull</code> performs a series of operations to fetch, merge, and maybe do some work on the index, so we definitely have to keep this documentation within reach.</p>
+<h2>Building libgit2</h2>
+<p id="t-134"><a data-pagefind-ignore href="?t=134#t-134" title="Play at 02:14">02:14</a> Our first step is to clone libgit2 into an empty directory:</p>
+<pre><code>git clone https://github.com/libgit2/libgit2.git
+</code></pre>
+<p id="t-152"><a data-pagefind-ignore href="?t=152#t-152" title="Play at 02:32">02:32</a> In the cloned repository, we create a new subdirectory where we'll build the library:</p>
+<pre><code>mkdir build
+cd build
+</code></pre>
+<p id="t-168"><a data-pagefind-ignore href="?t=168#t-168" title="Play at 02:48">02:48</a> Following the documentation, we use <a href="https://cmake.org">CMake</a> to build the contents of the parent directory. We set flags that tell CMake to create an Xcode project for us and to create a static library, and not a shared one, because we intend to use the library on iOS:</p>
+<pre><code>cmake -G Xcode -DBUILD_SHARED_LIBS:BOOL=OFF ..
+</code></pre>
+<p id="t-228"><a data-pagefind-ignore href="?t=228#t-228" title="Play at 03:48">03:48</a> After CMake finishes, we open the Xcode project it created and we let Xcode build it. There are a whole lot of files, so this takes a while, but Xcode is capable of building the project without any errors.</p>
+<p id="t-299"><a data-pagefind-ignore href="?t=299#t-299" title="Play at 04:59">04:59</a> Now we can create a new Cocoa project for our wrapper, and we name it LibGitWrapper. We drag the <code>libgit2.xcodeproj</code> file into our blank project and set up the dependencies (all of these steps are described in the <a href="https://libgit2.github.com/docs/guides/build-and-link/">documentation</a> as well).</p>
+<p>Under target dependencies in the &quot;Build Phases&quot; tab of our project, we add the &quot;ALL_BUILD&quot; target from the libgit2 project. In the &quot;Link Binary With Libraries&quot; section, we add all libraries from the libgit2 target, as well as some additional ones:</p>
+<ul>
+<li>
+<p>libgit2.a</p>
+</li>
+<li>
+<p>libgit2internal.a</p>
+</li>
+<li>
+<p>libhttp-parser.a</p>
+</li>
+<li>
+<p>libz.tbd</p>
+</li>
+<li>
+<p>libcurl.tbd</p>
+</li>
+<li>
+<p>libiconv.tbd</p>
+</li>
+</ul>
+<p id="t-374"><a data-pagefind-ignore href="?t=374#t-374" title="Play at 06:14">06:14</a> Whenever we build our project, Xcode first builds the libgit2 project, and then in the linking step, it actually links the products from that dependency, along with the additional libraries.</p>
+<p id="t-391"><a data-pagefind-ignore href="?t=391#t-391" title="Play at 06:31">06:31</a> In order to use libgit2 in our code, we have to add a bridging header to our project. We could add a temporary Objective-C file, which triggers Xcode to automatically create a bridging header, but we instead create it manually via the menu: File &gt; New File &gt; Header File. We name the new file <code>LibGitWrapper-Bridging-Header.h</code>, and we enter the same file name into the &quot;Objective-C Bridging Header&quot; field of the project's build settings.</p>
+<p id="t-453"><a data-pagefind-ignore href="?t=453#t-453" title="Play at 07:33">07:33</a> Inside the header file, we import libgit2:</p>
+<pre><code>#ifndef LibGitWrapper_Bridging_Header_h
+#define LibGitWrapper_Bridging_Header_h
+
+#import &quot;../libgit2/include/git2.h&quot;
+
+#endif
+</code></pre>
+<p id="t-486"><a data-pagefind-ignore href="?t=486#t-486" title="Play at 08:06">08:06</a> If we've done everything correctly, our project builds without any errors, and we get autocompletion of libgit2 functions, which we try out by printing the version constant to the console:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">applicationDidFinishLaunching</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">aNotification</span>: <span class="hljs-type">Notification</span>) {
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">LIBGIT2_VERSION</span>) <span class="hljs-comment">// prints: 0.26.0
+</span>}
+</code></pre>
+<h2>Creating a Sample Repository</h2>
+<p id="t-525"><a data-pagefind-ignore href="?t=525#t-525" title="Play at 08:45">08:45</a> We complete our setup with a sample Git repository to work with:</p>
+<pre><code>mkdir testrepo
+cd testrepo
+git init
+echo &quot;Hello World&quot; &gt; README.md
+git add .
+git commit -m &quot;Initial Commit
+</code></pre>
+<p id="t-568"><a data-pagefind-ignore href="?t=568#t-568" title="Play at 09:28">09:28</a> We'll soon need the path to this repository, so we immediately copy it to the clipboard:</p>
+<pre><code>pwd | pbcopy
+</code></pre>
+<p id="t-583"><a data-pagefind-ignore href="?t=583#t-583" title="Play at 09:43">09:43</a> Then we paste it into our code somewhere:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-string">&quot;/Users/chris/Downloads/libgit/testrepo&quot;</span>
+</code></pre>
+<h2>Opening the Repository</h2>
+<p id="t-593"><a data-pagefind-ignore href="?t=593#t-593" title="Play at 09:53">09:53</a> We should be able to open the repository from code now. When we start typing <code>gitrepo</code>, code completion shows us a list of available functions. Although this is a C API, without the concept of classes, the code follows the convention of using function names that hint at a class-like organization. Functions prefixed with <code>git_repository_</code> are functions of a conceptual repository class.</p>
+<p id="t-634"><a data-pagefind-ignore href="?t=634#t-634" title="Play at 10:34">10:34</a> The <code>git_repository_open</code> function takes two pointers. The first one is a pointer that the function can write to — this compares to a return value in Swift. The second one is the repository path — its type is <code>UnsafePointer&lt;Int8&gt;</code>, and that's how C strings get imported:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">git_repository_open</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">out</span>: <span class="hljs-type">UnsafeMutablePointer</span>&lt;<span class="hljs-type">OpaquePointer</span>?&gt;!, <span class="hljs-keyword">_</span> <span class="hljs-identifier">path</span>: <span class="hljs-type">UnsafePointer</span>&lt;<span class="hljs-type">Int8</span>&gt;!) -&gt; <span class="hljs-type">Int32</span>
+</code></pre>
+<p id="t-669"><a data-pagefind-ignore href="?t=669#t-669" title="Play at 11:09">11:09</a> Here's how Swift shines in dealing with C APIs. For the first parameter, all we need to do is create a <code>var</code> and pass in a reference to it. And Swift automatically converts a <code>String</code> to a C string for us, so we can just pass in our <code>path</code> variable for the second parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-string">&quot;/Users/chris/Downloads/libgit/testrepo&quot;</span>
+<span class="hljs-keyword">var</span> <span class="hljs-identifier">pointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+<span class="hljs-identifier">git_repository_open</span>(&amp;<span class="hljs-identifier">pointer</span>, <span class="hljs-identifier">path</span>)
+</code></pre>
+<p id="t-733"><a data-pagefind-ignore href="?t=733#t-733" title="Play at 12:13">12:13</a> On a side note: if we were to create the pointer variable with <code>let</code>, the code wouldn't compile because you can't convert an immutable variable to a <code>MutablePointer</code>.</p>
+<p id="t-748"><a data-pagefind-ignore href="?t=748#t-748" title="Play at 12:28">12:28</a> Reading the documentation, we find that we should also check the return value of the open function. It returns <code>0</code> or an error code. For now, we'll check that we receive <code>0</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-string">&quot;/Users/chris/Downloads/libgit/testrepo&quot;</span>
+<span class="hljs-keyword">var</span> <span class="hljs-identifier">pointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">git_repository_open</span>(&amp;<span class="hljs-identifier">pointer</span>, <span class="hljs-identifier">path</span>)
+<span class="hljs-keyword">guard</span> <span class="hljs-identifier">result</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> {
+    <span class="hljs-identifier">fatalError</span>()
+}
+</code></pre>
+<p id="t-791"><a data-pagefind-ignore href="?t=791#t-791" title="Play at 13:11">13:11</a> Running this code, we get a mysterious crash. The documentation tells us we first have to call an initialization function. This also returns an <code>Int32</code>, but unlike the open function, this doesn't stand for an error code, so we ignore it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">git_libgit2_init</span>()
+</code></pre>
+<p id="t-836"><a data-pagefind-ignore href="?t=836#t-836" title="Play at 13:56">13:56</a> Still, opening the repository doesn't succeed. It looks like a Git error, but in reality, it's caused by the app's sandboxing, which prevents us from working with the file system. When we turn off the &quot;App Sandbox&quot; capability of our project, the code runs without errors or crashes.</p>
+<h2>Reading a Reference</h2>
+<p id="t-869"><a data-pagefind-ignore href="?t=869#t-869" title="Play at 14:29">14:29</a> Now that we've opened a repository, we can try doing something with it, like reading a reference. An example of a Git reference is a branch name like <code>master</code> pointing to a certain commit. We can use a function called <code>git_reference_dwim</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">git_reference_dwim</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">out</span>: <span class="hljs-identifier">UnsafeMutablePointer</span>&lt;<span class="hljs-type">OpaquePointer</span>?&gt;!, <span class="hljs-keyword">_</span> <span class="hljs-identifier">repo</span>: <span class="hljs-identifier">OpaquePointer</span>!, <span class="hljs-keyword">_</span> <span class="hljs-identifier">shorthand</span>: <span class="hljs-identifier">UnsafePointer</span>&lt;<span class="hljs-identifier">Int8</span>&gt;!) -&gt; <span class="hljs-identifier">Int32</span>
+</code></pre>
+<p id="t-897"><a data-pagefind-ignore href="?t=897#t-897" title="Play at 14:57">14:57</a> The function takes a <code>MutablePointer&lt;OpaquePointer?&gt;!</code>, which again is a reference to a variable for writing. The second parameter is a pointer to a repository. The last parameter is the reference's shorthand name — in our case, <code>master</code> is shorthand for <code>refs/heads/master</code>. Here too, we check the error code returned by the function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">referencePointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">result1</span> = <span class="hljs-identifier">git_reference_dwim</span>(&amp;<span class="hljs-identifier">referencePointer</span>, <span class="hljs-identifier">pointer</span>, <span class="hljs-string">&quot;master&quot;</span>)
+<span class="hljs-keyword">guard</span> <span class="hljs-identifier">result1</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> {
+    <span class="hljs-identifier">fatalError</span>()
+}
+</code></pre>
+<p id="t-970"><a data-pagefind-ignore href="?t=970#t-970" title="Play at 16:10">16:10</a> To test if we got a working reference, we can try to get its full name. We use a function that takes the reference pointer and returns a C string, which we convert to a Swift string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">string</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">cString</span>: <span class="hljs-identifier">git_reference_name</span>(<span class="hljs-identifier">referencePointer</span>))
+<span class="hljs-identifier">print</span>(<span class="hljs-identifier">string</span>) <span class="hljs-comment">// prints: refs/heads/master
+</span></code></pre>
+<h2>Memory Management</h2>
+<p id="t-1011"><a data-pagefind-ignore href="?t=1011#t-1011" title="Play at 16:51">16:51</a> An important part of working with C libraries is managing memory, but we're not doing that yet. At some point after opening the repository, we have to free the memory the repository pointer is pointing to. But we can only do that after we're done with the repository, so we could move the lines in which we free the memory to the very end. In addition to the repository pointer, we also free the reference pointer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">git_reference_free</span>(<span class="hljs-identifier">referencePointer</span>)
+<span class="hljs-identifier">git_repository_free</span>(<span class="hljs-identifier">pointer</span>)
+</code></pre>
+<p id="t-1083"><a data-pagefind-ignore href="?t=1083#t-1083" title="Play at 18:03">18:03</a> This works, but it's hard to keep this code safe. If, instead of a fatal error, we return from a function when we encounter an error code, we could forget to free the repository. But moving the freeing code into a defer block helps to make sure it's always executed, no matter how we exit the scope:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-string">&quot;/Users/chris/Downloads/libgit/testrepo&quot;</span>
+<span class="hljs-keyword">var</span> <span class="hljs-identifier">pointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">git_repository_open</span>(&amp;<span class="hljs-identifier">pointer</span>, <span class="hljs-identifier">path</span>)
+<span class="hljs-keyword">guard</span> <span class="hljs-identifier">result</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> {
+    <span class="hljs-identifier">fatalError</span>()
+}
+<span class="hljs-keyword">defer</span> { <span class="hljs-identifier">git_repository_free</span>(<span class="hljs-identifier">pointer</span>) }
+</code></pre>
+<p id="t-1145"><a data-pagefind-ignore href="?t=1145#t-1145" title="Play at 19:05">19:05</a> This is an improvement, but the code is still quite complex and messy. On the one hand, it's easy to call C code, and Swift's automatic conversions are pretty cool, but on the other hand, it's hard to keep track of what we're doing where.</p>
+<h2>Error Handling</h2>
+<p id="t-1165"><a data-pagefind-ignore href="?t=1165#t-1165" title="Play at 19:25">19:25</a> The first thing we can do to improve our code is to factor out the error handling and try to improve the interface. Most of the functions in the libgit2 library follow the same pattern and return an error code.</p>
+<p id="t-1188"><a data-pagefind-ignore href="?t=1188#t-1188" title="Play at 19:48">19:48</a> We can wrap calls to these functions in another function that throws instead of returning the error code. Then we can use Swift's error handling to clean up our code:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">wrap</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">fn</span>: () -&gt; <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">fn</span>()
+    <span class="hljs-keyword">guard</span> <span class="hljs-identifier">result</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1240"><a data-pagefind-ignore href="?t=1240#t-1240" title="Play at 20:40">20:40</a> If we get an error, there's a libgit2 function called <code>giterr_last()</code> that can give us more information about what went wrong. This function returns an <code>UnsafePointer&lt;git_error&gt;!</code>.</p>
+<p>An <code>UnsafePointer</code>, as opposed to an <code>OpaquePointer</code>, contains something we know about in Swift. In this case, the <code>git_error</code> type is exposed in the header files. This is contrary to repository and reference pointers, which are of type <code>OpaquePointer</code> because the repository and reference structs aren't exposed in the header files.</p>
+<p id="t-1318"><a data-pagefind-ignore href="?t=1318#t-1318" title="Play at 21:58">21:58</a> Since <code>git_error</code> is exposed to Swift and we get a pointer to it, we can use it in our code through the pointer's <code>pointee</code> property, and this is how we can get the error message. We also create an error struct to wrap the message in and throw:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">GitError</span>: <span class="hljs-type">Error</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">message</span>: <span class="hljs-type">String</span>
+}
+
+<span class="hljs-keyword">func</span> <span class="hljs-identifier">wrap</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">fn</span>: () -&gt; <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">fn</span>()
+    <span class="hljs-keyword">guard</span> <span class="hljs-identifier">result</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">err</span> = <span class="hljs-identifier">giterr_last</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">message</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">cString</span>: <span class="hljs-identifier">err</span>!.<span class="hljs-identifier">pointee</span>.<span class="hljs-identifier">message</span>)
+        <span class="hljs-keyword">throw</span> <span class="hljs-identifier">GitError</span>(<span class="hljs-identifier">message</span>: <span class="hljs-identifier">message</span>)
+    }
+}
+</code></pre>
+<p id="t-1412"><a data-pagefind-ignore href="?t=1412#t-1412" title="Play at 23:32">23:32</a> All our calls to functions that return an error code can now be updated to use our throwing wrap function, and we no longer have to check the return value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">do</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+    <span class="hljs-keyword">try</span> <span class="hljs-identifier">wrap</span> { <span class="hljs-identifier">git_repository_open</span>(&amp;<span class="hljs-identifier">pointer</span>, <span class="hljs-identifier">path</span>) }
+    <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">git_repository_free</span>(<span class="hljs-identifier">pointer</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">referencePointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+    <span class="hljs-keyword">try</span> <span class="hljs-identifier">wrap</span> { <span class="hljs-identifier">git_reference_dwim</span>(&amp;<span class="hljs-identifier">referencePointer</span>, <span class="hljs-identifier">pointer</span>, <span class="hljs-string">&quot;master&quot;</span>) }
+    <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">git_reference_free</span>(<span class="hljs-identifier">referencePointer</span>) }
+
+    <span class="hljs-comment">// ...
+</span>} <span class="hljs-keyword">catch</span> {
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">error</span>)
+}
+</code></pre>
+<p id="t-1477"><a data-pagefind-ignore href="?t=1477#t-1477" title="Play at 24:37">24:37</a> In order to test the error handling, we can try using a wrong path to let the opening of the repository fail. In doing so, now the error is printed to the console, which makes it much easier to see what's going wrong:</p>
+<pre><code>GitError(message: &quot;failed to resolve path \'/Users/chris/Downloads/libgit/testrepo1\': No such file or directory&quot;)
+</code></pre>
+<h2>Using Classes</h2>
+<p id="t-1500"><a data-pagefind-ignore href="?t=1500#t-1500" title="Play at 25:00">25:00</a> We're well on our way to cleaning up our code, but another thing we can do to improve it is to abstract away the memory management. Even though we have our defer statement close to the opening of the repository, we can easily run into problems if we want to pass around a repository pointer.</p>
+<p id="t-1529"><a data-pagefind-ignore href="?t=1529#t-1529" title="Play at 25:29">25:29</a> Instead, we can manage pointers in a <code>Repository</code> class by tying the lifetime of a pointer to an object instance. As long as the instance is alive, its pointer's memory is kept. And when the instance deinits, we free the memory:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Repository</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">open</span> <span class="hljs-identifier">path</span>: <span class="hljs-type">String</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">wrap</span> { <span class="hljs-identifier">git_repository_open</span>(&amp;<span class="hljs-identifier">pointer</span>, <span class="hljs-identifier">path</span>) }
+    }
+    
+    <span class="hljs-keyword">deinit</span> {
+        <span class="hljs-identifier">git_repository_free</span>(<span class="hljs-identifier">pointer</span>)
+    }
+}
+</code></pre>
+<p id="t-1577"><a data-pagefind-ignore href="?t=1577#t-1577" title="Play at 26:17">26:17</a> We're following the libgit2 naming here by calling the initializer <code>init(open:)</code> instead of <code>init(path:)</code>. This makes it easy to use libgit2's documentation.</p>
+<p id="t-1657"><a data-pagefind-ignore href="?t=1657#t-1657" title="Play at 27:37">27:37</a> Back in our sample code, we can use the <code>Repository</code> class and no longer have to worry about when to free the pointer's memory. And we can use the object's pointer property to pass to the dwim function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">repo</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Repository</span>(<span class="hljs-identifier">open</span>: <span class="hljs-identifier">path</span>)
+
+<span class="hljs-comment">// ...
+</span>
+<span class="hljs-keyword">try</span> <span class="hljs-identifier">wrap</span> { <span class="hljs-identifier">git_reference_dwim</span>(&amp;<span class="hljs-identifier">referencePointer</span>, <span class="hljs-identifier">repo</span>.<span class="hljs-identifier">pointer</span>, <span class="hljs-string">&quot;master&quot;</span>) }
+</code></pre>
+<p id="t-1703"><a data-pagefind-ignore href="?t=1703#t-1703" title="Play at 28:23">28:23</a> We can apply the same pattern and create a <code>Reference</code> class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Reference</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pointer</span>: <span class="hljs-type">OpaquePointer</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">repository</span>: <span class="hljs-type">Repository</span>, <span class="hljs-identifier">dwim</span>: <span class="hljs-type">String</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">wrap</span> { <span class="hljs-identifier">git_reference_dwim</span>(&amp;<span class="hljs-identifier">pointer</span>, <span class="hljs-identifier">repository</span>.<span class="hljs-identifier">pointer</span>, <span class="hljs-identifier">dwim</span>) }
+    }
+    
+    <span class="hljs-keyword">deinit</span> {
+        <span class="hljs-identifier">git_reference_free</span>(<span class="hljs-identifier">pointer</span>)
+    }
+}
+</code></pre>
+<p id="t-1835"><a data-pagefind-ignore href="?t=1835#t-1835" title="Play at 30:35">30:35</a> To retrieve the name of a reference, we use a computed property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Reference</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">String</span>(<span class="hljs-identifier">cString</span>: <span class="hljs-identifier">git_reference_name</span>(<span class="hljs-identifier">pointer</span>))
+    }
+}
+</code></pre>
+<p id="t-1891"><a data-pagefind-ignore href="?t=1891#t-1891" title="Play at 31:31">31:31</a> Our code now looks much more like Swift:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">do</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">repo</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Repository</span>(<span class="hljs-identifier">open</span>: <span class="hljs-identifier">path</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">reference</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Reference</span>(<span class="hljs-identifier">repository</span>: <span class="hljs-identifier">repo</span>, <span class="hljs-identifier">dwim</span>: <span class="hljs-string">&quot;master&quot;</span>)
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">reference</span>.<span class="hljs-identifier">name</span>)
+} <span class="hljs-keyword">catch</span> {
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">error</span>)
+}
+</code></pre>
+<h2>Wrapping Up</h2>
+<p id="t-1907"><a data-pagefind-ignore href="?t=1907#t-1907" title="Play at 31:47">31:47</a> By wrapping libgit2, we made memory management easier: we no longer have to think about pointers, as we're now dealing with objects. Secondly, we implemented type safety; instead of juggling opaque pointers — which all have the same type — we can call methods and properties on our objects.</p>
+<p id="t-1937"><a data-pagefind-ignore href="?t=1937#t-1937" title="Play at 32:17">32:17</a> Our wrapper closely mirrors libgit2 by representing the conceptual classes from C as actual Swift classes, and by checking for errors and throwing them as Swift errors. We could also abstract away the use of classes and work with value types instead, like <a href="https://github.com/SwiftGit2/SwiftGit2">SwiftGit2</a> does.</p>
+<p id="t-1990"><a data-pagefind-ignore href="?t=1990#t-1990" title="Play at 33:10">33:10</a> So far, it's been fun to mirror the C library libgit2 and translate it into Swift. In a future episode, we can look more into the various pointer types and see how they work.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode85.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E85-wrapping-libgit2" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E85-wrapping-libgit2">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/type-safe-api-wrappers" aria-label="Type-Safe API Wrappers"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Type-Safe%20API%20Wrappers.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/type-safe-api-wrappers">Type-Safe API Wrappers</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>2h13min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E85-wrapping-libgit2">Wrapping libgit2</a></span><span class="flex-none pl- pv- color-gray-70">33:31</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E83-wrapping-analytics-apis">Wrapping Analytics APIs</a></span><span class="flex-none pl- pv- color-gray-70">22:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E28-typed-notifications-part-2">Typed Notifications (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">18:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E27-typed-notifications-part-1">Typed Notifications (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">17:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E8-adding-post-requests">Networking: Adding POST Requests</a></span><span class="flex-none pl- pv- color-gray-70">18:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E1-tiny-networking-library">Networking: Tiny Networking Library</a></span><span class="flex-none pl- pv- color-gray-70">22:49</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">January 26, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Technical Review</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://oleb.net">Ole Begemann</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

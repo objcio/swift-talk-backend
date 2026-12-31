@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI Path Builder: Keyboard Commands - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement keyboard commands with modifiers to be able to move points more precisely.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI Path Builder"><meta data-pagefind-meta="date[content]" content="Apr 16, 2021"><meta data-pagefind-meta="duration[content]" content="23 min"><meta data-pagefind-meta="number[content]" content="250"><meta data-pagefind-meta="synopsis[content]" content="We implement keyboard commands with modifiers to be able to move points more precisely."><meta data-pagefind-filter="collection[content]" content="swiftui-path-builder"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1111872619-1db8a05619cc9af36ea2e257fb738f4d816f7a8bc8b74e721d1fca9513e927c4-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E250-keyboard-commands">
+  <meta property="og:title" content="SwiftUI Path Builder: Keyboard Commands"><meta property="og:description" content="We implement keyboard commands with modifiers to be able to move points more precisely.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E250-keyboard-commands">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1111872619-1db8a05619cc9af36ea2e257fb738f4d816f7a8bc8b74e721d1fca9513e927c4-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 250</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI Path Builder: Keyboard Commands</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/537110171?dnt=1" title="SwiftUI Path Builder: Keyboard Commands — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">22:50</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="66" href="?t=66#video"><span class="hover-cascade__underline">Keyboard Commands in SwiftUI</span><span class="ml-auto color-orange pl-">01:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="449" href="?t=449#video"><span class="hover-cascade__underline">Moving Selected Points</span><span class="ml-auto color-orange pl-">07:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="629" href="?t=629#video"><span class="hover-cascade__underline">Shift Modifier</span><span class="ml-auto color-orange pl-">10:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1081" href="?t=1081#video"><span class="hover-cascade__underline">Delete Command</span><span class="ml-auto color-orange pl-">18:01</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1264" href="?t=1264#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">21:04</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement keyboard commands with modifiers to be able to move points more precisely.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll try to add keyboard commands to our path drawing app. One reason for doing so is that we want to have more precise control over the position of path points.</p>
+<p id="t-36"><a data-pagefind-ignore href="?t=36#t-36" title="Play at 00:36">00:36</a> We can think of a few different ways to add more precision. We could, for example, have an editor pop up from a point that lets us enter exact coordinates. Or we could make points snap to a grid.</p>
+<p id="t-50"><a data-pagefind-ignore href="?t=50#t-50" title="Play at 00:50">00:50</a> But we want to start with key commands. Specifically, we'll use the arrow keys to move selected points, optionally modified with the shift key to move with larger increments. After that, we'll also add a key command to delete points.</p>
+<h2>Keyboard Commands in SwiftUI</h2>
+<p id="t-66"><a data-pagefind-ignore href="?t=66#t-66" title="Play at 01:06">01:06</a> The API to add a keyboard command to a SwiftUI view is simple and declarative. We first call <code>focusable</code> to allow the view to get keyboard focus and then, for example, <code>onMoveCommand</code> to listen for the specific command of moving something in any direction. This command takes a closure that receives the direction of moving:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathPoint</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Circle</span>()
+            .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">selected</span> ? <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span> : .<span class="hljs-identifier">black</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-identifier">selected</span> ? <span class="hljs-number">2</span> : <span class="hljs-number">1</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Circle</span>().<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>))
+            .<span class="hljs-identifier">padding</span>(<span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">14</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">14</span>)
+            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">x</span>-<span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">y</span>-<span class="hljs-number">7</span>)
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">optionDrag</span>.<span class="hljs-identifier">exclusively</span>(<span class="hljs-identifier">before</span>: <span class="hljs-identifier">drag</span>).<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">doubleClick</span>.<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">shiftClick</span>.<span class="hljs-identifier">exclusively</span>(<span class="hljs-identifier">before</span>: <span class="hljs-identifier">click</span>))))
+            .<span class="hljs-identifier">focusable</span>()
+            .<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) })
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-107"><a data-pagefind-ignore href="?t=107#t-107" title="Play at 01:47">01:47</a> The <code>onMoveCommand</code> modifier is related to AppKit <a href="https://developer.apple.com/documentation/appkit/nsstandardkeybindingresponding">methods</a> such as <code>moveUp</code>, <code>moveDown</code>, <code>moveLeft</code>, and <code>moveRight</code>. Under the hood, the system interprets specific keyboard events — e.g. a certain key is pressed and released — and it calls these semantic methods we implement to respond to the user's action.</p>
+<p id="t-145"><a data-pagefind-ignore href="?t=145#t-145" title="Play at 02:25">02:25</a> Let's see if it works. If we draw a few points, select one of them, and press the arrow keys, nothing gets printed to the console yet. The computer also produces an error sound to indicate the key command isn't being responded to.</p>
+<p id="t-192"><a data-pagefind-ignore href="?t=192#t-192" title="Play at 03:12">03:12</a> When we first press the tab key once to focus on another view, followed by an arrow key, we do receive a printed message in the console. By also printing the coordinates of the point that's receiving the command, we can figure out which point has focus:</p>
+<pre class="highlight"><code class="swift language-swift">.<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>, <span class="hljs-keyword">self</span>.<span class="hljs-identifier">element</span>) })
+</code></pre>
+<p id="t-227"><a data-pagefind-ignore href="?t=227#t-227" title="Play at 03:47">03:47</a> Each time we press tab and then an arrow key, we can tell from the printed coordinates that the focus moves to a previous path point. We also notice that the point views don't get highlighted with a focus ring, which makes it hard to see what's going on.</p>
+<p id="t-259"><a data-pagefind-ignore href="?t=259#t-259" title="Play at 04:19">04:19</a> And there's no way of manually setting the focus to a certain view. If we want to select multiple points and move them using the arrow keys, we can only implement this by letting another view up the hierarchy have focus and mutating the drawing from there. So we move the command to the <code>Points</code> view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DrawingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+            <span class="hljs-identifier">liveDrawing</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">Points</span>(<span class="hljs-identifier">drawing</span>: <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">get</span>: { <span class="hljs-identifier">liveDrawing</span> }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">$0</span> }))
+                .<span class="hljs-identifier">focusable</span>()
+                .<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) })
+        }
+        .<span class="hljs-identifier">gesture</span>(
+            <span class="hljs-comment">// ...
+</span>        )
+    }
+}
+</code></pre>
+<p id="t-327"><a data-pagefind-ignore href="?t=327#t-327" title="Play at 05:27">05:27</a> Still, nothing happens when we press an arrow key. We only start receiving move commands after we press tab. Let's try using the outer <code>ZStack</code> of the drawing view instead:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DrawingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+            <span class="hljs-identifier">liveDrawing</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">Points</span>(<span class="hljs-identifier">drawing</span>: <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">get</span>: { <span class="hljs-identifier">liveDrawing</span> }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">$0</span> }))
+        }
+        .<span class="hljs-identifier">gesture</span>(
+            <span class="hljs-comment">// ...
+</span>        )
+        .<span class="hljs-identifier">focusable</span>()
+        .<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) })
+    }
+}
+</code></pre>
+<p id="t-352"><a data-pagefind-ignore href="?t=352#t-352" title="Play at 05:52">05:52</a> Now we see a blue focus ring immediately after the app launches. And when we start drawing, we can see that everything inside the view also has focus rings, which isn't ideal either:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/250-1.png" alt="" /></p>
+<p id="t-388"><a data-pagefind-ignore href="?t=388#t-388" title="Play at 06:28">06:28</a> When we make the background view focusable, the vector drawing doesn't get highlighted, but we still receive the key commands without having to press tab first. And this also works if we use an extra, transparent view instead of the background view to make the focus ring invisible:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DrawingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+                .<span class="hljs-identifier">focusable</span>()
+                .<span class="hljs-identifier">opacity</span>(<span class="hljs-number">0</span>)
+                .<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) })
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+            <span class="hljs-identifier">liveDrawing</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">Points</span>(<span class="hljs-identifier">drawing</span>: <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">get</span>: { <span class="hljs-identifier">liveDrawing</span> }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">$0</span> }))
+        }
+        .<span class="hljs-identifier">gesture</span>(
+            <span class="hljs-comment">// ...
+</span>        )
+    }
+}
+</code></pre>
+<p id="t-438"><a data-pagefind-ignore href="?t=438#t-438" title="Play at 07:18">07:18</a> Now we should be able to respond to key commands by moving the selected points.</p>
+<h2>Moving Selected Points</h2>
+<p id="t-449"><a data-pagefind-ignore href="?t=449#t-449" title="Play at 07:29">07:29</a> We write a new method on <code>Drawing</code> to move the selection in a given direction. This method takes a <code>MoveCommandDirection</code>, which is the value we receive from <code>onMoveCommand</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">moveKeyCommand</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">direction</span>: <span class="hljs-type">MoveCommandDirection</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">point</span> = <span class="hljs-identifier">CGPoint</span>.<span class="hljs-identifier">zero</span>
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">direction</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">up</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">y</span> = <span class="hljs-number">-1</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">down</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">y</span> = <span class="hljs-number">1</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">left</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">x</span> = <span class="hljs-number">-1</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">right</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">x</span> = <span class="hljs-number">1</span>
+        <span class="hljs-meta">@unknown</span> <span class="hljs-keyword">default</span>:
+            ()
+        }
+        <span class="hljs-identifier">move</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">point</span>)
+    }
+}
+</code></pre>
+<p id="t-599"><a data-pagefind-ignore href="?t=599#t-599" title="Play at 09:59">09:59</a> We call the above method from the key command callback:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DrawingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+                .<span class="hljs-identifier">focusable</span>()
+                .<span class="hljs-identifier">opacity</span>(<span class="hljs-number">0</span>)
+                .<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">drawing</span>.<span class="hljs-identifier">moveKeyCommand</span>(<span class="hljs-identifier">$0</span>) })
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+            <span class="hljs-identifier">liveDrawing</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">Points</span>(<span class="hljs-identifier">drawing</span>: <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">get</span>: { <span class="hljs-identifier">liveDrawing</span> }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">$0</span> }))
+        }
+        .<span class="hljs-identifier">gesture</span>(
+            <span class="hljs-comment">// ...
+</span>        )
+    }
+}
+</code></pre>
+<p id="t-608"><a data-pagefind-ignore href="?t=608#t-608" title="Play at 10:08">10:08</a> Now we can move a selected point by pressing the arrow keys. And selecting multiple points and then moving them using the arrow keys works automatically too.</p>
+<h2>Shift Modifier</h2>
+<p id="t-629"><a data-pagefind-ignore href="?t=629#t-629" title="Play at 10:29">10:29</a> Next, we want to move with a bigger increment (10 points instead of 1) when the shift key is pressed.</p>
+<p id="t-648"><a data-pagefind-ignore href="?t=648#t-648" title="Play at 10:48">10:48</a> Unlike gestures, the <code>onMoveCommand</code> doesn't allow us to specify a modifier. So we need to find out on our own which modifier flags are active. After much experimentation, we've concluded that we only know how to do this in AppKit, not in SwiftUI.</p>
+<p id="t-709"><a data-pagefind-ignore href="?t=709#t-709" title="Play at 11:49">11:49</a> We create an <code>NSHostingView</code> subclass that listens for changes to the modifier flags. Since <code>NSHostingView</code> is generic over the type of <code>View</code> it hosts, the subclass needs to be generic as well. We then override the <code>flagsChanged</code> method to pass the current modifier flags to a callback:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">MyHostingView</span>&lt;<span class="hljs-identifier">C</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">NSHostingView</span>&lt;<span class="hljs-type">C</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">onFlagsChanged</span>: ((<span class="hljs-type">NSEvent</span>.<span class="hljs-type">ModifierFlags</span>) -&gt; ())?
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">flagsChanged</span>(<span class="hljs-identifier">with</span> <span class="hljs-identifier">event</span>: <span class="hljs-type">NSEvent</span>) {
+        <span class="hljs-identifier">onFlagsChanged</span>?(<span class="hljs-identifier">event</span>.<span class="hljs-identifier">modifierFlags</span>)
+    }
+}
+</code></pre>
+<p id="t-795"><a data-pagefind-ignore href="?t=795#t-795" title="Play at 13:15">13:15</a> In the app delegate, we update the creation of the hosting view to use the new subclass and to include a callback that passes the received flags to the hosting view's root SwiftUI view — i.e. our <code>ContentView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@main</span>
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">AppDelegate</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NSApplicationDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">applicationDidFinishLaunching</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">aNotification</span>: <span class="hljs-type">Notification</span>) {
+        <span class="hljs-comment">// Create the SwiftUI view that provides the window contents.
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">contentView</span> = <span class="hljs-identifier">ContentView</span>()
+
+        <span class="hljs-comment">// Create the window and set the content view.
+</span>        <span class="hljs-identifier">window</span> = <span class="hljs-identifier">NSWindow</span>(
+            <span class="hljs-identifier">contentRect</span>: <span class="hljs-identifier">NSRect</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">480</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">300</span>),
+            <span class="hljs-identifier">styleMask</span>: [.<span class="hljs-identifier">titled</span>, .<span class="hljs-identifier">closable</span>, .<span class="hljs-identifier">miniaturizable</span>, .<span class="hljs-identifier">resizable</span>, .<span class="hljs-identifier">fullSizeContentView</span>],
+            <span class="hljs-identifier">backing</span>: .<span class="hljs-identifier">buffered</span>, <span class="hljs-identifier">defer</span>: <span class="hljs-keyword">false</span>)
+        <span class="hljs-identifier">window</span>.<span class="hljs-identifier">isReleasedWhenClosed</span> = <span class="hljs-keyword">false</span>
+        <span class="hljs-identifier">window</span>.<span class="hljs-identifier">center</span>()
+        <span class="hljs-identifier">window</span>.<span class="hljs-identifier">setFrameAutosaveName</span>(<span class="hljs-string">&quot;Main Window&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">hostingView</span> = <span class="hljs-identifier">MyHostingView</span>(<span class="hljs-identifier">rootView</span>: <span class="hljs-identifier">contentView</span>)
+        <span class="hljs-identifier">window</span>.<span class="hljs-identifier">contentView</span> = <span class="hljs-identifier">hostingView</span>
+        <span class="hljs-identifier">hostingView</span>.<span class="hljs-identifier">onFlagsChanged</span> = { [<span class="hljs-keyword">unowned</span> <span class="hljs-identifier">hostingView</span>] <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">hostingView</span>.<span class="hljs-identifier">rootView</span>.<span class="hljs-identifier">flags</span> = <span class="hljs-identifier">$0</span>
+        }
+        <span class="hljs-identifier">window</span>.<span class="hljs-identifier">makeKeyAndOrderFront</span>(<span class="hljs-keyword">nil</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-839"><a data-pagefind-ignore href="?t=839#t-839" title="Play at 13:59">13:59</a> This means we need a <code>flags</code> property on <code>ContentView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">Drawing</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">flags</span>: <span class="hljs-type">NSEvent</span>.<span class="hljs-type">ModifierFlags</span> = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-883"><a data-pagefind-ignore href="?t=883#t-883" title="Play at 14:43">14:43</a> By passing the flags to the environment, every subview gets the ability to read them. As always, when we want to use the environment, we first need to write an <code>EnvironmentKey</code> and a computed property on <code>EnvironmentValues</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlagsKey</span>: <span class="hljs-type">EnvironmentKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">NSEvent</span>.<span class="hljs-type">ModifierFlags</span> = []
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">EnvironmentValues</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">flags</span>: <span class="hljs-type">NSEvent</span>.<span class="hljs-type">ModifierFlags</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-keyword">self</span>[<span class="hljs-identifier">FlagsKey</span>.<span class="hljs-keyword">self</span>] }
+        <span class="hljs-keyword">set</span> { <span class="hljs-keyword">self</span>[<span class="hljs-identifier">FlagsKey</span>.<span class="hljs-keyword">self</span>] = <span class="hljs-identifier">newValue</span> }
+    }
+}
+</code></pre>
+<p id="t-939"><a data-pagefind-ignore href="?t=939#t-939" title="Play at 15:39">15:39</a> The computed property gives us a key path to pass a <code>flags</code> value to the environment:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">Drawing</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">flags</span>: <span class="hljs-type">NSEvent</span>.<span class="hljs-type">ModifierFlags</span> = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">flags</span>, <span class="hljs-identifier">flags</span>)
+        .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>)
+    }
+}
+</code></pre>
+<p id="t-955"><a data-pagefind-ignore href="?t=955#t-955" title="Play at 15:55">15:55</a> And in <code>DrawingView</code>, we add an <code>@Environment</code> property to get the flags out:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DrawingView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">drawing</span>: <span class="hljs-type">Drawing</span>
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentDrag</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">flags</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">flags</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-987"><a data-pagefind-ignore href="?t=987#t-987" title="Play at 16:27">16:27</a> Now we can check the flags to pass a <code>shiftPressed</code> parameter to the moving method on <code>Drawing</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DrawingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+                .<span class="hljs-identifier">focusable</span>()
+                .<span class="hljs-identifier">opacity</span>(<span class="hljs-number">0</span>)
+                .<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">drawing</span>.<span class="hljs-identifier">moveKeyCommand</span>(<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">shiftPressed</span>: <span class="hljs-identifier">flags</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">shift</span>)) })
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+            <span class="hljs-identifier">liveDrawing</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">Points</span>(<span class="hljs-identifier">drawing</span>: <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">get</span>: { <span class="hljs-identifier">liveDrawing</span> }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">$0</span> }))
+        }
+        .<span class="hljs-identifier">gesture</span>(
+            <span class="hljs-comment">// ...
+</span>        )
+    }
+}
+</code></pre>
+<p id="t-1007"><a data-pagefind-ignore href="?t=1007#t-1007" title="Play at 16:47">16:47</a> If the parameter is <code>true</code>, we move the points by 10 points instead of 1:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">moveKeyCommand</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">direction</span>: <span class="hljs-type">MoveCommandDirection</span>, <span class="hljs-identifier">shiftPressed</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">point</span> = <span class="hljs-identifier">CGPoint</span>.<span class="hljs-identifier">zero</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">step</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-identifier">shiftPressed</span> ? <span class="hljs-number">10</span> : <span class="hljs-number">1</span>
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">direction</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">up</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">y</span> = -<span class="hljs-identifier">step</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">down</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">y</span> = <span class="hljs-identifier">step</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">left</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">x</span> = -<span class="hljs-identifier">step</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">right</span>:
+            <span class="hljs-identifier">point</span>.<span class="hljs-identifier">x</span> = <span class="hljs-identifier">step</span>
+        <span class="hljs-meta">@unknown</span> <span class="hljs-keyword">default</span>:
+            ()
+        }
+        <span class="hljs-identifier">move</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">point</span>)
+    }
+}
+</code></pre>
+<p id="t-1049"><a data-pagefind-ignore href="?t=1049#t-1049" title="Play at 17:29">17:29</a> It took quite a few steps to add the shift modifier, and we wonder if there's an easier way to do so. But we got there, and this approach works on macOS Big Sur as well as on Catalina.</p>
+<h2>Delete Command</h2>
+<p id="t-1081"><a data-pagefind-ignore href="?t=1081#t-1081" title="Play at 18:01">18:01</a> One last thing we can do is introduce a delete command:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DrawingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+                .<span class="hljs-identifier">focusable</span>()
+                .<span class="hljs-identifier">opacity</span>(<span class="hljs-number">0</span>)
+                .<span class="hljs-identifier">onMoveCommand</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">drawing</span>.<span class="hljs-identifier">moveKeyCommand</span>(<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">shiftPressed</span>: <span class="hljs-identifier">flags</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">shift</span>)) })
+                .<span class="hljs-identifier">onDeleteCommand</span> { <span class="hljs-identifier">drawing</span>.<span class="hljs-identifier">delete</span>() }
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>
+            <span class="hljs-identifier">liveDrawing</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">Points</span>(<span class="hljs-identifier">drawing</span>: <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">get</span>: { <span class="hljs-identifier">liveDrawing</span> }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">drawing</span> = <span class="hljs-identifier">$0</span> }))
+        }
+        .<span class="hljs-identifier">gesture</span>(
+            <span class="hljs-comment">// ...
+</span>        )
+    }
+}
+</code></pre>
+<p id="t-1118"><a data-pagefind-ignore href="?t=1118#t-1118" title="Play at 18:38">18:38</a> In its <code>delete</code> method, <code>Drawing</code> can simply delete the currently selected points. But before we implement that, we print a message to see if the command arrives at all:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">delete</span>() {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;delete&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-1145"><a data-pagefind-ignore href="?t=1145#t-1145" title="Play at 19:05">19:05</a> But nothing happens when we press the delete key. In the app's edit menu, we can click the &quot;Delete&quot; option, and this triggers the command. So we just need to assign the delete key as the keyboard shortcut for this menu option in our storyboard:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/250-2.png" alt="" /></p>
+<p id="t-1184"><a data-pagefind-ignore href="?t=1184#t-1184" title="Play at 19:44">19:44</a> Now the message is printed when we press the delete key. So we can go forward and remove the points that are included in the current selection (and clear the selection after):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">delete</span>() {
+        <span class="hljs-identifier">elements</span>.<span class="hljs-identifier">removeAll</span> { <span class="hljs-identifier">selection</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">id</span>) }
+        <span class="hljs-identifier">selection</span>.<span class="hljs-identifier">removeAll</span>()
+    }
+}
+</code></pre>
+<h2>Discussion</h2>
+<p id="t-1264"><a data-pagefind-ignore href="?t=1264#t-1264" title="Play at 21:04">21:04</a> We aren't yet content with our current understanding of keyboard handling in SwiftUI. Most of our work has to be done through trial and error due to lack of documentation. And some APIs may simply be missing still, like the modifier flags for key commands.</p>
+<p id="t-1287"><a data-pagefind-ignore href="?t=1287#t-1287" title="Play at 21:27">21:27</a> Or perhaps we just don't understand how to do certain things. In preparing for this episode, we also tried to create a custom <code>View</code> containing an <code>NSHostingView</code>, which contains an <code>NSView</code> subclass that handles key commands. But we couldn't get that to work at all and we're not sure why.</p>
+<p id="t-1310"><a data-pagefind-ignore href="?t=1310#t-1310" title="Play at 21:50">21:50</a> What almost worked was having an <code>NSHostingView</code> subclass at the top level and listening for key commands there. To know which commands to respond to, we tried propagating a dictionary of commands with modifiers and callbacks up to the hosting view as a preference. But that doesn't work due to the fact that <code>onPreferenceChange</code> requires preference values to be <code>Equatable</code>, which is impossible for closures.</p>
+<p id="t-1362"><a data-pagefind-ignore href="?t=1362#t-1362" title="Play at 22:42">22:42</a> But we got there in the end. In the next episode, we want to keep adding support for precision by adding a grid.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode250.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E250-keyboard-commands" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E250-keyboard-commands">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swiftui-path-builder" aria-label="SwiftUI Path Builder"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/SwiftUI%20Path%20Builder.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swiftui-path-builder">SwiftUI Path Builder</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">9 Episodes<span class="ph---">·</span>3h15min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E244-detecting-taps">Detecting Taps</a></span><span class="flex-none pl- pv- color-gray-70">13:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E245-drawing-curves">Drawing Curves</a></span><span class="flex-none pl- pv- color-gray-70">23:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E246-moving-points">Moving Points</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E247-more-gestures">More Gestures</a></span><span class="flex-none pl- pv- color-gray-70">26:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E248-generating-code">Generating Code</a></span><span class="flex-none pl- pv- color-gray-70">19:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E249-selection">Selection</a></span><span class="flex-none pl- pv- color-gray-70">25:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E250-keyboard-commands">Keyboard Commands</a></span><span class="flex-none pl- pv- color-gray-70">22:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E251-grid-snapping">Grid Snapping</a></span><span class="flex-none pl- pv- color-gray-70">22:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E252-app-lifecycle">App Lifecycle</a></span><span class="flex-none pl- pv- color-gray-70">16:22</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">April 16, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

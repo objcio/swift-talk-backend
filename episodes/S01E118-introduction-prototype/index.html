@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Layout Library: Introduction &amp; Prototype - Swift Talk - objc.io</title>
+  <meta name="description" content="We start building a responsive layout library that makes it easy to create layouts for all screen and font sizes.">
+  <meta data-pagefind-meta="collection[content]" content="Building a Layout Library"><meta data-pagefind-meta="date[content]" content="Sep 14, 2018"><meta data-pagefind-meta="duration[content]" content="31 min"><meta data-pagefind-meta="number[content]" content="118"><meta data-pagefind-meta="synopsis[content]" content="We start building a responsive layout library that makes it easy to create layouts for all screen and font sizes."><meta data-pagefind-filter="collection[content]" content="building-a-layout-library"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731746743-b4e914853575102b065748237144f7aa94bf282fb4dc9b8d567979b31734ab5f-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E118-introduction-prototype">
+  <meta property="og:title" content="Building a Layout Library: Introduction &amp; Prototype"><meta property="og:description" content="We start building a responsive layout library that makes it easy to create layouts for all screen and font sizes.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E118-introduction-prototype">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731746743-b4e914853575102b065748237144f7aa94bf282fb4dc9b8d567979b31734ab5f-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 118</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Layout Library: Introduction &amp; Prototype</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294632666?dnt=1" title="Building a Layout Library: Introduction &amp; Prototype — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">31:18</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="109" href="?t=109#video"><span class="hover-cascade__underline">Simple Example</span><span class="ml-auto color-orange pl-">01:49</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="253" href="?t=253#video"><span class="hover-cascade__underline">Flight Status Example</span><span class="ml-auto color-orange pl-">04:13</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="372" href="?t=372#video"><span class="hover-cascade__underline">Layout Abstraction</span><span class="ml-auto color-orange pl-">06:12</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="582" href="?t=582#video"><span class="hover-cascade__underline">Defining a Layout</span><span class="ml-auto color-orange pl-">09:42</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="716" href="?t=716#video"><span class="hover-cascade__underline">Applying the Layout</span><span class="ml-auto color-orange pl-">11:56</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1431" href="?t=1431#video"><span class="hover-cascade__underline">Updating the Layout</span><span class="ml-auto color-orange pl-">23:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1537" href="?t=1537#video"><span class="hover-cascade__underline">Choosing between Layout Options</span><span class="ml-auto color-orange pl-">25:37</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1813" href="?t=1813#video"><span class="hover-cascade__underline">Results</span><span class="ml-auto color-orange pl-">30:13</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We start building a responsive layout library that makes it easy to create layouts for all screen and font sizes.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we're starting a new series in which we build a layout library. Defining a layout on iOS used to be very easy years ago when there was only one device size of 320 points wide and every app was always presented fullscreen. But now we have to deal with a ton of different situations.</p>
+<p id="t-43"><a data-pagefind-ignore href="?t=43#t-43" title="Play at 00:43">00:43</a> Our apps can appear on many different physical screen sizes (which can be rotated to landscape or portrait), but also in various contexts that come with their own size variations, such as multitasking on iPad. Within all these frame variations, our app also has to react to different user-defined font sizes and locale-specific differences in formatting. Lastly, there's content that we don't always control but have to lay out fittingly.</p>
+<h2>Simple Example</h2>
+<p id="t-109"><a data-pagefind-ignore href="?t=109#t-109" title="Play at 01:49">01:49</a> We've built a simple example app with a title label on top. Below that is some metadata in the form of labels describing the episode number and a date:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/118-1.png" alt="" /></p>
+<p id="t-126"><a data-pagefind-ignore href="?t=126#t-126" title="Play at 02:06">02:06</a> From the Xcode menu, we can open the accessibility inspector and use it to dynamically change the font size in order to see how the layout is affected when the user sets a preferred font size through the accessibility settings.</p>
+<p id="t-137"><a data-pagefind-ignore href="?t=137#t-137" title="Play at 02:17">02:17</a> As we increase the font size, we see that at some point, not all text fits on the screen, so some labels get truncated. The title label doesn't have this problem because it's set up to wrap its text over multiple lines. But the episode number and date labels are laid out next to each other on one line and they're configured to show a single line of text.</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/118-2.png" alt="" /></p>
+<p id="t-188"><a data-pagefind-ignore href="?t=188#t-188" title="Play at 03:08">03:08</a> A quick workaround in this case would be to put the number and date in a single label and let it span multiple lines as well. But that's not a solution that works for every UI design. It would make more sense to make our layout responsive by positioning the two labels below each other if they don't fit on a single line.</p>
+<p id="t-207"><a data-pagefind-ignore href="?t=207#t-207" title="Play at 03:27">03:27</a> Implementing this alternate layout with the built-in tools isn't very easy. We use Auto Layout constraints to lay out the subviews, which means we now have to use two sets of constraints, check if everything fits in the layout defined by the first set of constraints, and if not, switch to the other set. Our goal is to build a layer of abstraction in which we can express all of this in a declarative way.</p>
+<h2>Flight Status Example</h2>
+<p id="t-253"><a data-pagefind-ignore href="?t=253#t-253" title="Play at 04:13">04:13</a> In order to get a sense of what the library can do for us, let's take a sneak peek at a more complicated example that already uses the library we're going to build. This app shows information about a flight. On top we see the origin and destination airports with an airplane icon between them, along with other details about the flight below:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/118-3.png" alt="" /></p>
+<p id="t-281"><a data-pagefind-ignore href="?t=281#t-281" title="Play at 04:41">04:41</a> When we increase the font size using the accessibility inspector, we see that the block of detail information switches to a 2x2 grid layout when it no longer fits in one row:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/118-4.png" alt="" /></p>
+<p id="t-324"><a data-pagefind-ignore href="?t=324#t-324" title="Play at 05:24">05:24</a> By increasing the font size even further, the airport info on top gets too tight, so the airplane icon is replaced by a thin line:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/118-5.png" alt="" /></p>
+<p id="t-334"><a data-pagefind-ignore href="?t=334#t-334" title="Play at 05:34">05:34</a> Even this layout no longer fits when we select the largest possible font size, so we switch to a vertical layout of the airports:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/118-6.png" alt="" /></p>
+<p id="t-343"><a data-pagefind-ignore href="?t=343#t-343" title="Play at 05:43">05:43</a> When we rotate the phone, the original layout comes back because it fits again. The way the library chooses a layout variation is completely dependent on whether or not things fit within the width of the root view's bounds. If the library runs out of options and none of the layout alternatives fit, it'll just use the last one.</p>
+<h2>Layout Abstraction</h2>
+<p id="t-372"><a data-pagefind-ignore href="?t=372#t-372" title="Play at 06:12">06:12</a> Today's challenge is to take the first example with the three labels and build our library so that we can make the app switch from a horizontal to vertical layout, thus avoiding text being truncated.</p>
+<p id="t-389"><a data-pagefind-ignore href="?t=389#t-389" title="Play at 06:29">06:29</a> We've set up a draft of the UI using two nested stack views:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">titleLabel</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-string">&quot;Building a Layout Library&quot;</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">headline</span>, <span class="hljs-identifier">multiline</span>: <span class="hljs-keyword">true</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodeNumber</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-string">&quot;Episode 123&quot;</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodeDate</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-string">&quot;September 23&quot;</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>)
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">horizontalStack</span> = <span class="hljs-identifier">UIStackView</span>(<span class="hljs-identifier">arrangedSubviews</span>: [<span class="hljs-identifier">episodeNumber</span>, <span class="hljs-identifier">episodeDate</span>])
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">verticalStack</span> = <span class="hljs-identifier">UIStackView</span>(<span class="hljs-identifier">arrangedSubviews</span>: [<span class="hljs-identifier">titleLabel</span>, <span class="hljs-identifier">horizontalStack</span>])
+        <span class="hljs-identifier">verticalStack</span>.<span class="hljs-identifier">axis</span> = .<span class="hljs-identifier">vertical</span>
+        
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">addSubview</span>(<span class="hljs-identifier">verticalStack</span>)
+        <span class="hljs-identifier">verticalStack</span>.<span class="hljs-identifier">translatesAutoresizingMaskIntoConstraints</span> = <span class="hljs-keyword">false</span>
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">addConstraints</span>([
+            <span class="hljs-identifier">verticalStack</span>.<span class="hljs-identifier">topAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">topAnchor</span>),
+            <span class="hljs-identifier">verticalStack</span>.<span class="hljs-identifier">leadingAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">leadingAnchor</span>),
+            <span class="hljs-identifier">verticalStack</span>.<span class="hljs-identifier">trailingAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">trailingAnchor</span>),
+        ])
+    }
+}
+</code></pre>
+<p id="t-406"><a data-pagefind-ignore href="?t=406#t-406" title="Play at 06:46">06:46</a> But now we want to replace the usage of the stack views with our own layout implementation. Basically, we can define a layout as being either a single view, two views next to each other, two views below each other, or — most importantly — a choice between two layouts, where the library can apply the first one that fits.</p>
+<p id="t-439"><a data-pagefind-ignore href="?t=439#t-439" title="Play at 07:19">07:19</a> Let's try to express this in code. The <code>Layout</code> enum is almost structured like a linked list, but with the additional feature of splitting into two branches by including the <code>choice</code> case. Because the enum is recursive (using its own type as an associated value) we have to mark it as indirect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">indirect</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Layout</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">view</span>(<span class="hljs-type">UIView</span>, <span class="hljs-type">Layout</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">newline</span>(<span class="hljs-type">Layout</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">choice</span>(<span class="hljs-type">Layout</span>, <span class="hljs-type">Layout</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">empty</span>
+}
+</code></pre>
+<p id="t-483"><a data-pagefind-ignore href="?t=483#t-483" title="Play at 08:03">08:03</a> The <code>view</code> case describes a single <code>UIView</code>, which is followed on the same line by the rest of the layout elements. The <code>newline</code> case allows us to make a vertical layout. With these two cases, we can basically make a flow layout, similar to how text is laid out: after each view, we can place another view next to it or wrap to the next line and continue there.</p>
+<p id="t-517"><a data-pagefind-ignore href="?t=517#t-517" title="Play at 08:37">08:37</a> The <code>choice</code> case is the special one that lets us define two layout variations, and the library will pick the first one that fits in a given width. The <code>empty</code> case ends our layout.</p>
+<h2>Defining a Layout</h2>
+<p id="t-582"><a data-pagefind-ignore href="?t=582#t-582" title="Play at 09:42">09:42</a> We can now try to build up our sample layout using enum values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">titleLabel</span>, .<span class="hljs-identifier">newline</span>(
+    <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">episodeNumber</span>, <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">episodeDate</span>, .<span class="hljs-identifier">empty</span>))
+    ))
+</code></pre>
+<p id="t-656"><a data-pagefind-ignore href="?t=656#t-656" title="Play at 10:56">10:56</a> This defines a fixed layout with the number and date labels next to each other. To express a variation, we pull the contents from the <code>newline</code> case out into a local variable, call it <code>horizontal</code>, and define a <code>vertical</code> variation of the same elements. Then we can add a <code>choice</code> case, which holds both the horizontal and the vertical variation. We put <code>horizontal</code> as the first option, because that's the one we prefer if it fits on the screen:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">horizontal</span> = <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">episodeNumber</span>, <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">episodeDate</span>, .<span class="hljs-identifier">empty</span>))
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">vertical</span> = <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">episodeNumber</span>, .<span class="hljs-identifier">newline</span>(<span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">episodeDate</span>, .<span class="hljs-identifier">empty</span>)))
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">titleLabel</span>, .<span class="hljs-identifier">newline</span>(
+    .<span class="hljs-identifier">choice</span>(<span class="hljs-identifier">horizontal</span>, <span class="hljs-identifier">vertical</span>)
+    ))
+</code></pre>
+<p id="t-710"><a data-pagefind-ignore href="?t=710#t-710" title="Play at 11:50">11:50</a> It's a bit complicated to write a layout this way, but we'll improve the syntax later on.</p>
+<h2>Applying the Layout</h2>
+<p id="t-716"><a data-pagefind-ignore href="?t=716#t-716" title="Play at 11:56">11:56</a> Next, we need an algorithm that calculates frames for all views in a <code>Layout</code>. We also need a container view that holds the views as subviews and observes changes in font size in order to recalculate the layout.</p>
+<p id="t-738"><a data-pagefind-ignore href="?t=738#t-738" title="Play at 12:18">12:18</a> We write a container view that takes a <code>Layout</code>. The container view's <code>layoutSubviews</code> method is where we have to call a method on <code>Layout</code> that calculates the views' frames and returns the views so that we can add them as subviews:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">LayoutContainer</span>: <span class="hljs-type">UIView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">layout</span> = <span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">frame</span>: .<span class="hljs-identifier">zero</span>)
+    }
+    
+    <span class="hljs-keyword">required</span> <span class="hljs-keyword">init</span>?(<span class="hljs-identifier">coder</span> <span class="hljs-identifier">aDecoder</span>: <span class="hljs-type">NSCoder</span>) {
+        <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;init(coder:) has not been implemented&quot;</span>)
+    }
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">layoutSubviews</span>() {
+        <span class="hljs-comment">// todo
+</span>    }
+}
+</code></pre>
+<p id="t-852"><a data-pagefind-ignore href="?t=852#t-852" title="Play at 14:12">14:12</a> We start writing a method on <code>Layout</code> that calculates the frames of its views based on the available width in the container view. We go through the layout's views and assign frames, and as we do so, we collect the views in an array we can return to the container view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">apply</span>(<span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">UIView</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">UIView</span>] = []
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-919"><a data-pagefind-ignore href="?t=919#t-919" title="Play at 15:19">15:19</a> Since we're in an enum, the only thing we can really do now is switch on it. We let Xcode add all cases to the switch statement and we first implement the <code>view</code> case.</p>
+<p>In this case, we have to do a few things. We're laying out the <code>UIView</code> contained in the <code>view</code> case, so we need to add it to the result array. We also have to set the view's frame, for which we need an origin and a size. We create a current origin, which we'll update as we go through the entire layout. Then we ask the view for the size that fits within the available width. Finally, we increase the current origin's <code>x</code> with the view's width:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">apply</span>(<span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">UIView</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">UIView</span>] = []
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span> = .<span class="hljs-identifier">zero</span>
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">view</span>(<span class="hljs-identifier">v</span>, <span class="hljs-identifier">rest</span>):
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">v</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">availableWidth</span> = <span class="hljs-identifier">containerWidth</span> - <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">v</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">availableWidth</span>, <span class="hljs-identifier">height</span>: .<span class="hljs-identifier">greatestFiniteMagnitude</span>))
+            <span class="hljs-identifier">v</span>.<span class="hljs-identifier">frame</span> = <span class="hljs-identifier">CGRect</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+            <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span> += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1080"><a data-pagefind-ignore href="?t=1080#t-1080" title="Play at 18:00">18:00</a> Then we have to continue applying the <code>rest</code> of the layout. We could call <code>apply</code> recursively, but it's easier to store a current <code>Layout</code> value and wrap the switch statement in a loop that keeps processing the current layout value until we encounter the <code>empty</code> case:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">apply</span>(<span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">UIView</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">UIView</span>] = []
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span> = .<span class="hljs-identifier">zero</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">view</span>(<span class="hljs-identifier">v</span>, <span class="hljs-identifier">rest</span>):
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">v</span>)
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">availableWidth</span> = <span class="hljs-identifier">containerWidth</span> - <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">v</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">availableWidth</span>, <span class="hljs-identifier">height</span>: .<span class="hljs-identifier">greatestFiniteMagnitude</span>))
+                <span class="hljs-identifier">v</span>.<span class="hljs-identifier">frame</span> = <span class="hljs-identifier">CGRect</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+                <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span> += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>
+                <span class="hljs-identifier">current</span> = <span class="hljs-identifier">rest</span>
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">empty</span>:
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1150"><a data-pagefind-ignore href="?t=1150#t-1150" title="Play at 19:10">19:10</a> The <code>newline</code> case is simpler, because we only have to set the current origin's <code>x</code> back to <code>0</code>, and we have to advance its <code>y</code> by the height of the line we're now ending. To calculate this height, we add a variable, <code>lineHeight</code>, outside the loop, and we set it to the height of the tallest view we encounter until we start a new line:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">apply</span>(<span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">UIView</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">UIView</span>] = []
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span> = .<span class="hljs-identifier">zero</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">lineHeight</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">view</span>(<span class="hljs-identifier">v</span>, <span class="hljs-identifier">rest</span>):
+                <span class="hljs-comment">// ...
+</span>                <span class="hljs-identifier">lineHeight</span> = <span class="hljs-identifier">max</span>(<span class="hljs-identifier">lineHeight</span>, <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)
+                <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span> += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>
+                <span class="hljs-identifier">current</span> = <span class="hljs-identifier">rest</span>
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">newline</span>(<span class="hljs-identifier">rest</span>):
+                <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span> = <span class="hljs-number">0</span>
+                <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">y</span> += <span class="hljs-identifier">lineHeight</span>
+                <span class="hljs-identifier">lineHeight</span> = <span class="hljs-number">0</span>
+                <span class="hljs-identifier">current</span> = <span class="hljs-identifier">rest</span>
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1275"><a data-pagefind-ignore href="?t=1275#t-1275" title="Play at 21:15">21:15</a> In the <code>choice</code> case, we simply set <code>current</code> to the first option for now. We'll come back to this after we implement the calculations we need to actually choose the correct option:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">apply</span>(<span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">UIView</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">UIView</span>] = []
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span> = .<span class="hljs-identifier">zero</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">lineHeight</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">choice</span>(<span class="hljs-identifier">first</span>, <span class="hljs-identifier">second</span>):
+                <span class="hljs-identifier">current</span> = <span class="hljs-identifier">first</span> <span class="hljs-comment">// todo
+</span>            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1301"><a data-pagefind-ignore href="?t=1301#t-1301" title="Play at 21:41">21:41</a> In the container view's <code>layoutSubviews</code>, we can now call the layout's <code>apply</code> method to retrieve the views we need to add as subviews. We wrote a helper function, <code>setSubviews</code>, that does a pointer comparison to determine which views actually need to be added and which existing subviews need to be removed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">LayoutContainer</span>: <span class="hljs-type">UIView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span>
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">layoutSubviews</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">views</span> = <span class="hljs-identifier">layout</span>.<span class="hljs-identifier">apply</span>(<span class="hljs-identifier">containerWidth</span>: <span class="hljs-identifier">bounds</span>.<span class="hljs-identifier">width</span>)
+        <span class="hljs-identifier">setSubviews</span>(<span class="hljs-identifier">views</span>)
+    }
+}
+</code></pre>
+<p id="t-1369"><a data-pagefind-ignore href="?t=1369#t-1369" title="Play at 22:49">22:49</a> We create a container view with our sample layout in the view controller, replacing the stack views from before:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+        
+        <span class="hljs-comment">// ...
+</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">Layout</span>.<span class="hljs-identifier">view</span>(<span class="hljs-identifier">titleLabel</span>, .<span class="hljs-identifier">newline</span>(
+            .<span class="hljs-identifier">choice</span>(<span class="hljs-identifier">horizontal</span>, <span class="hljs-identifier">vertical</span>)
+            ))
+
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">container</span> = <span class="hljs-identifier">LayoutContainer</span>(<span class="hljs-identifier">layout</span>)
+        <span class="hljs-identifier">container</span>.<span class="hljs-identifier">translatesAutoresizingMaskIntoConstraints</span> = <span class="hljs-keyword">false</span>
+
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">addSubview</span>(<span class="hljs-identifier">container</span>)
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">addConstraints</span>([
+            <span class="hljs-identifier">container</span>.<span class="hljs-identifier">topAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">topAnchor</span>),
+            <span class="hljs-identifier">container</span>.<span class="hljs-identifier">leadingAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">leadingAnchor</span>),
+            <span class="hljs-identifier">container</span>.<span class="hljs-identifier">trailingAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">trailingAnchor</span>),
+        ])
+       
+    }
+}
+</code></pre>
+<h2>Updating the Layout</h2>
+<p id="t-1431"><a data-pagefind-ignore href="?t=1431#t-1431" title="Play at 23:51">23:51</a> We run the app and see that our layout is applied. However, if we bring up the accessibility inspector again and increase the font size, we notice that the labels' frames aren't updated correctly.</p>
+<p>We fix this by making the container view call <code>setNeedsLayout</code> — this tells the system to call our <code>layoutSubviews</code> method — when it observes the notification about changes to the font size. We don't have to worry about removing this observer, since it's a selector-based version:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">LayoutContainer</span>: <span class="hljs-type">UIView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">layout</span> = <span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">frame</span>: .<span class="hljs-identifier">zero</span>)
+        
+        <span class="hljs-identifier">NotificationCenter</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">self</span>, <span class="hljs-identifier">selector</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">setNeedsLayout</span>), <span class="hljs-identifier">name</span>: <span class="hljs-identifier">Notification</span>.<span class="hljs-identifier">Name</span>.<span class="hljs-identifier">UIContentSizeCategoryDidChange</span>, <span class="hljs-identifier">object</span>: <span class="hljs-keyword">nil</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1505"><a data-pagefind-ignore href="?t=1505#t-1505" title="Play at 25:05">25:05</a> The labels now get updated when the preferred font size changes, but we're not yet switching to the vertical layout variation when the text doesn't fit on the screen.</p>
+<h2>Choosing between Layout Options</h2>
+<p id="t-1537"><a data-pagefind-ignore href="?t=1537#t-1537" title="Play at 25:37">25:37</a> In order to choose a layout from the two options in <code>choice</code>, we only have to know whether the first option fits. Otherwise, we choose the second option. This means that if no fitting option is provided, we can still end up with a layout that overflows.</p>
+<p id="t-1565"><a data-pagefind-ignore href="?t=1565#t-1565" title="Play at 26:05">26:05</a> We want to call a <code>Layout.fits</code> method that returns <code>true</code> if it fits with the current <code>x</code> and the <code>containerWidth</code>. We need to pass both variables to the <code>fits</code> method and not just the available space on the current line, because the layout in question might include a <code>newline</code>, for which it needs all the necessary information:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">apply</span>(<span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">UIView</span>] {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span> = .<span class="hljs-identifier">zero</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">choice</span>(<span class="hljs-identifier">first</span>, <span class="hljs-identifier">second</span>):
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">first</span>.<span class="hljs-identifier">fits</span>(<span class="hljs-identifier">currentX</span>: <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-identifier">containerWidth</span>) {
+                    <span class="hljs-identifier">current</span> = <span class="hljs-identifier">first</span>
+                } <span class="hljs-keyword">else</span> {
+                    <span class="hljs-identifier">current</span> = <span class="hljs-identifier">second</span>
+                }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1626"><a data-pagefind-ignore href="?t=1626#t-1626" title="Play at 27:06">27:06</a> The implementation of <code>fits</code> is very similar to what we did in <code>apply</code>. For now, what's easiest is to just copy the code, and later on we'll see how we can remove the duplication. To check if a layout fits, we don't care about the vertical dimension; we're only checking whether the layout fits horizontally inside the container width. So instead of keeping track of an origin point, we just have to keep track of a current <code>x</code> value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fits</span>(<span class="hljs-identifier">currentX</span>: <span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span> = <span class="hljs-identifier">currentX</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1688"><a data-pagefind-ignore href="?t=1688#t-1688" title="Play at 28:08">28:08</a> In the <code>view</code> case, we're not setting any frames; we simply advance <code>x</code> by the view's width. We can return <code>false</code> if we've exceeded the available width after doing so:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fits</span>(<span class="hljs-identifier">currentX</span>: <span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span> = <span class="hljs-identifier">currentX</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">view</span>(<span class="hljs-identifier">v</span>, <span class="hljs-identifier">rest</span>):
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">availableWidth</span> = <span class="hljs-identifier">containerWidth</span> - <span class="hljs-identifier">x</span>
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">v</span>.<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">availableWidth</span>, <span class="hljs-identifier">height</span>: .<span class="hljs-identifier">greatestFiniteMagnitude</span>))
+                <span class="hljs-identifier">x</span> += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">x</span> &gt;= <span class="hljs-identifier">containerWidth</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+                <span class="hljs-identifier">current</span> = <span class="hljs-identifier">rest</span>
+            <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1740"><a data-pagefind-ignore href="?t=1740#t-1740" title="Play at 29:00">29:00</a> In the <code>newline</code> case, we just have to set <code>x</code> back to zero:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fits</span>(<span class="hljs-identifier">currentX</span>: <span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span> = <span class="hljs-identifier">currentX</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">newline</span>(<span class="hljs-identifier">rest</span>):
+                <span class="hljs-identifier">x</span> = <span class="hljs-number">0</span>
+                <span class="hljs-identifier">current</span> = <span class="hljs-identifier">rest</span>
+            <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1755"><a data-pagefind-ignore href="?t=1755#t-1755" title="Play at 29:15">29:15</a> In the <code>choice</code> case, we have to call ourselves recursively to check if the first option fits, and we return <code>true</code> if so. Otherwise, we continue with the second option:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fits</span>(<span class="hljs-identifier">currentX</span>: <span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span> = <span class="hljs-identifier">currentX</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">choice</span>(<span class="hljs-identifier">first</span>, <span class="hljs-identifier">second</span>):
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">first</span>.<span class="hljs-identifier">fits</span>(<span class="hljs-identifier">currentX</span>: <span class="hljs-identifier">x</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-identifier">containerWidth</span>) {
+                    <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>
+                } <span class="hljs-keyword">else</span> {
+                    <span class="hljs-identifier">current</span> = <span class="hljs-identifier">second</span>
+                }
+            <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1780"><a data-pagefind-ignore href="?t=1780#t-1780" title="Play at 29:40">29:40</a> We're doing some double work at this point by asking UIKit to do a lot of <code>sizeThatFits</code> calculations just to see whether a view fits, throwing away the computed sizes, and then repeating these calculations in order to actually set the frames. But we'll improve this logic later.</p>
+<p id="t-1806"><a data-pagefind-ignore href="?t=1806#t-1806" title="Play at 30:06">30:06</a> Finally, the <code>empty</code> case always fits:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fits</span>(<span class="hljs-identifier">currentX</span>: <span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span> = <span class="hljs-identifier">currentX</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span>: <span class="hljs-type">Layout</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">true</span> {
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">current</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">empty</span>:
+                <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Results</h2>
+<p id="t-1813"><a data-pagefind-ignore href="?t=1813#t-1813" title="Play at 30:13">30:13</a> We run the app and see that our layout now correctly switches to the vertical variation if the horizontal one stops fitting on the screen because we increase the font size. When we rotate the device, making the horizontal variation fit again, the layout switches back correctly.</p>
+<p id="t-1841"><a data-pagefind-ignore href="?t=1841#t-1841" title="Play at 30:41">30:41</a> It's easy to see how we can also use this technique to optimize our layout in multitasking mode on iPad, where the app can appear in various sizes.</p>
+<p id="t-1852"><a data-pagefind-ignore href="?t=1852#t-1852" title="Play at 30:52">30:52</a> Basically, we now wrote the minimum version of the layout library. Next time, we'll implement the flight status example app while adding more features, helpers, and optimizations to the library. In the end, it should be a really useful tool.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode118.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E118-introduction-prototype" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E118-introduction-prototype">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.1</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/building-a-layout-library" aria-label="Building a Layout Library"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Building%20a%20Layout%20Library.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/building-a-layout-library">Building a Layout Library</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>3h00min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E118-introduction-prototype">Introduction &amp; Prototype</a></span><span class="flex-none pl- pv- color-gray-70">31:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E119-spacing-better-syntax">Spacing &amp; Better Syntax</a></span><span class="flex-none pl- pv- color-gray-70">24:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E120-refactoring-for-efficiency-upcoming-features">Refactoring for Efficiency &amp; Upcoming Features</a></span><span class="flex-none pl- pv- color-gray-70">24:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E121-flexible-spaces">Flexible Spaces</a></span><span class="flex-none pl- pv- color-gray-70">15:36</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E122-nested-layouts">Nested Layouts</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E123-margins-and-backgrounds">Margins and Backgrounds</a></span><span class="flex-none pl- pv- color-gray-70">20:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E124-flexible-boxes">Flexible Boxes</a></span><span class="flex-none pl- pv- color-gray-70">19:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E125-building-a-responsive-layout">Building a Responsive Layout</a></span><span class="flex-none pl- pv- color-gray-70">20:44</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">September 14, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

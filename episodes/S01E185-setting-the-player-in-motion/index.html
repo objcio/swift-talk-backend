@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retro Rampage: Setting the Player in Motion - Swift Talk - objc.io</title>
+  <meta name="description" content="We add rudimentary play physics and decouple the world and bitmap dimensions to create smooth motion.">
+  <meta data-pagefind-meta="collection[content]" content="Retro Rampage"><meta data-pagefind-meta="date[content]" content="Jan 10, 2020"><meta data-pagefind-meta="duration[content]" content="28 min"><meta data-pagefind-meta="number[content]" content="185"><meta data-pagefind-meta="synopsis[content]" content="We add rudimentary play physics and decouple the world and bitmap dimensions to create smooth motion."><meta data-pagefind-filter="collection[content]" content="retro-rampage"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/838929714-4e931aae0e744c22ad6a5f8489e1d8cb2eea348bda374d9514d81f45acbb2f67-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E185-setting-the-player-in-motion">
+  <meta property="og:title" content="Retro Rampage: Setting the Player in Motion"><meta property="og:description" content="We add rudimentary play physics and decouple the world and bitmap dimensions to create smooth motion.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E185-setting-the-player-in-motion">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/838929714-4e931aae0e744c22ad6a5f8489e1d8cb2eea348bda374d9514d81f45acbb2f67-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 185</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Retro Rampage: Setting the Player in Motion</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/379004465?dnt=1" title="Retro Rampage: Setting the Player in Motion — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">28:14</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="197" href="?t=197#video"><span class="hover-cascade__underline">Vector and Velocity</span><span class="ml-auto color-orange pl-">03:17</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="914" href="?t=914#video"><span class="hover-cascade__underline">Larger Bitmap</span><span class="ml-auto color-orange pl-">15:14</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1216" href="?t=1216#video"><span class="hover-cascade__underline">Rect</span><span class="ml-auto color-orange pl-">20:16</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1396" href="?t=1396#video"><span class="hover-cascade__underline">Player&#39;s Rect</span><span class="ml-auto color-orange pl-">23:16</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add rudimentary play physics and decouple the world and bitmap dimensions to create smooth motion.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Nick is back to continue working on Retro Rampage. <a href="https://talk.objc.io/episodes/S01E184-pushing-pixels">Last week</a>, we set up the rendering side of our game. Today, we'll focus on the model layer — specifically the player.</p>
+<p id="t-35"><a data-pagefind-ignore href="?t=35#t-35" title="Play at 00:35">00:35</a> Currently, the player is nothing more than a colored pixel. Let's write a <code>Player</code> struct and store the player's position in this struct. We define the position with x and y coordinates, which could be integers to fit in our grid-based world, but we'll use doubles instead because we actually don't want the player to be aligned to the grid:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">y</span>: <span class="hljs-type">Double</span>
+}
+</code></pre>
+<p id="t-100"><a data-pagefind-ignore href="?t=100#t-100" title="Play at 01:40">01:40</a> We create an instance of <code>Player</code> in the view controller, and we change the <code>update</code> method so that it takes a <code>Player</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">imageView</span> = <span class="hljs-identifier">UIImageView</span>()
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span> = <span class="hljs-identifier">Player</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">4</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">4</span>
+    
+    <span class="hljs-keyword">@objc</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">displayLink</span>: <span class="hljs-type">CADisplayLink</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">Renderer</span>()
+        <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">draw</span>(<span class="hljs-identifier">player</span>: <span class="hljs-identifier">player</span>)
+        <span class="hljs-identifier">imageView</span>.<span class="hljs-identifier">image</span> = <span class="hljs-identifier">UIImage</span>(<span class="hljs-identifier">bitmap</span>: <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">bitmap</span>)
+    }
+}
+</code></pre>
+<p id="t-176"><a data-pagefind-ignore href="?t=176#t-176" title="Play at 02:56">02:56</a> We have to cast the player's coordinates to <code>Int</code>s when we draw the player's pixel in the bitmap:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Renderer</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">bitmap</span> = <span class="hljs-identifier">Bitmap</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">8</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">8</span>, <span class="hljs-identifier">color</span>: .<span class="hljs-identifier">white</span>)
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span>) {
+        <span class="hljs-identifier">bitmap</span>[<span class="hljs-identifier">Int</span>(<span class="hljs-identifier">player</span>.<span class="hljs-identifier">x</span>), <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">player</span>.<span class="hljs-identifier">y</span>)] = <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+    }
+}
+</code></pre>
+<h2>Vector and Velocity</h2>
+<p id="t-197"><a data-pagefind-ignore href="?t=197#t-197" title="Play at 03:17">03:17</a> The next step is giving the player the ability to move around. We store a velocity on the <code>Player</code> struct to represent the player's movement over time. Since we're now starting to work with x and y pairs in multiple places, it makes sense to introduce a vector type that wraps the two coordinates:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Vector</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">y</span>: <span class="hljs-type">Double</span>
+}
+</code></pre>
+<p id="t-270"><a data-pagefind-ignore href="?t=270#t-270" title="Play at 04:30">04:30</a> We avoid constantly working with the individual vector components by defining some simple functions — such as addition, subtraction, multiplication, and division — on the vector type itself. And since it's very clear what these operations do, it makes sense to overload their common operators for <code>Vector</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> +(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Vector</span>) -&gt; <span class="hljs-type">Vector</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> + <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> + <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>)
+    }
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> - (<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Vector</span>) -&gt; <span class="hljs-type">Vector</span> {
+         <span class="hljs-keyword">return</span> <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> - <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> - <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>)
+     }
+     
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> * (<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Double</span>) -&gt; <span class="hljs-type">Vector</span> {
+         <span class="hljs-keyword">return</span> <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> * <span class="hljs-identifier">rhs</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> * <span class="hljs-identifier">rhs</span>)
+     }
+     
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> / (<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Double</span>) -&gt; <span class="hljs-type">Vector</span> {
+         <span class="hljs-keyword">return</span> <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> / <span class="hljs-identifier">rhs</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> / <span class="hljs-identifier">rhs</span>)
+     }
+
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> * (<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Double</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Vector</span>) -&gt; <span class="hljs-type">Vector</span> {
+         <span class="hljs-keyword">return</span> <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">lhs</span> * <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">lhs</span> * <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>)
+     }
+
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> / (<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Double</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Vector</span>) -&gt; <span class="hljs-type">Vector</span> {
+         <span class="hljs-keyword">return</span> <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">lhs</span> / <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">lhs</span> / <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>)
+     }
+     
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> += (<span class="hljs-identifier">lhs</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Vector</span>) {
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> += <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> += <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>
+     }
+
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> -= (<span class="hljs-identifier">lhs</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Vector</span>) {
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> -= <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> -= <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>
+     }
+     
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> *= (<span class="hljs-identifier">lhs</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Double</span>) {
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> *= <span class="hljs-identifier">rhs</span>
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> *= <span class="hljs-identifier">rhs</span>
+     }
+
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> /= (<span class="hljs-identifier">lhs</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Vector</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Double</span>) {
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> /= <span class="hljs-identifier">rhs</span>
+         <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> /= <span class="hljs-identifier">rhs</span>
+     }
+     
+     <span class="hljs-keyword">static</span> <span class="hljs-keyword">prefix</span> <span class="hljs-keyword">func</span> - (<span class="hljs-identifier">rhs</span>: <span class="hljs-type">Vector</span>) -&gt; <span class="hljs-type">Vector</span> {
+         <span class="hljs-keyword">return</span> <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: -<span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: -<span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>)
+     }
+}
+</code></pre>
+<p id="t-355"><a data-pagefind-ignore href="?t=355#t-355" title="Play at 05:55">05:55</a> We add the <code>position</code> property on the player and update the rest of the code to work with this property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span> = <span class="hljs-identifier">Player</span>(<span class="hljs-identifier">position</span>: <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">4</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">4</span>))
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Renderer</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span>) {
+        <span class="hljs-identifier">bitmap</span>[<span class="hljs-identifier">Int</span>(<span class="hljs-identifier">player</span>.<span class="hljs-identifier">position</span>.<span class="hljs-identifier">x</span>), <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">player</span>.<span class="hljs-identifier">position</span>.<span class="hljs-identifier">y</span>)] = <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+    }
+}
+</code></pre>
+<p id="t-390"><a data-pagefind-ignore href="?t=390#t-390" title="Play at 06:30">06:30</a> Now we can add <code>velocity</code> as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">velocity</span>: <span class="hljs-type">Vector</span>
+}
+</code></pre>
+<p id="t-405"><a data-pagefind-ignore href="?t=405#t-405" title="Play at 06:45">06:45</a> And we specify an initial velocity where we create the player:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span> = <span class="hljs-identifier">Player</span>(
+        <span class="hljs-identifier">position</span>: <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">4</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">4</span>), 
+        <span class="hljs-identifier">velocity</span>: <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">1</span>)
+    )
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-429"><a data-pagefind-ignore href="?t=429#t-429" title="Play at 07:09">07:09</a> With every update cycle, we need to move the player by adding its <code>velocity</code> value to its <code>position</code>. To prevent the renderer's update method from growing too large, we defer the player's update to an <code>update</code> method of its own:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">@objc</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">displayLink</span>: <span class="hljs-type">CADisplayLink</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">Renderer</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">256</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">256</span>)
+        <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">draw</span>(<span class="hljs-identifier">player</span>: <span class="hljs-identifier">player</span>)
+        <span class="hljs-identifier">player</span>.<span class="hljs-identifier">update</span>()
+        <span class="hljs-identifier">imageView</span>.<span class="hljs-identifier">image</span> = <span class="hljs-identifier">UIImage</span>(<span class="hljs-identifier">bitmap</span>: <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">bitmap</span>)
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">velocity</span>: <span class="hljs-type">Vector</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>() {
+        <span class="hljs-identifier">position</span> += <span class="hljs-identifier">velocity</span>
+    }
+}
+</code></pre>
+<p id="t-515"><a data-pagefind-ignore href="?t=515#t-515" title="Play at 08:35">08:35</a> We run the app but it crashes almost immediately. This happens because we move the player every frame, and the player inevitably moves out of view. Trying to update pixels outside of the bitmap's bounds causes an out-of-bounds exception.</p>
+<p id="t-548"><a data-pagefind-ignore href="?t=548#t-548" title="Play at 09:08">09:08</a> Eventually we'll have collision detection preventing the player from moving through walls, but for now, we can simply guard against accessing pixels that are out of range:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Bitmap</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">width</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pixels</span>: [<span class="hljs-type">Color</span>]
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">height</span>: <span class="hljs-type">Int</span> {
+        <span class="hljs-identifier">pixels</span>.<span class="hljs-identifier">count</span> / <span class="hljs-identifier">width</span>
+    }
+    
+    <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">x</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">y</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Color</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">pixels</span>[<span class="hljs-identifier">y</span> * <span class="hljs-identifier">width</span> + <span class="hljs-identifier">x</span>] }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">y</span> &lt; <span class="hljs-identifier">height</span>, <span class="hljs-identifier">x</span> &lt; <span class="hljs-identifier">width</span>, <span class="hljs-identifier">y</span> &gt;= <span class="hljs-number">0</span>, <span class="hljs-identifier">x</span> &gt;= <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+            <span class="hljs-identifier">pixels</span>[<span class="hljs-identifier">y</span> * <span class="hljs-identifier">width</span> + <span class="hljs-identifier">x</span>] = <span class="hljs-identifier">newValue</span>
+        }
+    }
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">color</span>: <span class="hljs-type">Color</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">width</span>
+        <span class="hljs-identifier">pixels</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">color</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">width</span> * <span class="hljs-identifier">height</span>)
+    }
+}
+</code></pre>
+<p id="t-583"><a data-pagefind-ignore href="?t=583#t-583" title="Play at 09:43">09:43</a> The app no longer crashes because we don't draw the player once it's outside the visible area, but we should also add some code to actually keep the player onscreen.</p>
+<p id="t-627"><a data-pagefind-ignore href="?t=627#t-627" title="Play at 10:27">10:27</a> Inside the player's update method, we just wrap the position in the allowed area of 8-by-8 pixels:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">velocity</span>: <span class="hljs-type">Vector</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>() {
+        <span class="hljs-identifier">position</span> += <span class="hljs-identifier">velocity</span>
+        <span class="hljs-identifier">position</span>.<span class="hljs-identifier">x</span>.<span class="hljs-identifier">formTruncatingRemainder</span>(<span class="hljs-identifier">dividingBy</span>: <span class="hljs-number">8</span>) <span class="hljs-comment">// todo
+</span>        <span class="hljs-identifier">position</span>.<span class="hljs-identifier">y</span>.<span class="hljs-identifier">formTruncatingRemainder</span>(<span class="hljs-identifier">dividingBy</span>: <span class="hljs-number">8</span>) <span class="hljs-comment">// todo
+</span>    }
+}
+</code></pre>
+<p id="t-675"><a data-pagefind-ignore href="?t=675#t-675" title="Play at 11:15">11:15</a> Now the player stays onscreen and we can see that it's moving very fast: one world unit every frame. With our current setup, one unit equals one pixel in the bitmap, and since we're updating with 60 frames per second, the player jumps ahead with multiple world-sized steps per frame.</p>
+<p id="t-726"><a data-pagefind-ignore href="?t=726#t-726" title="Play at 12:06">12:06</a> We actually don't want to tie the velocity to our frame rate: instead of pixels per frame, we want to move in pixels per second. So, in the view controller's <code>update</code> method, we will figure out how much time has passed since the previous frame, and we'll use that time to advance the game.</p>
+<p id="t-776"><a data-pagefind-ignore href="?t=776#t-776" title="Play at 12:56">12:56</a> At the game's start, we record the initial time by retrieving <code>CACurrentMediaTime()</code> from the system. This timestamp uses the same units as the <code>CADisplayLink</code>. For each frame update, we get the current time from the display link, and we subtract the previous time from it to calculate how much time has passed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span> = <span class="hljs-identifier">Player</span>(<span class="hljs-identifier">position</span>: <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">4</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">4</span>), <span class="hljs-identifier">velocity</span>: <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">1</span>))
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">previousTime</span>: <span class="hljs-type">Double</span> = <span class="hljs-identifier">CACurrentMediaTime</span>()
+    
+    <span class="hljs-keyword">@objc</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">displayLink</span>: <span class="hljs-type">CADisplayLink</span>) {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">timestep</span> = <span class="hljs-identifier">displayLink</span>.<span class="hljs-identifier">timestamp</span> - <span class="hljs-identifier">previousTime</span>
+        <span class="hljs-identifier">player</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-identifier">timestep</span>)
+        <span class="hljs-identifier">previousTime</span> = <span class="hljs-identifier">displayLink</span>.<span class="hljs-identifier">timestamp</span>
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-849"><a data-pagefind-ignore href="?t=849#t-849" title="Play at 14:09">14:09</a> The <code>update</code> method advances the game with the time passed, and now the player moves one pixel per second:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">velocity</span>: <span class="hljs-type">Vector</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-identifier">position</span> += <span class="hljs-identifier">velocity</span> * <span class="hljs-identifier">timestep</span>
+        <span class="hljs-identifier">position</span>.<span class="hljs-identifier">x</span>.<span class="hljs-identifier">formTruncatingRemainder</span>(<span class="hljs-identifier">dividingBy</span>: <span class="hljs-number">8</span>) <span class="hljs-comment">// todo
+</span>        <span class="hljs-identifier">position</span>.<span class="hljs-identifier">y</span>.<span class="hljs-identifier">formTruncatingRemainder</span>(<span class="hljs-identifier">dividingBy</span>: <span class="hljs-number">8</span>) <span class="hljs-comment">// todo
+</span>    }
+}
+</code></pre>
+<h2>Larger Bitmap</h2>
+<p id="t-914"><a data-pagefind-ignore href="?t=914#t-914" title="Play at 15:14">15:14</a> The player's speed is reasonable, but its movement is rather jagged. Our game updates with 60 frames per second, but the player only jumps ahead once per second, so what's going on? The problem lies in the output resolution.</p>
+<p id="t-937"><a data-pagefind-ignore href="?t=937#t-937" title="Play at 15:37">15:37</a> The size of the bitmap that makes up our virtual screen is 8-by-8 pixels, and we can't draw partial pixels. Although the player is moving across the screen gradually, we're only updating the display every time it has moved an entire pixel.</p>
+<p id="t-953"><a data-pagefind-ignore href="?t=953#t-953" title="Play at 15:53">15:53</a> But there's no reason for our output resolution to match the game world's resolution, so we can increase the bitmap's size in order to show more detail in the player's movement:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">@objc</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">displayLink</span>: <span class="hljs-type">CADisplayLink</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">Renderer</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">256</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">256</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Renderer</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">bitmap</span>: <span class="hljs-type">Bitmap</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">Int</span>) {
+        <span class="hljs-identifier">bitmap</span> = <span class="hljs-identifier">Bitmap</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">height</span>, <span class="hljs-identifier">color</span>: .<span class="hljs-identifier">white</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1057"><a data-pagefind-ignore href="?t=1057#t-1057" title="Play at 17:37">17:37</a> There's now a mismatch between the bitmap size — i.e. 256-by-256 pixels — and the world size — 8-by-8 units. In order to draw the player in the bitmap, we need to apply the difference in scale to its position:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Renderer</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">worldWidth</span> = <span class="hljs-number">8.0</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">worldHeight</span> = <span class="hljs-number">8.0</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">scale</span> = <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bitmap</span>.<span class="hljs-identifier">width</span>) / <span class="hljs-identifier">worldWidth</span>
+        <span class="hljs-identifier">bitmap</span>[<span class="hljs-identifier">Int</span>(<span class="hljs-identifier">player</span>.<span class="hljs-identifier">position</span>.<span class="hljs-identifier">x</span> * <span class="hljs-identifier">scale</span>), <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">player</span>.<span class="hljs-identifier">position</span>.<span class="hljs-identifier">y</span> * <span class="hljs-identifier">scale</span>)] = <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+    }
+}
+</code></pre>
+<p>For the sake of brevity, we're assuming both the world and the bitmap are square, so we can apply the same scale to both width and height.</p>
+<p id="t-1156"><a data-pagefind-ignore href="?t=1156#t-1156" title="Play at 19:16">19:16</a> The player now moves more smoothly, but it's hard to see because the player consists of only one pixel. Up until now, this made sense because we were drawing pretty huge pixels, but for the much larger display, we need to define the player's size and draw it as a rectangle instead of as a single pixel.</p>
+<h2>Rect</h2>
+<p id="t-1216"><a data-pagefind-ignore href="?t=1216#t-1216" title="Play at 20:16">20:16</a> We first need to define a rectangle type: <code>Rect</code>. Considering our drawing algorithm, it'll be convenient if the rect is defined by its top-left and bottom-right coordinates:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Rect</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">min</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">max</span>: <span class="hljs-type">Vector</span>
+}
+</code></pre>
+<p id="t-1259"><a data-pagefind-ignore href="?t=1259#t-1259" title="Play at 20:59">20:59</a> Then we write a mutating method on <code>Bitmap</code> that fills a given rect with a color. The fancy term for this process is rasterizing: we'll identify the pixels in the bitmap that are covered by the rectangle.</p>
+<p>And we want to do this in a way that most efficiently accesses the memory storing the pixel array. Since our bitmap type is laid out in rows, we first loop over the rectangle's rows and then we loop over each row's pixels, setting the rect's pixels to the given color:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Bitmap</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fill</span>(<span class="hljs-identifier">rect</span>: <span class="hljs-type">Rect</span>, <span class="hljs-identifier">color</span>: <span class="hljs-type">Color</span>) {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">y</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">y</span>)..&lt;<span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">y</span>) {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">x</span>)..&lt;<span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">x</span>) {
+                <span class="hljs-keyword">self</span>[<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>] = <span class="hljs-identifier">color</span>
+            }
+        }
+    }
+}
+</code></pre>
+<p>We don't need to worry about how the rect intersects with the bitmap here, because the bitmap's subscript setter already guards against accessing out-of-bounds pixels.</p>
+<h2>Player's Rect</h2>
+<p id="t-1396"><a data-pagefind-ignore href="?t=1396#t-1396" title="Play at 23:16">23:16</a> Now we can define a rectangle for the player. Assuming the player's <code>position</code> points to its center, we can easily calculate the rect by defining a constant <code>radius</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">velocity</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">radius</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">0.5</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rect</span>: <span class="hljs-type">Rect</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">half</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">radius</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">radius</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Rect</span>(<span class="hljs-identifier">min</span>: <span class="hljs-identifier">position</span> - <span class="hljs-identifier">half</span>, <span class="hljs-identifier">max</span>: <span class="hljs-identifier">position</span> + <span class="hljs-identifier">half</span>)
+    }
+}
+</code></pre>
+<p id="t-1531"><a data-pagefind-ignore href="?t=1531#t-1531" title="Play at 25:31">25:31</a> In the renderer, we draw the player by applying the output scale to its rect and filling the scaled rect in the bitmap:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Renderer</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">worldWidth</span> = <span class="hljs-number">8.0</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">worldHeight</span> = <span class="hljs-number">8.0</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">scale</span> = <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bitmap</span>.<span class="hljs-identifier">width</span>) / <span class="hljs-identifier">worldWidth</span>
+        <span class="hljs-identifier">bitmap</span>.<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">rect</span>: <span class="hljs-identifier">player</span>.<span class="hljs-identifier">rect</span> * <span class="hljs-identifier">scale</span>, <span class="hljs-identifier">color</span>: .<span class="hljs-identifier">blue</span>)
+    }
+}
+</code></pre>
+<p id="t-1668"><a data-pagefind-ignore href="?t=1668#t-1668" title="Play at 27:48">27:48</a> When running the app, the player is now drawn as a rectangle and it moves rather smoothly. We have to accept the small amount of stutter left, because this is a result of running our app in the simulator, and there aren't any optimizations in place for our custom drawing code.</p>
+<p id="t-1694"><a data-pagefind-ignore href="?t=1694#t-1694" title="Play at 28:14">28:14</a> We've further separated our drawing code (i.e. the view) from the game's model. This gives us more flexibility for adding functionality without having to constantly think about how things should be drawn. More next week!</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode185.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/nicklockwood/RetroRampage" aria-label="Retro Rampage Tutorials"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/nicklockwood/RetroRampage">Retro Rampage Tutorials</a></h3><p class="color-gray-50">By Nick Lockwood</p></div></li><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/retro-rampage/tree/episode-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/retro-rampage/tree/episode-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/retro-rampage" aria-label="Retro Rampage"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Retro%20Rampage.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/retro-rampage">Retro Rampage</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>3h01min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E184-pushing-pixels">Pushing Pixels</a></span><span class="flex-none pl- pv- color-gray-70">28:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E185-setting-the-player-in-motion">Setting the Player in Motion</a></span><span class="flex-none pl- pv- color-gray-70">28:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E186-enter-the-maze">Enter the Maze</a></span><span class="flex-none pl- pv- color-gray-70">22:17</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E187-collision-handling">Collision Handling</a></span><span class="flex-none pl- pv- color-gray-70">26:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E188-line-drawing">Line Drawing</a></span><span class="flex-none pl- pv- color-gray-70">16:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E189-ray-casting">Ray Casting</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E190-drawing-in-3d">Drawing in 3D</a></span><span class="flex-none pl- pv- color-gray-70">21:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E191-final-tweaks">Final Tweaks</a></span><span class="flex-none pl- pv- color-gray-70">17:12</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">January 10, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Guest Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/nicklockwood">Nick Lockwood</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connecting Lines with Anchors (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We refactor our connecting lines code, disentangling the anchor logic from the content.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="May 12, 2023"><meta data-pagefind-meta="duration[content]" content="20 min"><meta data-pagefind-meta="number[content]" content="355"><meta data-pagefind-meta="synopsis[content]" content="We refactor our connecting lines code, disentangling the anchor logic from the content."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1660254726-860113dafc8a021b15133295e3ec76bb717570496f9e8b0bed9018e9a89214df-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E355-connecting-lines-with-anchors-part-2">
+  <meta property="og:title" content="Connecting Lines with Anchors (Part 2)"><meta property="og:description" content="We refactor our connecting lines code, disentangling the anchor logic from the content.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E355-connecting-lines-with-anchors-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1660254726-860113dafc8a021b15133295e3ec76bb717570496f9e8b0bed9018e9a89214df-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 355</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Connecting Lines with Anchors (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/820500827?dnt=1" title="Connecting Lines with Anchors (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:15</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="117" href="?t=117#video"><span class="hover-cascade__underline">Propagating Connections</span><span class="ml-auto color-orange pl-">01:57</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="280" href="?t=280#video"><span class="hover-cascade__underline">Using a Single Key</span><span class="ml-auto color-orange pl-">04:40</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="955" href="?t=955#video"><span class="hover-cascade__underline">Pulling Helpers Out</span><span class="ml-auto color-orange pl-">15:55</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We refactor our connecting lines code, disentangling the anchor logic from the content.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In <a href="https://talk.objc.io/episodes/S01E354-connecting-lines-with-anchors-part-1">the previous episode</a>, we connected the dots in the <code>DirectionList</code> view, and we want to improve how these lines are rendered. But we also want to improve our code, because our line-drawing code is tangled up with the rest of the view.</p>
+<p id="t-31"><a data-pagefind-ignore href="?t=31#t-31" title="Play at 00:31">00:31</a> The code that draws the lines using <code>overlayPreferenceValue</code> currently depends on the <code>items</code> array. We need to change this if we want to pull this code out of the view, but it feels a bit clunky to have to pass this array into a helper when we've already iterated over the elements to draw the list items.</p>
+<p id="t-60"><a data-pagefind-ignore href="?t=60#t-60" title="Play at 01:00">01:00</a> Ideally, we'd replace <code>overlayPreferenceValue</code> with calling something like <code>drawLines()</code> to create the overlay, and this helper would get the information it needs from another helper that connects pairs of items, which we call where we render the list items:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-identifier">item</span>.<span class="hljs-identifier">icon</span>
+    .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">40</span>)
+    .<span class="hljs-identifier">connect</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">other</span>)
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-81"><a data-pagefind-ignore href="?t=81#t-81" title="Play at 01:21">01:21</a> Making these changes, we also get a chance to improve another aspect of our code. Let's say we have a long list of direction items, but only 10 of them fit onscreen at once. We still iterate over all the items, trying to look up their bounds anchors, even though only the anchors of the 10 visible items would have been propagated. It'd be better if we could iterate over the propagated anchors only and completely ignore the invisible items.</p>
+<h2>Propagating Connections</h2>
+<p id="t-117"><a data-pagefind-ignore href="?t=117#t-117" title="Play at 01:57">01:57</a> The first thing we can do is write a <code>connect(to:)</code> modifier that propagates up another preference for the connection between two items. In the overlay, we can then read both this connections preference and the bounds preference, and we no longer need access to the <code>items</code> array.</p>
+<p id="t-159"><a data-pagefind-ignore href="?t=159#t-159" title="Play at 02:39">02:39</a> So, we need a new preference key that stores an array of item ID pairs. The key's <code>reduce</code> method concatenates two arrays:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ConnectionsKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span>: [(<span class="hljs-identifier">from</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>)] = []
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> [(<span class="hljs-identifier">from</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>)], <span class="hljs-identifier">nextValue</span>: () -&gt; [(<span class="hljs-identifier">from</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>)]) {
+        <span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">nextValue</span>())
+    }
+}
+</code></pre>
+<p id="t-203"><a data-pagefind-ignore href="?t=203#t-203" title="Play at 03:23">03:23</a> We need to set a preference value — i.e. an array containing a single pair of item IDs — for each icon in the list. For now, we use the same ID for both elements of the pair:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">previous</span> = <span class="hljs-identifier">item</span> <span class="hljs-comment">// todo
+</span>    <span class="hljs-identifier">HStack</span> {
+        <span class="hljs-identifier">item</span>.<span class="hljs-identifier">icon</span>
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">40</span>)
+            .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">ItemBoundsKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { [<span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>: <span class="hljs-identifier">$0</span>] })
+            .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">ConnectionsKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">previous</span>.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>)])
+
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Using a Single Key</h2>
+<p id="t-280"><a data-pagefind-ignore href="?t=280#t-280" title="Play at 04:40">04:40</a> We're propagating up two different preferences now. To get access to both preferences in the overlay, we'd have to read out the connections key and store it in an <code>@State</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DirectionList</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">DirectionItem</span>]
+
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">connections</span>: <span class="hljs-type">Connections</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">ConnectionsKey</span>.<span class="hljs-keyword">self</span>) {
+            <span class="hljs-identifier">connections</span> = <span class="hljs-identifier">$0</span>
+        }
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">ItemBoundsKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">bounds</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-326"><a data-pagefind-ignore href="?t=326#t-326" title="Play at 05:26">05:26</a> However, we're trying to pull the overlay code out of the view, so we don't want to add another property to the view. Either we pull the overlay out into a view modifier — where we can have a state property — or we change the structure of our preference keys. By combining the two preference keys into one, it becomes possible to read out a single preference value and create an overlay all at once.</p>
+<p id="t-354"><a data-pagefind-ignore href="?t=354#t-354" title="Play at 05:54">05:54</a> First, we create a struct, <code>Connections</code>, for the value we want to propagate. The struct contains both a dictionary of bounds anchors and an array of connection tuples:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Connections</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">frames</span>: [<span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;] = [:]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">connections</span>: [(<span class="hljs-identifier">from</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>)] = []
+}
+</code></pre>
+<p id="t-418"><a data-pagefind-ignore href="?t=418#t-418" title="Play at 06:58">06:58</a> Then we change the <code>ConnectionsKey</code> to propagate a <code>Connections</code> value. In the key's <code>reduce</code> method, we call a new <code>merge</code> method on <code>Connections</code>, which merges the dictionaries and concatenates the arrays of the two values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ConnectionsKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span> = <span class="hljs-identifier">Connections</span>()
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Value</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Value</span>) {
+        <span class="hljs-identifier">value</span>.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">nextValue</span>())
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Connections</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">frames</span>: [<span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;] = [:]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">connections</span>: [(<span class="hljs-identifier">from</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>)] = []
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">merge</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Connections</span>) {
+        <span class="hljs-identifier">frames</span>.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">other</span>.<span class="hljs-identifier">frames</span>, <span class="hljs-identifier">uniquingKeysWith</span>: { <span class="hljs-identifier">$1</span> })
+        <span class="hljs-identifier">connections</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">other</span>.<span class="hljs-identifier">connections</span>)
+    }
+}
+</code></pre>
+<p id="t-506"><a data-pagefind-ignore href="?t=506#t-506" title="Play at 08:26">08:26</a> We update the call to <code>anchorPreference</code> to construct a <code>Connections</code> value for a single list item in the <code>transform</code> closure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">previous</span> = <span class="hljs-identifier">item</span> <span class="hljs-comment">// todo
+</span>    <span class="hljs-identifier">HStack</span> {
+        <span class="hljs-identifier">item</span>.<span class="hljs-identifier">icon</span>
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">40</span>)
+            .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">ConnectionsKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">frames</span> = [<span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>: <span class="hljs-identifier">$0</span>]
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">connections</span>: [(<span class="hljs-identifier">from</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>)] = [(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">previous</span>.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>)]
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">Connections</span>(<span class="hljs-identifier">frames</span>: <span class="hljs-identifier">frames</span>, <span class="hljs-identifier">connections</span>: <span class="hljs-identifier">connections</span>)
+            })
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-581"><a data-pagefind-ignore href="?t=581#t-581" title="Play at 09:41">09:41</a> Finally, we have to update the overlay code to read the new preference value. This <code>Connections</code> value provides the pairs of items, so we no longer need to iterate over the array stored in the view's <code>items</code> property. We also have to update the <code>id</code> key path to point to the pair's first element, i.e. the <code>from</code> value. This means we can't have multiple pairs with the same starting point. If we needed to support those, we'd have to somehow combine the <code>from</code> and <code>to</code> IDs into one:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span>.<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">ConnectionsKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">connInfo</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">pairs</span> = <span class="hljs-identifier">connInfo</span>.<span class="hljs-identifier">connections</span>
+        <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">pairs</span>, <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">from</span>) { (<span class="hljs-identifier">item</span>, <span class="hljs-identifier">next</span>) <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">from</span> = <span class="hljs-identifier">connInfo</span>.<span class="hljs-identifier">frames</span>[<span class="hljs-identifier">item</span>], <span class="hljs-keyword">let</span> <span class="hljs-identifier">to</span> = <span class="hljs-identifier">connInfo</span>.<span class="hljs-identifier">frames</span>[<span class="hljs-identifier">next</span>] {
+                <span class="hljs-identifier">Line</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">from</span>][.<span class="hljs-identifier">bottom</span>], <span class="hljs-identifier">to</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">to</span>][.<span class="hljs-identifier">top</span>])
+                    .<span class="hljs-identifier">stroke</span>()
+                    .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">secondary</span>)
+            }
+        }
+    }
+}
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-701"><a data-pagefind-ignore href="?t=701#t-701" title="Play at 11:41">11:41</a> Running this, we see lines drawn through each icon, from the icon's top to its bottom. This happens because we still need to find the actual <code>previous</code> element for each icon. Instead of iterating over the items, we should iterate over an array of pairs of items.</p>
+<p id="t-744"><a data-pagefind-ignore href="?t=744#t-744" title="Play at 12:24">12:24</a> In an extension of <code>Collection</code>, we write a method that constructs an array of element tuples. Each tuple contains a first element and an optional previous element. We construct these tuples by zipping the collection with a copy of itself that drops the first element. Before this zip, we need to make sure the collection has at least one item. Otherwise, we return an empty array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Collection</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">withPrevious</span>() -&gt; [(<span class="hljs-identifier">item</span>: <span class="hljs-type">Element</span>, <span class="hljs-identifier">previous</span>: <span class="hljs-type">Element</span>?)] {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">f</span> = <span class="hljs-identifier">first</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+        <span class="hljs-keyword">return</span> [(<span class="hljs-identifier">f</span>, <span class="hljs-keyword">nil</span>)] + <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">zip</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">dropFirst</span>(), <span class="hljs-keyword">self</span>))
+    }
+}
+</code></pre>
+<p id="t-853"><a data-pagefind-ignore href="?t=853#t-853" title="Play at 14:13">14:13</a> In the <code>ForEach</code> view, we destructure the tuple into <code>item</code> and <code>previous</code>, and we pass the <code>previous</code> ID to the propagated <code>Connections</code> value. But we should also check that <code>previous</code> isn't <code>nil</code>, which is the case for the first element. If there's no <code>previous</code>, we pass in an empty array for the <code>connections</code> parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DirectionList</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">DirectionItem</span>]
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>.<span class="hljs-identifier">withPrevious</span>(), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>) { (<span class="hljs-identifier">item</span>, <span class="hljs-identifier">previous</span>) <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">item</span>.<span class="hljs-identifier">icon</span>
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">40</span>)
+                        .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">ConnectionsKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: {
+                            <span class="hljs-keyword">let</span> <span class="hljs-identifier">frames</span> = [<span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>: <span class="hljs-identifier">$0</span>]
+                            <span class="hljs-keyword">let</span> <span class="hljs-identifier">connections</span>: [(<span class="hljs-identifier">from</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>)] = <span class="hljs-identifier">previous</span> == <span class="hljs-keyword">nil</span> ? [] : [(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">previous</span>!.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>)]
+                            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Connections</span>(<span class="hljs-identifier">frames</span>: <span class="hljs-identifier">frames</span>, <span class="hljs-identifier">connections</span>: <span class="hljs-identifier">connections</span>)
+                        })
+
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">text</span>)
+                    
+                }
+                .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">vertical</span>, <span class="hljs-number">5</span>)
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Pulling Helpers Out</h2>
+<p id="t-955"><a data-pagefind-ignore href="?t=955#t-955" title="Play at 15:55">15:55</a> This updated code produces the same results as before — it correctly draws lines between the icons — but it's now in good shape to pull out both the <code>connect</code> modifier and the drawing code.</p>
+<p id="t-980"><a data-pagefind-ignore href="?t=980#t-980" title="Play at 16:20">16:20</a> We extend <code>View</code> with the <code>connect(id:to:)</code> modifier, which will propagate up both the bounds of the current view and the pair of IDs. We copy the <code>anchorPreference</code> call into the modifier, cleaning up the <code>transform</code> function by using a <code>map</code> on the optional <code>previous</code> ID:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">connect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">to</span> <span class="hljs-identifier">previous</span>: <span class="hljs-type">DirectionItem</span>.<span class="hljs-type">ID</span>?) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">ConnectionsKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: {
+            <span class="hljs-identifier">Connections</span>(<span class="hljs-identifier">frames</span>: [<span class="hljs-identifier">id</span>: <span class="hljs-identifier">$0</span>], <span class="hljs-identifier">connections</span>: <span class="hljs-identifier">previous</span>.<span class="hljs-identifier">map</span> { [(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">$0</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">id</span>)] } ?? [])
+        })
+    }
+}
+</code></pre>
+<p id="t-1089"><a data-pagefind-ignore href="?t=1089#t-1089" title="Play at 18:09">18:09</a> And we move the <code>overlayPreferenceValue</code> call into a helper called <code>drawLines</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">drawConnections</span>() -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">ConnectionsKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">connInfo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">pairs</span> = <span class="hljs-identifier">connInfo</span>.<span class="hljs-identifier">connections</span>
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">pairs</span>, <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">from</span>) { (<span class="hljs-identifier">item</span>, <span class="hljs-identifier">next</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">from</span> = <span class="hljs-identifier">connInfo</span>.<span class="hljs-identifier">frames</span>[<span class="hljs-identifier">item</span>], <span class="hljs-keyword">let</span> <span class="hljs-identifier">to</span> = <span class="hljs-identifier">connInfo</span>.<span class="hljs-identifier">frames</span>[<span class="hljs-identifier">next</span>] {
+                        <span class="hljs-identifier">Line</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">from</span>][.<span class="hljs-identifier">bottom</span>], <span class="hljs-identifier">to</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">to</span>][.<span class="hljs-identifier">top</span>])
+                            .<span class="hljs-identifier">stroke</span>()
+                            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">secondary</span>)
+                    }
+                }
+            }
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">DirectionList</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">DirectionItem</span>]
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>.<span class="hljs-identifier">withPrevious</span>(), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>) { (<span class="hljs-identifier">item</span>, <span class="hljs-identifier">previous</span>) <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">item</span>.<span class="hljs-identifier">icon</span>
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">40</span>)
+                        .<span class="hljs-identifier">connect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">previous</span>?.<span class="hljs-identifier">id</span>)
+
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">text</span>)
+                    
+                }
+                .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">vertical</span>, <span class="hljs-number">5</span>)
+            }
+        }
+        .<span class="hljs-identifier">listStyle</span>(.<span class="hljs-identifier">inset</span>(<span class="hljs-identifier">alternatesRowBackgrounds</span>: <span class="hljs-keyword">true</span>))
+        .<span class="hljs-identifier">drawConnections</span>()
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/355-1.png" alt="" /></p>
+<p id="t-1124"><a data-pagefind-ignore href="?t=1124#t-1124" title="Play at 18:44">18:44</a> We've hardcoded the <code>DirectionItem.ID</code> type, but we could consider turning this into a generic parameter if we wanted to make it work for any type of connection we'd want to draw.</p>
+<p id="t-1140"><a data-pagefind-ignore href="?t=1140#t-1140" title="Play at 19:00">19:00</a> The code is now very simple; it almost fits on one screen. It's just the list of <code>HStack</code>s, in which we call <code>connect</code> on each icon. Further down the view, we draw the connections. It's also easy to move the <code>connect</code> call to another view, such as the text view. This looks a bit weird in this case, but it makes clear that we could use the new helpers to draw diagrams, for example:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/355-2.png" alt="" /></p>
+<p id="t-1161"><a data-pagefind-ignore href="?t=1161#t-1161" title="Play at 19:21">19:21</a> And as we mentioned at the beginning of the episode, the advantage of propagating a single <code>Connection</code> value is that we're only drawing the connections for the lines currently onscreen. So, if we have a large list and some of these views go out of bounds and the <code>List</code> discards those views, then their lines won't get drawn, and we don't needlessly iterate over items whose frames we don't have.</p>
+<p id="t-1204"><a data-pagefind-ignore href="?t=1204#t-1204" title="Play at 20:04">20:04</a> Next time, we'll try to render dotted lines between the icons.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode355.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E355-connecting-lines-with-anchors-part-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E355-connecting-lines-with-anchors-part-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">May 12, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

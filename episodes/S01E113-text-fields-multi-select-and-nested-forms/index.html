@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Form Library: Text Fields, Multi-Select, and Nested Forms - Swift Talk - objc.io</title>
+  <meta name="description" content="We return to the form library project and add several features to simplify common tasks.">
+  <meta data-pagefind-meta="collection[content]" content="Building a Form Library"><meta data-pagefind-meta="date[content]" content="Aug 10, 2018"><meta data-pagefind-meta="duration[content]" content="28 min"><meta data-pagefind-meta="number[content]" content="113"><meta data-pagefind-meta="synopsis[content]" content="We return to the form library project and add several features to simplify common tasks."><meta data-pagefind-filter="collection[content]" content="building-a-form-library"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731746953-4108b1459669e2786574ce9d08ff6704bc8a655caed7274e3205532aafad77cc-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E113-text-fields-multi-select-and-nested-forms">
+  <meta property="og:title" content="Building a Form Library: Text Fields, Multi-Select, and Nested Forms"><meta property="og:description" content="We return to the form library project and add several features to simplify common tasks.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E113-text-fields-multi-select-and-nested-forms">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731746953-4108b1459669e2786574ce9d08ff6704bc8a655caed7274e3205532aafad77cc-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 113</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Form Library: Text Fields, Multi-Select, and Nested Forms</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294622752?dnt=1" title="Building a Form Library: Text Fields, Multi-Select, and Nested Forms — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:45</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="67" href="?t=67#video"><span class="hover-cascade__underline">Nested Text Fields</span><span class="ml-auto color-orange pl-">01:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="274" href="?t=274#video"><span class="hover-cascade__underline">Nested Option Cells</span><span class="ml-auto color-orange pl-">04:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="914" href="?t=914#video"><span class="hover-cascade__underline">Reusing Forms</span><span class="ml-auto color-orange pl-">15:14</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1433" href="?t=1433#video"><span class="hover-cascade__underline">Fixing a Bug</span><span class="ml-auto color-orange pl-">23:53</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1488" href="?t=1488#video"><span class="hover-cascade__underline">Moving bind(form:to:) into the Library</span><span class="ml-auto color-orange pl-">24:48</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We return to the form library project and add several features to simplify common tasks.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We're back with another episode about our forms library, where we'll improve the way we work with nested forms. The first helper we'll create builds a nested form for editing a text cell's value. Another helper will create a form to choose an option from a list, which is powered by an enum. Finally, we'll look at how to turn an existing form into a nested form for use as a section within a larger form.</p>
+<p id="t-33"><a data-pagefind-ignore href="?t=33#t-33" title="Play at 00:33">00:33</a> Since <a href="https://talk.objc.io/episodes/S01E102-declarative-syntax">the last episode of this series</a>, we've done some renaming of types in our library to improve consistency and clarity. Before, we had a strangely named type alias, <code>Rendered</code>, and its generic parameters were the wrong way around compared to the other library components. We renamed it to <code>Element</code> and flipped its parameters so that the first one is the type of element it stores and the second one is the type of state the form operates on:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Element</span>&lt;<span class="hljs-identifier">El</span>, <span class="hljs-identifier">A</span>&gt; = (<span class="hljs-type">RenderingContext</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">RenderedElement</span>&lt;<span class="hljs-type">El</span>, <span class="hljs-type">A</span>&gt;
+<span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Form</span>&lt;<span class="hljs-identifier">A</span>&gt; = <span class="hljs-type">Element</span>&lt;[<span class="hljs-type">Section</span>], <span class="hljs-type">A</span>&gt;
+</code></pre>
+<h2>Nested Text Fields</h2>
+<p id="t-67"><a data-pagefind-ignore href="?t=67#t-67" title="Play at 01:07">01:07</a> We created a form that lets us edit a <code>Hotspot</code> struct, which contains settings for a personal hotspot. When we select the form's password cell, we go to a nested form for editing the password value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Hotspot</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isEnabled</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">password</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;hello&quot;</span>
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">hotspotForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">controlCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Personal Hotspot&quot;</span>, <span class="hljs-identifier">control</span>: <span class="hljs-identifier">uiSwitch</span>(<span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">isEnabled</span>))
+        ], <span class="hljs-identifier">footer</span>: \.<span class="hljs-identifier">enabledSectionTitle</span>),
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">detailTextCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Password&quot;</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">password</span>, <span class="hljs-identifier">form</span>: <span class="hljs-identifier">passwordForm</span>)
+        ])
+    ])
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">passwordForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">controlCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Password&quot;</span>, <span class="hljs-identifier">control</span>: <span class="hljs-identifier">textField</span>(<span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">password</span>), <span class="hljs-identifier">leftAligned</span>: <span class="hljs-keyword">true</span>)
+        ])
+    ])
+</code></pre>
+<p id="t-97"><a data-pagefind-ignore href="?t=97#t-97" title="Play at 01:37">01:37</a> Editing a cell's value in a nested form is such a common pattern that it's worth writing a helper to create cells with nested forms. Instead of supplying a form-building function to <code>detailTextCell</code>, we call the <code>nestedTextField</code> helper, which builds the nested form automatically:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">nestedTextField</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">String</span>&gt;) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">nested</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">State</span>&gt; = <span class="hljs-comment">// todo
+</span>    <span class="hljs-keyword">return</span> <span class="hljs-identifier">detailTextCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-identifier">title</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>, <span class="hljs-identifier">form</span>: <span class="hljs-identifier">nested</span>)
+}
+</code></pre>
+<p id="t-181"><a data-pagefind-ignore href="?t=181#t-181" title="Play at 03:01">03:01</a> We take the function that builds the password form and turn it into the generic nested form:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">nestedTextField</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">String</span>&gt;) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">nested</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">State</span>&gt; =
+        <span class="hljs-identifier">sections</span>([
+            <span class="hljs-identifier">section</span>([
+                <span class="hljs-identifier">controlCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-identifier">title</span>, <span class="hljs-identifier">control</span>: <span class="hljs-identifier">textField</span>(<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>), <span class="hljs-identifier">leftAligned</span>: <span class="hljs-keyword">true</span>)
+            ])
+        ])
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">detailTextCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-identifier">title</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>, <span class="hljs-identifier">form</span>: <span class="hljs-identifier">nested</span>)
+}
+</code></pre>
+<p id="t-205"><a data-pagefind-ignore href="?t=205#t-205" title="Play at 03:25">03:25</a> Using this helper makes it super easy to add a second nested form — for example, one to edit our hotspot's network name:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Hotspot</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isEnabled</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">password</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;hello&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">networkName</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;my network&quot;</span>
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">hotspotForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">controlCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Personal Hotspot&quot;</span>, <span class="hljs-identifier">control</span>: <span class="hljs-identifier">uiSwitch</span>(<span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">isEnabled</span>))
+        ], <span class="hljs-identifier">footer</span>: \.<span class="hljs-identifier">enabledSectionTitle</span>),
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">nestedTextField</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Password&quot;</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">password</span>),
+            <span class="hljs-identifier">nestedTextField</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Network Name&quot;</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">networkName</span>)
+        ])
+    ])
+</code></pre>
+<p>The <code>nestedTextField</code> helper now works for any type of form, so we move the code into our forms library file.</p>
+<h2>Nested Option Cells</h2>
+<p id="t-274"><a data-pagefind-ignore href="?t=274#t-274" title="Play at 04:34">04:34</a> Next, we want to create a cell with a nested options form. This cell looks a lot like the nested text field cell: it has a title and a detail label displaying the current value, and when we select the cell, another form opens to edit the value. But in this case, the nested form lets us choose a value from a list of options.</p>
+<p id="t-328"><a data-pagefind-ignore href="?t=328#t-328" title="Play at 05:28">05:28</a> We add an enum property to <code>Hotspot</code>, which we'll use for storing a preference about how notifications are to be shown. In addition to the enum's three cases, we've added a property exposing all cases, along with one that returns the enum value's name as a string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">ShowPreview</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">always</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">never</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">whenUnlocked</span>
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">all</span>: [<span class="hljs-type">ShowPreview</span>] = [.<span class="hljs-identifier">always</span>, .<span class="hljs-identifier">whenUnlocked</span>, .<span class="hljs-identifier">never</span>]
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">always</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Always&quot;</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">whenUnlocked</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;When Unlocked&quot;</span>
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">never</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Never&quot;</span>
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Hotspot</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isEnabled</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">password</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;hello&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">networkName</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;my network&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">showPreview</span>: <span class="hljs-type">ShowPreview</span> = .<span class="hljs-identifier">always</span>
+}
+</code></pre>
+<p id="t-437"><a data-pagefind-ignore href="?t=437#t-437" title="Play at 07:17">07:17</a> We add a new section to the hotspot form for <code>showPreview</code>. Similar to how we built the nested text field, we start out with a detail text cell, which takes a nested form-building function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">hotspotForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">detailTextCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Notification&quot;</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">showPreview</span>.<span class="hljs-identifier">text</span>, <span class="hljs-identifier">form</span>: <span class="hljs-identifier">showPreviewForm</span>)
+        ]),
+        <span class="hljs-comment">// ...
+</span>    ])
+</code></pre>
+<p id="t-477"><a data-pagefind-ignore href="?t=477#t-477" title="Play at 07:57">07:57</a> The most minimal version of the nested form builder already works — the notification cell is added to the main form, showing &quot;Always&quot; as the current value — except the nested form doesn't have any cells yet:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">showPreviewForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>([
+        ])
+    ])
+</code></pre>
+<p id="t-530"><a data-pagefind-ignore href="?t=530#t-530" title="Play at 08:50">08:50</a> We need to create the option cells to put in the nested form. These cells need a value (e.g. an enum case), a title describing the value, and the key path to assign the value to if the cell gets selected.</p>
+<p id="t-563"><a data-pagefind-ignore href="?t=563#t-563" title="Play at 09:23">09:23</a> The helper that creates an option cell is generic over an input parameter, which, in our case, will be the enum type that describes the options:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">optionCell</span>&lt;<span class="hljs-identifier">Input</span>, <span class="hljs-identifier">State</span>&gt;(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">option</span>: <span class="hljs-type">Input</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">Input</span>&gt;) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt; {
+    
+}
+</code></pre>
+<p id="t-621"><a data-pagefind-ignore href="?t=621#t-621" title="Play at 10:21">10:21</a> The helper has to return an <code>Element</code>, which is a function that takes a rendering context and returns a rendered element. Inside the function, we create a form cell and put the passed-in title in the cell's text label:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">optionCell</span>&lt;<span class="hljs-identifier">Input</span>, <span class="hljs-identifier">State</span>&gt;(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">option</span>: <span class="hljs-type">Input</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">Input</span>&gt;) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cell</span> = <span class="hljs-identifier">FormCell</span>(<span class="hljs-identifier">style</span>: .<span class="hljs-identifier">value1</span>, <span class="hljs-identifier">reuseIdentifier</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">textLabel</span>?.<span class="hljs-identifier">text</span> = <span class="hljs-identifier">title</span>
+        
+    }    
+}
+</code></pre>
+<p id="t-652"><a data-pagefind-ignore href="?t=652#t-652" title="Play at 10:52">10:52</a> In the rendered element's update function, we set the cell's accessory view to be a checkmark if the cell's option is equal to the currently selected one — we have to constrain the input type to be <code>Equatable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">optionCell</span>&lt;<span class="hljs-identifier">Input</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">State</span>&gt;(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">option</span>: <span class="hljs-type">Input</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">Input</span>&gt;) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cell</span> = <span class="hljs-identifier">FormCell</span>(<span class="hljs-identifier">style</span>: .<span class="hljs-identifier">value1</span>, <span class="hljs-identifier">reuseIdentifier</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">textLabel</span>?.<span class="hljs-identifier">text</span> = <span class="hljs-identifier">title</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RenderedElement</span>(<span class="hljs-identifier">element</span>: <span class="hljs-identifier">cell</span>, <span class="hljs-identifier">strongReferences</span>: [], <span class="hljs-identifier">update</span>: { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">accessoryType</span> = <span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>] == <span class="hljs-identifier">option</span> ? .<span class="hljs-identifier">checkmark</span> : .<span class="hljs-identifier">none</span>
+        })
+    }
+}
+</code></pre>
+<p id="t-734"><a data-pagefind-ignore href="?t=734#t-734" title="Play at 12:14">12:14</a> We map over the enum's cases to create an array of option cells:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">showPreviewForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>(
+            <span class="hljs-identifier">ShowPreview</span>.<span class="hljs-identifier">all</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">option</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">optionCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-identifier">option</span>.<span class="hljs-identifier">text</span>, <span class="hljs-identifier">option</span>: <span class="hljs-identifier">option</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">showPreview</span>)
+            }
+        )
+    ])
+</code></pre>
+<p id="t-778"><a data-pagefind-ignore href="?t=778#t-778" title="Play at 12:58">12:58</a> The nested form is now populated with option cells — one for each enum case. The &quot;Always&quot; cell correctly has a checkmark because it contains the default value we defined in <code>Hotspot</code>. But we can't yet select a different option.</p>
+<p id="t-789"><a data-pagefind-ignore href="?t=789#t-789" title="Play at 13:09">13:09</a> In order to change the selected option, we need to define the cell's <code>didSelect</code> callback. In this callback, we use the context's change function to assign the cell's option to the key path. We also have to change the cell's <code>shouldHighlight</code> property to <code>true</code> — we made it default to <code>false</code> in the <code>FormCell</code> class — in order to make the cell selectable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">optionCell</span>&lt;<span class="hljs-identifier">Input</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-identifier">State</span>&gt;(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">option</span>: <span class="hljs-type">Input</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">Input</span>&gt;) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cell</span> = <span class="hljs-identifier">FormCell</span>(<span class="hljs-identifier">style</span>: .<span class="hljs-identifier">value1</span>, <span class="hljs-identifier">reuseIdentifier</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">textLabel</span>?.<span class="hljs-identifier">text</span> = <span class="hljs-identifier">title</span>
+        <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">shouldHighlight</span> = <span class="hljs-keyword">true</span>
+        <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">didSelect</span> = {
+            <span class="hljs-identifier">context</span>.<span class="hljs-identifier">change</span> { <span class="hljs-identifier">$0</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>] = <span class="hljs-identifier">option</span> }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RenderedElement</span>(<span class="hljs-identifier">element</span>: <span class="hljs-identifier">cell</span>, <span class="hljs-identifier">strongReferences</span>: [], <span class="hljs-identifier">update</span>: { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">accessoryType</span> = <span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>] == <span class="hljs-identifier">option</span> ? .<span class="hljs-identifier">checkmark</span> : .<span class="hljs-identifier">none</span>
+        })
+    }
+}
+</code></pre>
+<p id="t-873"><a data-pagefind-ignore href="?t=873#t-873" title="Play at 14:33">14:33</a> The <code>optionCell</code> helper now works. And because we wrote it as a generic function, we can immediately move it from our app's code to the forms library.</p>
+<p id="t-894"><a data-pagefind-ignore href="?t=894#t-894" title="Play at 14:54">14:54</a> If it turns out we need nested option forms in multiple places, we could also add a helper that creates a cell with a nested form.</p>
+<h2>Reusing Forms</h2>
+<p id="t-914"><a data-pagefind-ignore href="?t=914#t-914" title="Play at 15:14">15:14</a> It would be nice if we could take our existing hotspot form and incorporate it into a general settings form — and if we could do so without having to manually change the form's state type, because that would force us to change key paths throughout the hotspot form. In other words, we need a smart way to take a <code>Form&lt;A&gt;</code> and create a <code>Form&lt;B&gt;</code> out of it, in order to use it as a nested form inside another <code>Form&lt;B&gt;</code>.</p>
+<p id="t-964"><a data-pagefind-ignore href="?t=964#t-964" title="Play at 16:04">16:04</a> Let's see how we can make this work. We extend our example app with a separate state struct that holds general settings:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Settings</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">hotspot</span>: <span class="hljs-type">Hotspot</span>
+}
+</code></pre>
+<p id="t-978"><a data-pagefind-ignore href="?t=978#t-978" title="Play at 16:18">16:18</a> We start writing a function that turns a hotspot form into a settings form. The returned <code>Form</code> is a function that takes a <code>RenderingContext&lt;Settings&gt;</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">form</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt;) -&gt; <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Settings</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+
+    }
+}
+</code></pre>
+<p id="t-1010"><a data-pagefind-ignore href="?t=1010#t-1010" title="Play at 16:50">16:50</a> However, the type of context the passed-in <code>form</code> function wants is <code>RenderingContext&lt;Hotspot&gt;</code>. We have to create a new nested context, which applies only to the hotspot part of our <code>Settings</code> struct. As the <code>Hotspot</code> state for the nested context, we use the <code>hotspot</code> property of the main context's <code>Settings</code> state. We also need to define the nested context's change function — which we'll do in a bit — along with two navigation functions, which we pass on from the main context:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">form</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt;) -&gt; <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Settings</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">nestedContext</span> = <span class="hljs-identifier">RenderingContext</span>&lt;<span class="hljs-type">Hotspot</span>&gt;(<span class="hljs-identifier">state</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">state</span>.<span class="hljs-identifier">hotspot</span>, <span class="hljs-identifier">change</span>: { <span class="hljs-identifier">nestedChange</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// todo
+</span>        }, <span class="hljs-identifier">pushViewController</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">pushViewController</span>, <span class="hljs-identifier">popViewController</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">popViewController</span>)
+    }
+}
+</code></pre>
+<p id="t-1083"><a data-pagefind-ignore href="?t=1083#t-1083" title="Play at 18:03">18:03</a> The nested context's <code>change</code> parameter is a function that takes a function, and this is where we have to do the actual work of binding the <code>Hotspot</code> context to the <code>Settings</code> context. We first call the outer context's change function to receive the mutable <code>Settings</code> state. Then, the nested change function expects an <code>inout Hotspot</code>, which we get from the mutable <code>Settings</code> state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">form</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt;) -&gt; <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Settings</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">nestedContext</span> = <span class="hljs-identifier">RenderingContext</span>&lt;<span class="hljs-type">Hotspot</span>&gt;(<span class="hljs-identifier">state</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">state</span>.<span class="hljs-identifier">hotspot</span>, <span class="hljs-identifier">change</span>: { <span class="hljs-identifier">nestedChange</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">context</span>.<span class="hljs-identifier">change</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">nestedChange</span>(&amp;<span class="hljs-identifier">state</span>.<span class="hljs-identifier">hotspot</span>)
+            }
+        }, <span class="hljs-identifier">pushViewController</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">pushViewController</span>, <span class="hljs-identifier">popViewController</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">popViewController</span>)
+    }
+}
+</code></pre>
+<p id="t-1136"><a data-pagefind-ignore href="?t=1136#t-1136" title="Play at 18:56">18:56</a> Now that we've created a nested context, we can call the hotspot form-building function with it to get a rendered form. To return the rendered form as a <code>RenderedElement</code>, we have to supply a function that updates the form elements with new <code>Settings</code> values. It does this by calling the nested form's update function, passing in the settings' <code>hotspot</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">form</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt;) -&gt; <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Settings</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">nestedContext</span> = <span class="hljs-identifier">RenderingContext</span>&lt;<span class="hljs-type">Hotspot</span>&gt;(<span class="hljs-comment">/*...*/</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">sections</span> = <span class="hljs-identifier">form</span>(<span class="hljs-identifier">nestedContext</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RenderedElement</span>(<span class="hljs-identifier">element</span>: <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">element</span>, <span class="hljs-identifier">strongReferences</span>: <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">strongReferences</span>, <span class="hljs-identifier">update</span>: { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">state</span>.<span class="hljs-identifier">hotspot</span>)
+        })
+    }
+}
+</code></pre>
+<p id="t-1241"><a data-pagefind-ignore href="?t=1241#t-1241" title="Play at 20:41">20:41</a> This code seems very tricky to write, but the type system really helps us out to the extent that it's almost impossible to make mistakes.</p>
+<p>Let's try using the <code>bind</code> function. We keep the <code>hotspotForm</code> builder as it is, and we write a new <code>settingsForm</code> with a single detail text cell, which displays whether or not the hotspot is enabled. For the nested form, we call <code>bind</code> to create a <code>Form&lt;Settings&gt;</code> from the hotspot form:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Settings</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">hotspot</span> = <span class="hljs-identifier">Hotspot</span>()
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">hotspotEnabled</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">hotspot</span>.<span class="hljs-identifier">isEnabled</span> ? <span class="hljs-string">&quot;On&quot;</span> : <span class="hljs-string">&quot;Off&quot;</span>
+    }
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">settingsForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Settings</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">detailTextCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Personal Hotspot&quot;</span>, <span class="hljs-identifier">keyPath</span>: \<span class="hljs-identifier">Settings</span>.<span class="hljs-identifier">hotspotEnabled</span>, <span class="hljs-identifier">form</span>: <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">hotspotForm</span>))
+        ])
+    ])
+</code></pre>
+<p id="t-1387"><a data-pagefind-ignore href="?t=1387#t-1387" title="Play at 23:07">23:07</a> In the app delegate, we update the form driver to now use an initial <code>Settings</code> value and the new settings form:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">driver</span> = <span class="hljs-identifier">FormDriver</span>(<span class="hljs-identifier">initial</span>: <span class="hljs-identifier">Settings</span>(), <span class="hljs-identifier">build</span>: <span class="hljs-identifier">settingsForm</span>)
+</code></pre>
+<p id="t-1415"><a data-pagefind-ignore href="?t=1415#t-1415" title="Play at 23:35">23:35</a> We run the app and see our settings form, consisting of a single cell that says the hotspot is enabled. When we select that cell, we go to the hotspot form. Here we can disable the hotspot. Going back to the main settings form, we see the label is updated to show that the hotspot is now disabled — it works!</p>
+<h2>Fixing a Bug</h2>
+<p id="t-1433"><a data-pagefind-ignore href="?t=1433#t-1433" title="Play at 23:53">23:53</a> There's one little problem with the hotspot form though: the toggle section footer doesn't update along with the toggle's state. We fix this in the detail text cell helper; the nested form's update function now asks the nested view controller to reload its section footers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">detailTextCell</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">String</span>&gt;, <span class="hljs-identifier">form</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Form</span>&lt;<span class="hljs-type">State</span>&gt;) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cell</span> = <span class="hljs-identifier">FormCell</span>(<span class="hljs-identifier">style</span>: .<span class="hljs-identifier">value1</span>, <span class="hljs-identifier">reuseIdentifier</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rendered</span> = <span class="hljs-identifier">form</span>(<span class="hljs-identifier">context</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">nested</span> = <span class="hljs-identifier">FormViewController</span>(<span class="hljs-identifier">sections</span>: <span class="hljs-identifier">rendered</span>.<span class="hljs-identifier">element</span>, <span class="hljs-identifier">title</span>: <span class="hljs-identifier">title</span>)
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RenderedElement</span>(<span class="hljs-identifier">element</span>: <span class="hljs-identifier">cell</span>, <span class="hljs-identifier">strongReferences</span>: <span class="hljs-identifier">rendered</span>.<span class="hljs-identifier">strongReferences</span>, <span class="hljs-identifier">update</span>: { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">cell</span>.<span class="hljs-identifier">detailTextLabel</span>?.<span class="hljs-identifier">text</span> = <span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>]
+            <span class="hljs-identifier">rendered</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">state</span>)
+            <span class="hljs-identifier">nested</span>.<span class="hljs-identifier">reloadSectionFooters</span>()
+        })
+    }
+}
+</code></pre>
+<h2>Moving bind(form:to:) into the Library</h2>
+<p id="t-1488"><a data-pagefind-ignore href="?t=1488#t-1488" title="Play at 24:48">24:48</a> The last thing we do before we finish is make the <code>bind</code> function more generic. Instead of specifically working with the <code>Settings</code> and <code>Hotspot</code> types, we use the generic parameters <code>State</code> and <code>NestedState</code>, respectively. We add a key path parameter that defines how a nested state relates to the main state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>&lt;<span class="hljs-identifier">State</span>, <span class="hljs-identifier">NestedState</span>&gt;(<span class="hljs-identifier">form</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Form</span>&lt;<span class="hljs-type">NestedState</span>&gt;, <span class="hljs-identifier">to</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">NestedState</span>&gt;) -&gt; <span class="hljs-type">Form</span>&lt;<span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">nestedContext</span> = <span class="hljs-identifier">RenderingContext</span>&lt;<span class="hljs-type">NestedState</span>&gt;(<span class="hljs-identifier">state</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>], <span class="hljs-identifier">change</span>: { <span class="hljs-identifier">nestedChange</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">context</span>.<span class="hljs-identifier">change</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">nestedChange</span>(&amp;<span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>])
+            }
+        }, <span class="hljs-identifier">pushViewController</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">pushViewController</span>, <span class="hljs-identifier">popViewController</span>: <span class="hljs-identifier">context</span>.<span class="hljs-identifier">popViewController</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">sections</span> = <span class="hljs-identifier">form</span>(<span class="hljs-identifier">nestedContext</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RenderedElement</span>&lt;[<span class="hljs-type">Section</span>], <span class="hljs-type">State</span>&gt;(<span class="hljs-identifier">element</span>: <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">element</span>, <span class="hljs-identifier">strongReferences</span>: <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">strongReferences</span>, <span class="hljs-identifier">update</span>: { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>])
+        })
+    }
+}
+</code></pre>
+<p id="t-1586"><a data-pagefind-ignore href="?t=1586#t-1586" title="Play at 26:26">26:26</a> And in the settings form builder, we pass in the key path to the <code>hotspot</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">settingsForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Settings</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">detailTextCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Personal Hotspot&quot;</span>, <span class="hljs-identifier">keyPath</span>: \<span class="hljs-identifier">Settings</span>.<span class="hljs-identifier">hotspotEnabled</span>, <span class="hljs-identifier">form</span>: <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">form</span>: <span class="hljs-identifier">hotspotForm</span>, <span class="hljs-identifier">to</span>: \.<span class="hljs-identifier">hotspot</span>))
+        ])
+    ])
+</code></pre>
+<p id="t-1609"><a data-pagefind-ignore href="?t=1609#t-1609" title="Play at 26:49">26:49</a> Now that the <code>bind</code> function is no longer specific to our use case, we can move it into our library. With this function, it's easy to create richly structured forms or to divide a large form into logical, separate screens.</p>
+<p id="t-1640"><a data-pagefind-ignore href="?t=1640#t-1640" title="Play at 27:20">27:20</a> It's great that all form elements are linked together in a reactive way so that we don't need observers to keep values in sync; changing a setting somewhere down the nested forms hierarchy actually updates the root struct. And the forms library hides the complexity it takes to make this work.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode113.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E113-text-fields-multi-select-and-nested-forms" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E113-text-fields-multi-select-and-nested-forms">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.1</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/building-a-form-library" aria-label="Building a Form Library"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Building%20a%20Form%20Library.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/building-a-form-library">Building a Form Library</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">10 Episodes<span class="ph---">·</span>4h02min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E94-introduction">Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:56</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E95-simplifying-indexpath-logic">Simplifying IndexPath Logic</a></span><span class="flex-none pl- pv- color-gray-70">21:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E96-extracting-a-reusable-form-view-controller">Extracting a Reusable Form View Controller</a></span><span class="flex-none pl- pv- color-gray-70">20:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E97-creating-a-reusable-form-driver">Creating a Reusable Form Driver</a></span><span class="flex-none pl- pv- color-gray-70">30:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E98-cleaning-up-the-code">Cleaning Up the Code</a></span><span class="flex-none pl- pv- color-gray-70">21:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E99-creating-reusable-components">Creating Reusable Components</a></span><span class="flex-none pl- pv- color-gray-70">29:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E101-cell-and-section-helpers">Cell and Section Helpers</a></span><span class="flex-none pl- pv- color-gray-70">27:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E102-declarative-syntax">Declarative Syntax</a></span><span class="flex-none pl- pv- color-gray-70">24:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E113-text-fields-multi-select-and-nested-forms">Text Fields, Multi-Select, and Nested Forms</a></span><span class="flex-none pl- pv- color-gray-70">27:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E117-showing-hiding-sections">Showing &amp; Hiding Sections</a></span><span class="flex-none pl- pv- color-gray-70">14:55</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 10, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

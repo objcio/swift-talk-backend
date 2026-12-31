@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Particle Effects (Part 6) - Swift Talk - objc.io</title>
+  <meta name="description" content="We turn the specific spray effect into a generic particle system and add a second effect.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Oct 4, 2024"><meta data-pagefind-meta="duration[content]" content="15 min"><meta data-pagefind-meta="number[content]" content="423"><meta data-pagefind-meta="synopsis[content]" content="We turn the specific spray effect into a generic particle system and add a second effect."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1933277340-91bc94ddb41f8b0bc2cdf70ffb3a9d30eddd48a35d02bfb38a678d9365ae0b9c-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E423-particle-effects-part-6">
+  <meta property="og:title" content="Particle Effects (Part 6)"><meta property="og:description" content="We turn the specific spray effect into a generic particle system and add a second effect.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E423-particle-effects-part-6">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1933277340-91bc94ddb41f8b0bc2cdf70ffb3a9d30eddd48a35d02bfb38a678d9365ae0b9c-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 423</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Particle Effects (Part 6)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1015202696?dnt=1" title="Particle Effects (Part 6) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">15:02</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="29" href="?t=29#video"><span class="hover-cascade__underline">Particle Protocol</span><span class="ml-auto color-orange pl-">00:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="280" href="?t=280#video"><span class="hover-cascade__underline">Another Particle</span><span class="ml-auto color-orange pl-">04:40</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="747" href="?t=747#video"><span class="hover-cascade__underline">Mixing Animation Techniques</span><span class="ml-auto color-orange pl-">12:27</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We turn the specific spray effect into a generic particle system and add a second effect.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> There's one thing left to do in this last episode about our particle effect, and that's to make the effect generic so that it can work for other types of particles beside <code>SprayParticle</code>.</p>
+<h2>Particle Protocol</h2>
+<p id="t-29"><a data-pagefind-ignore href="?t=29#t-29" title="Play at 00:29">00:29</a> It should be relatively simple. The first step is to add a generic parameter, <code>P</code>, to replace the <code>SprayParticle</code> type in <code>ParticleState</code>. The generic <code>P</code> type will have to conform to a <code>Particle</code> protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Particle</span> {
+
+}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParticleState</span>&lt;<span class="hljs-identifier">P</span>: <span class="hljs-type">Particle</span>&gt;: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">isPaused</span> = <span class="hljs-keyword">true</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">particles</span>: [(<span class="hljs-identifier">particle</span>: <span class="hljs-type">P</span>, <span class="hljs-identifier">startTime</span>: <span class="hljs-type">Date</span>)] = [] {
+        <span class="hljs-keyword">didSet</span> {
+            <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">async</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">oldValue</span>.<span class="hljs-identifier">isEmpty</span> != <span class="hljs-keyword">self</span>.<span class="hljs-identifier">particles</span>.<span class="hljs-identifier">isEmpty</span> {
+                    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">isPaused</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">particles</span>.<span class="hljs-identifier">isEmpty</span>
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-49"><a data-pagefind-ignore href="?t=49#t-49" title="Play at 00:49">00:49</a> The <code>SprayEffect</code> struct also needs a generic <code>P</code> parameter, and it needs to receive a function to make particles:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">SprayEffect</span>&lt;<span class="hljs-identifier">P</span>: <span class="hljs-type">Particle</span>, <span class="hljs-identifier">T</span>: <span class="hljs-type">Equatable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">T</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfParticles</span> = <span class="hljs-number">30</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">makeParticle</span>: () -&gt; <span class="hljs-type">P</span>
+    @<span class="hljs-type">StateObject</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span> = <span class="hljs-identifier">ParticleState</span>&lt;<span class="hljs-type">P</span>&gt;()
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-70"><a data-pagefind-ignore href="?t=70#t-70" title="Play at 01:10">01:10</a> By looking at how <code>SprayEffect</code> accesses a particle, we can deduce the requirements for the <code>Particle</code> protocol — i.e. a <code>draw</code> method and a <code>lifetime</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Particle</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lifetime</span>: <span class="hljs-type">TimeInterval</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>: <span class="hljs-type">GraphicsContext</span>.<span class="hljs-type">ResolvedSymbol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">GraphicsContext</span>, <span class="hljs-identifier">progress</span>: <span class="hljs-type">Double</span>)
+}
+</code></pre>
+<p id="t-100"><a data-pagefind-ignore href="?t=100#t-100" title="Play at 01:40">01:40</a> Now we can make <code>SprayParticle</code> conform to the protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">SprayParticle</span>: <span class="hljs-type">Particle</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">endOffset</span>: <span class="hljs-type">CGSize</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lifetime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">1.5</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>: <span class="hljs-type">GraphicsContext</span>.<span class="hljs-type">ResolvedSymbol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">GraphicsContext</span>, <span class="hljs-identifier">progress</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-108"><a data-pagefind-ignore href="?t=108#t-108" title="Play at 01:48">01:48</a> In the <code>onChange</code> block of <code>SprayEffect</code>, we have to call <code>makeParticle</code> instead of calling the particle's initializer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">SprayEffect</span>&lt;<span class="hljs-identifier">P</span>: <span class="hljs-type">Particle</span>, <span class="hljs-identifier">T</span>: <span class="hljs-type">Equatable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">T</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfParticles</span> = <span class="hljs-number">30</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">makeParticle</span>: () -&gt; <span class="hljs-type">P</span>
+    @<span class="hljs-type">StateObject</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span> = <span class="hljs-identifier">ParticleState</span>&lt;<span class="hljs-type">P</span>&gt;()
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TimelineView</span>(.<span class="hljs-identifier">animation</span>(<span class="hljs-identifier">paused</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">isPaused</span>)) { <span class="hljs-identifier">timelineCtx</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">trigger</span>) {
+            <span class="hljs-identifier">state</span>.<span class="hljs-identifier">particles</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: (<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">numberOfParticles</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                (<span class="hljs-identifier">particle</span>: <span class="hljs-identifier">makeParticle</span>(), <span class="hljs-identifier">startTime</span>: .<span class="hljs-identifier">now</span>.<span class="hljs-identifier">addingTimeInterval</span>(.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>..&lt;<span class="hljs-number">1</span>)))
+            })
+        }
+    }
+}
+</code></pre>
+<p id="t-116"><a data-pagefind-ignore href="?t=116#t-116" title="Play at 01:56">01:56</a> We pass in the <code>makeParticle</code> closure from the <code>sprayEffect</code> modifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sprayEffect</span>&lt;<span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Hashable</span>&gt;(<span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">background</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">SprayEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>, <span class="hljs-identifier">makeParticle</span>: { <span class="hljs-identifier">SprayParticle</span>() }))
+        }
+    }
+}
+</code></pre>
+<p id="t-132"><a data-pagefind-ignore href="?t=132#t-132" title="Play at 02:12">02:12</a> Everything now works like before, but we've generalized <code>SprayEffect</code> so that it can work with any type conforming to <code>Particle</code>. Let's add a generic <code>particleEffect</code> helper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">particleEffect</span>&lt;<span class="hljs-identifier">P</span>: <span class="hljs-type">Particle</span>, <span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Hashable</span>&gt;(<span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>, <span class="hljs-identifier">makeParticle</span>: <span class="hljs-keyword">@escaping</span> () -&gt; <span class="hljs-type">P</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">background</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">SprayEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>, <span class="hljs-identifier">makeParticle</span>: <span class="hljs-identifier">makeParticle</span>))
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-204"><a data-pagefind-ignore href="?t=204#t-204" title="Play at 03:24">03:24</a> The <code>sprayEffect</code> helper can now call the generic helper, specializing it by passing in a closure that creates a <code>SprayParticle</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sprayEffect</span>&lt;<span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Hashable</span>&gt;(<span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">particleEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>, <span class="hljs-identifier">makeParticle</span>: { <span class="hljs-identifier">SprayParticle</span>() })
+    }
+}
+</code></pre>
+<p id="t-224"><a data-pagefind-ignore href="?t=224#t-224" title="Play at 03:44">03:44</a> The <code>SprayEffect</code> struct no longer has anything to do with the spray particle, so let's rename it to <code>ParticleEffect</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ParticleEffect</span>&lt;<span class="hljs-identifier">P</span>: <span class="hljs-type">Particle</span>, <span class="hljs-identifier">T</span>: <span class="hljs-type">Equatable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span>: <span class="hljs-type">T</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfParticles</span> = <span class="hljs-number">30</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">makeParticle</span>: () -&gt; <span class="hljs-type">P</span>
+    @<span class="hljs-type">StateObject</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span> = <span class="hljs-identifier">ParticleState</span>&lt;<span class="hljs-type">P</span>&gt;()
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">particleEffect</span>&lt;<span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Hashable</span>, <span class="hljs-identifier">P</span>: <span class="hljs-type">Particle</span>&gt;(<span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>, <span class="hljs-identifier">makeParticle</span>: <span class="hljs-keyword">@escaping</span> () -&gt; <span class="hljs-type">P</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">background</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">ParticleEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>, <span class="hljs-identifier">makeParticle</span>: <span class="hljs-identifier">makeParticle</span>))
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-250"><a data-pagefind-ignore href="?t=250#t-250" title="Play at 04:10">04:10</a> Also, we can remove its <code>triggerDate</code> property, because we already stopped using that last week when we switched to looking at the presence of particles to determine whether or not the timeline view should be paused.</p>
+<h2>Another Particle</h2>
+<p id="t-280"><a data-pagefind-ignore href="?t=280#t-280" title="Play at 04:40">04:40</a> Now, let's see if we can make a different kind of particle. We'd like to create an animation of a few hearts being emitted from a like button. The hearts should wiggle their way up from the button.</p>
+<p id="t-311"><a data-pagefind-ignore href="?t=311#t-311" title="Play at 05:11">05:11</a> For the animation of <code>HeartParticle</code>, we add parameters to define the horizontal oscillation, the vertical distance traveled, and, as required by the <code>Particle</code> protocol, the particle's lifetime:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HeartParticle</span>: <span class="hljs-type">Particle</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">amplitude</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">verticalDistance</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lifetime</span>: <span class="hljs-type">TimeInterval</span>
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-372"><a data-pagefind-ignore href="?t=372#t-372" title="Play at 06:12">06:12</a> We assign default values to the parameters in the initializer. For the amplitude, we generate a random value between -30 and 30 so that the particles can go in opposite directions:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HeartParticle</span>: <span class="hljs-type">Particle</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">amplitude</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">verticalDistance</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lifetime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">1.5</span>
+
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-identifier">amplitude</span> = .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">-30</span>...<span class="hljs-number">30</span>)
+        <span class="hljs-identifier">verticalDistance</span> = .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">50</span>...<span class="hljs-number">90</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-418"><a data-pagefind-ignore href="?t=418#t-418" title="Play at 06:58">06:58</a> Like the other particle, we use a <code>Value</code> struct to define the parameters we'll interpolate using keyframe tracks. We don't need an <code>angle</code> property this time, but we keep the <code>offset</code> and <code>opacity</code> properties:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HeartParticle</span>: <span class="hljs-type">Particle</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">amplitude</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">verticalDistance</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lifetime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">1.5</span>
+
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-identifier">amplitude</span> = .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">-30</span>...<span class="hljs-number">30</span>)
+        <span class="hljs-identifier">verticalDistance</span> = .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">50</span>...<span class="hljs-number">90</span>)
+    }
+
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Value</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">CGSize</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">opacity</span>: <span class="hljs-type">CGFloat</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>: <span class="hljs-type">GraphicsContext</span>.<span class="hljs-type">ResolvedSymbol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">GraphicsContext</span>, <span class="hljs-identifier">progress</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">progress</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">opacity</span> = <span class="hljs-identifier">value</span>.<span class="hljs-identifier">opacity</span>
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">translateBy</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">height</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>, <span class="hljs-identifier">at</span>: .<span class="hljs-identifier">zero</span>)
+    }
+}
+</code></pre>
+<p id="t-434"><a data-pagefind-ignore href="?t=434#t-434" title="Play at 07:14">07:14</a> In a keyframe track for the horizontal offset, we add a keyframe to move the particle one way, a second keyframe to make it go to the other side, and a third one to go forward again. At each step, we decrease the amplitude so that its path narrows along the way:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HeartParticle</span>: <span class="hljs-type">Particle</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">amplitude</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">verticalDistance</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lifetime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">1.5</span>
+
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-identifier">amplitude</span> = .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">-30</span>...<span class="hljs-number">30</span>)
+        <span class="hljs-identifier">verticalDistance</span> = .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">50</span>...<span class="hljs-number">90</span>)
+    }
+
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Value</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">CGSize</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">opacity</span>: <span class="hljs-type">CGFloat</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">value</span>(<span class="hljs-identifier">at</span> <span class="hljs-identifier">progress</span>: <span class="hljs-type">Double</span>) -&gt; <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">timeline</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">Value</span>(<span class="hljs-identifier">offset</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">opacity</span>: <span class="hljs-number">0</span>)) {
+            <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">width</span>) {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">amplitude</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.2</span>)
+                <span class="hljs-identifier">CubicKeyframe</span>(-<span class="hljs-identifier">amplitude</span> * <span class="hljs-number">0.8</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.3</span>)
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">amplitude</span> * <span class="hljs-number">0.5</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.4</span>)
+            }
+            <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">opacity</span>) {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.2</span>)
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.8</span>)
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">timeline</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">progress</span>: <span class="hljs-identifier">progress</span>)
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>: <span class="hljs-type">GraphicsContext</span>.<span class="hljs-type">ResolvedSymbol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">GraphicsContext</span>, <span class="hljs-identifier">progress</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">progress</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">opacity</span> = <span class="hljs-identifier">value</span>.<span class="hljs-identifier">opacity</span>
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">translateBy</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">height</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>, <span class="hljs-identifier">at</span>: .<span class="hljs-identifier">zero</span>)
+    }
+}
+</code></pre>
+<p id="t-508"><a data-pagefind-ignore href="?t=508#t-508" title="Play at 08:28">08:28</a> The vertical offset is much simpler; we just set it to <code>verticalDistance</code> over 1 second. On a side note, our keyframe times don't represent absolute durations, but they're all relative to each other, while the animation's duration is defined by the particle's lifetime:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HeartParticle</span>: <span class="hljs-type">Particle</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">value</span>(<span class="hljs-identifier">at</span> <span class="hljs-identifier">progress</span>: <span class="hljs-type">Double</span>) -&gt; <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">timeline</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">Value</span>(<span class="hljs-identifier">offset</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">opacity</span>: <span class="hljs-number">0</span>)) {
+            <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">width</span>) {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">amplitude</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.2</span>)
+                <span class="hljs-identifier">CubicKeyframe</span>(-<span class="hljs-identifier">amplitude</span> * <span class="hljs-number">0.8</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.3</span>)
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">amplitude</span> * <span class="hljs-number">0.5</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.4</span>)
+            }
+            <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">height</span>) {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">verticalDistance</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>)
+            }
+            <span class="hljs-identifier">KeyframeTrack</span>(\.<span class="hljs-identifier">opacity</span>) {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.2</span>)
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.8</span>)
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">timeline</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">progress</span>: <span class="hljs-identifier">progress</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-542"><a data-pagefind-ignore href="?t=542#t-542" title="Play at 09:02">09:02</a> We can try the new particle type by adding a second button:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ScaledMetric</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dividerHeight</span> = <span class="hljs-number">18</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">heartTrigger</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-identifier">heartTrigger</span> += <span class="hljs-number">1</span>
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;heart.fill&quot;</span>)
+                        .<span class="hljs-identifier">particleEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">heartTrigger</span>, <span class="hljs-identifier">makeParticle</span>: {
+                            <span class="hljs-identifier">HeartParticle</span>()
+                        })
+                    <span class="hljs-identifier">Divider</span>()
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-identifier">dividerHeight</span>)
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Like&quot;</span>)
+                }
+                .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+            })
+
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-identifier">trigger</span> += <span class="hljs-number">1</span>
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;star.fill&quot;</span>)
+                        .<span class="hljs-identifier">sprayEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>)
+                    <span class="hljs-identifier">Divider</span>()
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-identifier">dividerHeight</span>)
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Favorite&quot;</span>)
+                }
+                .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+            })
+        }
+        .<span class="hljs-identifier">buttonStyle</span>(.<span class="hljs-identifier">link</span>)
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-601"><a data-pagefind-ignore href="?t=601#t-601" title="Play at 10:01">10:01</a> It'd be good to also customize the number of particles, so we add a parameter to the <code>particleEffect</code> helper, and we pass the value in to the <code>ParticleEffect</code> modifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">particleEffect</span>&lt;<span class="hljs-identifier">Trigger</span>: <span class="hljs-type">Hashable</span>, <span class="hljs-identifier">P</span>: <span class="hljs-type">Particle</span>&gt;(<span class="hljs-identifier">trigger</span>: <span class="hljs-type">Trigger</span>, <span class="hljs-identifier">numberOfParticles</span>: <span class="hljs-type">Int</span> = <span class="hljs-number">30</span>, <span class="hljs-identifier">makeParticle</span>: <span class="hljs-keyword">@escaping</span> () -&gt; <span class="hljs-type">P</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">background</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">ParticleEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>, <span class="hljs-identifier">numberOfParticles</span>: <span class="hljs-identifier">numberOfParticles</span>, <span class="hljs-identifier">makeParticle</span>: <span class="hljs-identifier">makeParticle</span>))
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-624"><a data-pagefind-ignore href="?t=624#t-624" title="Play at 10:24">10:24</a> Then we can say we want to emit 15 heart particles:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ScaledMetric</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dividerHeight</span> = <span class="hljs-number">18</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">heartTrigger</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-identifier">heartTrigger</span> += <span class="hljs-number">1</span>
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;heart.fill&quot;</span>)
+                        .<span class="hljs-identifier">particleEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">heartTrigger</span>, <span class="hljs-identifier">numberOfParticles</span>: <span class="hljs-number">15</span>, <span class="hljs-identifier">makeParticle</span>: {
+                            <span class="hljs-identifier">HeartParticle</span>()
+                        })
+                    <span class="hljs-identifier">Divider</span>()
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-identifier">dividerHeight</span>)
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Like&quot;</span>)
+                }
+                .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+            })
+
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-identifier">trigger</span> += <span class="hljs-number">1</span>
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;star.fill&quot;</span>)
+                        .<span class="hljs-identifier">sprayEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>)
+                    <span class="hljs-identifier">Divider</span>()
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-identifier">dividerHeight</span>)
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Favorite&quot;</span>)
+                }
+                .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+            })
+        }
+        .<span class="hljs-identifier">buttonStyle</span>(.<span class="hljs-identifier">link</span>)
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-634"><a data-pagefind-ignore href="?t=634#t-634" title="Play at 10:34">10:34</a> Running the app, we can see that we're accidentally moving the heart particles down instead of up; the vertical offset should have been a negative number. To clean up further, we remove the circle indicator, because we know that the timeline view gets paused when the last particle is removed. Finally, we add a slider to quickly tweak the number of heart particles:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ScaledMetric</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dividerHeight</span> = <span class="hljs-number">18</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">trigger</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">heartTrigger</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfHeartParticles</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">15</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$numberOfHeartParticles</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">1</span>...<span class="hljs-number">30</span>)
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-identifier">heartTrigger</span> += <span class="hljs-number">1</span>
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;heart.fill&quot;</span>)
+                        .<span class="hljs-identifier">particleEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">heartTrigger</span>, <span class="hljs-identifier">numberOfParticles</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfHeartParticles</span>), <span class="hljs-identifier">makeParticle</span>: {
+                            <span class="hljs-identifier">HeartParticle</span>()
+                        })
+                    <span class="hljs-identifier">Divider</span>()
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-identifier">dividerHeight</span>)
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Like&quot;</span>)
+                }
+                .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+            })
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-identifier">trigger</span> += <span class="hljs-number">1</span>
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;star.fill&quot;</span>)
+                        .<span class="hljs-identifier">sprayEffect</span>(<span class="hljs-identifier">trigger</span>: <span class="hljs-identifier">trigger</span>)
+                    <span class="hljs-identifier">Divider</span>()
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-identifier">dividerHeight</span>)
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Favorite&quot;</span>)
+                }
+                .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+            })
+        }
+        .<span class="hljs-identifier">buttonStyle</span>(.<span class="hljs-identifier">link</span>)
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-709"><a data-pagefind-ignore href="?t=709#t-709" title="Play at 11:49">11:49</a> This makes it easy to see what feels right for this effect: around 9 hearts looks better than 15. This technique could be used to play around with the other parameters, the amplitude, and the vertical distance; adding a few sliders can be quicker than recompiling the app every time we want to try out a different value.</p>
+<h2>Mixing Animation Techniques</h2>
+<p id="t-747"><a data-pagefind-ignore href="?t=747#t-747" title="Play at 12:27">12:27</a> Something to note about the motion of the heart particles is the smoothness of the curve. We've only defined three values for the horizontal offset, but the particles move along a smooth path through these values, without making any hard corners. Last year, <a href="https://talk.objc.io/episodes/S01E373-cubic-bezier-keyframes-part-5">we reimplemented keyframe animations</a> when they just came out, and we saw that SwiftUI uses a Catmull-Rom spline to interpolate the values between consecutive <code>CubicKeyframe</code>s.</p>
+<p id="t-794"><a data-pagefind-ignore href="?t=794#t-794" title="Play at 13:14">13:14</a> Having said that, there's nothing in our particle system that forces us to use keyframes. We can also combine different techniques and keep animating the opacity and the vertical offset with keyframes, but use a sine curve for the horizontal position:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HeartParticle</span>: <span class="hljs-type">Particle</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>: <span class="hljs-type">GraphicsContext</span>.<span class="hljs-type">ResolvedSymbol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">GraphicsContext</span>, <span class="hljs-identifier">progress</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">progress</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">opacity</span> = <span class="hljs-identifier">value</span>.<span class="hljs-identifier">opacity</span>
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">translateBy</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">sin</span>(<span class="hljs-identifier">progress</span> * <span class="hljs-number">2</span> * .<span class="hljs-identifier">pi</span>) * <span class="hljs-identifier">amplitude</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">value</span>.<span class="hljs-identifier">offset</span>.<span class="hljs-identifier">height</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">draw</span>(<span class="hljs-identifier">symbol</span>, <span class="hljs-identifier">at</span>: .<span class="hljs-identifier">zero</span>)
+    }
+}
+</code></pre>
+<p id="t-861"><a data-pagefind-ignore href="?t=861#t-861" title="Play at 14:21">14:21</a> We've now generalized our particle system, although we could always go further. We could add emittance, so that the particles don't get created all at once but are instead emitted over time. That can be useful to create a continuous particle system, like a fire effect. Some particle effects also offer the ability to emit particles along a traced shape. But we can leave it at this for now and build more features as we need them.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode423.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E423-particle-effects-part-6" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E423-particle-effects-part-6">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">October 4, 2024</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

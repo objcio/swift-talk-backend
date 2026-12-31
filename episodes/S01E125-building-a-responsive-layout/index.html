@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Layout Library: Building a Responsive Layout - Swift Talk - objc.io</title>
+  <meta name="description" content="We show how the layout library we&#39;ve built over the past two months can be used to adapt to any font and screen size.">
+  <meta data-pagefind-meta="collection[content]" content="Building a Layout Library"><meta data-pagefind-meta="date[content]" content="Nov 2, 2018"><meta data-pagefind-meta="duration[content]" content="21 min"><meta data-pagefind-meta="number[content]" content="125"><meta data-pagefind-meta="synopsis[content]" content="We show how the layout library we&#39;ve built over the past two months can be used to adapt to any font and screen size."><meta data-pagefind-filter="collection[content]" content="building-a-layout-library"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/733862073-7e0413665802737a09f39ce82664b54a50cc7ed7aa57cc967eda68be0c3ddbc0-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E125-building-a-responsive-layout">
+  <meta property="og:title" content="Building a Layout Library: Building a Responsive Layout"><meta property="og:description" content="We show how the layout library we&#39;ve built over the past two months can be used to adapt to any font and screen size.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E125-building-a-responsive-layout">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/733862073-7e0413665802737a09f39ce82664b54a50cc7ed7aa57cc967eda68be0c3ddbc0-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 125</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Layout Library: Building a Responsive Layout</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/296433724?dnt=1" title="Building a Layout Library: Building a Responsive Layout — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:44</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="81" href="?t=81#video"><span class="hover-cascade__underline">Showing Origin and Destination</span><span class="ml-auto color-orange pl-">01:21</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="527" href="?t=527#video"><span class="hover-cascade__underline">Adding Metadata Labels</span><span class="ml-auto color-orange pl-">08:47</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="710" href="?t=710#video"><span class="hover-cascade__underline">Adding Variations</span><span class="ml-auto color-orange pl-">11:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="936" href="?t=936#video"><span class="hover-cascade__underline">Centering Horizontally</span><span class="ml-auto color-orange pl-">15:36</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1176" href="?t=1176#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">19:36</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We show how the layout library we've built over the past two months can be used to adapt to any font and screen size.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We're finally ready to use our layout library! Instead of building more features, we're going to see how it works in practice.</p>
+<p id="t-14"><a data-pagefind-ignore href="?t=14#t-14" title="Play at 00:14">00:14</a> In the first episode of this series, we showed a <a href="https://talk.objc.io/episodes/S01E118-introduction-prototype?t=253">flight info app</a>. Now we're going to build something similar to that example. We've prepared some types, an example flight, a date formatter, and a helper that provides metadata:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Airport</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">city</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">code</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">time</span>: <span class="hljs-type">Date</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">origin</span>: <span class="hljs-type">Airport</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">destination</span>: <span class="hljs-type">Airport</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">terminal</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">gate</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">boarding</span>: <span class="hljs-type">Date</span>
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">start</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">3600</span>*<span class="hljs-number">7</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">flight</span> = <span class="hljs-identifier">Flight</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">Airport</span>(<span class="hljs-identifier">city</span>: <span class="hljs-string">&quot;Berlin&quot;</span>, <span class="hljs-identifier">code</span>: <span class="hljs-string">&quot;TXL&quot;</span>, <span class="hljs-identifier">time</span>:
+    <span class="hljs-identifier">Date</span>(<span class="hljs-identifier">timeIntervalSince1970</span>: <span class="hljs-identifier">start</span>)), <span class="hljs-identifier">destination</span>: <span class="hljs-identifier">Airport</span>(<span class="hljs-identifier">city</span>: <span class="hljs-string">&quot;Paris&quot;</span>, <span class="hljs-identifier">code</span>: <span class="hljs-string">&quot;CDG&quot;</span>, <span class="hljs-identifier">time</span>: <span class="hljs-identifier">Date</span>(<span class="hljs-identifier">timeIntervalSince1970</span>: <span class="hljs-identifier">start</span> + <span class="hljs-number">2</span>*<span class="hljs-number">3600</span>)), <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;AF123&quot;</span>, <span class="hljs-identifier">terminal</span>: <span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-identifier">gate</span>: <span class="hljs-string">&quot;14&quot;</span>, <span class="hljs-identifier">boarding</span>: <span class="hljs-identifier">Date</span>(<span class="hljs-identifier">timeIntervalSince1970</span>: <span class="hljs-identifier">start</span> - <span class="hljs-number">1800</span>))
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">formatter</span>: <span class="hljs-type">DateFormatter</span> = {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">f</span> = <span class="hljs-identifier">DateFormatter</span>()
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">dateStyle</span> = .<span class="hljs-identifier">none</span>
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">timeStyle</span> = .<span class="hljs-identifier">short</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">f</span>
+}()
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">metaData</span>: [(<span class="hljs-type">String</span>, <span class="hljs-type">String</span>)] {
+        <span class="hljs-keyword">return</span> [(<span class="hljs-string">&quot;FLIGHT&quot;</span>, <span class="hljs-identifier">name</span>), (<span class="hljs-string">&quot;TERMINAL&quot;</span>, <span class="hljs-identifier">terminal</span>), (<span class="hljs-string">&quot;GATE&quot;</span>, <span class="hljs-identifier">gate</span>), (<span class="hljs-string">&quot;BOARDING&quot;</span>, <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">boarding</span>))]
+    }
+}
+</code></pre>
+<p id="t-58"><a data-pagefind-ignore href="?t=58#t-58" title="Play at 00:58">00:58</a> As a first step, we add a layout property on <code>Flight</code> and call it for the layout that is to be displayed by the view controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">empty</span>
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span> = <span class="hljs-identifier">flight</span>.<span class="hljs-identifier">layout</span>
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">container</span> = <span class="hljs-identifier">LayoutContainer</span>(<span class="hljs-identifier">layout</span>)
+        <span class="hljs-identifier">container</span>.<span class="hljs-identifier">translatesAutoresizingMaskIntoConstraints</span> = <span class="hljs-keyword">false</span>
+
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">addSubview</span>(<span class="hljs-identifier">container</span>)
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">addConstraints</span>([
+            <span class="hljs-identifier">container</span>.<span class="hljs-identifier">topAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">topAnchor</span>),
+            <span class="hljs-identifier">container</span>.<span class="hljs-identifier">leadingAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">leadingAnchor</span>),
+            <span class="hljs-identifier">container</span>.<span class="hljs-identifier">trailingAnchor</span>.<span class="hljs-identifier">constraint</span>(<span class="hljs-identifier">equalTo</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">layoutMarginsGuide</span>.<span class="hljs-identifier">trailingAnchor</span>),
+        ])
+    }
+}
+</code></pre>
+<h2>Showing Origin and Destination</h2>
+<p id="t-81"><a data-pagefind-ignore href="?t=81#t-81" title="Play at 01:21">01:21</a> Next we can create some labels grouped in a vertical layout and containing the information we want to display. By using a date formatter, we're already introducing some variation into our layout, since the string returned by the formatter depends on the user's locale:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-string">&quot;From&quot;</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">code</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">largeTitle</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">time</span>), <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">l</span>, <span class="hljs-identifier">c</span>, <span class="hljs-identifier">t</span>].<span class="hljs-identifier">vertical</span>()
+    }
+}
+</code></pre>
+<p id="t-204"><a data-pagefind-ignore href="?t=204#t-204" title="Play at 03:24">03:24</a> We can now see information about the origin airport:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/125-1.png" alt="" /></p>
+<p id="t-209"><a data-pagefind-ignore href="?t=209#t-209" title="Play at 03:29">03:29</a> We'll need the same information about the destination airport. We move the above code into a method on <code>Airport</code> so that we can reuse it for both airports:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Airport</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">title</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">code</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">largeTitle</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">time</span>), <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">l</span>, <span class="hljs-identifier">c</span>, <span class="hljs-identifier">t</span>].<span class="hljs-identifier">vertical</span>()
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">orig</span> = <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;From&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">dest</span> = <span class="hljs-identifier">destination</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;To&quot;</span>)
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">orig</span>, <span class="hljs-identifier">dest</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>))
+    }
+}
+</code></pre>
+<p id="t-290"><a data-pagefind-ignore href="?t=290#t-290" title="Play at 04:50">04:50</a> What happens when we put the two layouts next to each other can be counterintuitive to someone who doesn't know how the library works:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/125-2.png" alt="" /></p>
+<p id="t-299"><a data-pagefind-ignore href="?t=299#t-299" title="Play at 04:59">04:59</a> The layout library is line based, and it concatenates the first line of the destination airport layout with the last line of the origin airport layout. That explains why the &quot;To&quot; label is placed next to the &quot;8:00 AM&quot; label.</p>
+<p>To fix the layout, we want to wrap each group of labels in a box and have the two boxes laid out next to each other on a line:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Airport</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Layout</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">l</span>, <span class="hljs-identifier">c</span>, <span class="hljs-identifier">t</span>].<span class="hljs-identifier">vertical</span>().<span class="hljs-identifier">box</span>()
+    }
+}
+</code></pre>
+<p id="t-340"><a data-pagefind-ignore href="?t=340#t-340" title="Play at 05:40">05:40</a> The two boxes are now placed next to each other, but we immediately see that they overlap when the font size is too large. We should provide an alternative layout that stacks the two airports vertically:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">orig</span> = <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;From&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">dest</span> = <span class="hljs-identifier">destination</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;To&quot;</span>)
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">orig</span>, <span class="hljs-identifier">dest</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)).<span class="hljs-identifier">or</span>([<span class="hljs-identifier">orig</span>, <span class="hljs-identifier">dest</span>].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">10</span>))
+    }
+}
+</code></pre>
+<p>Now, if there's not enough room to put the two airports next to each other on the same line, the layout switches to the vertical version:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/125-3.png" alt="" /></p>
+<p id="t-418"><a data-pagefind-ignore href="?t=418#t-418" title="Play at 06:58">06:58</a> We wrap the whole thing in a box with a wrapper view with a gray background. We use a custom convenience initializer to create this wrapper view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">orig</span> = <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;From&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">dest</span> = <span class="hljs-identifier">destination</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;To&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">flightBg</span> = <span class="hljs-identifier">UIView</span>(<span class="hljs-identifier">backgroundColor</span>: .<span class="hljs-identifier">gray</span>, <span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">10</span>)
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">orig</span>, <span class="hljs-identifier">dest</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)).<span class="hljs-identifier">or</span>([<span class="hljs-identifier">orig</span>, <span class="hljs-identifier">dest</span>].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">10</span>)).<span class="hljs-identifier">box</span>(<span class="hljs-identifier">wrapper</span>: <span class="hljs-identifier">flightBg</span>, <span class="hljs-identifier">width</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">0</span>))
+    }
+}
+</code></pre>
+<p>We give the box a flexible width so that it stretches out to the entire width of the screen — we'd ideally like to express that the minimum width is based on the box's contents, but we can't do that currently, so we define the minimum width as zero.</p>
+<p id="t-487"><a data-pagefind-ignore href="?t=487#t-487" title="Play at 08:07">08:07</a> We also change the text color of the labels to white, in order to make them look better on the gray background:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Airport</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">title</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">code</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">largeTitle</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">time</span>), <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">l</span>, <span class="hljs-identifier">c</span>, <span class="hljs-identifier">t</span>].<span class="hljs-identifier">vertical</span>().<span class="hljs-identifier">box</span>()
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/125-4.png" alt="" /></p>
+<h2>Adding Metadata Labels</h2>
+<p id="t-527"><a data-pagefind-ignore href="?t=527#t-527" title="Play at 08:47">08:47</a> Next, we add the metadata to the layout by mapping over the array of key-value pairs, wrapping each label pair in a box and combining the boxes horizontally. We wrap the entire metadata combination in a box with a red background color:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">flight</span> = <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">metaItems</span> = <span class="hljs-identifier">metaData</span>.<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">key</span>, <span class="hljs-identifier">value</span>) <span class="hljs-keyword">in</span>
+            [
+                <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">key</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">caption1</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>,
+                <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">value</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>
+            ].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">0</span>).<span class="hljs-identifier">box</span>()
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">meta</span> = <span class="hljs-identifier">metaItems</span>.<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)).<span class="hljs-identifier">box</span>(<span class="hljs-identifier">wrapper</span>: <span class="hljs-identifier">UIView</span>(<span class="hljs-identifier">backgroundColor</span>: .<span class="hljs-identifier">red</span>, <span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">10</span>), <span class="hljs-identifier">width</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">0</span>))
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">flight</span>, <span class="hljs-identifier">meta</span>].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">20</span>)
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/125-5.png" alt="" /></p>
+<h2>Adding Variations</h2>
+<p id="t-710"><a data-pagefind-ignore href="?t=710#t-710" title="Play at 11:50">11:50</a> This looks good, but when we increase the font size using the Accessibility Inspector, the labels quickly start to overlap, so let's provide some alternative layouts. If the four boxes don't fit next to each other on one line, we want to switch to a grid of two by two:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">meta</span> = <span class="hljs-identifier">metaItems</span>.<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)).<span class="hljs-identifier">or</span>(
+            [
+                <span class="hljs-identifier">metaItems</span>[<span class="hljs-number">0</span>...<span class="hljs-number">1</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)),
+                <span class="hljs-identifier">metaItems</span>[<span class="hljs-number">2</span>...<span class="hljs-number">3</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>))
+            ].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">10</span>)
+        )
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">metaLayout</span> = <span class="hljs-identifier">meta</span>.<span class="hljs-identifier">box</span>(<span class="hljs-identifier">wrapper</span>: <span class="hljs-identifier">UIView</span>(<span class="hljs-identifier">backgroundColor</span>: .<span class="hljs-identifier">red</span>, <span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">10</span>), <span class="hljs-identifier">width</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">0</span>))
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">flight</span>, <span class="hljs-identifier">metaLayout</span>].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">20</span>)
+    }
+}
+</code></pre>
+<p id="t-823"><a data-pagefind-ignore href="?t=823#t-823" title="Play at 13:43">13:43</a> This almost works, but we've defined the horizontal and vertical helpers on <code>Array</code>, and by using a range subscript on <code>metaItems</code>, we end up with an <code>ArraySlice</code> instead. Looking at the helpers, we see that we use methods like <code>dropLast</code> and <code>reversed</code>, so we need to work with a type that can be reversed efficiently. We change the type to <code>BidirectionalCollection</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BidirectionalCollection</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: <span class="hljs-type">Width</span>? = <span class="hljs-keyword">nil</span>) -&gt; <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">last</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> .<span class="hljs-identifier">empty</span> }
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">l</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">dropLast</span>().<span class="hljs-identifier">reversed</span>() {
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">width</span> = <span class="hljs-identifier">space</span> {
+                <span class="hljs-identifier">result</span> = .<span class="hljs-identifier">space</span>(<span class="hljs-identifier">width</span>, <span class="hljs-identifier">result</span>)
+            }
+            <span class="hljs-identifier">result</span> = <span class="hljs-identifier">l</span> + <span class="hljs-identifier">result</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>) -&gt; <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">last</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> .<span class="hljs-identifier">empty</span> }
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">l</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">dropLast</span>().<span class="hljs-identifier">reversed</span>() {
+            <span class="hljs-identifier">result</span> = <span class="hljs-identifier">l</span> + .<span class="hljs-identifier">newline</span>(<span class="hljs-identifier">space</span>: <span class="hljs-identifier">space</span>, <span class="hljs-identifier">result</span>)
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-859"><a data-pagefind-ignore href="?t=859#t-859" title="Play at 14:19">14:19</a> Everything else still works because <code>BidirectionalCollection</code> has the same API as <code>Array</code>. We run the app and check that it works:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/125-6.png" alt="" /></p>
+<p id="t-877"><a data-pagefind-ignore href="?t=877#t-877" title="Play at 14:37">14:37</a> Increasing the font size even more, we want to switch to a third variation where each of the four metadata boxes is on its own line:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">meta</span> = <span class="hljs-identifier">metaItems</span>.<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)).<span class="hljs-identifier">or</span>(
+            [
+                <span class="hljs-identifier">metaItems</span>[<span class="hljs-number">0</span>...<span class="hljs-number">1</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)),
+                <span class="hljs-identifier">metaItems</span>[<span class="hljs-number">2</span>...<span class="hljs-number">3</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>))
+            ].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">10</span>)
+        ).<span class="hljs-identifier">or</span>(<span class="hljs-identifier">metaItems</span>.<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">10</span>))
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Centering Horizontally</h2>
+<p id="t-936"><a data-pagefind-ignore href="?t=936#t-936" title="Play at 15:36">15:36</a> It would be nice to center the airport information labels. We would use text alignment for this if we could stretch out the labels to fill the width of their containers. Unfortunately, we can't do that, because we can't define a custom width for views.</p>
+<p id="t-967"><a data-pagefind-ignore href="?t=967#t-967" title="Play at 16:07">16:07</a> However, we can achieve the same effect by adding a flexible space before and after the labels, because each label is on a separate line inside the box. We add a helper, <code>centered</code>, to horizontally join together a flexible space, a layout element, and another flexible space:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">centered</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">return</span> [.<span class="hljs-identifier">space</span>(.<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">0</span>), .<span class="hljs-identifier">empty</span>), <span class="hljs-keyword">self</span>, .<span class="hljs-identifier">space</span>(.<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">0</span>), .<span class="hljs-identifier">empty</span>)].<span class="hljs-identifier">horizontal</span>()
+    }
+}
+</code></pre>
+<p>Then we call this helper to center the three airport labels:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Airport</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">title</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>.<span class="hljs-identifier">centered</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">code</span>, <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">largeTitle</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>.<span class="hljs-identifier">centered</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">UILabel</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">time</span>), <span class="hljs-identifier">size</span>: .<span class="hljs-identifier">body</span>, <span class="hljs-identifier">textColor</span>: .<span class="hljs-identifier">white</span>).<span class="hljs-identifier">layout</span>.<span class="hljs-identifier">centered</span>
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">l</span>, <span class="hljs-identifier">c</span>, <span class="hljs-identifier">t</span>].<span class="hljs-identifier">vertical</span>().<span class="hljs-identifier">box</span>()
+    }
+}
+</code></pre>
+<p id="t-1088"><a data-pagefind-ignore href="?t=1088#t-1088" title="Play at 18:08">18:08</a> The labels are now centered inside their box. However, when the font size is large enough that the airports get laid out vertically, then the two boxes should also be centered inside their surrounding box. To achieve this, we use the <code>centered</code> helper on both airport elements in the vertical choice:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Flight</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">Layout</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">orig</span> = <span class="hljs-identifier">origin</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;From&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">dest</span> = <span class="hljs-identifier">destination</span>.<span class="hljs-identifier">layout</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;To&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">flightBg</span> = <span class="hljs-identifier">UIView</span>(<span class="hljs-identifier">backgroundColor</span>: .<span class="hljs-identifier">gray</span>, <span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">10</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">flight</span> = [<span class="hljs-identifier">orig</span>, <span class="hljs-identifier">dest</span>].<span class="hljs-identifier">horizontal</span>(<span class="hljs-identifier">space</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">20</span>)).<span class="hljs-identifier">or</span>([<span class="hljs-identifier">orig</span>.<span class="hljs-identifier">centered</span>, <span class="hljs-identifier">dest</span>.<span class="hljs-identifier">centered</span>].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">10</span>)).<span class="hljs-identifier">box</span>(<span class="hljs-identifier">wrapper</span>: <span class="hljs-identifier">flightBg</span>, <span class="hljs-identifier">width</span>: .<span class="hljs-identifier">flexible</span>(<span class="hljs-identifier">min</span>: <span class="hljs-number">0</span>))
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">flight</span>, <span class="hljs-identifier">metaLayout</span>].<span class="hljs-identifier">vertical</span>(<span class="hljs-identifier">space</span>: <span class="hljs-number">20</span>)
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/125-7.png" alt="" /></p>
+<h2>Conclusion</h2>
+<p id="t-1176"><a data-pagefind-ignore href="?t=1176#t-1176" title="Play at 19:36">19:36</a> In this short amount of time and using a fairly small amount of code, we've made our app work for a whole range of font sizes, device orientations, and locales. It would take a lot of work to build the same responsive layout using just Auto Layout constraints. If anyone wants to take up this challenge, we'd be very interested in seeing that implementation!</p>
+<p id="t-1189"><a data-pagefind-ignore href="?t=1189#t-1189" title="Play at 19:49">19:49</a> There are still many more features we could add to the library. For example, we could automatically use a scroll view if the layout doesn't fit on the screen vertically. It would also be nice to have the option to vertically align elements on a single line, so that we could put an airplane icon in the middle between the origin and destination.</p>
+<p id="t-1209"><a data-pagefind-ignore href="?t=1209#t-1209" title="Play at 20:09">20:09</a> The possibilities are endless, but the library is already very useful right now. We really like the idea that we only have to define a few layout variations and that the library figures out which one to apply for us.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode125.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E125-building-a-responsive-layout" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E125-building-a-responsive-layout">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.2</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/building-a-layout-library" aria-label="Building a Layout Library"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Building%20a%20Layout%20Library.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/building-a-layout-library">Building a Layout Library</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>3h00min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E118-introduction-prototype">Introduction &amp; Prototype</a></span><span class="flex-none pl- pv- color-gray-70">31:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E119-spacing-better-syntax">Spacing &amp; Better Syntax</a></span><span class="flex-none pl- pv- color-gray-70">24:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E120-refactoring-for-efficiency-upcoming-features">Refactoring for Efficiency &amp; Upcoming Features</a></span><span class="flex-none pl- pv- color-gray-70">24:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E121-flexible-spaces">Flexible Spaces</a></span><span class="flex-none pl- pv- color-gray-70">15:36</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E122-nested-layouts">Nested Layouts</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E123-margins-and-backgrounds">Margins and Backgrounds</a></span><span class="flex-none pl- pv- color-gray-70">20:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E124-flexible-boxes">Flexible Boxes</a></span><span class="flex-none pl- pv- color-gray-70">19:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E125-building-a-responsive-layout">Building a Responsive Layout</a></span><span class="flex-none pl- pv- color-gray-70">20:44</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 2, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI Layout Explained: Layout Priorities - Swift Talk - objc.io</title>
+  <meta name="description" content="We adjust the HStack layout algorithm to work with child views of different layout priorities.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI Layout Explained"><meta data-pagefind-meta="date[content]" content="Dec 24, 2020"><meta data-pagefind-meta="duration[content]" content="26 min"><meta data-pagefind-meta="number[content]" content="235"><meta data-pagefind-meta="synopsis[content]" content="We adjust the HStack layout algorithm to work with child views of different layout priorities."><meta data-pagefind-filter="collection[content]" content="swiftui-layout-explained"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/994152030-f8b3e99f043e3e74233b0fab65fb1dde94accc938fc30a82f8c7ad7836e8eb7b-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E235-layout-priorities">
+  <meta property="og:title" content="SwiftUI Layout Explained: Layout Priorities"><meta property="og:description" content="We adjust the HStack layout algorithm to work with child views of different layout priorities.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E235-layout-priorities">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/994152030-f8b3e99f043e3e74233b0fab65fb1dde94accc938fc30a82f8c7ad7836e8eb7b-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 235</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI Layout Explained: Layout Priorities</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/478869573?dnt=1" title="SwiftUI Layout Explained: Layout Priorities — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">25:59</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="141" href="?t=141#video"><span class="hover-cascade__underline">Setting a Layout Priority</span><span class="ml-auto color-orange pl-">02:21</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="563" href="?t=563#video"><span class="hover-cascade__underline">Effects of Layout Priorities</span><span class="ml-auto color-orange pl-">09:23</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="748" href="?t=748#video"><span class="hover-cascade__underline">Handling Priorities</span><span class="ml-auto color-orange pl-">12:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1452" href="?t=1452#video"><span class="hover-cascade__underline">Testing Combinations</span><span class="ml-auto color-orange pl-">24:12</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We adjust the HStack layout algorithm to work with child views of different layout priorities.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll add support for layout priorities to our <code>HStack</code> implementation.</p>
+<p id="t-48"><a data-pagefind-ignore href="?t=48#t-48" title="Play at 00:48">00:48</a> In SwiftUI, we can define any view's layout priority. When stack views like <code>HStack</code> are calculating their layout, they group their children by priority, order the groups from highest to lowest priority, and offer the available space to the children of the group with the highest priority first. After laying out one group, the remaining space is offered to the next group.</p>
+<p id="t-89"><a data-pagefind-ignore href="?t=89#t-89" title="Play at 01:29">01:29</a> To calculate the available space in an <code>HStack</code>, the stack view first subtracts the sum of minimum widths of lower-priority views from the proposed width. By reserving the minimum width needed for lower-priority views, the stack view tries to not grow out of bounds, while allowing any extra space to be used up by views with the highest priority.</p>
+<h2>Setting a Layout Priority</h2>
+<p id="t-141"><a data-pagefind-ignore href="?t=141#t-141" title="Play at 02:21">02:21</a> Let's first make it possible to specify a view's layout priority. If we had a preference system like SwiftUI has, we could use it to propagate layout priorities from child views to the stack view. Instead, we add a new property to the <code>BuiltinView</code> protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">BuiltinView</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">RenderingContext</span>, <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedSize</span>) -&gt; <span class="hljs-type">CGSize</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutPriority</span>: <span class="hljs-type">Double</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Body</span> = <span class="hljs-type">Never</span>
+}
+</code></pre>
+<p id="t-164"><a data-pagefind-ignore href="?t=164#t-164" title="Play at 02:44">02:44</a> Like we did with other built-in requirements, we add a property on <code>View_</code> that mirrors the built-in property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">_layoutPriority</span>: <span class="hljs-type">Double</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">builtin</span> = <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">BuiltinView</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">builtin</span>.<span class="hljs-identifier">layoutPriority</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">body</span>.<span class="hljs-identifier">_layoutPriority</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-229"><a data-pagefind-ignore href="?t=229#t-229" title="Play at 03:49">03:49</a> Now we have to implement the <code>layoutPriority</code> property on the built-in views. Leaf views, like <code>ShapeView</code> and <code>Text</code>, don't have any children, so they can return the default value, <code>0</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ShapeView</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Shape_</span>&gt;: <span class="hljs-type">BuiltinView</span>, <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">shape</span>: <span class="hljs-type">S</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutPriority</span>: <span class="hljs-type">Double</span> { <span class="hljs-number">0</span> }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-341"><a data-pagefind-ignore href="?t=341#t-341" title="Play at 05:41">05:41</a> Views that have a single child view, such as <code>Overlay</code>, <code>FixedFrame</code>, and <code>FlexibleFrame</code>, each forward the layout priority value of their child:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Overlay</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>, <span class="hljs-identifier">O</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">overlay</span>: <span class="hljs-type">O</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutPriority</span>: <span class="hljs-type">Double</span> {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_layoutPriority</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-360"><a data-pagefind-ignore href="?t=360#t-360" title="Play at 06:00">06:00</a> The geometry reader probably needs to return <code>0</code>. For any other value, it would have to look into its content by executing the <code>content</code> closure. We'll test to verify that this is the correct behavior later on:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">GeometryReader_</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">Content</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutPriority</span>: <span class="hljs-type">Double</span> { <span class="hljs-number">0</span> }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-410"><a data-pagefind-ignore href="?t=410#t-410" title="Play at 06:50">06:50</a> <code>HStack_</code> uses the layout priorities of its children to lay them out, but the stack's own layout priority is the default, <code>0</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HStack_</span>: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">AnyView_</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">VerticalAlignment_</span> = .<span class="hljs-identifier">center</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">spacing</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-number">0</span>
+    @<span class="hljs-type">LayoutState</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutPriority</span>: <span class="hljs-type">Double</span> { <span class="hljs-number">0</span> }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-454"><a data-pagefind-ignore href="?t=454#t-454" title="Play at 07:34">07:34</a> After updating all existing views, we write one special view that stores a custom layout priority value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutPriority</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">layoutPriority</span>: <span class="hljs-type">Double</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">RenderingContext</span>, <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedSize</span>) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposed</span>)
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">swiftUI</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">swiftUI</span>.<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-identifier">layoutPriority</span>)
+    }
+}
+</code></pre>
+<p id="t-533"><a data-pagefind-ignore href="?t=533#t-533" title="Play at 08:53">08:53</a> And we add a method on <code>View_</code> that lets us define the layout priority of a view by wrapping the view in a <code>LayoutPriority</code> view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layoutPriority</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">LayoutPriority</span>(<span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>, <span class="hljs-identifier">layoutPriority</span>: <span class="hljs-identifier">value</span>)
+    }
+}
+</code></pre>
+<h2>Effects of Layout Priorities</h2>
+<p id="t-563"><a data-pagefind-ignore href="?t=563#t-563" title="Play at 09:23">09:23</a> Let's see what happens if a stack view contains two views with different layout priorities:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">HStack_</span>(<span class="hljs-identifier">children</span>: [
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">red</span>)
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">green</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">2</span>)
+            )
+        ])
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">400</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">200</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>)
+        .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">white</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-606"><a data-pagefind-ignore href="?t=606#t-606" title="Play at 10:06">10:06</a> SwiftUI allows the green rectangle with the higher priority to take up the entire width because there are no views with a minimum width in the lower-priority group.</p>
+<p id="t-644"><a data-pagefind-ignore href="?t=644#t-644" title="Play at 10:44">10:44</a> When we display the view's sizes by calling our <code>measured</code> helper and we add a blue rectangle with the same high priority, we can see that the full width of the stack view is evenly distributed over the two high-priority views.</p>
+<p id="t-672"><a data-pagefind-ignore href="?t=672#t-672" title="Play at 11:12">11:12</a> And when we give the lower-priority view a minimum width, the other two rectangles divide the remaining width:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">HStack_</span>(<span class="hljs-identifier">children</span>: [
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">red</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">50</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">green</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">blue</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">measured</span>
+            )
+        ])
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">400</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">200</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>)
+        .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">white</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/235-1.png" alt="" /></p>
+<p id="t-719"><a data-pagefind-ignore href="?t=719#t-719" title="Play at 11:59">11:59</a> To implement this, we need to group the stack's children by their layout priority and go through these groups one by one, highest to lowest priority. Within one group of views with equal priority, we should lay the views out from least flexible to most flexible.</p>
+<h2>Handling Priorities</h2>
+<p id="t-748"><a data-pagefind-ignore href="?t=748#t-748" title="Play at 12:28">12:28</a> In the <code>layout</code> method of <code>HStack_</code>, we already compute the flexibility of the stack's children for sorting. We now need to calculate a few other things as well, so we define a new <code>LayoutInfo</code> struct that can hold these values, i.e. a view's minimum and maximum width, its index in the stack's array of children, and its layout priority:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LayoutInfo</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">minWidth</span>: <span class="hljs-type">CGFloat</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxWidth</span>: <span class="hljs-type">CGFloat</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">idx</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">priority</span>: <span class="hljs-type">Double</span>
+}
+</code></pre>
+<p id="t-859"><a data-pagefind-ignore href="?t=859#t-859" title="Play at 14:19">14:19</a> We make the struct conform to <code>Comparable</code> so that we can sort values first in order of descending priority, and then from least to most flexible:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LayoutInfo</span>: <span class="hljs-type">Comparable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> &lt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">l</span>: <span class="hljs-type">LayoutInfo</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">r</span>: <span class="hljs-type">LayoutInfo</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">l</span>.<span class="hljs-identifier">priority</span> &gt; <span class="hljs-identifier">r</span>.<span class="hljs-identifier">priority</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">r</span>.<span class="hljs-identifier">priority</span> &gt; <span class="hljs-identifier">l</span>.<span class="hljs-identifier">priority</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">l</span>.<span class="hljs-identifier">flexibility</span> &lt; <span class="hljs-identifier">r</span>.<span class="hljs-identifier">flexibility</span>
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">flexibility</span>: <span class="hljs-type">CGFloat</span> {
+        <span class="hljs-identifier">maxWidth</span> - <span class="hljs-identifier">minWidth</span>
+    }
+}
+</code></pre>
+<p id="t-1017"><a data-pagefind-ignore href="?t=1017#t-1017" title="Play at 16:57">16:57</a> In <code>HStack_.layout</code>, we construct <code>LayoutInfo</code> values for the stack's children, and we sort the values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HStack_</span>: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">AnyView_</span>]
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedSize</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">flexibility</span>: [<span class="hljs-type">LayoutInfo</span>] = <span class="hljs-identifier">children</span>.<span class="hljs-identifier">indices</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">idx</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">child</span> = <span class="hljs-identifier">children</span>[<span class="hljs-identifier">idx</span>]
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lower</span> = <span class="hljs-identifier">child</span>.<span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">height</span>)).<span class="hljs-identifier">width</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">upper</span> = <span class="hljs-identifier">child</span>.<span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">width</span>: .<span class="hljs-identifier">greatestFiniteMagnitude</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">height</span>)).<span class="hljs-identifier">width</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">LayoutInfo</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-identifier">lower</span>, <span class="hljs-identifier">maxWidth</span>: <span class="hljs-identifier">upper</span>, <span class="hljs-identifier">idx</span>: <span class="hljs-identifier">idx</span>, <span class="hljs-identifier">priority</span>: <span class="hljs-identifier">child</span>.<span class="hljs-identifier">layoutPriority</span>)
+        }.<span class="hljs-identifier">sorted</span>()
+
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1066"><a data-pagefind-ignore href="?t=1066#t-1066" title="Play at 17:46">17:46</a> We group the <code>LayoutInfo</code> values by their priority using a helper we wrote. This helper loops over the array and checks if consecutive elements have different values for a given key path to determine where one group ends and the next one starts, and it returns an array of arrays, with each nested array being a group of <code>LayoutInfo</code>s that have the same priority:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">groups</span> = <span class="hljs-identifier">flexibility</span>.<span class="hljs-identifier">group</span>(<span class="hljs-identifier">by</span>: \.<span class="hljs-identifier">priority</span>)
+</code></pre>
+<p id="t-1148"><a data-pagefind-ignore href="?t=1148#t-1148" title="Play at 19:08">19:08</a> Then we loop over these groups to propose sizes to views in order of their priority. To lay out each priority group, we have to subtract the minimum widths of groups with lower priorities from the remaining space. We achieve this by first subtracting the minimum widths of all views from the proposed width to find the total remaining space, and before laying out each group, we add back the minimum widths of the views in that group:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HStack_</span>: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">AnyView_</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">VerticalAlignment_</span> = .<span class="hljs-identifier">center</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">spacing</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-number">0</span>
+    @<span class="hljs-type">LayoutState</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedSize</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">flexibility</span>: [<span class="hljs-type">LayoutInfo</span>] = <span class="hljs-identifier">children</span>.<span class="hljs-identifier">indices</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">idx</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">child</span> = <span class="hljs-identifier">children</span>[<span class="hljs-identifier">idx</span>]
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lower</span> = <span class="hljs-identifier">child</span>.<span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">height</span>)).<span class="hljs-identifier">width</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">upper</span> = <span class="hljs-identifier">child</span>.<span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">width</span>: .<span class="hljs-identifier">greatestFiniteMagnitude</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">height</span>)).<span class="hljs-identifier">width</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">LayoutInfo</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-identifier">lower</span>, <span class="hljs-identifier">maxWidth</span>: <span class="hljs-identifier">upper</span>, <span class="hljs-identifier">idx</span>: <span class="hljs-identifier">idx</span>, <span class="hljs-identifier">priority</span>: <span class="hljs-identifier">child</span>.<span class="hljs-identifier">layoutPriority</span>)
+        }.<span class="hljs-identifier">sorted</span>()
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">groups</span> = <span class="hljs-identifier">flexibility</span>.<span class="hljs-identifier">group</span>(<span class="hljs-identifier">by</span>: \.<span class="hljs-identifier">priority</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">allMinWidths</span> = <span class="hljs-identifier">flexibility</span>.<span class="hljs-identifier">map</span>(\.<span class="hljs-identifier">minWidth</span>).<span class="hljs-identifier">reduce</span>(<span class="hljs-number">0</span>,+)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingWidth</span> = <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>! - <span class="hljs-identifier">allMinWidths</span> <span class="hljs-comment">// TODO force unwrap
+</span>        
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">groups</span>.<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">group</span> = <span class="hljs-identifier">groups</span>.<span class="hljs-identifier">removeFirst</span>()
+            <span class="hljs-identifier">remainingWidth</span> += <span class="hljs-identifier">group</span>.<span class="hljs-identifier">map</span>(\.<span class="hljs-identifier">minWidth</span>).<span class="hljs-identifier">reduce</span>(<span class="hljs-number">0</span>,+)
+            
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingIndices</span> = <span class="hljs-identifier">group</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">idx</span> }
+            <span class="hljs-keyword">while</span> !<span class="hljs-identifier">remainingIndices</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">width</span> = <span class="hljs-identifier">remainingWidth</span> / <span class="hljs-identifier">CGFloat</span>(<span class="hljs-identifier">remainingIndices</span>.<span class="hljs-identifier">count</span>)
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">idx</span> = <span class="hljs-identifier">remainingIndices</span>.<span class="hljs-identifier">removeFirst</span>()
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">child</span> = <span class="hljs-identifier">children</span>[<span class="hljs-identifier">idx</span>]
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">child</span>.<span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">height</span>))
+                <span class="hljs-identifier">sizes</span>[<span class="hljs-identifier">idx</span>] = <span class="hljs-identifier">size</span>
+                <span class="hljs-identifier">remainingWidth</span> -= <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">remainingWidth</span> &lt; <span class="hljs-number">0</span> { <span class="hljs-identifier">remainingWidth</span> = <span class="hljs-number">0</span> }
+            }
+        }
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizes</span> = <span class="hljs-identifier">sizes</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1353"><a data-pagefind-ignore href="?t=1353#t-1353" title="Play at 22:33">22:33</a> After calculating the remaining space for a single group, we can lay out the group's views like we did before: we propose a portion of the width to each view, subtracting the view's resulting width from the remaining width, and we do this until we've computed a size for all views.</p>
+<p id="t-1382"><a data-pagefind-ignore href="?t=1382#t-1382" title="Play at 23:02">23:02</a> When running this, we see that we've successfully produced the same layout as SwiftUI.</p>
+<h2>Testing Combinations</h2>
+<p>Let's try adding a few more constraints to see if we can break anything. We add a minimum width to one of the higher-priority views, and we add another view with a flexible frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">HStack_</span>(<span class="hljs-identifier">children</span>: [
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">red</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">50</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">green</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">30</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">blue</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">orange</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">maxWidth</span>: <span class="hljs-number">120</span>)
+                        .<span class="hljs-identifier">measured</span>
+            )
+        ])
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">400</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">200</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>)
+        .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">white</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1452"><a data-pagefind-ignore href="?t=1452#t-1452" title="Play at 24:12">24:12</a> The layout looks correct:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/235-2.png" alt="" /></p>
+<p id="t-1468"><a data-pagefind-ignore href="?t=1468#t-1468" title="Play at 24:28">24:28</a> We give the green rectangle a fixed frame. We also add a view with a priority of <code>1</code>, which creates a new intermediate priority group:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">HStack_</span>(<span class="hljs-identifier">children</span>: [
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">red</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">50</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">green</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">30</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">yellow</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">50</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">1</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">blue</span>)
+                        .<span class="hljs-identifier">layoutPriority</span>(<span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">measured</span>
+            ),
+            <span class="hljs-identifier">AnyView_</span>(<span class="hljs-identifier">Rectangle_</span>()
+                        .<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">orange</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">maxWidth</span>: <span class="hljs-number">120</span>)
+                        .<span class="hljs-identifier">measured</span>
+            )
+        ])
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">400</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">200</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>)
+        .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">white</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/235-3.png" alt="" /></p>
+<p id="t-1509"><a data-pagefind-ignore href="?t=1509#t-1509" title="Play at 25:09">25:09</a> We're now testing with a combination of flexible frames, fixed frames, and completely flexible views, and it seems to work fine. But it's hard to tell if this setup really covers every edge case.</p>
+<p id="t-1542"><a data-pagefind-ignore href="?t=1542#t-1542" title="Play at 25:42">25:42</a> Next time, we'll look into a way to automate this testing. By generating lots of random views and checking their layouts, we should be able to quickly determine if anything is broken.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode235.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E235-swiftui-layout-explained-layout-priorities" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E235-swiftui-layout-explained-layout-priorities">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swiftui-layout-explained" aria-label="SwiftUI Layout Explained"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/SwiftUI%20Layout%20Explained.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swiftui-layout-explained">SwiftUI Layout Explained</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">14 Episodes<span class="ph---">·</span>6h09min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E225-view-protocols-and-shapes">View Protocols and Shapes</a></span><span class="flex-none pl- pv- color-gray-70">21:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E226-fixed-frames">Fixed Frames</a></span><span class="flex-none pl- pv- color-gray-70">24:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E227-alignment">Alignment</a></span><span class="flex-none pl- pv- color-gray-70">21:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E228-overlays-geometry-readers">Overlays &amp; Geometry Readers</a></span><span class="flex-none pl- pv- color-gray-70">28:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E229-flexible-frames">Flexible Frames</a></span><span class="flex-none pl- pv- color-gray-70">22:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E230-ideal-size-and-fixed-size">Ideal Size and Fixed Size</a></span><span class="flex-none pl- pv- color-gray-70">20:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E231-hstack-with-fixed-views">HStack with Fixed Views</a></span><span class="flex-none pl- pv- color-gray-70">25:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E232-hstack-with-flexible-views">HStack with Flexible Views</a></span><span class="flex-none pl- pv- color-gray-70">35:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E233-custom-alignment">Custom Alignment</a></span><span class="flex-none pl- pv- color-gray-70">35:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E234-custom-alignment-part-2">Custom Alignment (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">35:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E235-layout-priorities">Layout Priorities</a></span><span class="flex-none pl- pv- color-gray-70">25:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E236-fuzzing-hstack">Fuzzing HStack</a></span><span class="flex-none pl- pv- color-gray-70">36:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E237-grids-with-fixed-columns">Grids with Fixed Columns</a></span><span class="flex-none pl- pv- color-gray-70">19:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E238-grids-with-flexible-columns">Grids with Flexible Columns</a></span><span class="flex-none pl- pv- color-gray-70">19:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">December 24, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

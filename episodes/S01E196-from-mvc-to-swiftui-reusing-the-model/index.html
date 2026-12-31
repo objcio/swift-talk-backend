@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From MVC to SwiftUI — Reusing the Model - Swift Talk - objc.io</title>
+  <meta name="description" content="We start to implement the MVC sample app from our App Architecture book in SwiftUI reusing the original model.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Mar 27, 2020"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="196"><meta data-pagefind-meta="synopsis[content]" content="We start to implement the MVC sample app from our App Architecture book in SwiftUI reusing the original model."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/868670736-dea2b8e78e9beac4fb9b57822acd8b7c10f7eb1fcf81047cc324b048146e84c4-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E196-from-mvc-to-swiftui-reusing-the-model">
+  <meta property="og:title" content="From MVC to SwiftUI — Reusing the Model"><meta property="og:description" content="We start to implement the MVC sample app from our App Architecture book in SwiftUI reusing the original model.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E196-from-mvc-to-swiftui-reusing-the-model">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/868670736-dea2b8e78e9beac4fb9b57822acd8b7c10f7eb1fcf81047cc324b048146e84c4-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 196</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">From MVC to SwiftUI — Reusing the Model</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/400318282?dnt=1" title="From MVC to SwiftUI — Reusing the Model — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:22</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="27" href="?t=27#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:27</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="212" href="?t=212#video"><span class="hover-cascade__underline">Folder List</span><span class="ml-auto color-orange pl-">03:32</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="403" href="?t=403#video"><span class="hover-cascade__underline">Creating Folders</span><span class="ml-auto color-orange pl-">06:43</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="670" href="?t=670#video"><span class="hover-cascade__underline">Navigation</span><span class="ml-auto color-orange pl-">11:10</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="934" href="?t=934#video"><span class="hover-cascade__underline">Deleting Items</span><span class="ml-auto color-orange pl-">15:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1049" href="?t=1049#video"><span class="hover-cascade__underline">Adding a Recording</span><span class="ml-auto color-orange pl-">17:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1612" href="?t=1612#video"><span class="hover-cascade__underline">Coming Up</span><span class="ml-auto color-orange pl-">26:52</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We start to implement the MVC sample app from our App Architecture book in SwiftUI reusing the original model.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-27"><a data-pagefind-ignore href="?t=27#t-27" title="Play at 00:27">00:27</a> In our <a href="https://www.objc.io/books/app-architecture/"><em>App Architecture</em></a> book, we discuss how a single app can be implemented in various architectures such as MVC, MVVM, and TEA. The one pattern missing from this list is <a href="https://www.objc.io/books/thinking-in-swiftui/">SwiftUI</a>, which only came out after we published <em>App Architecture</em>.</p>
+<p id="t-62"><a data-pagefind-ignore href="?t=62#t-62" title="Play at 01:02">01:02</a> So we would like to spend a few episodes to see what it takes to build the sample app, called Recordings, in SwiftUI. First, we'll try to quickly get the app working by reusing as much code as we can. Later, we will refactor and use more SwiftUI-specific APIs.</p>
+<p id="t-87"><a data-pagefind-ignore href="?t=87#t-87" title="Play at 01:27">01:27</a> Let's take a look at a finished version of the app. We're looking at the version that was written in MVC, but it doesn't really matter because each version looks and does more or less the same as the others: it lets us record and play back voice memos and organize these recordings in folders.</p>
+<p id="t-175"><a data-pagefind-ignore href="?t=175#t-175" title="Play at 02:55">02:55</a> We've copied over the model files we'll be reusing: the <code>Store</code> class from the MVC version of the app, and the <code>Item</code> base class with its two subclasses, <code>Folder</code> and <code>Recording</code>.</p>
+<h2>Folder List</h2>
+<p id="t-212"><a data-pagefind-ignore href="?t=212#t-212" title="Play at 03:32">03:32</a> As a first step, we want to translate the folder view controller to SwiftUI by writing a <code>FolderList</code> view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-248"><a data-pagefind-ignore href="?t=248#t-248" title="Play at 04:08">04:08</a> In <code>ContentView</code>, we pass the store's root folder to a <code>FolderList</code>. And in <code>FolderList</code>, we display the folder's <code>contents</code> array as a list:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">contents</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">name</span>)
+            }
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">store</span> = <span class="hljs-identifier">Store</span>.<span class="hljs-identifier">shared</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">NavigationView</span> {
+            <span class="hljs-identifier">FolderList</span>(<span class="hljs-identifier">folder</span>: <span class="hljs-identifier">store</span>.<span class="hljs-identifier">rootFolder</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-315"><a data-pagefind-ignore href="?t=315#t-315" title="Play at 05:15">05:15</a> We can use <code>ForEach</code> like this if we conform <code>Item</code> to <code>Identifiable</code>, which we do by returning the existing <code>uuid</code> property as the item's identifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Item</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">uuid</span>: <span class="hljs-type">UUID</span>
+    <span class="hljs-keyword">private(set)</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">weak</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">store</span>: <span class="hljs-type">Store</span>?
+    <span class="hljs-keyword">weak</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">parent</span>: <span class="hljs-type">Folder</span>? {
+        <span class="hljs-keyword">didSet</span> {
+            <span class="hljs-identifier">store</span> = <span class="hljs-identifier">parent</span>?.<span class="hljs-identifier">store</span>
+        }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">UUID</span> { <span class="hljs-identifier">uuid</span> }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-394"><a data-pagefind-ignore href="?t=394#t-394" title="Play at 06:34">06:34</a> The app now shows an empty list, so it's time to add the ability to create new folders and navigate into them.</p>
+<h2>Creating Folders</h2>
+<p id="t-403"><a data-pagefind-ignore href="?t=403#t-403" title="Play at 06:43">06:43</a> We add a navigation bar title and a bar item to <code>FolderList</code>. Because we'll be adding multiple buttons to the bar item, we choose an <code>HStack</code> for the item's view, but it starts out containing only the button that creates a folder:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">contents</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">name</span>)
+            }
+        }
+        .<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-string">&quot;Recordings&quot;</span>)
+        .<span class="hljs-identifier">navigationBarItems</span>(<span class="hljs-identifier">trailing</span>: <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">Folder</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;New Folder </span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">contents</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>, <span class="hljs-identifier">uuid</span>: <span class="hljs-identifier">UUID</span>()))
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;folder.badge.plus&quot;</span>)
+            })
+        })
+    }
+}
+</code></pre>
+<p id="t-493"><a data-pagefind-ignore href="?t=493#t-493" title="Play at 08:13">08:13</a> Nothing happens when we tap the button because SwiftUI doesn't yet know that the folder has changed. For that, we need to make <code>Folder</code> an observable object to which SwiftUI can subscribe:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p>And since we are working with a class hierarchy, it makes sense to add the conformance to <code>ObservableObject</code> to <code>Folder</code>'s superclass, <code>Item</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Item</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-579"><a data-pagefind-ignore href="?t=579#t-579" title="Play at 09:39">09:39</a> Any time we change the model object, we need to tell SwiftUI about it by triggering the model's publisher. Later, we'll use the <code>@Published</code> property wrapper to automatically publish changes, but for now, we take a shortcut and manually call <code>objectWillChange.send</code> for every change:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Item</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setName</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">newName</span>: <span class="hljs-type">String</span>) {
+        <span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-identifier">name</span> = <span class="hljs-identifier">newName</span>
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">deleted</span>() {
+        <span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-identifier">parent</span> = <span class="hljs-keyword">nil</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Folder</span>: <span class="hljs-type">Item</span>, <span class="hljs-type">Codable</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">add</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">item</span>: <span class="hljs-type">Item</span>) {
+        <span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">contents</span>.<span class="hljs-identifier">contains</span> { <span class="hljs-identifier">$0</span> === <span class="hljs-identifier">item</span> } == <span class="hljs-keyword">false</span>)
+        <span class="hljs-identifier">contents</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">item</span>)
+        <span class="hljs-identifier">contents</span>.<span class="hljs-identifier">sort</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">name</span> &lt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">name</span> })
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">reSort</span>(<span class="hljs-identifier">changedItem</span>: <span class="hljs-type">Item</span>) -&gt; (<span class="hljs-identifier">oldIndex</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">newIndex</span>: <span class="hljs-type">Int</span>) {
+        <span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">oldIndex</span> = <span class="hljs-identifier">contents</span>.<span class="hljs-identifier">firstIndex</span> { <span class="hljs-identifier">$0</span> === <span class="hljs-identifier">changedItem</span> }!
+        <span class="hljs-identifier">contents</span>.<span class="hljs-identifier">sort</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">name</span> &lt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">name</span> })
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">remove</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">item</span>: <span class="hljs-type">Item</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">index</span> = <span class="hljs-identifier">contents</span>.<span class="hljs-identifier">firstIndex</span>(<span class="hljs-identifier">where</span>: { <span class="hljs-identifier">$0</span> === <span class="hljs-identifier">item</span> }) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-identifier">item</span>.<span class="hljs-identifier">deleted</span>()
+        <span class="hljs-identifier">contents</span>.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">index</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-657"><a data-pagefind-ignore href="?t=657#t-657" title="Play at 10:57">10:57</a> If we now tap the button to create another folder, the new folder appears in the list with an animation.</p>
+<h2>Navigation</h2>
+<p id="t-670"><a data-pagefind-ignore href="?t=670#t-670" title="Play at 11:10">11:10</a> Now we need to be able to navigate into a folder, so we wrap each list item in a <code>NavigationLink</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">contents</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">NavigationLink</span>(<span class="hljs-identifier">destination</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">destination</span>) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">name</span>)
+                }
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-737"><a data-pagefind-ignore href="?t=737#t-737" title="Play at 12:17">12:17</a> The link's destination depends on whether the item is a <code>Folder</code> or a <code>Recording</code>. If we select an item that is a folder, we want to navigate to another <code>FolderList</code> view, and if it's a recording, we go to another type of view. We can write this logic in a computed property on <code>Item</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Item</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">destination</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span> <span class="hljs-keyword">is</span> <span class="hljs-type">Folder</span> {
+                <span class="hljs-identifier">FolderList</span>(<span class="hljs-identifier">folder</span>: <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Folder</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Player: </span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-903"><a data-pagefind-ignore href="?t=903#t-903" title="Play at 15:03">15:03</a> We run the app and we see that the folders now have disclosure triangles indicating the option to select and navigate into them. If we navigate into a folder, another <code>FolderList</code> view opens and we can create subfolders in there.</p>
+<h2>Deleting Items</h2>
+<p id="t-934"><a data-pagefind-ignore href="?t=934#t-934" title="Play at 15:34">15:34</a> Next, we want to be able to swipe on a list item in order to remove it. We do so by adding the <code>onDelete</code> modifier with a closure that receives the indices to be deleted. We look up the objects that belong to those indices and we remove them from the folder:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">contents</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">NavigationLink</span>(<span class="hljs-identifier">destination</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">destination</span>) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">name</span>)
+                }
+            }
+            .<span class="hljs-identifier">onDelete</span>(<span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">indices</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">items</span> = <span class="hljs-identifier">indices</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">contents</span>[<span class="hljs-identifier">$0</span>] }
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">items</span> {
+                    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">item</span>)
+                }
+            })
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1010"><a data-pagefind-ignore href="?t=1010#t-1010" title="Play at 16:50">16:50</a> The folder's API to remove elements doesn't take indices, but rather the elements themselves, which is why we have to first look up the objects for the given indices. Otherwise, we could have sorted the indices in descending order and then looped over them in that order to remove the elements — in this way, we wouldn't risk invalidating an index before using it.</p>
+<h2>Adding a Recording</h2>
+<p id="t-1049"><a data-pagefind-ignore href="?t=1049#t-1049" title="Play at 17:29">17:29</a> In order to create a new recording, we add a second button to the navigation bar item's <code>HStack</code>. And in order to present the recording view as a sheet, we make this button flip a state variable to <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">presentsNewRecording</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-string">&quot;Recordings&quot;</span>)
+        .<span class="hljs-identifier">navigationBarItems</span>(<span class="hljs-identifier">trailing</span>: <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">Folder</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;New Folder </span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">contents</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>, <span class="hljs-identifier">uuid</span>: <span class="hljs-identifier">UUID</span>()))
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;folder.badge.plus&quot;</span>)
+            })
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">presentsNewRecording</span> = <span class="hljs-keyword">true</span>
+            }, <span class="hljs-identifier">label</span>: {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;waveform.path.badge.plus&quot;</span>)
+            })
+        })
+    }
+}
+</code></pre>
+<p id="t-1108"><a data-pagefind-ignore href="?t=1108#t-1108" title="Play at 18:28">18:28</a> And we ask SwiftUI to present a <code>RecordingView</code> in a sheet by binding to this state variable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">presentsNewRecording</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-string">&quot;Recordings&quot;</span>)
+        .<span class="hljs-identifier">navigationBarItems</span>(<span class="hljs-identifier">trailing</span>: <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-comment">// ...
+</span>        })
+        .<span class="hljs-identifier">sheet</span>(<span class="hljs-identifier">isPresented</span>: <span class="hljs-identifier">$presentsNewRecording</span>) {
+            <span class="hljs-identifier">RecordingView</span>()
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Recording&quot;</span>)
+            .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1205"><a data-pagefind-ignore href="?t=1205#t-1205" title="Play at 20:05">20:05</a> The <code>RecordingView</code> will create an instance of the <code>Recorder</code> class. Its initializer takes two parameters: a <code>URL</code> at which it can store the recording, and a callback that receives the current time. We want to use the <code>Recorder</code> class as is, but this means we can't create an instance when the view initializes.</p>
+<p id="t-1258"><a data-pagefind-ignore href="?t=1258#t-1258" title="Play at 20:58">20:58</a> We will almost certainly want to modify <code>self</code> in the callback, which means we can't create the <code>Recorder</code> instance until <code>self</code> is fully initialized. Also, we should wait until the view actually appears onscreen to create the instance; otherwise, we'd be unnecessarily creating objects.</p>
+<p id="t-1277"><a data-pagefind-ignore href="?t=1277#t-1277" title="Play at 21:17">21:17</a> So we create the <code>Recorder</code> in an <code>onAppear</code> action, and in order to assign to the <code>recorder</code> property from this action, the property needs to be a <code>@State</code> variable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">recorder</span>: <span class="hljs-type">Recorder</span>? = <span class="hljs-keyword">nil</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Recording&quot;</span>)
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+        }
+        .<span class="hljs-identifier">onAppear</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recorder</span> = <span class="hljs-identifier">Recorder</span>(<span class="hljs-comment">/* ... */</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1306"><a data-pagefind-ignore href="?t=1306#t-1306" title="Play at 21:46">21:46</a> We need access to a <code>Folder</code> in which the recording can be stored. After creating a new <code>Recording</code>, we can ask the folder for the recording's URL that needs to be passed to the <code>Recorder</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span> = <span class="hljs-identifier">Recording</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-identifier">uuid</span>: <span class="hljs-identifier">UUID</span>())
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">recorder</span>: <span class="hljs-type">Recorder</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Recording&quot;</span>)
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+        }
+        .<span class="hljs-identifier">onAppear</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">store</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">s</span>.<span class="hljs-identifier">fileURL</span>(<span class="hljs-identifier">for</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recorder</span> = <span class="hljs-identifier">Recorder</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>) { <span class="hljs-identifier">time</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1390"><a data-pagefind-ignore href="?t=1390#t-1390" title="Play at 23:10">23:10</a> The URL we get from the folder is optional, and in the MVC version of the app, we dismiss the recording view if we don't have a URL. But for now, we just do nothing.</p>
+<p id="t-1451"><a data-pagefind-ignore href="?t=1451#t-1451" title="Play at 24:11">24:11</a> In SwiftUI, we would normally observe the <code>Recorder</code> to update our view. But in this case, we receive the recorder's current time in a callback. So we assign the time value to a state property, which means that the callback automatically triggers a UI update. We then show the time using a formatting function we wrote in earlier versions of the app:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span> = <span class="hljs-identifier">Recording</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-identifier">uuid</span>: <span class="hljs-identifier">UUID</span>())
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">recorder</span>: <span class="hljs-type">Recorder</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Recording&quot;</span>)
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-identifier">time</span>))
+        }
+        .<span class="hljs-identifier">onAppear</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">store</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">s</span>.<span class="hljs-identifier">fileURL</span>(<span class="hljs-identifier">for</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recorder</span> = <span class="hljs-identifier">Recorder</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>) { <span class="hljs-identifier">time</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">time</span> = <span class="hljs-identifier">time</span> ?? <span class="hljs-number">0</span>
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1537"><a data-pagefind-ignore href="?t=1537#t-1537" title="Play at 25:37">25:37</a> The time parameter we receive in the recorder's callback is optional, so we substitute it with zero if it's <code>nil</code>.</p>
+<p id="t-1564"><a data-pagefind-ignore href="?t=1564#t-1564" title="Play at 26:04">26:04</a> Finally, we have to pass a folder to the <code>RecordingView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">presentsNewRecording</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-string">&quot;Recordings&quot;</span>)
+        .<span class="hljs-identifier">navigationBarItems</span>(<span class="hljs-identifier">trailing</span>: <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-comment">// ...
+</span>        })
+        .<span class="hljs-identifier">sheet</span>(<span class="hljs-identifier">isPresented</span>: <span class="hljs-identifier">$presentsNewRecording</span>) {
+            <span class="hljs-identifier">RecordingView</span>(<span class="hljs-identifier">folder</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1587"><a data-pagefind-ignore href="?t=1587#t-1587" title="Play at 26:27">26:27</a> When the recording view is first presented, we have to allow the app to use the microphone. After doing so, we start a new recording and we see that the recorder's time is running.</p>
+<h2>Coming Up</h2>
+<p id="t-1612"><a data-pagefind-ignore href="?t=1612#t-1612" title="Play at 26:52">26:52</a> We're well on our way, but there are quite a few things still needed. We need a way to stop recording, and we should cancel the recording when the sheet is dismissed. Also, the entire UI still needs to be styled. Let's continue with these in the next episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode196.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E196-from-mvc-to-swiftui-reusing-the-model" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E196-from-mvc-to-swiftui-reusing-the-model">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">March 27, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

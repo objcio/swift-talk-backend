@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Futures - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement a Futures type that we can use instead of callbacks as a first step towards a reactive library.">
+  <meta data-pagefind-meta="collection[content]" content="Reactive Programming"><meta data-pagefind-meta="date[content]" content="Feb 10, 2017"><meta data-pagefind-meta="duration[content]" content="18 min"><meta data-pagefind-meta="number[content]" content="36"><meta data-pagefind-meta="synopsis[content]" content="We implement a Futures type that we can use instead of callbacks as a first step towards a reactive library."><meta data-pagefind-filter="collection[content]" content="reactive-programming"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731751931-7790d3760f4d2735cc444f9bafcac9aab1aaf444322eeaccd5920a11877e8b78-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E36-futures">
+  <meta property="og:title" content="Futures"><meta property="og:description" content="We implement a Futures type that we can use instead of callbacks as a first step towards a reactive library.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E36-futures">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731751931-7790d3760f4d2735cc444f9bafcac9aab1aaf444322eeaccd5920a11877e8b78-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 36</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Futures</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294554482?dnt=1" title="Futures — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">17:30</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="130" href="?t=130#video"><span class="hover-cascade__underline">Creating the Future Type</span><span class="ml-auto color-orange pl-">02:10</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="307" href="?t=307#video"><span class="hover-cascade__underline">An API Using Futures</span><span class="ml-auto color-orange pl-">05:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="491" href="?t=491#video"><span class="hover-cascade__underline">Futures at the Call Site</span><span class="ml-auto color-orange pl-">08:11</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="684" href="?t=684#video"><span class="hover-cascade__underline">Implementing flatMap</span><span class="ml-auto color-orange pl-">11:24</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement a Futures type that we can use instead of callbacks as a first step towards a reactive library.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Two episodes ago, we looked at reactive programming and how to use RxSwift. Expanding on that topic, this episode will be the first in a short series on how to build your own reactive library. Today we'll look at how to implement futures. This is a starting point in working toward a reactive programming library.</p>
+<p id="t-28"><a data-pagefind-ignore href="?t=28#t-28" title="Play at 00:28">00:28</a> A future is a concept related to reactive programming, only simpler. It's really just a wrapper around a callback, i.e. it doesn't handle multiple values over time. This makes the implementation easier.</p>
+<p id="t-47"><a data-pagefind-ignore href="?t=47#t-47" title="Play at 00:47">00:47</a> Building a future is a good first step toward building a reactive library. However, it's important to note that our code won't be production ready. For example, we won't make our code thread-safe. Nonetheless, it's still a good exercise to understand what futures are and how they work:</p>
+<p id="t-90"><a data-pagefind-ignore href="?t=90#t-90" title="Play at 01:30">01:30</a> We'll use the web service from <a href="https://talk.objc.io/episodes/S01E01-networking">episodes #1</a> and <a href="https://talk.objc.io/episodes/S01E08-networking-post-requests">#8</a>. It has a <code>load</code> method with a completion handler, similar to other APIs around networking. We want to replace the completion handler with a future:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-112"><a data-pagefind-ignore href="?t=112#t-112" title="Play at 01:52">01:52</a> Replacing the completion handler with a <code>Future</code> return value, the <code>load</code> method looks like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Future</span>&lt;<span class="hljs-type">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Creating the Future Type</h2>
+<p id="t-130"><a data-pagefind-ignore href="?t=130#t-130" title="Play at 02:10">02:10</a> We'll create the <code>Future</code> type first and then see how we can make the <code>load</code> method work again. In our <code>Future</code> type, we'll at least need some kind of array that stores the callbacks of the subscribers. The type of each callback will be <code>(Result&lt;A&gt;) -&gt; ()</code>. It doesn't need to be <code>Result&lt;A&gt;</code>, but we're hardcoding the notion of <code>Result</code> into our <code>Future</code> type. You could also have a function of type <code>(A) -&gt; ()</code> as the callback, but the nice thing about building in <code>Result</code> is that we can then write operations like <code>map</code> and <code>flatMap</code>, which deal with the error cases for us:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Future</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">callbacks</span>: [(<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()] = []
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-220"><a data-pagefind-ignore href="?t=220#t-220" title="Play at 03:40">03:40</a> Now we need an initializer, which will take a function, <code>compute</code>. This function will compute the final value and return it to our future via a callback once it's computed. Just like in our networking example, the <code>compute</code> function might work asynchronously, and the value won't be available directly. The <code>compute</code> function has another function, the completion handler, as its parameter. We simply call it, and we'll use <code>self.send</code> as the completion handler:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">init</span>(<span class="hljs-identifier">compute</span>: ((<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) -&gt; ()) {
+    <span class="hljs-identifier">compute</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">send</span>)
+}
+</code></pre>
+<p id="t-292"><a data-pagefind-ignore href="?t=292#t-292" title="Play at 04:52">04:52</a> The <code>send</code> method takes a value of <code>Result&lt;A&gt;</code>. We'll implement it later:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-identifier">value</span>: <span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) {
+    <span class="hljs-comment">// TODO
+</span>}
+</code></pre>
+<h2>An API Using Futures</h2>
+<p id="t-307"><a data-pagefind-ignore href="?t=307#t-307" title="Play at 05:07">05:07</a> We can already look at the call site (the <code>load</code> method) and see how the initializer will be used. We immediately return a <code>Future</code>. The initializer takes a function, which again takes a completion function as its parameter. We can simply take our existing code and paste it back in:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Future</span>&lt;<span class="hljs-type">A</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">Future</span> { <span class="hljs-identifier">completion</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">session</span>.<span class="hljs-identifier">dataTask</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">url</span>, <span class="hljs-identifier">completionHandler</span>: { <span class="hljs-identifier">data</span>, <span class="hljs-keyword">_</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">data</span> <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">completion</span>(.<span class="hljs-identifier">error</span>(<span class="hljs-string">&quot;No data&quot;</span>))
+                <span class="hljs-keyword">return</span>
+            }
+            <span class="hljs-identifier">completion</span>(<span class="hljs-identifier">Result</span>(<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">parse</span>(<span class="hljs-identifier">data</span>), <span class="hljs-identifier">or</span>: <span class="hljs-string">&quot;Couldn&#39;t parse data&quot;</span>))
+        }).<span class="hljs-identifier">resume</span>()
+    }
+}
+</code></pre>
+<p id="t-338"><a data-pagefind-ignore href="?t=338#t-338" title="Play at 05:38">05:38</a> We don't have to change anything about the previous code, because we can still call the completion handler. The only thing we'll have to fix is the type of our <code>compute</code> function in the <code>Future</code>'s initializer. The callback function will be escaping, so we need to mark it as such:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">init</span>(<span class="hljs-identifier">compute</span>: (<span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) -&gt; ()) {
+    <span class="hljs-identifier">compute</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">send</span>)
+}
+</code></pre>
+<p id="t-356"><a data-pagefind-ignore href="?t=356#t-356" title="Play at 05:56">05:56</a> Note that we don't mark the <code>compute</code> function as <code>@escaping</code>, but rather the callback inside. We can't really use our <code>Future</code> yet, because we haven't implemented our <code>send</code> method. The implementation is simple — once we get a value, we have to notify all the callbacks:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-identifier">value</span>: <span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; () {
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">callback</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">callbacks</span> {
+        <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">value</span>)
+    }
+}
+</code></pre>
+<p id="t-393"><a data-pagefind-ignore href="?t=393#t-393" title="Play at 06:33">06:33</a> We have a guarantee that every callback gets called exactly once. After calling all callbacks, we simply set the <code>callbacks</code> array to an empty array. Also, we want to cache the result, so we'll introduce a second property which will store the cached value. We'll make it an optional. If it's not computed yet, it'll be <code>nil</code>, and once we have a result, it'll be <code>.some</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Future</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">callbacks</span>: [(<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()] = []
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cached</span>: <span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;?
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-430"><a data-pagefind-ignore href="?t=430#t-430" title="Play at 07:10">07:10</a> We'll store it once we get a value. We'll also assert that <code>send</code> only gets called once. Calling <code>send</code> multiple times is a programming error. We can also mark <code>send</code> as private in order to be clear about our intentions:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">private</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-identifier">value</span>: <span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; () {
+    <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">cached</span> == <span class="hljs-keyword">nil</span>)
+    <span class="hljs-identifier">cached</span> = <span class="hljs-identifier">value</span>
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">callback</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">callbacks</span> {
+        <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">value</span>)
+    }
+    <span class="hljs-identifier">callbacks</span> = []
+}
+</code></pre>
+<h2>Futures at the Call Site</h2>
+<p id="t-491"><a data-pagefind-ignore href="?t=491#t-491" title="Play at 08:11">08:11</a> We also need to change the code that works with the <code>Webservice</code>. We'll change the code to use <code>onResult</code>, a method we still have to write:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">Episode</span>.<span class="hljs-identifier">all</span>).<span class="hljs-identifier">onResult</span> { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">result</span>)
+}
+</code></pre>
+<p id="t-496"><a data-pagefind-ignore href="?t=496#t-496" title="Play at 08:16">08:16</a> In the implementation of <code>onResult</code>, we get a callback as a parameter. We can simply append to the callbacks. We also have to distinguish between the case where we already have a cached value and the case where we don't have a cached value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">onResult</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">callback</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) -&gt; <span class="hljs-type">Future</span>&lt;<span class="hljs-type">A</span>&gt; {
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">cached</span> {
+        <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">result</span>)
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-identifier">callbacks</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">callback</span>)
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>
+}
+</code></pre>
+<p id="t-560"><a data-pagefind-ignore href="?t=560#t-560" title="Play at 09:20">09:20</a> This is another example of why our <code>Future</code> type isn't thread-safe. We're mutating our <code>callbacks</code> array without using any locks or a serial queue. In a production environment, you'd have to take care of this. In any case, we can now see in the console that our code works. We haven't really gained much so far, except for adding more indirection.</p>
+<p id="t-596"><a data-pagefind-ignore href="?t=596#t-596" title="Play at 09:56">09:56</a> Now that we've replaced the callback with a <code>Future</code> type, we can add some operations on <code>Future</code>. Because the <code>Future</code> is returned synchronously, we don't have to wait for a result before we do something, but we can immediately change the <code>Future</code> value with a chain of operations.</p>
+<p id="t-621"><a data-pagefind-ignore href="?t=621#t-621" title="Play at 10:21">10:21</a> For example, we might want to wait until the result arrives and then fire off a second request based on the first result. We can first add a <code>guard</code> to make sure we have a <code>.success</code> result with episodes. We can then request the details of the first episode:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">Episode</span>.<span class="hljs-identifier">all</span>).<span class="hljs-identifier">onResult</span> { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">guard</span> <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">success</span>(<span class="hljs-identifier">episodes</span>) = <span class="hljs-identifier">result</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+    <span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">episodes</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">details</span>).<span class="hljs-identifier">onResult</span> { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">result</span>)
+    }
+}
+</code></pre>
+<h2>Implementing flatMap</h2>
+<p id="t-684"><a data-pagefind-ignore href="?t=684#t-684" title="Play at 11:24">11:24</a> The code above is similar to what we'd do using callbacks. Just like with callbacks, the code gets nested for each web service call. We can see that the request works, but we can simplify the code. Instead of waiting for the result to arrive, we can immediately tell the <code>Future</code> what we'd like to do once the result is there. We can do this by implementing <code>flatMap</code> on <code>Future</code>.</p>
+<p id="t-719"><a data-pagefind-ignore href="?t=719#t-719" title="Play at 11:59">11:59</a> Writing <code>map</code> would take a transform function of type <code>(A) -&gt; B</code> and return a <code>Future&lt;B&gt;</code>. <code>flatMap</code> is similar, but the transform function has type <code>(A) -&gt; Future&lt;B&gt;</code>. Instead of returning <code>Future&lt;Future&lt;B&gt;&gt;</code>, it flattens the result to a single <code>Future&lt;B&gt;</code>. We can use <code>flatMap</code> for chaining operations where the second operation depends on the result of the first operation. We start by returning a <code>Future&lt;B&gt;</code>. Then we have to wait for the result of the current future, and once it arrives, we can switch on it. In the error case, we propagate the error, and in the success case, we continue with the second operation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">flatMap</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">transform</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">A</span>) -&gt; <span class="hljs-type">Future</span>&lt;<span class="hljs-type">B</span>&gt;) -&gt; <span class="hljs-type">Future</span>&lt;<span class="hljs-type">B</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">Future</span>&lt;<span class="hljs-type">B</span>&gt; { <span class="hljs-identifier">completion</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">onResult</span> { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">result</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">success</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span>):
+                <span class="hljs-identifier">transform</span>(<span class="hljs-identifier">value</span>).<span class="hljs-identifier">onResult</span>(<span class="hljs-identifier">completion</span>)
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">error</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">error</span>): 
+                <span class="hljs-identifier">completion</span>(.<span class="hljs-identifier">error</span>(<span class="hljs-identifier">error</span>))
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-890"><a data-pagefind-ignore href="?t=890#t-890" title="Play at 14:50">14:50</a> The code above looks tricky to write, but in a way, it's not. Implementing these methods is a bit like putting together a puzzle: you get a number of pieces; with each step, you get more pieces; and there's usually only one way to fit the pieces together. Once you know the type of <code>flatMap</code>, there's almost only one way to build it. Watching this might make it look harder than it is, but if you write it yourself, you'll see that it can be quite straightforward.</p>
+<p id="t-934"><a data-pagefind-ignore href="?t=934#t-934" title="Play at 15:34">15:34</a> We can now refactor our code to use <code>flatMap</code>. This allows us to get rid of the nesting:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">Episode</span>.<span class="hljs-identifier">all</span>)
+    .<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">episodes</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">episodes</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">details</span>)
+    }.<span class="hljs-identifier">onResult</span> { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">result</span>)
+    }
+</code></pre>
+<p id="t-980"><a data-pagefind-ignore href="?t=980#t-980" title="Play at 16:20">16:20</a> The code is now very declarative: we load the episodes, then load the details, and finally print the details. In a similar manner, we could write <code>map</code> or something like <code>combine</code>, the latter of which waits in parallel. There are many useful operations we could implement.</p>
+<p id="t-1022"><a data-pagefind-ignore href="?t=1022#t-1022" title="Play at 17:02">17:02</a> The other direction we could take is to implement something like a signal, where we add a time dimension and send multiple values over time. Let's do that in a future episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode36.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E36-futures" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E36-futures">Playground</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/reactive-programming" aria-label="Reactive Programming"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Reactive%20Programming.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/reactive-programming">Reactive Programming</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">12 Episodes<span class="ph---">·</span>4h57min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E81-reference-cycles-and-ownership">Incremental Programming: Reference Cycles and Ownership</a></span><span class="flex-none pl- pv- color-gray-70">35:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E77-a-technique-to-avoid-reactive-glitches">Incremental Programming: A Technique to Avoid Reactive Glitches</a></span><span class="flex-none pl- pv- color-gray-70">24:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E76-understanding-reactive-glitches">Incremental Programming: Understanding Reactive Glitches</a></span><span class="flex-none pl- pv- color-gray-70">18:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E70-table-view-animations-with-reactive-arrays">Table Views: Table View Animations with Reactive Arrays</a></span><span class="flex-none pl- pv- color-gray-70">15:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Experiments: Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Experiments: Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E53-test-driven-reactive-programming">iOS at Kickstarter: Test-Driven Reactive Programming</a></span><span class="flex-none pl- pv- color-gray-70">38:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E42-thread-safety">Thread Safety</a></span><span class="flex-none pl- pv- color-gray-70">23:36</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E40-signal-ownership-and-subscriptions">Signal Ownership and Subscriptions</a></span><span class="flex-none pl- pv- color-gray-70">16:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E39-from-futures-to-signals">From Futures to Signals</a></span><span class="flex-none pl- pv- color-gray-70">23:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E36-futures">Futures</a></span><span class="flex-none pl- pv- color-gray-70">17:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E34-reactive-programming">Reactive Programming</a></span><span class="flex-none pl- pv- color-gray-70">26:12</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">February 10, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Technical Review</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://oleb.net">Ole Begemann</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

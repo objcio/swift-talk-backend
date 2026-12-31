@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lazy Data Loading - Swift Talk - objc.io</title>
+  <meta name="description" content="We look at different ways to load data from the network less eagerly.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jul 12, 2019"><meta data-pagefind-meta="duration[content]" content="17 min"><meta data-pagefind-meta="number[content]" content="160"><meta data-pagefind-meta="synopsis[content]" content="We look at different ways to load data from the network less eagerly."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/796416676-f3ce2cfa462e7c9d9f359cef18e5e19b54a71c8e1e8cc51b8aaed991326389fc-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E160-lazy-data-loading">
+  <meta property="og:title" content="Lazy Data Loading"><meta property="og:description" content="We look at different ways to load data from the network less eagerly.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E160-lazy-data-loading">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/796416676-f3ce2cfa462e7c9d9f359cef18e5e19b54a71c8e1e8cc51b8aaed991326389fc-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 160</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Lazy Data Loading</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/346377678?dnt=1" title="Lazy Data Loading — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">17:11</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="124" href="?t=124#video"><span class="hover-cascade__underline">Lazy View</span><span class="ml-auto color-orange pl-">02:04</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="270" href="?t=270#video"><span class="hover-cascade__underline">Lazy Loading</span><span class="ml-auto color-orange pl-">04:30</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="564" href="?t=564#video"><span class="hover-cascade__underline">Images in a List</span><span class="ml-auto color-orange pl-">09:24</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="926" href="?t=926#video"><span class="hover-cascade__underline">To Do</span><span class="ml-auto color-orange pl-">15:26</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We look at different ways to load data from the network less eagerly.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we'll take a deeper look at loading data in our SwiftUI-based app. Previously, we misunderstood how <code>NavigationButton</code>s work — or <code>NavigationLink</code>s, as they have been known since Xcode 11 beta 3. Let's take a look at what went wrong.</p>
+<p id="t-33"><a data-pagefind-ignore href="?t=33#t-33" title="Play at 00:33">00:33</a> The <code>CollectionDetails</code> view has a binding to a <code>Resource</code> that loads an image. Because this <code>Resource</code> starts loading on initialization, the collection's image gets loaded as soon as we construct the <code>CollectionDetails</code>. If we add a print statement in the <code>reload</code> method, we can see this in action:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Resource</span>&lt;<span class="hljs-identifier">A</span>&gt;: <span class="hljs-type">BindableObject</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">reload</span>() {
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">endpoint</span>.<span class="hljs-identifier">request</span>.<span class="hljs-identifier">url</span>!)
+        <span class="hljs-identifier">URLSession</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">endpoint</span>) { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">result</span>.<span class="hljs-identifier">get</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-81"><a data-pagefind-ignore href="?t=81#t-81" title="Play at 01:21">01:21</a> When we launch the app and view the list of collections, we hope to see only the prints from loading the collections resource and loading the episodes resource. But immediately after the two expected prints, we see that all images for the collections' detail views are loaded as well. This happens because the destination of a <code>NavigationLink</code> is evaluated immediately instead of when we actually navigate to it.</p>
+<h2>Lazy View</h2>
+<p id="t-124"><a data-pagefind-ignore href="?t=124#t-124" title="Play at 02:04">02:04</a> A partial solution would be to make the destination view lazy. To do this, we can write a wrapper that conforms to <code>View</code> and stores a view building function and that only executes the view builder when <code>body</code> is requested:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LazyView</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">build</span>: () -&gt; <span class="hljs-type">V</span>
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">build</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-keyword">@autoclosure</span> () -&gt; <span class="hljs-type">V</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">build</span> = <span class="hljs-identifier">build</span>
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-type">V</span> {
+        <span class="hljs-identifier">build</span>()
+    }
+}
+</code></pre>
+<p id="t-210"><a data-pagefind-ignore href="?t=210#t-210" title="Play at 03:30">03:30</a> When we wrap the <code>CollectionDetails</code> view in a <code>LazyView</code>, the body is only constructed when SwiftUI needs it — which is proven by the fact that no image URL is printed until we navigate to a collection detail:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionsList</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collections</span>: [<span class="hljs-type">CollectionView</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">collections</span>) { <span class="hljs-identifier">coll</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">NavigationLink</span>(<span class="hljs-identifier">destination</span>: <span class="hljs-identifier">LazyView</span>(<span class="hljs-identifier">CollectionDetails</span>(<span class="hljs-identifier">collection</span>: <span class="hljs-identifier">coll</span>))) {
+                    <span class="hljs-comment">// ...
+</span>                }
+            }
+        }.<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Collections&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-248"><a data-pagefind-ignore href="?t=248#t-248" title="Play at 04:08">04:08</a> This solves the problem, but it's less than ideal having to wrap every destination view in a <code>LazyView</code>. It's easy to forget, and the whole approach feels a bit hacky; it would be better if we get the lazy behavior automatically.</p>
+<h2>Lazy Loading</h2>
+<p id="t-270"><a data-pagefind-ignore href="?t=270#t-270" title="Play at 04:30">04:30</a> Let's look at a different solution. We remove the <code>LazyView</code> wrapper again, and we'll change how <code>Resource</code> itself works. Instead of calling <code>reload</code> within the initializer, we defer this action to the moment SwiftUI subscribes to the <code>Resource</code>.</p>
+<p id="t-305"><a data-pagefind-ignore href="?t=305#t-305" title="Play at 05:05">05:05</a> We first make the <code>didChange</code> publisher private, and we rename it <code>subject</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Resource</span>&lt;<span class="hljs-identifier">A</span>&gt;: <span class="hljs-type">BindableObject</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">subject</span> = <span class="hljs-identifier">PassthroughSubject</span>&lt;<span class="hljs-type">A</span>?, <span class="hljs-type">Never</span>&gt;()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">endpoint</span>: <span class="hljs-type">Endpoint</span>&lt;<span class="hljs-type">A</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">A</span>? {
+        <span class="hljs-keyword">didSet</span> {
+            <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">async</span> {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">subject</span>.<span class="hljs-identifier">send</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>)
+            }
+        }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+
+</code></pre>
+<p id="t-345"><a data-pagefind-ignore href="?t=345#t-345" title="Play at 05:45">05:45</a> Then, we expose a different publisher to the outside. By calling <code>handleEvents</code> on the internal publisher <code>subject</code>, we get a new publisher, which we assign to <code>didChange</code>. The <code>handleEvents</code> method lets us pass in a closure that is executed when the upstream publisher (<code>subject</code>) receives a new subscription, and this is when we start loading the resource:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Resource</span>&lt;<span class="hljs-identifier">A</span>&gt;: <span class="hljs-type">BindableObject</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">didChange</span>: <span class="hljs-type">AnyPublisher</span>&lt;<span class="hljs-type">A</span>?, <span class="hljs-type">Never</span>&gt; = <span class="hljs-identifier">Publishers</span>.<span class="hljs-identifier">Empty</span>().<span class="hljs-identifier">eraseToAnyPublisher</span>()
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">subject</span> = <span class="hljs-identifier">PassthroughSubject</span>&lt;<span class="hljs-type">A</span>?, <span class="hljs-type">Never</span>&gt;()
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-type">Endpoint</span>&lt;<span class="hljs-type">A</span>&gt;) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">endpoint</span> = <span class="hljs-identifier">endpoint</span>
+        <span class="hljs-comment">// todo only reload on the first subscriber
+</span>        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">didChange</span> = <span class="hljs-identifier">subject</span>.<span class="hljs-identifier">handleEvents</span>(<span class="hljs-identifier">receiveSubscription</span>: { [<span class="hljs-keyword">weak</span> <span class="hljs-keyword">self</span>] <span class="hljs-identifier">sub</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>?.<span class="hljs-identifier">reload</span>()
+        }).<span class="hljs-identifier">eraseToAnyPublisher</span>()
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">reload</span>() {
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">endpoint</span>.<span class="hljs-identifier">request</span>.<span class="hljs-identifier">url</span>!)
+        <span class="hljs-identifier">URLSession</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">endpoint</span>) { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">result</span>.<span class="hljs-identifier">get</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-436"><a data-pagefind-ignore href="?t=436#t-436" title="Play at 07:16">07:16</a> We first initialize <code>didChange</code> with an empty publisher to get around the problem of referencing <code>self</code> within the setup and assignment of the actual publisher.</p>
+<p id="t-461"><a data-pagefind-ignore href="?t=461#t-461" title="Play at 07:41">07:41</a> We test the app and we see that the collections' images aren't loaded until we navigate to a collection detail view, just like with the first solution, but this time without having to wrap the collection detail view.</p>
+<p id="t-483"><a data-pagefind-ignore href="?t=483#t-483" title="Play at 08:03">08:03</a> The <code>LazyView</code> wrapper assumes that SwiftUI only calls the <code>body</code> property (shortly) before it renders the view onscreen. This new approach solves the problem of eagerly loading resources more implicitly than <code>LazyView</code>, but it also makes an assumption: that SwiftUI doesn't subscribe to a view's bindings until it displays the view. Both of these behaviors are undocumented.</p>
+<p id="t-534"><a data-pagefind-ignore href="?t=534#t-534" title="Play at 08:54">08:54</a> We've also tried loading the resource in the view's <code>onAppear</code> method, but that feels like it belongs in imperative programming and not in SwiftUI's declarative pattern.</p>
+<h2>Images in a List</h2>
+<p id="t-564"><a data-pagefind-ignore href="?t=564#t-564" title="Play at 09:24">09:24</a> Let's see what it looks like to use our image resources in a <code>List</code>. For this, we're going to add a second tab in which we can display a list of all episodes, along with their poster images.</p>
+<p id="t-589"><a data-pagefind-ignore href="?t=589#t-589" title="Play at 09:49">09:49</a> We first copy the <code>List</code> of episodes from the collection detail view into its own file:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">SwiftUI</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">Model</span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">AllEpisodes</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodes</span>: [<span class="hljs-type">EpisodeView</span>]
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">episodes</span>) { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">2</span>) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">episode</span>.<span class="hljs-identifier">title</span>)
+                        .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">headline</span>)
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">episode</span>.<span class="hljs-identifier">durationAndDate</span>)
+                        .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">subheadline</span>)
+                        .<span class="hljs-identifier">color</span>(.<span class="hljs-identifier">gray</span>)
+                }
+            }
+        }.<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-string">&quot;All Episodes&quot;</span>)
+    }
+}
+
+<span class="hljs-keyword">#if</span> <span class="hljs-identifier">DEBUG</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">AllEpisodes_Previews</span> : <span class="hljs-type">PreviewProvider</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">previews</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">AllEpisodes</span>(<span class="hljs-identifier">episodes</span>: <span class="hljs-identifier">sampleEpisodes</span>)
+    }
+}
+<span class="hljs-keyword">#endif</span>
+</code></pre>
+<p id="t-647"><a data-pagefind-ignore href="?t=647#t-647" title="Play at 10:47">10:47</a> Then, in the <code>ContentView</code>, we move the <code>CollectionsList</code>'s navigation view into a <code>TabbedView</code>, and to this <code>TabbedView</code> we add a navigation view containing the <code>AllEpisodes</code> view. For both navigation views, we set a tab button title using the <code>tabItem</code> modifier, and we define a tag in order to make the tabs selectable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span> : <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">store</span> = <span class="hljs-identifier">sharedStore</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">store</span>.<span class="hljs-identifier">loaded</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Loading...&quot;</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">TabbedView</span> {
+                    <span class="hljs-identifier">NavigationView</span> {
+                        <span class="hljs-identifier">CollectionsList</span>(<span class="hljs-identifier">collections</span>: <span class="hljs-identifier">store</span>.<span class="hljs-identifier">collections</span>)
+                    }.<span class="hljs-identifier">tabItem</span> { <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Collections&quot;</span> )}.<span class="hljs-identifier">tag</span>(<span class="hljs-number">0</span>)
+                    <span class="hljs-identifier">NavigationView</span> {
+                        <span class="hljs-identifier">AllEpisodes</span>(<span class="hljs-identifier">episodes</span>: <span class="hljs-identifier">store</span>.<span class="hljs-identifier">episodes</span>)
+                    }.<span class="hljs-identifier">tabItem</span> { <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;All Episodes&quot;</span> )}.<span class="hljs-identifier">tag</span>(<span class="hljs-number">1</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-709"><a data-pagefind-ignore href="?t=709#t-709" title="Play at 11:49">11:49</a> Running the app, we see that the list of all episodes shows up in the second tab.</p>
+<p id="t-722"><a data-pagefind-ignore href="?t=722#t-722" title="Play at 12:02">12:02</a> Now we want to check how the lazily loading <code>Resource</code> behaves in this setup by adding poster images to all episode list items. For this, we pull the list item out to a separate view, and we give it a <code>Resource</code> for the poster image:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">SwiftUI</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">Model</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">TinyNetworking</span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">EpisodeItem</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episode</span>: <span class="hljs-type">EpisodeView</span>
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">UIImage</span>&gt;
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">episode</span>: <span class="hljs-type">EpisodeView</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">episode</span> = <span class="hljs-identifier">episode</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">image</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">Endpoint</span>(<span class="hljs-identifier">imageURL</span>: <span class="hljs-identifier">episode</span>.<span class="hljs-identifier">poster_url</span>))
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">image</span>.<span class="hljs-identifier">value</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">uiImage</span>: <span class="hljs-identifier">image</span>.<span class="hljs-identifier">value</span>!)
+                    .<span class="hljs-identifier">resizable</span>()
+                    .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                    .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">150</span>)
+            }
+            <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">2</span>) {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">episode</span>.<span class="hljs-identifier">title</span>)
+                    .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">headline</span>)
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">episode</span>.<span class="hljs-identifier">durationAndDate</span>)
+                    .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">subheadline</span>)
+                    .<span class="hljs-identifier">color</span>(.<span class="hljs-identifier">gray</span>)
+            }
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">AllEpisodes</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodes</span>: [<span class="hljs-type">EpisodeView</span>]
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">episodes</span>) { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">EpisodeItem</span>(<span class="hljs-identifier">episode</span>)
+            }
+        }.<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-string">&quot;All Episodes&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-878"><a data-pagefind-ignore href="?t=878#t-878" title="Play at 14:38">14:38</a> Running this, we see the images show up in the list of all episodes when they're loaded. And judging by the prints in the console, only the images of the visible list items (plus a few extra list items) are loaded. When we scroll down, another batch of images gets loaded. This confirms that the lazy loading technique of the <code>Resource</code> also works for list items.</p>
+<h2>To Do</h2>
+<p id="t-926"><a data-pagefind-ignore href="?t=926#t-926" title="Play at 15:26">15:26</a> This is already a big improvement compared to what we had before, but we're not done yet. As far as we know, SwiftUI can theoretically discard a view struct — e.g. our <code>CollectionDetails</code> view — and recreate it sometime later. And along with the struct, its contained <code>Resource</code> would be discarded and recreated too.</p>
+<p id="t-971"><a data-pagefind-ignore href="?t=971#t-971" title="Play at 16:11">16:11</a> The <code>Resource</code> object is in charge of loading something over the network and then holding on to the resulting value. Ideally, we'd have some controller or model object that can hold on to <code>Resource</code> objects for us, because this would prevent both unnecessarily loading the same resource more than once and loading duplicate resources.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode160.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/swift-talk-app-swiftui/tree/episode-160" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/swift-talk-app-swiftui/tree/episode-160">Sample Code</a></h3><p class="color-gray-50">Using Xcode 11 Beta 3</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 12, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staggered Animations Revisited (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We refactor our staggered animations to use SwiftUI&#39;s transition protocol.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Mar 7, 2025"><meta data-pagefind-meta="duration[content]" content="17 min"><meta data-pagefind-meta="number[content]" content="444"><meta data-pagefind-meta="synopsis[content]" content="We refactor our staggered animations to use SwiftUI&#39;s transition protocol."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1990084874-36ac88097354fc9473306782131e00cf020f95805027f73ef2e4e18fb3d50a3c-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E444-staggered-animations-revisited-part-2">
+  <meta property="og:title" content="Staggered Animations Revisited (Part 2)"><meta property="og:description" content="We refactor our staggered animations to use SwiftUI&#39;s transition protocol.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E444-staggered-animations-revisited-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1990084874-36ac88097354fc9473306782131e00cf020f95805027f73ef2e4e18fb3d50a3c-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 444</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Staggered Animations Revisited (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1063052471?dnt=1" title="Staggered Animations Revisited (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">16:31</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="55" href="?t=55#video"><span class="hover-cascade__underline">Transition Parameter</span><span class="ml-auto color-orange pl-">00:55</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="402" href="?t=402#video"><span class="hover-cascade__underline">Inserting More Views</span><span class="ml-auto color-orange pl-">06:42</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="755" href="?t=755#video"><span class="hover-cascade__underline">Trying Another Approach</span><span class="ml-auto color-orange pl-">12:35</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="960" href="?t=960#video"><span class="hover-cascade__underline">Next Up</span><span class="ml-auto color-orange pl-">16:00</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We refactor our staggered animations to use SwiftUI's transition protocol.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Our staggering implementation works, but it isn't very flexible: we have no control over the order in which the views appear, and views always appear by an opacity transition. It'd be nice if the API allowed users to customize these aspects.</p>
+<p id="t-26"><a data-pagefind-ignore href="?t=26#t-26" title="Play at 00:26">00:26</a> For the appearance style, we could try defining an enum that describes all possible cases, or we could accept a custom view modifier. But SwiftUI already has a tool for defining how views should appear or disappear, and that's the <code>.transition</code> modifier. It'd be great if we can hook into that.</p>
+<h2>Transition Parameter</h2>
+<p id="t-55"><a data-pagefind-ignore href="?t=55#t-55" title="Play at 00:55">00:55</a> We get the values we usually pass into <code>.transition</code> by choosing a static constant of the <code>AnyTransition</code> type. This type doesn't let us manually modify an existing view, nor does it allow us to apply a transition partially. However, since iOS 17, transitions are no longer <code>AnyTransition</code> implementations, but different types conforming to the <code>Transition</code> protocol. And this protocol does expose a method that lets us apply the transition to any view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">ScaleTransition</span>(<span class="hljs-number">0.5</span>)
+<span class="hljs-identifier">t</span>.<span class="hljs-identifier">apply</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span>: .<span class="hljs-identifier">identity</span>)
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-201"><a data-pagefind-ignore href="?t=201#t-201" title="Play at 03:21">03:21</a> Instead of using the <code>.opacity</code> modifier, <code>Stagger</code> could accept a transition value and apply it to its content view. Using the transition phase parameter, we can specify whether or not the view is visible.</p>
+<p id="t-230"><a data-pagefind-ignore href="?t=230#t-230" title="Play at 03:50">03:50</a> Let's refactor <code>Stagger</code>. We add a generic type parameter for the type of transition, and we add a property to store the transition value. In the <code>body</code> method, we call <code>apply</code> on the transition, passing in the content view and a phase. For the phase, we can choose from <code>.willAppear</code>, <code>.identity</code>, or <code>.didDisappear</code>. We choose the <code>.willAppear</code> phase if the <code>visible</code> flag is <code>false</code> and the <code>.identity</code> phase if <code>visible</code> is <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Stagger</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">Transition</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">transition</span>: <span class="hljs-type">T</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">delays</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">delays</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">visible</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">transition</span>.<span class="hljs-identifier">apply</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span>: <span class="hljs-identifier">visible</span> ? .<span class="hljs-identifier">identity</span> : .<span class="hljs-identifier">willAppear</span>)
+            .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">StaggerKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">id</span>])
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">delays</span>[<span class="hljs-identifier">id</span>]) { <span class="hljs-keyword">_</span>, <span class="hljs-identifier">delay</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">delay</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+                <span class="hljs-identifier">withAnimation</span>(.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">delay</span>(<span class="hljs-identifier">delay</span>)) {
+                    <span class="hljs-identifier">visible</span> = <span class="hljs-keyword">true</span>
+                }
+            }
+    }
+}
+</code></pre>
+<p id="t-309"><a data-pagefind-ignore href="?t=309#t-309" title="Play at 05:09">05:09</a> Now, we need to pass a <code>Transition</code> value into each instance of the <code>Stagger</code> modifier. We keep the <code>stagger</code> helper method, which can pass the <code>.opacity</code> transition in as the default. We add a second, generic variant that accepts any transition as a parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stagger</span>() -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Stagger</span>(<span class="hljs-identifier">transition</span>: .<span class="hljs-identifier">opacity</span>))
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stagger</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">Transition</span>&gt;(<span class="hljs-identifier">transition</span>: <span class="hljs-type">T</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Stagger</span>(<span class="hljs-identifier">transition</span>: <span class="hljs-identifier">transition</span>))
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-363"><a data-pagefind-ignore href="?t=363#t-363" title="Play at 06:03">06:03</a> Now we can specify different transitions in our sample view. After doing this, the large rectangle at the top of the view still appears by fading in, while the smaller rectangles appear by scaling up:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rect</span> = <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">16</span>)
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">16</span>) {
+            <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">fill</span>(.<span class="hljs-identifier">blue</span>.<span class="hljs-identifier">gradient</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">120</span>)
+                .<span class="hljs-identifier">stagger</span>()
+            <span class="hljs-identifier">LazyVGrid</span>(<span class="hljs-identifier">columns</span>: [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">adaptive</span>(<span class="hljs-identifier">minimum</span>: <span class="hljs-number">80</span>), <span class="hljs-identifier">spacing</span>: <span class="hljs-number">16</span>)], <span class="hljs-identifier">spacing</span>: <span class="hljs-number">16</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">sampleColors</span>) { <span class="hljs-identifier">color</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">color</span>.<span class="hljs-identifier">color</span>.<span class="hljs-identifier">gradient</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                        .<span class="hljs-identifier">stagger</span>(<span class="hljs-identifier">transition</span>: .<span class="hljs-identifier">scale</span>)
+                }
+            }
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">staggerContainer</span>()
+
+    }
+}
+</code></pre>
+<p id="t-385"><a data-pagefind-ignore href="?t=385#t-385" title="Play at 06:25">06:25</a> By leveraging the <code>Transition</code> API, we get a lot of freedom to choose our own animations. We can even compose transitions:</p>
+<pre class="highlight"><code class="swift language-swift">.<span class="hljs-identifier">stagger</span>(<span class="hljs-identifier">transition</span>: .<span class="hljs-identifier">move</span>(<span class="hljs-identifier">edge</span>: .<span class="hljs-identifier">top</span>).<span class="hljs-identifier">combined</span>(<span class="hljs-identifier">with</span>: .<span class="hljs-identifier">opacity</span>))
+</code></pre>
+<h2>Inserting More Views</h2>
+<p id="t-402"><a data-pagefind-ignore href="?t=402#t-402" title="Play at 06:42">06:42</a> Let's move on to something else. We're wondering how the staggered transition works when we dynamically add more views. Let's try that out by adding a button that appends another element to the colors array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">colors</span> = <span class="hljs-identifier">sampleColors</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rect</span> = <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">16</span>)
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">16</span>) {
+            <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">fill</span>(.<span class="hljs-identifier">blue</span>.<span class="hljs-identifier">gradient</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">120</span>)
+                .<span class="hljs-identifier">stagger</span>(<span class="hljs-identifier">transition</span>: .<span class="hljs-identifier">move</span>(<span class="hljs-identifier">edge</span>: .<span class="hljs-identifier">top</span>).<span class="hljs-identifier">combined</span>(<span class="hljs-identifier">with</span>: .<span class="hljs-identifier">opacity</span>))
+            <span class="hljs-identifier">LazyVGrid</span>(<span class="hljs-identifier">columns</span>: [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">adaptive</span>(<span class="hljs-identifier">minimum</span>: <span class="hljs-number">80</span>), <span class="hljs-identifier">spacing</span>: <span class="hljs-number">16</span>)], <span class="hljs-identifier">spacing</span>: <span class="hljs-number">16</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">colors</span>) { <span class="hljs-identifier">color</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">color</span>.<span class="hljs-identifier">color</span>.<span class="hljs-identifier">gradient</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                        .<span class="hljs-identifier">stagger</span>(<span class="hljs-identifier">transition</span>: .<span class="hljs-identifier">scale</span>)
+                }
+            }
+            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Add&quot;</span>) {
+                <span class="hljs-identifier">colors</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">color</span>: <span class="hljs-identifier">Color</span>(<span class="hljs-identifier">hue</span>: .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">1</span>), <span class="hljs-identifier">saturation</span>: <span class="hljs-number">0.6</span>, <span class="hljs-identifier">brightness</span>: <span class="hljs-number">0.6</span>)))
+            }
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">staggerContainer</span>()
+
+    }
+}
+</code></pre>
+<p id="t-438"><a data-pagefind-ignore href="?t=438#t-438" title="Play at 07:18">07:18</a> When we press the button, it takes quite a while for the new color to show up. And it takes longer and longer each time we add another color. This is because we calculate the delay for each view from its index in the array of view IDs. That's something we should fix.</p>
+<p id="t-464"><a data-pagefind-ignore href="?t=464#t-464" title="Play at 07:44">07:44</a> In <code>StaggerContainer</code>, we need to keep track of the views we've already seen. A naive approach would be to filter the received view IDs to values that don't exist in the state property array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StaggerContainer</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">viewIDS</span>: [<span class="hljs-type">Namespace</span>.<span class="hljs-type">ID</span>] = []
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">delays</span>: [<span class="hljs-type">Namespace</span>.<span class="hljs-type">ID</span>: <span class="hljs-type">Double</span>] {
+        <span class="hljs-identifier">Dictionary</span>(<span class="hljs-identifier">uniqueKeysWithValues</span>: <span class="hljs-identifier">viewIDS</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">id</span>) <span class="hljs-keyword">in</span>
+            (<span class="hljs-identifier">id</span>, <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">ix</span>) * <span class="hljs-number">0.1</span>)
+        })
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">delays</span>, <span class="hljs-identifier">delays</span>)
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">StaggerKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">viewIDs</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewIDS</span> = <span class="hljs-identifier">viewIDs</span>.<span class="hljs-identifier">filter</span> { !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewIDs</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">$0</span>) }
+            }
+    }
+}
+</code></pre>
+<p id="t-512"><a data-pagefind-ignore href="?t=512#t-512" title="Play at 08:32">08:32</a> That works a little bit better; the new color appears instantly when we press the button. But if we press it again, the second new color takes quite a while again. And this makes sense, because by filtering the view IDs each time we observe a change to the preference, we're throwing out our bookkeeping of which views we've already seen.</p>
+<p id="t-549"><a data-pagefind-ignore href="?t=549#t-549" title="Play at 09:09">09:09</a> Let's add an overlay to each staggered view to see its computed delay:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Stagger</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">Transition</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">transition</span>: <span class="hljs-type">T</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">delays</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">delays</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">visible</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">transition</span>.<span class="hljs-identifier">apply</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span>: <span class="hljs-identifier">visible</span> ? .<span class="hljs-identifier">identity</span> : .<span class="hljs-identifier">willAppear</span>)
+            .<span class="hljs-identifier">overlay</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">delays</span>[<span class="hljs-identifier">id</span>] {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span>, <span class="hljs-identifier">format</span>: .<span class="hljs-identifier">number</span>.<span class="hljs-identifier">precision</span>(.<span class="hljs-identifier">fractionLength</span>(<span class="hljs-number">2</span>))<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                }
+            }
+            .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">StaggerKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">id</span>])
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">delays</span>[<span class="hljs-identifier">id</span>]) { <span class="hljs-keyword">_</span>, <span class="hljs-identifier">delay</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">delay</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+                <span class="hljs-identifier">withAnimation</span>(.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">delay</span>(<span class="hljs-identifier">delay</span>)) {
+                    <span class="hljs-identifier">visible</span> = <span class="hljs-keyword">true</span>
+                }
+            }
+    }
+}
+</code></pre>
+<p id="t-585"><a data-pagefind-ignore href="?t=585#t-585" title="Play at 09:45">09:45</a> Initially, we see the correct delays computed for each of the subviews. When we press the button to add another view, the existing views no longer have a delay, and only the new view receives a delay (of <code>0.00</code>). After pressing the button again, the original views receive a delay again, even though they're already visible.</p>
+<p id="t-622"><a data-pagefind-ignore href="?t=622#t-622" title="Play at 10:22">10:22</a> To prevent the extra delay, we have to store a separate set of view IDs we received in <code>StaggerContainer</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StaggerContainer</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">viewIDS</span>: [<span class="hljs-type">Namespace</span>.<span class="hljs-type">ID</span>] = []
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">seen</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">Namespace</span>.<span class="hljs-type">ID</span>&gt; = []
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-657"><a data-pagefind-ignore href="?t=657#t-657" title="Play at 10:57">10:57</a> In the <code>onPreferenceChange</code> closure, we filter out the view IDs that are already present in the <code>seen</code> set, and we add the new IDs to <code>seen</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StaggerContainer</span>: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">delays</span>, <span class="hljs-identifier">delays</span>)
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">StaggerKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">viewIDs</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewIDS</span> = <span class="hljs-identifier">viewIDs</span>.<span class="hljs-identifier">filter</span> { !<span class="hljs-identifier">seen</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">$0</span>) }
+                <span class="hljs-identifier">seen</span>.<span class="hljs-identifier">formUnion</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewIDS</span>)
+            }
+    }
+}
+</code></pre>
+<p id="t-698"><a data-pagefind-ignore href="?t=698#t-698" title="Play at 11:38">11:38</a> That works much better. We can also try out adding multiple new views at once:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">colors</span> = <span class="hljs-identifier">sampleColors</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rect</span> = <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">16</span>)
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">16</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Add&quot;</span>) {
+                <span class="hljs-keyword">for</span> <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-number">5</span> {
+                    <span class="hljs-identifier">colors</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">color</span>: <span class="hljs-identifier">Color</span>(<span class="hljs-identifier">hue</span>: .<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">1</span>), <span class="hljs-identifier">saturation</span>: <span class="hljs-number">0.6</span>, <span class="hljs-identifier">brightness</span>: <span class="hljs-number">0.6</span>)))
+                }
+            }
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">staggerContainer</span>()
+    }
+}
+</code></pre>
+<h2>Trying Another Approach</h2>
+<p id="t-755"><a data-pagefind-ignore href="?t=755#t-755" title="Play at 12:35">12:35</a> Perhaps there's a way of achieving the same result without having the <code>seen</code> set. What if each <code>Stagger</code> view only propagates its ID up if it hasn't yet appeared? To do this, we can set an empty array as the preference value if the <code>visible</code> flag is set to <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Stagger</span>&lt;<span class="hljs-identifier">T</span>: <span class="hljs-type">Transition</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">transition</span>: <span class="hljs-type">T</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">delays</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">delays</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">visible</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">transition</span>.<span class="hljs-identifier">apply</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span>: <span class="hljs-identifier">visible</span> ? .<span class="hljs-identifier">identity</span> : .<span class="hljs-identifier">willAppear</span>)
+            .<span class="hljs-identifier">overlay</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">delays</span>[<span class="hljs-identifier">id</span>] {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span>, <span class="hljs-identifier">format</span>: .<span class="hljs-identifier">number</span>.<span class="hljs-identifier">precision</span>(.<span class="hljs-identifier">fractionLength</span>(<span class="hljs-number">2</span>))<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                }
+            }
+            .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">StaggerKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">visible</span> ? [] : [<span class="hljs-identifier">id</span>])
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">delays</span>[<span class="hljs-identifier">id</span>]) { <span class="hljs-keyword">_</span>, <span class="hljs-identifier">delay</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">delay</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+                <span class="hljs-identifier">withAnimation</span>(.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">delay</span>(<span class="hljs-identifier">delay</span>)) {
+                    <span class="hljs-identifier">visible</span> = <span class="hljs-keyword">true</span>
+                }
+            }
+    }
+}
+</code></pre>
+<p id="t-807"><a data-pagefind-ignore href="?t=807#t-807" title="Play at 13:27">13:27</a> Then we don't have to filter out the known view IDs in <code>StaggerContainer</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StaggerContainer</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">viewIDS</span>: [<span class="hljs-type">Namespace</span>.<span class="hljs-type">ID</span>] = []
+<span class="hljs-comment">//    @State private var seen: Set&lt;Namespace.ID&gt; = []
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">delays</span>: [<span class="hljs-type">Namespace</span>.<span class="hljs-type">ID</span>: <span class="hljs-type">Double</span>] {
+        <span class="hljs-identifier">Dictionary</span>(<span class="hljs-identifier">uniqueKeysWithValues</span>: <span class="hljs-identifier">viewIDS</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">id</span>) <span class="hljs-keyword">in</span>
+            (<span class="hljs-identifier">id</span>, <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">ix</span>) * <span class="hljs-number">0.1</span>)
+        })
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">delays</span>, <span class="hljs-identifier">delays</span>)
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">StaggerKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">viewIDs</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewIDS</span> = <span class="hljs-identifier">viewIDs</span>
+<span class="hljs-comment">//                self.viewIDS = viewIDs.filter { !seen.contains($0) }
+</span><span class="hljs-comment">//                seen.formUnion(self.viewIDS)
+</span>            }
+    }
+}
+</code></pre>
+<p id="t-828"><a data-pagefind-ignore href="?t=828#t-828" title="Play at 13:48">13:48</a> Now, the staggered animation still works, and we don't have to worry about which views should receive a delay. But there's another problem. For some reason, the last added view doesn't have an overlay, even though it appears after the correct delay. Sometimes, even the two newest subviews have this problem. If we run this in the simulator, we see the same issue, and we also get a warning that the <code>StaggerKey</code> preference tried to update multiple times per frame.</p>
+<p id="t-900"><a data-pagefind-ignore href="?t=900#t-900" title="Play at 15:00">15:00</a> This indicates an issue with the view rendering. And it makes sense if we think about what's happening. When we add a new view after the first staggered animation, the new view isn't visible yet, and it propagates its ID up to the container view. The container view updates its state property, <code>viewIDs</code>, causing it to rerender and update the environment with the newly computed delays. The new view reads the delay from the environment and it also rerenders, at which point it changes its preference value to an empty array, because it's now visible. This is the second update within the same display pass, and it causes unexpected results in our view.</p>
+<p id="t-939"><a data-pagefind-ignore href="?t=939#t-939" title="Play at 15:39">15:39</a> After we undo our changes and go back to using the <code>seen</code> set, the warning goes away, and newly added subviews always show an overlay.</p>
+<h2>Next Up</h2>
+<p id="t-960"><a data-pagefind-ignore href="?t=960#t-960" title="Play at 16:00">16:00</a> We can expand on this API in so many ways — we could add priorities to indicate which views should render first, or perhaps we could add custom sorting of the staggered views, so that we could start with the leftmost views and work our way to the right. Or, we could make them appear diagonally across the screen. Let's see what happens next.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode444.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E444-staggered-animations-revisited-part-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E444-staggered-animations-revisited-part-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">March 7, 2025</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

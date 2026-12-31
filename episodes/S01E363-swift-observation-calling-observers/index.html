@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swift Observation: Calling Observers - Swift Talk - objc.io</title>
+  <meta name="description" content="We make one-time observation calls work by working with observer IDs.">
+  <meta data-pagefind-meta="collection[content]" content="Swift, the Language · SwiftUI"><meta data-pagefind-meta="date[content]" content="Jul 14, 2023"><meta data-pagefind-meta="duration[content]" content="18 min"><meta data-pagefind-meta="number[content]" content="363"><meta data-pagefind-meta="synopsis[content]" content="We make one-time observation calls work by working with observer IDs."><meta data-pagefind-filter="collection[content]" content="swift-the-language"><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1689784434-50428d8fd015f14f42a28c19585f432c290ae57e7de1d12769ac555fa5093530-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E363-swift-observation-calling-observers">
+  <meta property="og:title" content="Swift Observation: Calling Observers"><meta property="og:description" content="We make one-time observation calls work by working with observer IDs.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E363-swift-observation-calling-observers">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1689784434-50428d8fd015f14f42a28c19585f432c290ae57e7de1d12769ac555fa5093530-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 363</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Swift Observation: Calling Observers</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/839989142?dnt=1" title="Swift Observation: Calling Observers — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">17:43</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="43" href="?t=43#video"><span class="hover-cascade__underline">Calling Observers</span><span class="ml-auto color-orange pl-">00:43</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="302" href="?t=302#video"><span class="hover-cascade__underline">Preventing Repeated Callbacks</span><span class="ml-auto color-orange pl-">05:02</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="642" href="?t=642#video"><span class="hover-cascade__underline">Observing Multiple Objects</span><span class="ml-auto color-orange pl-">10:42</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="918" href="?t=918#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">15:18</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We make one-time observation calls work by working with observer IDs.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Last time, we ended with a failing test in our reimplementation of the Observation framework, and it's time to fix that. We've already made sure we can track access to the properties of an observable object, and now we need to connect those accesses to observer closures.</p>
+<h2>Calling Observers</h2>
+<p id="t-43"><a data-pagefind-ignore href="?t=43#t-43" title="Play at 00:43">00:43</a> In the <code>withObservationTracking</code> function, we need to loop over the access list, which is filled with the properties that were accessed during the execution of the <code>apply</code> closure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">withObservationTracking</span>&lt;<span class="hljs-identifier">T</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">apply</span>: () -&gt; <span class="hljs-type">T</span>, <span class="hljs-identifier">onChange</span>: <span class="hljs-keyword">@escaping</span> () -&gt; ()) -&gt; <span class="hljs-type">T</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">apply</span>()
+    <span class="hljs-keyword">for</span> (<span class="hljs-identifier">obj</span>, <span class="hljs-identifier">entry</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">accessList</span> {
+
+
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-75"><a data-pagefind-ignore href="?t=75#t-75" title="Play at 01:15">01:15</a> The entries stored in the <code>accessList</code> list the key paths to the properties that are being observed. But to call the observers, we also need the registrar, which is where we'll store the observers per object:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Entry</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyPaths</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">AnyKeyPath</span>&gt; = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">registrar</span>: <span class="hljs-type">Registrar</span>
+}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Observer</span> = () -&gt; ()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">AnyKeyPath</span>: [<span class="hljs-type">Observer</span>]] = [:]
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">access</span>&lt;<span class="hljs-identifier">Source</span>: <span class="hljs-type">AnyObject</span>, <span class="hljs-identifier">Target</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">obj</span>: <span class="hljs-type">Source</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">Source</span>, <span class="hljs-type">Target</span>&gt;) {
+        <span class="hljs-identifier">accessList</span>[<span class="hljs-identifier">ObjectIdentifier</span>(<span class="hljs-identifier">obj</span>), <span class="hljs-identifier">default</span>: <span class="hljs-identifier">Entry</span>(<span class="hljs-identifier">registrar</span>: <span class="hljs-keyword">self</span>)].<span class="hljs-identifier">keyPaths</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">keyPath</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-118"><a data-pagefind-ignore href="?t=118#t-118" title="Play at 01:58">01:58</a> Now we can add the observer — i.e. the <code>onChange</code> closure — to each entry's registrar:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">withObservationTracking</span>&lt;<span class="hljs-identifier">T</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">apply</span>: () -&gt; <span class="hljs-type">T</span>, <span class="hljs-identifier">onChange</span>: <span class="hljs-keyword">@escaping</span> () -&gt; ()) -&gt; <span class="hljs-type">T</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">apply</span>()
+    <span class="hljs-keyword">for</span> (<span class="hljs-identifier">obj</span>, <span class="hljs-identifier">entry</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">accessList</span> {
+        <span class="hljs-identifier">entry</span>.<span class="hljs-identifier">registrar</span>.<span class="hljs-identifier">addObserver</span>(<span class="hljs-identifier">onChange</span>, <span class="hljs-identifier">for</span>: <span class="hljs-identifier">entry</span>.<span class="hljs-identifier">keyPaths</span>)
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-150"><a data-pagefind-ignore href="?t=150#t-150" title="Play at 02:30">02:30</a> Next, we add the <code>addObserver</code> method on <code>Registrar</code> with a fatal error placeholder in its body:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">observer</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>, <span class="hljs-identifier">for</span> <span class="hljs-identifier">keyPaths</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">AnyKeyPath</span>&gt;) -&gt; <span class="hljs-type">ObservedID</span>{
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-175"><a data-pagefind-ignore href="?t=175#t-175" title="Play at 02:55">02:55</a> The <code>testAccess</code> test no longer works because we've removed the <code>Equatable</code> conformance of <code>Entry</code>. And because the <code>testObservation</code> test implicitly tests the access registration as well, we can remove <code>testAccess</code>.</p>
+<p id="t-199"><a data-pagefind-ignore href="?t=199#t-199" title="Play at 03:19">03:19</a> We implement <code>addObserver</code> by looping over the key paths and appending the passed-in observer to each key path's array of observers. We use the <code>Dictionary</code> subscript that takes a default value; if a key path doesn't yet exist in the dictionary as a key, the default empty array is returned and — with the observer appended to it — assigned back into the dictionary:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Observer</span> = () -&gt; ()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">AnyKeyPath</span>: [<span class="hljs-type">Observer</span>]] = [:]
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">observer</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>, <span class="hljs-identifier">for</span> <span class="hljs-identifier">keyPaths</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">AnyKeyPath</span>&gt;) {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">kp</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">keyPaths</span> {
+            <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">kp</span>, <span class="hljs-identifier">default</span>: []].<span class="hljs-identifier">append</span>(<span class="hljs-identifier">observer</span>)
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+
+</code></pre>
+<h2>Preventing Repeated Callbacks</h2>
+<p id="t-302"><a data-pagefind-ignore href="?t=302#t-302" title="Play at 05:02">05:02</a> Our test now fails because the observation callback is executed for each change of the <code>name</code> property, and it should only be called for the very first change. To fix this, after calling an observer, we should remove it from all key path dictionaries. The problem is, we don't really know which observer we're calling because they're closures, which aren't equatable. To compare observers, we need to assign a token or an identifier to each one.</p>
+<p id="t-396"><a data-pagefind-ignore href="?t=396#t-396" title="Play at 06:36">06:36</a> In <code>addObserver</code>, we generate an ID for each new observer and return it. Then, in the registrar, we can store a dictionary of IDs and observers, and we can change the values of the <code>observations</code> dictionary to be sets of IDs rather than the closures themselves:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Observer</span> = () -&gt; ()
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">ObservedID</span> = <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">freshID</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">ObservedID</span>: <span class="hljs-type">Observer</span>] = [:]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observations</span>: [<span class="hljs-type">AnyKeyPath</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">ObservedID</span>&gt;] = [:]
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">observer</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>, <span class="hljs-identifier">for</span> <span class="hljs-identifier">keyPaths</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">AnyKeyPath</span>&gt;) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">freshID</span>
+        <span class="hljs-identifier">freshID</span> += <span class="hljs-number">1</span>
+        <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-identifier">observer</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">kp</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">keyPaths</span> {
+            <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">kp</span>, <span class="hljs-identifier">default</span>: []].<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">id</span>)
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-503"><a data-pagefind-ignore href="?t=503#t-503" title="Play at 08:23">08:23</a> In <code>willSet</code>, we pull the observer IDs for the given key path out of the <code>observations</code> dictionary, and we look up the actual observer callbacks for those IDs in the <code>observers</code> dictionary so that we can call them:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">willSet</span>&lt;<span class="hljs-identifier">Source</span>: <span class="hljs-type">AnyObject</span>, <span class="hljs-identifier">Target</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">obj</span>: <span class="hljs-type">Source</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">Source</span>, <span class="hljs-type">Target</span>&gt;) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">obIDs</span> = <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">keyPath</span>] <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">id</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">obIDs</span> {
+            <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>]?()
+        }
+    }
+}
+</code></pre>
+<p id="t-544"><a data-pagefind-ignore href="?t=544#t-544" title="Play at 09:04">09:04</a> <code>willSet</code> is also the place where we should remove an observer after calling it. We write a new method, <code>removeObserver</code>, which removes the observer from the <code>observers</code> and <code>observations</code> dictionaries:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Observer</span> = () -&gt; ()
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">ObservedID</span> = <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">freshID</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">ObservedID</span>: <span class="hljs-type">Observer</span>] = [:]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observations</span>: [<span class="hljs-type">AnyKeyPath</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">ObservedID</span>&gt;] = [:]
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">removeObserver</span>(<span class="hljs-identifier">id</span>: <span class="hljs-type">ObservedID</span>) {
+        <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-keyword">nil</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">key</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">observations</span>.<span class="hljs-identifier">keys</span> {
+            <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">key</span>]!.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">id</span>)
+        }
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">willSet</span>&lt;<span class="hljs-identifier">Source</span>: <span class="hljs-type">AnyObject</span>, <span class="hljs-identifier">Target</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">obj</span>: <span class="hljs-type">Source</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">Source</span>, <span class="hljs-type">Target</span>&gt;) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">obIDs</span> = <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">keyPath</span>] <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">id</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">obIDs</span> {
+            <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>]?()
+            <span class="hljs-identifier">removeObserver</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-618"><a data-pagefind-ignore href="?t=618#t-618" title="Play at 10:18">10:18</a> This makes the test pass already, but we can clean up the <code>observations</code> dictionary even more by removing empty sets from it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Observer</span> = () -&gt; ()
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">ObservedID</span> = <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">freshID</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">ObservedID</span>: <span class="hljs-type">Observer</span>] = [:]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">observations</span>: [<span class="hljs-type">AnyKeyPath</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">ObservedID</span>&gt;] = [:]
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">removeObserver</span>(<span class="hljs-identifier">id</span>: <span class="hljs-type">ObservedID</span>) {
+        <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-keyword">nil</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">key</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">observations</span>.<span class="hljs-identifier">keys</span> {
+            <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">key</span>]!.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">id</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">key</span>]!.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">key</span>] = <span class="hljs-keyword">nil</span>
+            }
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Observing Multiple Objects</h2>
+<p id="t-642"><a data-pagefind-ignore href="?t=642#t-642" title="Play at 10:42">10:42</a> Next, we change our test a bit to see what happens when we observe multiple objects. We still expect an observer to be called only once when a property of any object changes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">sample</span> = <span class="hljs-identifier">Person</span>()
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">sample1</span> = <span class="hljs-identifier">Person</span>()
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">MyObservationTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testObservationMultipleObjects</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfCalls</span> = <span class="hljs-number">0</span>
+        <span class="hljs-identifier">withObservationTracking</span> {
+            <span class="hljs-keyword">_</span> = <span class="hljs-identifier">sample</span>.<span class="hljs-identifier">name</span>
+            <span class="hljs-keyword">_</span> = <span class="hljs-identifier">sample1</span>.<span class="hljs-identifier">name</span>
+        } <span class="hljs-identifier">onChange</span>: {
+            <span class="hljs-identifier">numberOfCalls</span> += <span class="hljs-number">1</span>
+        }
+        <span class="hljs-identifier">sample</span>.<span class="hljs-identifier">name</span>.<span class="hljs-identifier">append</span>(<span class="hljs-string">&quot;!&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">numberOfCalls</span>, <span class="hljs-number">1</span>)
+        <span class="hljs-identifier">sample1</span>.<span class="hljs-identifier">name</span>.<span class="hljs-identifier">append</span>(<span class="hljs-string">&quot;!&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">numberOfCalls</span>, <span class="hljs-number">1</span>)
+    }
+}
+</code></pre>
+<p id="t-698"><a data-pagefind-ignore href="?t=698#t-698" title="Play at 11:38">11:38</a> This fails because the observer is called multiple times. And this makes sense because we're removing the observer for all key paths of a single object, and not from other objects. This removal is done in the registrar, which is specific to a single object. We can't remove the observer from other objects there, because the registrar doesn't know about the other objects. Instead, we need to do the removal at the level of the global <code>withObservationTracking</code> function, where we can have an overview of all the objects that have been accessed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">withObservationTracking</span>&lt;<span class="hljs-identifier">T</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">apply</span>: () -&gt; <span class="hljs-type">T</span>, <span class="hljs-identifier">onChange</span>: <span class="hljs-keyword">@escaping</span> () -&gt; ()) -&gt; <span class="hljs-type">T</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">apply</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">fire</span> = {
+        <span class="hljs-identifier">onChange</span>()
+        <span class="hljs-comment">// remove all observers
+</span>    }
+    <span class="hljs-keyword">for</span> (<span class="hljs-identifier">obj</span>, <span class="hljs-identifier">entry</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">accessList</span> {
+        <span class="hljs-identifier">entry</span>.<span class="hljs-identifier">registrar</span>.<span class="hljs-identifier">addObserver</span>(<span class="hljs-identifier">fire</span>, <span class="hljs-identifier">for</span>: <span class="hljs-identifier">entry</span>.<span class="hljs-identifier">keyPaths</span>)
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-756"><a data-pagefind-ignore href="?t=756#t-756" title="Play at 12:36">12:36</a> Basically, after we've called <code>onChange</code>, we need to call <code>removeObserver</code> on every registrar. But to remove an observer, we need to know its ID. This means the registrar's <code>addObserver</code> method should return the generated ID:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">observer</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>, <span class="hljs-identifier">for</span> <span class="hljs-identifier">keyPaths</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">AnyKeyPath</span>&gt;) -&gt; <span class="hljs-type">ObservedID</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">freshID</span>
+        <span class="hljs-identifier">freshID</span> += <span class="hljs-number">1</span>
+        <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-identifier">observer</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">kp</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">keyPaths</span> {
+            <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">kp</span>, <span class="hljs-identifier">default</span>: []].<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">id</span>)
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">id</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-801"><a data-pagefind-ignore href="?t=801#t-801" title="Play at 13:21">13:21</a> Then, we can store the removal of the newly added observer as a closure. We collect the removal closures in an array so that we can loop over the array and run all closures when an <code>onChange</code> is called:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">withObservationTracking</span>&lt;<span class="hljs-identifier">T</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">apply</span>: () -&gt; <span class="hljs-type">T</span>, <span class="hljs-identifier">onChange</span>: <span class="hljs-keyword">@escaping</span> () -&gt; ()) -&gt; <span class="hljs-type">T</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">apply</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">removeObservers</span>: [() -&gt; ()] = []
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">fire</span> = {
+        <span class="hljs-identifier">onChange</span>()
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">r</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">removeObservers</span> {
+            <span class="hljs-identifier">r</span>()
+        }
+    }
+    <span class="hljs-keyword">for</span> (<span class="hljs-identifier">obj</span>, <span class="hljs-identifier">entry</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">accessList</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">entry</span>.<span class="hljs-identifier">registrar</span>.<span class="hljs-identifier">addObserver</span>(<span class="hljs-identifier">fire</span>, <span class="hljs-identifier">for</span>: <span class="hljs-identifier">entry</span>.<span class="hljs-identifier">keyPaths</span>)
+        <span class="hljs-identifier">removeObservers</span>.<span class="hljs-identifier">append</span>({ <span class="hljs-identifier">entry</span>.<span class="hljs-identifier">registrar</span>.<span class="hljs-identifier">removeObserver</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>) })
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-880"><a data-pagefind-ignore href="?t=880#t-880" title="Play at 14:40">14:40</a> That fixes the test with observing multiple objects. But we can go one step further, because now that we're removing all observers in <code>withObservationTracking</code>, we no longer have to remove an observer from a registrar's own object in the <code>willSet</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Registrar</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">willSet</span>&lt;<span class="hljs-identifier">Source</span>: <span class="hljs-type">AnyObject</span>, <span class="hljs-identifier">Target</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">obj</span>: <span class="hljs-type">Source</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">Source</span>, <span class="hljs-type">Target</span>&gt;) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">obIDs</span> = <span class="hljs-identifier">observations</span>[<span class="hljs-identifier">keyPath</span>] <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">id</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">obIDs</span> {
+            <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>]?()
+        }
+    }
+}
+</code></pre>
+<h2>Discussion</h2>
+<p id="t-918"><a data-pagefind-ignore href="?t=918#t-918" title="Play at 15:18">15:18</a> We now have an idea of how the observation mechanism is implemented in the actual Observation framework, and it's interesting to think about the design choices that were made. For example, it's a bit tedious to generate and keep track of observer IDs per registrar. It could be a lot simpler to wrap the observers in objects and use object identity to compare observers across multiple registrars. But then again, some people would prefer to avoid working with objects.</p>
+<p id="t-951"><a data-pagefind-ignore href="?t=951#t-951" title="Play at 15:51">15:51</a> The removal of observers also reminds us of the KVO pattern from way back, which works with token objects: an observation stays around as long as its token object is alive. The moment the object goes away, the observation is also gone. We could use the same trick here.</p>
+<p id="t-992"><a data-pagefind-ignore href="?t=992#t-992" title="Play at 16:32">16:32</a> More practically, there are also things to improve in our code. We haven't yet considered nested <code>withObservationTracking</code> calls and what the correct behavior with those would be. We also don't offer thread safety, but we'll keep ignoring that for simplicity. Finally, the main difference with the Observation framework is how an object is opted into being observable: i.e. we just mark it with the <code>@Observable</code> macro. This generates all the infrastructure — the registrar and the computed properties — we wrote manually. Let's take a look at how we can replicate the macro next time, and later on, we can figure out a way to incorporate our work into SwiftUI.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode363.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E363-swift-observation-calling-observers" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E363-swift-observation-calling-observers">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.9</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 14, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

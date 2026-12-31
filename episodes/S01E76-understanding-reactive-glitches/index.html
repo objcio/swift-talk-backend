@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incremental Programming: Understanding Reactive Glitches - Swift Talk - objc.io</title>
+  <meta name="description" content="We look at an example of a reactive pipeline with surprising behavior, discuss why it occurs, and how it could be improved.">
+  <meta data-pagefind-meta="collection[content]" content="Incremental Programming · Reactive Programming"><meta data-pagefind-meta="date[content]" content="Nov 17, 2017"><meta data-pagefind-meta="duration[content]" content="18 min"><meta data-pagefind-meta="number[content]" content="76"><meta data-pagefind-meta="synopsis[content]" content="We look at an example of a reactive pipeline with surprising behavior, discuss why it occurs, and how it could be improved."><meta data-pagefind-filter="collection[content]" content="incremental-programming"><meta data-pagefind-filter="collection[content]" content="reactive-programming"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731749611-f334104471dd1cc46c55dbc133e6eca7fc3b182b356f577f65026dadb63fa65f-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E76-understanding-reactive-glitches">
+  <meta property="og:title" content="Incremental Programming: Understanding Reactive Glitches"><meta property="og:description" content="We look at an example of a reactive pipeline with surprising behavior, discuss why it occurs, and how it could be improved.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E76-understanding-reactive-glitches">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731749611-f334104471dd1cc46c55dbc133e6eca7fc3b182b356f577f65026dadb63fa65f-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 76</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Incremental Programming: Understanding Reactive Glitches</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294583210?dnt=1" title="Incremental Programming: Understanding Reactive Glitches — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">18:16</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="31" href="?t=31#video"><span class="hover-cascade__underline">Constructing an Example</span><span class="ml-auto color-orange pl-">00:31</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="313" href="?t=313#video"><span class="hover-cascade__underline">Glitches in the Result</span><span class="ml-auto color-orange pl-">05:13</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="484" href="?t=484#video"><span class="hover-cascade__underline">Problems with Reactive Glitches</span><span class="ml-auto color-orange pl-">08:04</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="645" href="?t=645#video"><span class="hover-cascade__underline">Topological Sorting</span><span class="ml-auto color-orange pl-">10:45</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="972" href="?t=972#video"><span class="hover-cascade__underline">Pros and Cons</span><span class="ml-auto color-orange pl-">16:12</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We look at an example of a reactive pipeline with surprising behavior, discuss why it occurs, and how it could be improved.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'd like to show a specific problem with reactive programming that comes up in practice a lot. We'll discuss why it happens and what we can do about it.</p>
+<h2>Constructing an Example</h2>
+<p id="t-31"><a data-pagefind-ignore href="?t=31#t-31" title="Play at 00:31">00:31</a> Let's say we're building an imaginary settings app that has switches for airplane mode, Wi-Fi, and cellular data. When airplane mode is enabled, Wi-Fi and cellular have to be disabled. When airplane mode is disabled, we have to take the two original settings for the Wi-Fi and cellular switches. Finally, we want to keep track of when both Wi-Fi and cellular are enabled.</p>
+<p id="t-65"><a data-pagefind-ignore href="?t=65#t-65" title="Play at 01:05">01:05</a> We start to build the logic using a minimal reactive library we wrote:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">airplaneMode</span> = <span class="hljs-identifier">Observable</span>&lt;<span class="hljs-type">Bool</span>&gt;(<span class="hljs-keyword">false</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">cellular</span> = <span class="hljs-identifier">Observable</span>&lt;<span class="hljs-type">Bool</span>&gt;(<span class="hljs-keyword">true</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">wifi</span> = <span class="hljs-identifier">Observable</span>&lt;<span class="hljs-type">Bool</span>&gt;(<span class="hljs-keyword">true</span>)
+</code></pre>
+<p id="t-110"><a data-pagefind-ignore href="?t=110#t-110" title="Play at 01:50">01:50</a> To determine the state for cellular, we combine an inverted airplane mode with the cellular setting:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">notAirplaneMode</span> = <span class="hljs-identifier">airplaneMode</span>.<span class="hljs-identifier">map</span> { !<span class="hljs-identifier">$0</span> }
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">cellularEnabled</span> = <span class="hljs-identifier">notAirplaneMode</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">na</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">cellular</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> &amp;&amp; <span class="hljs-identifier">na</span> }
+}
+</code></pre>
+<p id="t-182"><a data-pagefind-ignore href="?t=182#t-182" title="Play at 03:02">03:02</a> Ideally, we would've used a function like <code>combineLatest</code> in the above snippet, but our reactive library only offers <code>map</code> and <code>flatMap</code>, which also works.</p>
+<p id="t-194"><a data-pagefind-ignore href="?t=194#t-194" title="Play at 03:14">03:14</a> We observe the <code>cellularEnabled</code> property and print its value. If we turn on airplane mode, we get a <code>false</code> for <code>cellularEnabled</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">cellularEnabled</span>.<span class="hljs-identifier">observe</span> { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) }
+
+<span class="hljs-identifier">airplaneMode</span>.<span class="hljs-identifier">send</span>(<span class="hljs-keyword">true</span>)
+
+<span class="hljs-comment">/*
+true
+false
+*/</span>
+</code></pre>
+<p id="t-223"><a data-pagefind-ignore href="?t=223#t-223" title="Play at 03:43">03:43</a> So far so good. We do some copying and pasting to add <code>wifiEnabled</code> and the value we're ultimately interested in, <code>wifiAndCellular</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">wifiEnabled</span> = <span class="hljs-identifier">notAirplaneMode</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">na</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">wifi</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> &amp;&amp; <span class="hljs-identifier">na</span> }
+}
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">wifiAndCellular</span> = <span class="hljs-identifier">wifiEnabled</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">we</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">cellularEnabled</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> &amp;&amp; <span class="hljs-identifier">we</span> }
+}
+</code></pre>
+<p id="t-281"><a data-pagefind-ignore href="?t=281#t-281" title="Play at 04:41">04:41</a> Now we can observe the latter property to see if both Wi-Fi and cellular are enabled. We print some dashes to make clear what's happening — we start out with <code>true</code> for <code>wifiAndCellular</code>, and then we enable airplane mode and we get <code>false</code> twice:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">wifiAndCellular</span>.<span class="hljs-identifier">observe</span> { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) }
+<span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;–––&quot;</span>)
+<span class="hljs-identifier">airplaneMode</span>.<span class="hljs-identifier">send</span>(<span class="hljs-keyword">true</span>)
+
+<span class="hljs-comment">/*
+true
+–––
+false
+false
+*/</span>
+</code></pre>
+<h1>Glitches in the Result</h1>
+<p id="t-313"><a data-pagefind-ignore href="?t=313#t-313" title="Play at 05:13">05:13</a> The observer of <code>wifiAndCellular</code> gets called twice, because the new value travels over two paths, via <code>wifiEnabled</code> and <code>cellularEnabled</code>. This is an interesting effect, but it's not yet the problem we want to show. If we disable airplane mode again, we see that the observer first gets called with <code>true</code> and then with <code>false</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">wifiAndCellular</span>.<span class="hljs-identifier">observe</span> { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) }
+<span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;–––&quot;</span>)
+<span class="hljs-identifier">airplaneMode</span>.<span class="hljs-identifier">send</span>(<span class="hljs-keyword">true</span>)
+<span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;–––&quot;</span>)
+<span class="hljs-identifier">airplaneMode</span>.<span class="hljs-identifier">send</span>(<span class="hljs-keyword">false</span>)
+
+<span class="hljs-comment">/*
+true
+–––
+false
+false
+–––
+false
+true
+*/</span>
+</code></pre>
+<p id="t-365"><a data-pagefind-ignore href="?t=365#t-365" title="Play at 06:05">06:05</a> The observer getting called with two different values is surprising, but it happens for the same reason as before: the value traveling down two different paths and rejoining in the end. The following diagram shows us what's happening:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/76-reactive-diagram.png" alt="" /></p>
+<p id="t-387"><a data-pagefind-ignore href="?t=387#t-387" title="Play at 06:27">06:27</a> Here we see the dependencies of all properties. By sending a new value to <code>airplaneMode</code>, its children get triggered. After <code>notAirplaneMode</code>, the value travels down the left branch to our observer, <code>wifiAndCellular</code>, at which point the value for <code>cellularEnabled</code>, in the right branch, hasn't yet been updated.</p>
+<p id="t-464"><a data-pagefind-ignore href="?t=464#t-464" title="Play at 07:44">07:44</a> After the observer is called and we print the first output, <code>notAirplaneMode</code> continues with its other children, and the value travels down the right branch to our observer, which now prints the correct value:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/76-reactive-flow.gif" alt="" /></p>
+<h2>Problems with Reactive Glitches</h2>
+<p id="t-484"><a data-pagefind-ignore href="?t=484#t-484" title="Play at 08:04">08:04</a> In practice, this weird behavior doesn't have to be problematic. If we take a value from a reactive pipeline and bind it to a label, we may end up setting a wrong value briefly before we set the correct value. This isn't the most efficient, but it still works. However, if we do something else with received values, like start a network request, write to a file, or append to an array, then it's definitely problematic that we receive multiple, intermediary values instead of a single final result. Some of those intermediary results can even be the wrong value, leading to unexpected behaviors and bugs.</p>
+<p id="t-525"><a data-pagefind-ignore href="?t=525#t-525" title="Play at 08:45">08:45</a> It's up to the developer to choose the right combinators for their graph to mitigate unwanted effects. In this case, we should've used a function like <code>zip</code> — where we join the paths together — instead of <code>flatMap</code>, in order to wait for the values from both branches before continuing.</p>
+<p id="t-564"><a data-pagefind-ignore href="?t=564#t-564" title="Play at 09:24">09:24</a> Before we go to the solution, let's look at another abstraction problem. Our three uses of <code>flatMap</code> are sort of a reactive version of <code>&amp;&amp;</code>. We could write a function that combines observable Booleans this way:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> &amp;&amp;(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Observable</span>&lt;<span class="hljs-type">Bool</span>&gt;, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Observable</span>&lt;<span class="hljs-type">Bool</span>&gt;) -&gt; <span class="hljs-type">Observable</span>&lt;<span class="hljs-type">Bool</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">l</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> &amp;&amp; <span class="hljs-identifier">l</span> }
+    }
+}
+</code></pre>
+<p id="t-620"><a data-pagefind-ignore href="?t=620#t-620" title="Play at 10:20">10:20</a> We'd like to write this function and use it, but it's unfortunate that we're calling <code>flatMap</code> in its implementation. We should really leave this choice to the developer who uses the framework. This is because, in some cases, they might not want to use <code>flatMap</code>, but rather <code>zip</code>, as in our current example.</p>
+<h2>Topological Sorting</h2>
+<p id="t-645"><a data-pagefind-ignore href="?t=645#t-645" title="Play at 10:45">10:45</a> A modified version of our reactive library offers a solution. We copy our sample code into another playground with the updated library. The output is very different, because this library processes the observed values differently. Now we only get out a single printed value each time we send a new value in:</p>
+<pre><code>true
+–––
+false
+–––
+true
+</code></pre>
+<p id="t-697"><a data-pagefind-ignore href="?t=697#t-697" title="Play at 11:37">11:37</a> To understand what the library does, we look at the diagram again. We reorganize the graph in different levels of height (or depth). The bottom of the graph is height zero, and with each level up, the nodes get a larger number:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/76-topological-diagram.png" alt="" /></p>
+<p id="t-761"><a data-pagefind-ignore href="?t=761#t-761" title="Play at 12:41">12:41</a> What happens when we send a new value to <code>airplaneMode</code> is visualized in the animation below. Here's the gist of it: sending a new value to <code>airplaneMode</code> places all of its children in a queue. <code>airplaneMode</code> only has one child, and after triggering it, we move on to <code>notAirplaneMode</code>, which has two children. Both are put in the queue, sorted by height. In this case, both <code>wifiEnabled</code> and <code>cellularEnabled</code> have the same height, so it doesn't matter which is processed first. After processing <code>wifiEnabled</code>, we put its child (the <code>map</code> operation) in the queue. Now we have two elements with different heights in the queue, and because <code>cellularEnabled</code> has a higher number, we process it first. This puts its child in the queue, resulting in two items with the same height again, so we continue with either one of them. When we process the first one, its child, <code>cellularAndWifi</code>, is put in the queue, and after the second <code>.map { ... }</code> node is processed, we don't put its child in the queue because it's already there. Finally, the observer is queued and processed:</p>
+<p><video poster="https://d2sazdeahkz1yk.cloudfront.net/images/76-topological-diagram.png" controls="1"><source src="https://d2sazdeahkz1yk.cloudfront.net/images/76-topological-sort.mp4"></source></video></p>
+<p id="t-913"><a data-pagefind-ignore href="?t=913#t-913" title="Play at 15:13">15:13</a> In short, the values flow through the graph in another way; they trickle down the different branches more synchronously, in an order you'd expect from a reactive framework. We now don't have to make a distinction between <code>flatMap</code> and <code>zip</code>, since the framework triggers all observers in the correct order.</p>
+<h2>Pros and Cons</h2>
+<p id="t-972"><a data-pagefind-ignore href="?t=972#t-972" title="Play at 16:12">16:12</a> We can now use the <code>&amp;&amp;</code> operator for every step, including the last one where we would've had to use <code>zip</code> in the previous version of the framework:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">cellularEnabled</span> = <span class="hljs-identifier">notAirplaneMode</span> &amp;&amp; <span class="hljs-identifier">cellular</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">wifiEnabled</span> = <span class="hljs-identifier">notAirplaneMode</span> &amp;&amp; <span class="hljs-identifier">wifi</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">wifiAndCellular</span> = <span class="hljs-identifier">wifiEnabled</span> &amp;&amp; <span class="hljs-identifier">cellularEnabled</span>
+</code></pre>
+<p id="t-1011"><a data-pagefind-ignore href="?t=1011#t-1011" title="Play at 16:51">16:51</a> Using the queue algorithm, we don't have to think about how to tie together our reactive properties, and we can use operators like <code>&amp;&amp;</code>. The tradeoff is that the internal processing of the queue has become more complex.</p>
+<p id="t-1060"><a data-pagefind-ignore href="?t=1060#t-1060" title="Play at 17:40">17:40</a> This algorithm is called a topological sort, because it sorts the graph's nodes in a topological way in order to process them in the correct order. Stick around for an upcoming episode in which we want to actually implement this algorithm, starting out with the first version of the library we showed.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode76.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/incremental-programming" aria-label="Incremental Programming"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Incremental%20Programming.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/incremental-programming">Incremental Programming</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">3 Episodes<span class="ph---">·</span>1h18min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E76-understanding-reactive-glitches">Understanding Reactive Glitches</a></span><span class="flex-none pl- pv- color-gray-70">18:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E77-a-technique-to-avoid-reactive-glitches">A Technique to Avoid Reactive Glitches</a></span><span class="flex-none pl- pv- color-gray-70">24:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E81-reference-cycles-and-ownership">Reference Cycles and Ownership</a></span><span class="flex-none pl- pv- color-gray-70">35:47</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 17, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

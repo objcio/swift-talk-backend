@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routing with Codable – Encoding - Swift Talk - objc.io</title>
+  <meta name="description" content="We build a routing system based on the Codable protocol, starting with encoding.">
+  <meta data-pagefind-meta="collection[content]" content="Server-Side Swift"><meta data-pagefind-meta="date[content]" content="Mar 24, 2023"><meta data-pagefind-meta="duration[content]" content="20 min"><meta data-pagefind-meta="number[content]" content="348"><meta data-pagefind-meta="synopsis[content]" content="We build a routing system based on the Codable protocol, starting with encoding."><meta data-pagefind-filter="collection[content]" content="server-side-swift"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1637063327-07bb53c832ee366cd7c6e6789b5bb9dcc4d78c184a8ee7e4b408deef82a67648-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E348-routing-with-codable-encoding">
+  <meta property="og:title" content="Routing with Codable – Encoding"><meta property="og:description" content="We build a routing system based on the Codable protocol, starting with encoding.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E348-routing-with-codable-encoding">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1637063327-07bb53c832ee366cd7c6e6789b5bb9dcc4d78c184a8ee7e4b408deef82a67648-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 348</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Routing with Codable – Encoding</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/810063900?dnt=1" title="Routing with Codable – Encoding — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">19:46</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="111" href="?t=111#video"><span class="hover-cascade__underline">Codable Routes</span><span class="ml-auto color-orange pl-">01:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="294" href="?t=294#video"><span class="hover-cascade__underline">RouteEncoder</span><span class="ml-auto color-orange pl-">04:54</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="564" href="?t=564#video"><span class="hover-cascade__underline">Keyed Encoding Container</span><span class="ml-auto color-orange pl-">09:24</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="738" href="?t=738#video"><span class="hover-cascade__underline">Collecting Components</span><span class="ml-auto color-orange pl-">12:18</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="959" href="?t=959#video"><span class="hover-cascade__underline">Encoding Primitives</span><span class="ml-auto color-orange pl-">15:59</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="967" href="?t=967#video"><span class="hover-cascade__underline">Encoding Codable Values</span><span class="ml-auto color-orange pl-">16:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1141" href="?t=1141#video"><span class="hover-cascade__underline">Next: Decoding</span><span class="ml-auto color-orange pl-">19:01</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We build a routing system based on the Codable protocol, starting with encoding.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Over the last few episodes, we've been building a SwiftUI-style backend library, but we haven't talked about routing yet. Although we can specify expected path components to evoke certain responses, we don't have an abstraction of our server's routes or a way to generate links to those routes.</p>
+<p id="t-42"><a data-pagefind-ignore href="?t=42#t-42" title="Play at 00:42">00:42</a> We covered routing in an <a href="https://talk.objc.io/episodes/S01E45-routing">early episode</a>, Point-Free did a <a href="https://www.pointfree.co/episodes/ep187-tour-of-parser-printers-url-routing">series</a> on it, and many other people have solved it in many other ways. Traditionally, combinators are used to define routes, and they let us specify both a route's parser and its pretty-printer in one go. But they aren't exhaustive. If, on the other hand, we use an enum to represent our routes, we get exhaustivity, but we have to remember to update our parser when we add a new case. There's no easy way to statically guarantee all routes are parsed and all routes have a corresponding pretty-printer.</p>
+<h2>Codable Routes</h2>
+<p id="t-111"><a data-pagefind-ignore href="?t=111#t-111" title="Play at 01:51">01:51</a> Today, we want to explore using <code>Codeable</code> to generate parsers and pretty-printers; we only define our routes with an enum, and we use an encoder to turn the enum into a path and a decoder for the reverse. Thus, the enum's structure will determine the URL structure.</p>
+<p id="t-153"><a data-pagefind-ignore href="?t=153#t-153" title="Play at 02:33">02:33</a> We can start by writing a simple test describing how this should work. We write an enum, <code>Route</code>, and we make it conform to <code>Codable</code>. We also conform it to <code>Hashable</code> so that we'll be able to compare values. The enum has cases for the home page, a user profile page (with a user ID as an associated value), and a nested route that holds an enum of subroutes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">Route</span>: <span class="hljs-type">Codable</span>, <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">home</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">profile</span>(<span class="hljs-type">Int</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">nested</span>(<span class="hljs-type">NestedRoute</span>?)
+}
+
+<span class="hljs-keyword">enum</span> <span class="hljs-identifier">NestedRoute</span>: <span class="hljs-type">Codable</span>, <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">foo</span>
+}
+</code></pre>
+<p id="t-195"><a data-pagefind-ignore href="?t=195#t-195" title="Play at 03:15">03:15</a> In a test function, we write assertions about how each route gets encoded as a path. And by making the associated value of the <code>.nested</code> case optional, we can let a <code>nil</code> value represent the index route:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">CodableRoutingTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testExample</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">home</span>), <span class="hljs-string">&quot;/home&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">profile</span>(<span class="hljs-number">5</span>)), <span class="hljs-string">&quot;/profile/5&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">nested</span>(.<span class="hljs-identifier">foo</span>)), <span class="hljs-string">&quot;/nested/foo&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">nested</span>(<span class="hljs-keyword">nil</span>)), <span class="hljs-string">&quot;/nested&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-250"><a data-pagefind-ignore href="?t=250#t-250" title="Play at 04:10">04:10</a> Of course, we'll need the corresponding decoding as well, but we can focus on the encoding first. And perhaps one thing to note about this strategy is that it probably works best in a situation where we're designing our own API, and we therefore have full control over the URL structure.</p>
+<h2>RouteEncoder</h2>
+<p id="t-294"><a data-pagefind-ignore href="?t=294#t-294" title="Play at 04:54">04:54</a> We write a public function, <code>encode</code>. This function takes an <code>Encodable</code> value, <code>R</code>, that can throw errors, and it returns a string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>&lt;<span class="hljs-identifier">R</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">R</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+    
+}
+</code></pre>
+<p id="t-318"><a data-pagefind-ignore href="?t=318#t-318" title="Play at 05:18">05:18</a> The only thing we know about <code>value</code> is that we can call <code>encode</code> on it and pass in an encoder. So we'll have to write an encoder, i.e. a struct called <code>RouteEncoder</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>&lt;<span class="hljs-identifier">R</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">R</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">encoder</span> = <span class="hljs-identifier">RouteEncoder</span>()
+    <span class="hljs-keyword">try</span> <span class="hljs-identifier">value</span>.<span class="hljs-identifier">encode</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">encoder</span>)
+
+
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteEncoder</span>: <span class="hljs-type">Encoder</span> {
+
+}
+</code></pre>
+<p id="t-385"><a data-pagefind-ignore href="?t=385#t-385" title="Play at 06:25">06:25</a> To return a value from our function, we need to take something out of the encoder, because the <code>encode</code> method on <code>value</code> doesn't return anything itself. So, we add a property to store an array of path components. After the encoding, we join the array's values with slashes, and we add a leading slash:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>&lt;<span class="hljs-identifier">R</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">R</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">encoder</span> = <span class="hljs-identifier">RouteEncoder</span>()
+    <span class="hljs-keyword">try</span> <span class="hljs-identifier">value</span>.<span class="hljs-identifier">encode</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">encoder</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-identifier">encoder</span>.<span class="hljs-identifier">components</span>.<span class="hljs-identifier">joined</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;/&quot;</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;/</span>\<span class="hljs-string">(</span><span class="hljs-identifier">path</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteEncoder</span>: <span class="hljs-type">Encoder</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">components</span>: [<span class="hljs-type">String</span>] = []
+
+
+}
+</code></pre>
+<p id="t-444"><a data-pagefind-ignore href="?t=444#t-444" title="Play at 07:24">07:24</a> The compiler reminds us that <code>RouteEncoder</code> doesn't yet conform. When we let it add the protocol stubs, a couple of properties and some methods are added to the struct. We don't know if we need to do anything with <code>codingPath</code> and <code>userInfo</code>, but we can give them empty values for now:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteEncoder</span>: <span class="hljs-type">Encoder</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">components</span>: [<span class="hljs-type">String</span>] = []
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">codingPath</span>: [<span class="hljs-type">CodingKey</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">userInfo</span>: [<span class="hljs-type">CodingUserInfoKey</span> : <span class="hljs-keyword">Any</span>] = [:]
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-466"><a data-pagefind-ignore href="?t=466#t-466" title="Play at 07:46">07:46</a> Then, we have methods that generate different kinds of encoding containers. The <code>container(keyedBy:)</code> method is called for everything key-value-based, <code>unkeyedContainer</code> is called for arrays and such, and <code>singleValueContainer</code> is called for single values. What we need here depends, in our case, on how Swift encodes enums. We probably won't need <code>unkeyedContainer</code>, because our route enum isn't an array structure. We also won't need <code>singleValueContainer</code> because our enum has multiple cases. For now, we put fatal errors in these methods, but we'll need to implement them to avoid eventually crashing:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteEncoder</span>: <span class="hljs-type">Encoder</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">components</span>: [<span class="hljs-type">String</span>] = []
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">codingPath</span>: [<span class="hljs-type">CodingKey</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">userInfo</span>: [<span class="hljs-type">CodingUserInfoKey</span> : <span class="hljs-keyword">Any</span>] = [:]
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">container</span>&lt;<span class="hljs-identifier">Key</span>&gt;(<span class="hljs-identifier">keyedBy</span> <span class="hljs-identifier">type</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>) -&gt; <span class="hljs-type">KeyedEncodingContainer</span>&lt;<span class="hljs-type">Key</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-type">Key</span> : <span class="hljs-type">CodingKey</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">unkeyedContainer</span>() -&gt; <span class="hljs-type">UnkeyedEncodingContainer</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">singleValueContainer</span>() -&gt; <span class="hljs-type">SingleValueEncodingContainer</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+}
+</code></pre>
+<p id="t-529"><a data-pagefind-ignore href="?t=529#t-529" title="Play at 08:49">08:49</a> When we run our test, we hit the fatal error thrown from <code>container(keyedBy:)</code>. So this is the method we'll implement next.</p>
+<h2>Keyed Encoding Container</h2>
+<p id="t-564"><a data-pagefind-ignore href="?t=564#t-564" title="Play at 09:24">09:24</a> The <code>container(keyedBy:)</code> method needs to return a <code>KeyedEncodingContainer</code>, which is a struct provided by Foundation. We must pass something conforming to <code>KeyedEncodingContainerProtocol</code> into it, for which we write a new struct. This struct needs a generic parameter, <code>Key</code>, to receive the coding keys from the container:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteEncoder</span>: <span class="hljs-type">Encoder</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">components</span>: <span class="hljs-type">Box</span>&lt;[<span class="hljs-type">String</span>]&gt;
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">container</span>&lt;<span class="hljs-identifier">Key</span>&gt;(<span class="hljs-identifier">keyedBy</span> <span class="hljs-identifier">type</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>) -&gt; <span class="hljs-type">KeyedEncodingContainer</span>&lt;<span class="hljs-type">Key</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-type">Key</span> : <span class="hljs-type">CodingKey</span> {
+        <span class="hljs-identifier">KeyedEncodingContainer</span>(<span class="hljs-identifier">RouteKEC</span>())
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">CodingKey</span>&gt;: <span class="hljs-type">KeyedEncodingContainerProtocol</span> {
+
+}
+</code></pre>
+<p id="t-623"><a data-pagefind-ignore href="?t=623#t-623" title="Play at 10:23">10:23</a> Next, the compiler can add the protocol stubs to <code>RouteKEC</code>. This is a long list of methods to encode all kinds of primitives, plus some extra things. Again, we start by putting fatal errors in the methods, and then we'll see what we need to implement next:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">CodingKey</span>&gt;: <span class="hljs-type">KeyedEncodingContainerProtocol</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">codingPath</span>: [<span class="hljs-type">CodingKey</span>] = []
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encodeNil</span>(<span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Bool</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Float</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int8</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int16</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int32</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int64</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">UInt</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">UInt8</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">UInt16</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">UInt32</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">UInt64</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>&lt;<span class="hljs-identifier">T</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">T</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> <span class="hljs-keyword">where</span> <span class="hljs-type">T</span> : <span class="hljs-type">Encodable</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">nestedContainer</span>&lt;<span class="hljs-identifier">NestedKey</span>&gt;(<span class="hljs-identifier">keyedBy</span> <span class="hljs-identifier">keyType</span>: <span class="hljs-type">NestedKey</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) -&gt; <span class="hljs-type">KeyedEncodingContainer</span>&lt;<span class="hljs-type">NestedKey</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-type">NestedKey</span> : <span class="hljs-type">CodingKey</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">nestedUnkeyedContainer</span>(<span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) -&gt; <span class="hljs-type">UnkeyedEncodingContainer</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">superEncoder</span>() -&gt; <span class="hljs-type">Encoder</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">superEncoder</span>(<span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) -&gt; <span class="hljs-type">Encoder</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+}
+</code></pre>
+<p id="t-660"><a data-pagefind-ignore href="?t=660#t-660" title="Play at 11:00">11:00</a> This fatal-error-driven development helps us get to a working prototype quickly, but ultimately, all of these methods need to have a proper implementation, because we don't want our server to crash when somebody sends a bad request.</p>
+<p id="t-680"><a data-pagefind-ignore href="?t=680#t-680" title="Play at 11:20">11:20</a> But now, when we run our test again, we crash somewhere else: in the <code>nestedContainer</code> method of <code>RouteKEC</code>. This method needs to return a nested <code>KeyedEncodingContainer</code> for a specific key. Let's try printing the passed-in key:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">CodingKey</span>&gt;: <span class="hljs-type">KeyedEncodingContainerProtocol</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">nestedContainer</span>&lt;<span class="hljs-identifier">NestedKey</span>&gt;(<span class="hljs-identifier">keyedBy</span> <span class="hljs-identifier">keyType</span>: <span class="hljs-type">NestedKey</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) -&gt; <span class="hljs-type">KeyedEncodingContainer</span>&lt;<span class="hljs-type">NestedKey</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-type">NestedKey</span> : <span class="hljs-type">CodingKey</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">key</span>)
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-715"><a data-pagefind-ignore href="?t=715#t-715" title="Play at 11:55">11:55</a> This prints <code>CodingKeys(stringValue: &quot;home&quot;, intValue: nil)</code> to the console. So, this is the place where we can actually append something to our components array.</p>
+<h2>Collecting Components</h2>
+<p id="t-738"><a data-pagefind-ignore href="?t=738#t-738" title="Play at 12:18">12:18</a> To build up our array of components, we need some sort of mutable result. Since we're in a struct, we can't just append to the <code>components</code> array. By holding on to a class instance instead of an array, we have something mutable that can be passed around. So, we write a <code>Box</code> class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Box</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>
+    }
+}
+</code></pre>
+<p id="t-780"><a data-pagefind-ignore href="?t=780#t-780" title="Play at 13:00">13:00</a> We convert the <code>components</code> property to be a box with an array of strings, and we pass this value in from the outside:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>&lt;<span class="hljs-identifier">R</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">R</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">encoder</span> = <span class="hljs-identifier">RouteEncoder</span>(<span class="hljs-identifier">components</span>: <span class="hljs-identifier">Box</span>([]))
+    <span class="hljs-keyword">try</span> <span class="hljs-identifier">value</span>.<span class="hljs-identifier">encode</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">encoder</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-identifier">encoder</span>.<span class="hljs-identifier">components</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">joined</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;/&quot;</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;/</span>\<span class="hljs-string">(</span><span class="hljs-identifier">path</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteEncoder</span>: <span class="hljs-type">Encoder</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">components</span>: <span class="hljs-type">Box</span>&lt;[<span class="hljs-type">String</span>]&gt;
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-814"><a data-pagefind-ignore href="?t=814#t-814" title="Play at 13:34">13:34</a> Now we can pass the box on to the <code>RouteKEC</code> container, so we give it a <code>components</code> property as well. In the <code>nestedContainer</code> method, we append the key's <code>stringValue</code> to the array of components:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteEncoder</span>: <span class="hljs-type">Encoder</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">container</span>&lt;<span class="hljs-identifier">Key</span>&gt;(<span class="hljs-identifier">keyedBy</span> <span class="hljs-identifier">type</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>) -&gt; <span class="hljs-type">KeyedEncodingContainer</span>&lt;<span class="hljs-type">Key</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-type">Key</span> : <span class="hljs-type">CodingKey</span> {
+        <span class="hljs-identifier">KeyedEncodingContainer</span>(<span class="hljs-identifier">RouteKEC</span>(<span class="hljs-identifier">components</span>: <span class="hljs-identifier">components</span>))
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">CodingKey</span>&gt;: <span class="hljs-type">KeyedEncodingContainerProtocol</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">components</span>: <span class="hljs-type">Box</span>&lt;[<span class="hljs-type">String</span>]&gt;
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">nestedContainer</span>&lt;<span class="hljs-identifier">NestedKey</span>&gt;(<span class="hljs-identifier">keyedBy</span> <span class="hljs-identifier">keyType</span>: <span class="hljs-type">NestedKey</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) -&gt; <span class="hljs-type">KeyedEncodingContainer</span>&lt;<span class="hljs-type">NestedKey</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-type">NestedKey</span> : <span class="hljs-type">CodingKey</span> {
+        <span class="hljs-identifier">components</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">key</span>.<span class="hljs-identifier">stringValue</span>)
+        <span class="hljs-identifier">fatalError</span>()
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-868"><a data-pagefind-ignore href="?t=868#t-868" title="Play at 14:28">14:28</a> This <code>nestedContainer</code> method is called any time a non-primitive <code>Codable</code> value needs to be encoded. This might also be an empty value — and we might be trying to encode <code>Void</code>, since the <code>.home</code> case has no associated values. What we do know is we need to create another <code>KeyedEncodingContainer</code>, passing on the <code>components</code> of the current container. By default, a newly created <code>RouteKEC</code> uses the same generic <code>Key</code> parameter as the current context, but we need to use the generic type, <code>NestedKey</code>, which is passed into this method as a parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">CodingKey</span>&gt;: <span class="hljs-type">KeyedEncodingContainerProtocol</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">nestedContainer</span>&lt;<span class="hljs-identifier">NestedKey</span>&gt;(<span class="hljs-identifier">keyedBy</span> <span class="hljs-identifier">keyType</span>: <span class="hljs-type">NestedKey</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) -&gt; <span class="hljs-type">KeyedEncodingContainer</span>&lt;<span class="hljs-type">NestedKey</span>&gt; <span class="hljs-keyword">where</span> <span class="hljs-type">NestedKey</span> : <span class="hljs-type">CodingKey</span> {
+        <span class="hljs-identifier">components</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">key</span>.<span class="hljs-identifier">stringValue</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">KeyedEncodingContainer</span>(<span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-type">NestedKey</span>&gt;(<span class="hljs-identifier">components</span>: <span class="hljs-identifier">components</span>))
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-945"><a data-pagefind-ignore href="?t=945#t-945" title="Play at 15:45">15:45</a> Now, when we comment out the assertions after the first one, our test succeeds:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">CodableRoutingTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testExample</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">home</span>), <span class="hljs-string">&quot;/home&quot;</span>)
+<span class="hljs-comment">//        XCTAssertEqual(try encode(Route.profile(5)), &quot;/profile/5&quot;)
+</span><span class="hljs-comment">//        XCTAssertEqual(try encode(Route.nested(.foo)), &quot;/nested/foo&quot;)
+</span><span class="hljs-comment">//        XCTAssertEqual(try encode(Route.nested(nil)), &quot;/nested&quot;)
+</span>    }
+}
+</code></pre>
+<h2>Encoding Primitives</h2>
+<p id="t-959"><a data-pagefind-ignore href="?t=959#t-959" title="Play at 15:59">15:59</a> When we reenable the second assertion, we get stuck in the fatal error in the method that encodes an integer. This one should be easy to implement — we just append the value as a string. And with this change, the second assertion also passes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">CodingKey</span>&gt;: <span class="hljs-type">KeyedEncodingContainerProtocol</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">components</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">value</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Encoding Codable Values</h2>
+<p id="t-967"><a data-pagefind-ignore href="?t=967#t-967" title="Play at 16:07">16:07</a> Next, let's try to get the <code>.nested</code> case to work:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">CodableRoutingTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testExample</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">home</span>), <span class="hljs-string">&quot;/home&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">profile</span>(<span class="hljs-number">5</span>)), <span class="hljs-string">&quot;/profile/5&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">encode</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">nested</span>(.<span class="hljs-identifier">foo</span>)), <span class="hljs-string">&quot;/nested/foo&quot;</span>)
+<span class="hljs-comment">//        XCTAssertEqual(try encode(Route.nested(nil)), &quot;/nested&quot;)
+</span>    }
+}
+</code></pre>
+<p id="t-982"><a data-pagefind-ignore href="?t=982#t-982" title="Play at 16:22">16:22</a> We're now trying to encode the <code>.nested</code> route, whose associated value is an optional <code>NestedRoute?</code>, and we actually specify the value <code>.foo</code>. The fatal error we encounter next is in the method in our keyed encoding container that's called for anything that's not a primitive value. It's up to us to encode this non-primitive value. And the only thing we can do is use our <code>RouteEncoder</code> to encode the value and to somehow append the results to our components array.</p>
+<p id="t-1033"><a data-pagefind-ignore href="?t=1033#t-1033" title="Play at 17:13">17:13</a> We can also look at the <code>key</code> parameter again. When we print it to the console, we get the following print:</p>
+<pre><code>NestedCodingKeys(stringValue: &quot;_0&quot;, intValue: nil)
+</code></pre>
+<p id="t-1052"><a data-pagefind-ignore href="?t=1052#t-1052" title="Play at 17:32">17:32</a> If the enum we're encoding has an associated value without a label, the system uses numbered keys with underscores instead, almost as though we had defined the case as <code>.nested(_0: NestedRoute?)</code>. In this case, we can ignore these kinds of keys.</p>
+<p id="t-1087"><a data-pagefind-ignore href="?t=1087#t-1087" title="Play at 18:07">18:07</a> So we can move on to creating a nested <code>RouteEncoder</code>, and we ask the value to encode itself with this encoder. Since this nested encoder receives a reference to the same box of components, it appends its components to the same array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RouteKEC</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">CodingKey</span>&gt;: <span class="hljs-type">KeyedEncodingContainerProtocol</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">components</span>: <span class="hljs-type">Box</span>&lt;[<span class="hljs-type">String</span>]&gt;
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">encode</span>&lt;<span class="hljs-identifier">T</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">T</span>, <span class="hljs-identifier">forKey</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>) <span class="hljs-keyword">throws</span> <span class="hljs-keyword">where</span> <span class="hljs-type">T</span> : <span class="hljs-type">Encodable</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">encoder</span> = <span class="hljs-identifier">RouteEncoder</span>(<span class="hljs-identifier">components</span>: <span class="hljs-identifier">components</span>)
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">value</span>.<span class="hljs-identifier">encode</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">encoder</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1126"><a data-pagefind-ignore href="?t=1126#t-1126" title="Play at 18:46">18:46</a> The test now passes completely, including the assertion about the <code>nil</code> case of the nested route.</p>
+<h2>Next: Decoding</h2>
+<p id="t-1141"><a data-pagefind-ignore href="?t=1141#t-1141" title="Play at 19:01">19:01</a> As we mentioned, we should take care of encoding primitives other than integers. We could also add tests for labeled associated values, but for now, we can just skip those. It all depends on how we decide to model our routes enum.</p>
+<p id="t-1169"><a data-pagefind-ignore href="?t=1169#t-1169" title="Play at 19:29">19:29</a> The next step would be basically to do this the other way around: decoding a route from a string. We can do this next time and take a very similar approach: we'll let the decoder guide us.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode348.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E348-routing-with-codable-encoding" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E348-routing-with-codable-encoding">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/server-side-swift" aria-label="Server-Side Swift"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Server-Side%20Swift.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/server-side-swift">Server-Side Swift</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">21 Episodes<span class="ph---">·</span>7h57min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E349-routing-with-codable-decoding">Routing with Codable – Decoding</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E348-routing-with-codable-encoding">Routing with Codable – Encoding</a></span><span class="flex-none pl- pv- color-gray-70">19:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E347-swiftui-style-backend-library-rule-modifiers">SwiftUI-Style Backend Library – Rule Modifiers</a></span><span class="flex-none pl- pv- color-gray-70">19:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E346-swiftui-style-backend-library-async-await">SwiftUI-Style Backend Library – Async Await</a></span><span class="flex-none pl- pv- color-gray-70">20:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E345-swiftui-style-backend-library-environment">SwiftUI-Style Backend Library – Environment</a></span><span class="flex-none pl- pv- color-gray-70">25:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E344-swiftui-style-backend-library-paths">SwiftUI-Style Backend Library – Paths</a></span><span class="flex-none pl- pv- color-gray-70">26:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E343-swiftui-style-backend-library">SwiftUI-Style Backend Library</a></span><span class="flex-none pl- pv- color-gray-70">25:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E144-string-interpolation-in-swift-5-part-2">Swift, the Language: String Interpolation in Swift 5 (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">14:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E143-string-interpolation-in-swift-5">Swift, the Language: String Interpolation in Swift 5</a></span><span class="flex-none pl- pv- color-gray-70">16:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E142-flow-testing-with-protocols">Flow Testing with Protocols</a></span><span class="flex-none pl- pv- color-gray-70">18:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E141-functional-dependencies">Functional Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">26:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E140-the-swift-talk-backend-part-3">The Swift Talk Backend (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">20:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E139-the-swift-talk-backend-part-2">The Swift Talk Backend (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E138-the-swift-talk-backend-part-1">The Swift Talk Backend (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">25:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E116-building-a-custom-xml-decoder-part-2">Building a Custom XML Decoder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E115-building-a-custom-xml-decoder">Building a Custom XML Decoder</a></span><span class="flex-none pl- pv- color-gray-70">24:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E114-reflection-with-mirror-and-decodable">Reflection with Mirror and Decodable</a></span><span class="flex-none pl- pv- color-gray-70">23:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E50-interfacing-with-postgresql-part-2">Interfacing with PostgreSQL (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E48-interfacing-with-postgresql">Interfacing with PostgreSQL</a></span><span class="flex-none pl- pv- color-gray-70">28:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E45-routing">Routing</a></span><span class="flex-none pl- pv- color-gray-70">22:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E44-setting-up-a-server-side-swift-project">Setting Up a Server-Side Swift Project</a></span><span class="flex-none pl- pv- color-gray-70">24:33</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">March 24, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

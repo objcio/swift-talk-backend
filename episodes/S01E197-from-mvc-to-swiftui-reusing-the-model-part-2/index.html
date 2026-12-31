@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From MVC to SwiftUI — Reusing the Model (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We continue working on the recording and playback screens while reusing existing model and helper classes from the MVC app.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Apr 3, 2020"><meta data-pagefind-meta="duration[content]" content="33 min"><meta data-pagefind-meta="number[content]" content="197"><meta data-pagefind-meta="synopsis[content]" content="We continue working on the recording and playback screens while reusing existing model and helper classes from the MVC app."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/869478740-42a49161ef22b59d8ba6c879f6f44aaf87904ccfb0837d19dc862798fa7d9be3-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E197-from-mvc-to-swiftui-reusing-the-model-part-2">
+  <meta property="og:title" content="From MVC to SwiftUI — Reusing the Model (Part 2)"><meta property="og:description" content="We continue working on the recording and playback screens while reusing existing model and helper classes from the MVC app.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E197-from-mvc-to-swiftui-reusing-the-model-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/869478740-42a49161ef22b59d8ba6c879f6f44aaf87904ccfb0837d19dc862798fa7d9be3-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 197</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">From MVC to SwiftUI — Reusing the Model (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/400920530?dnt=1" title="From MVC to SwiftUI — Reusing the Model (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">32:35</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="49" href="?t=49#video"><span class="hover-cascade__underline">Save the Recording</span><span class="ml-auto color-orange pl-">00:49</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="359" href="?t=359#video"><span class="hover-cascade__underline">Styling</span><span class="ml-auto color-orange pl-">05:59</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="637" href="?t=637#video"><span class="hover-cascade__underline">Building the Player View UI</span><span class="ml-auto color-orange pl-">10:37</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1038" href="?t=1038#video"><span class="hover-cascade__underline">Making the Player View Work</span><span class="ml-auto color-orange pl-">17:18</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1209" href="?t=1209#video"><span class="hover-cascade__underline">Creating a Player</span><span class="ml-auto color-orange pl-">20:09</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1912" href="?t=1912#video"><span class="hover-cascade__underline">To Do</span><span class="ml-auto color-orange pl-">31:52</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We continue working on the recording and playback screens while reusing existing model and helper classes from the MVC app.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we pick up where we left off in bringing the voice notes app from <a href="https://www.objc.io/books/app-architecture/"><em>App Architecture</em></a> to SwiftUI. When last week's episode ended, we were in the middle of building the recording sheet.</p>
+<p id="t-22"><a data-pagefind-ignore href="?t=22#t-22" title="Play at 00:22">00:22</a> After the sheet pops up, we see the running time of a new recording. But we have no way to stop or, more importantly, to save the recording.</p>
+<h2>Save the Recording</h2>
+<p id="t-49"><a data-pagefind-ignore href="?t=49#t-49" title="Play at 00:49">00:49</a> So we add a button labeled &quot;Stop,&quot; and in its action, we call a method, <code>save</code>, which we will write next:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span> = <span class="hljs-identifier">Recording</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-identifier">uuid</span>: <span class="hljs-identifier">UUID</span>())
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">recorder</span>: <span class="hljs-type">Recorder</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Recording&quot;</span>)
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-identifier">time</span>))
+            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Stop&quot;</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">save</span>() }
+        }
+        .<span class="hljs-identifier">onAppear</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>.<span class="hljs-identifier">store</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">s</span>.<span class="hljs-identifier">fileURL</span>(<span class="hljs-identifier">for</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recorder</span> = <span class="hljs-identifier">Recorder</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>) { <span class="hljs-identifier">time</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">time</span> = <span class="hljs-identifier">time</span> ?? <span class="hljs-number">0</span>
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-85"><a data-pagefind-ignore href="?t=85#t-85" title="Play at 01:25">01:25</a> Within the <code>save</code> method, we would normally prompt the user to enter a name, but in the current version of SwiftUI, it's impossible to insert a text field in a SwiftUI alert. In a future episode, we'll work around this problem by using a UIKit alert instead. But for now, we skip the prompt and simulate its result by assigning a placeholder name to an optional string.</p>
+<p id="t-186"><a data-pagefind-ignore href="?t=186#t-186" title="Play at 03:06">03:06</a> If we have a name value — i.e. if the optional is not <code>nil</code> — we assign it to the recording's name and we add the recording to our folder. Otherwise, we call <code>deleted</code> on the recording, which causes the audio file to be removed from the file system:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">save</span>() {
+        <span class="hljs-identifier">recorder</span>?.<span class="hljs-identifier">stop</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>? = <span class="hljs-string">&quot;Recording </span>\<span class="hljs-string">(</span><span class="hljs-identifier">Date</span>()<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">name</span> {
+            <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">setName</span>(<span class="hljs-identifier">n</span>)
+            <span class="hljs-identifier">folder</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">recording</span>)
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">deleted</span>()
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-236"><a data-pagefind-ignore href="?t=236#t-236" title="Play at 03:56">03:56</a> Another thing we have to do when the stop button is tapped is dismiss the recording sheet. There's no API like <code>self.dismiss</code>, but we can pass on the Boolean binding that we use to present the sheet and set it to <code>false</code> in order to dismiss the sheet:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FolderList</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">presentsNewRecording</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>        .<span class="hljs-identifier">sheet</span>(<span class="hljs-identifier">isPresented</span>: <span class="hljs-identifier">$presentsNewRecording</span>) {
+            <span class="hljs-identifier">RecordingView</span>(<span class="hljs-identifier">folder</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">folder</span>, <span class="hljs-identifier">isPresented</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">$presentsNewRecording</span>)
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">folder</span>: <span class="hljs-type">Folder</span>
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">isPresented</span>: <span class="hljs-type">Bool</span>
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">save</span>() {
+        <span class="hljs-identifier">recorder</span>?.<span class="hljs-identifier">stop</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>? = <span class="hljs-string">&quot;Recording </span>\<span class="hljs-string">(</span><span class="hljs-identifier">Date</span>()<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">name</span> {
+            <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">setName</span>(<span class="hljs-identifier">n</span>)
+            <span class="hljs-identifier">folder</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">recording</span>)
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">deleted</span>()
+        }
+        <span class="hljs-identifier">isPresented</span> = <span class="hljs-keyword">false</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-336"><a data-pagefind-ignore href="?t=336#t-336" title="Play at 05:36">05:36</a> We run the app and we start a new recording. When we tap the stop button, the recording sheet goes away and we see the recording as a new item in the folder list.</p>
+<h2>Styling</h2>
+<p id="t-359"><a data-pagefind-ignore href="?t=359#t-359" title="Play at 05:59">05:59</a> Let's work on the visual look of the interface. We add some spacing to the <code>VStack</code>, and we move the title font to the time label:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Recording&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-identifier">time</span>))
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Stop&quot;</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">save</span>() }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-385"><a data-pagefind-ignore href="?t=385#t-385" title="Play at 06:25">06:25</a> Next, we create a button style with an orange background and rounded corners, just like the buttons in the MVC version of the app have:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PrimaryButtonStyle</span>: <span class="hljs-type">ButtonStyle</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeBody</span>(<span class="hljs-identifier">configuration</span>: <span class="hljs-type">Configuration</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">label</span>
+            .<span class="hljs-identifier">padding</span>()
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>).<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">orange</span>))
+            
+    }
+}
+</code></pre>
+<p id="t-476"><a data-pagefind-ignore href="?t=476#t-476" title="Play at 07:56">07:56</a> By setting the frame's maximum width to <code>.infinity</code>, the button takes the entire width of its proposed size.</p>
+<p id="t-522"><a data-pagefind-ignore href="?t=522#t-522" title="Play at 08:42">08:42</a> Then we apply the style to the stop button:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Recording&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-identifier">time</span>))
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Stop&quot;</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">save</span>() }
+                .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">PrimaryButtonStyle</span>())
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-552"><a data-pagefind-ignore href="?t=552#t-552" title="Play at 09:12">09:12</a> Finally, we add some padding to the <code>VStack</code> so that the button doesn't touch the screen's edge, and we give the button label a white foreground color, which also works well in Dark Mode:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PrimaryButtonStyle</span>: <span class="hljs-type">ButtonStyle</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">makeBody</span>(<span class="hljs-identifier">configuration</span>: <span class="hljs-type">Configuration</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">label</span>
+            .<span class="hljs-identifier">padding</span>()
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>).<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">orange</span>))
+            
+    }
+}
+</code></pre>
+<p id="t-576"><a data-pagefind-ignore href="?t=576#t-576" title="Play at 09:36">09:36</a> The recording sheet is in pretty good shape for now, but in the future, we should consider the fact that the sheet can be dismissed not only with the stop button, but also with a drag gesture. We write a comment to remind ourselves that the recording needs to be discarded if the user manually dismisses the sheet:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RecordingView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onAppear</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">onDisappear</span> {
+            <span class="hljs-comment">// TODO stop and delete
+</span>        }
+    }
+}
+</code></pre>
+<h2>Building the Player View UI</h2>
+<p id="t-637"><a data-pagefind-ignore href="?t=637#t-637" title="Play at 10:37">10:37</a> We can now create new recordings, but we can't yet play them back. So let's create a new view that can be opened by tapping a recording in the <code>FolderList</code> view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Item</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">destination</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span> <span class="hljs-keyword">is</span> <span class="hljs-type">Folder</span> {
+                <span class="hljs-identifier">FolderList</span>(<span class="hljs-identifier">folder</span>: <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Folder</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">PlayerView</span>(<span class="hljs-identifier">recording</span>: <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Recording</span>)
+            }
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        
+    }
+}
+</code></pre>
+<p id="t-705"><a data-pagefind-ignore href="?t=705#t-705" title="Play at 11:45">11:45</a> <code>PlayerView</code> holds a text field that lets the user edit the recording's name. We don't want to bind the text field to the recording's <code>name</code> property directly, because this would result in the object being updated with every key stroke. Instead, we want to update the recording once: when the user stops editing. So we create a state variable that serves as an intermediate binding:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Name&quot;</span>)
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$name</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-832"><a data-pagefind-ignore href="?t=832#t-832" title="Play at 13:52">13:52</a> Below the text field, we add a slider and two time labels. One label is at the leading edge side of the slider and it shows zero seconds as a formatted timestamp, and the other label is at the trailing edge and it shows the recording's duration. Since we don't know the duration until the player has loaded the audio file, we use a placeholder value at first:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Name&quot;</span>)
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$name</span>)
+            }
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-number">0</span>))
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-number">300</span>)) <span class="hljs-comment">// TODO
+</span>            }
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-comment">/* ... */</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-900"><a data-pagefind-ignore href="?t=900#t-900" title="Play at 15:00">15:00</a> The slider itself needs a binding for its current value, for which we also use a placeholder:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Name&quot;</span>)
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$name</span>)
+            }
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-number">0</span>))
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-number">300</span>)) <span class="hljs-comment">// TODO
+</span>            }
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$position</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">300</span>) <span class="hljs-comment">// TODO
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-938"><a data-pagefind-ignore href="?t=938#t-938" title="Play at 15:38">15:38</a> The last element we need is a button that controls the playback. This button's label will depend on the player's state, but we use a static label for now. We also add a spacer, which pushes the other children of the stack up to the top of the view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Name&quot;</span>)
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$name</span>)
+            }
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-number">0</span>))
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-number">300</span>)) <span class="hljs-comment">// TODO
+</span>            }
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$player</span>.<span class="hljs-identifier">time</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">300</span>) <span class="hljs-comment">// TODO
+</span>            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">playButtonTitle</span>) { }
+                .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">PrimaryButtonStyle</span>())
+            <span class="hljs-identifier">Spacer</span>()
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-996"><a data-pagefind-ignore href="?t=996#t-996" title="Play at 16:36">16:36</a> The UI is shaping up nicely, but before we move on to making it work, we apply a text field style that gives the name text field a border in order to make it more recognizable as an input field:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Name&quot;</span>)
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$name</span>)
+                    .<span class="hljs-identifier">textFieldStyle</span>(<span class="hljs-identifier">RounderBorderTextFieldStyle</span>())
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<h2>Making the Player View Work</h2>
+<p id="t-1038"><a data-pagefind-ignore href="?t=1038#t-1038" title="Play at 17:18">17:18</a> The recording's name isn't shown in the player view's text field yet. So we write an initializer that assigns the passed-in recording's name to the <code>name</code> state variable, but that doesn't seem to work:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span> = <span class="hljs-identifier">recording</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">name</span> = <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">name</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1075"><a data-pagefind-ignore href="?t=1075#t-1075" title="Play at 17:55">17:55</a> We're not exactly sure why this doesn't work, but we can think of a solution if we more closely examine what the above assignment actually does: it updates the wrapped value of the <code>@State</code> property. The following is the exact same thing but without the syntactic sugar:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span> = <span class="hljs-identifier">recording</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_name</span>.<span class="hljs-identifier">wrappedValue</span> = <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">name</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1101"><a data-pagefind-ignore href="?t=1101#t-1101" title="Play at 18:21">18:21</a> Instead of updating the wrapped value, we can initialize a new wrapper with the initial value we want:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span> = <span class="hljs-identifier">recording</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_name</span> = <span class="hljs-identifier">State</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">name</span>)
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1127"><a data-pagefind-ignore href="?t=1127#t-1127" title="Play at 18:47">18:47</a> When the user finishes editing the text field, we have to update the recording's name. We can do this work in a closure, which we pass to the <code>onEditingChanged</code> parameter of the text field. This closure is called whenever the text field resigns as first responder — e.g. when the keyboard is dismissed or when the user navigates back out of the view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span> = <span class="hljs-identifier">recording</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_name</span> = <span class="hljs-identifier">State</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">name</span>)
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Name&quot;</span>)
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$name</span>, <span class="hljs-identifier">onEditingChanged</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span>.<span class="hljs-identifier">setName</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">name</span>)
+                })
+                    .<span class="hljs-identifier">textFieldStyle</span>(<span class="hljs-identifier">RoundedBorderTextFieldStyle</span>())
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<h2>Creating a Player</h2>
+<p id="t-1209"><a data-pagefind-ignore href="?t=1209#t-1209" title="Play at 20:09">20:09</a> The next step is to create an audio player, and unlike with the <code>Recorder</code>, we will want to observe the <code>Player</code> instance. Making <code>Player</code> observable is useful for several reasons. For one, when we use the slider to scrub through the audio, we want to get feedback from the player that it works. Secondly, we want to be notified when the playback ends.</p>
+<p id="t-1256"><a data-pagefind-ignore href="?t=1256#t-1256" title="Play at 20:56">20:56</a> An observed object can't be optional, so this means we need to create the player instance when the view initializes instead of lazily creating it when the view appears:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span> <span class="hljs-comment">// TODO create lazily
+</span>        
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span> = <span class="hljs-identifier">recording</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_name</span> = <span class="hljs-identifier">State</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">name</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">player</span> = <span class="hljs-identifier">Player</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">fileURL</span>!, <span class="hljs-identifier">update</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>  <span class="hljs-comment">// todo force unwrap
+</span>        
+        })!
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1312"><a data-pagefind-ignore href="?t=1312#t-1312" title="Play at 21:52">21:52</a> The problem with creating the player in this way is that it gets created even if we never need to use it. And because we create a <code>PlayerView</code> as the destination for each recording, we also create a player for every recording in a folder. We definitely have to fix this by creating the player lazily, but we will do so later.</p>
+<p id="t-1361"><a data-pagefind-ignore href="?t=1361#t-1361" title="Play at 22:41">22:41</a> The next step is to modify <code>Player</code> so that it works nicely with SwiftUI. Instead of using a callback to receive the player's current time, we conform <code>Player</code> to <code>ObservableObject</code> and create a <code>time</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Player</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">AVAudioPlayerDelegate</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">audioPlayer</span>: <span class="hljs-type">AVAudioPlayer</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">timer</span>: <span class="hljs-type">Timer</span>?
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span> {
+        
+    }
+    
+    <span class="hljs-keyword">init</span>?(<span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1432"><a data-pagefind-ignore href="?t=1432#t-1432" title="Play at 23:52">23:52</a> And where we used to call the <code>update</code> callback — i.e. wherever the time variable is affected — we now call <code>objectWillChange.send</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Player</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">AVAudioPlayerDelegate</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">togglePlay</span>() {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">audioPlayer</span>.<span class="hljs-identifier">isPlaying</span> {
+            <span class="hljs-identifier">audioPlayer</span>.<span class="hljs-identifier">pause</span>()
+            <span class="hljs-identifier">timer</span>?.<span class="hljs-identifier">invalidate</span>()
+            <span class="hljs-identifier">timer</span> = <span class="hljs-keyword">nil</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">audioPlayer</span>.<span class="hljs-identifier">play</span>()
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">timer</span> {
+                <span class="hljs-identifier">t</span>.<span class="hljs-identifier">invalidate</span>()
+            }
+            <span class="hljs-identifier">timer</span> = <span class="hljs-identifier">Timer</span>.<span class="hljs-identifier">scheduledTimer</span>(<span class="hljs-identifier">withTimeInterval</span>: <span class="hljs-number">0.05</span>, <span class="hljs-identifier">repeats</span>: <span class="hljs-keyword">true</span>) { [<span class="hljs-keyword">weak</span> <span class="hljs-keyword">self</span>] <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-keyword">self</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+                <span class="hljs-keyword">self</span>?.<span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+            }
+        }
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setProgress</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-identifier">audioPlayer</span>.<span class="hljs-identifier">currentTime</span> = <span class="hljs-identifier">time</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">audioPlayerDidFinishPlaying</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">pl</span>: <span class="hljs-type">AVAudioPlayer</span>, <span class="hljs-identifier">successfully</span> <span class="hljs-identifier">flag</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>()
+        <span class="hljs-identifier">timer</span>?.<span class="hljs-identifier">invalidate</span>()
+        <span class="hljs-identifier">timer</span> = <span class="hljs-keyword">nil</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1507"><a data-pagefind-ignore href="?t=1507#t-1507" title="Play at 25:07">25:07</a> We implement the <code>time</code> property by simply hooking it up to the audio player's <code>currentTime</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Player</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">AVAudioPlayerDelegate</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">audioPlayer</span>: <span class="hljs-type">AVAudioPlayer</span>
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">audioPlayer</span>.<span class="hljs-identifier">currentTime</span> }
+        <span class="hljs-keyword">set</span> { <span class="hljs-identifier">audioPlayer</span>.<span class="hljs-identifier">currentTime</span> = <span class="hljs-identifier">newValue</span> }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1551"><a data-pagefind-ignore href="?t=1551#t-1551" title="Play at 25:51">25:51</a> In another version, we can make <code>time</code> into a <code>@Published</code> property so that subscribers get notified automatically if its value changes. That way, we no longer have to trigger the <code>objectWillChange</code> publisher everywhere.</p>
+<p id="t-1628"><a data-pagefind-ignore href="?t=1628#t-1628" title="Play at 27:08">27:08</a> Next, we update the initialization of the player in <code>PlayerView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span> <span class="hljs-comment">// TODO create lazily
+</span>    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">recording</span>: <span class="hljs-type">Recording</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">recording</span> = <span class="hljs-identifier">recording</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_name</span> = <span class="hljs-identifier">State</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">name</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">player</span> = <span class="hljs-identifier">Player</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">recording</span>.<span class="hljs-identifier">fileURL</span>!)! <span class="hljs-comment">// TODO
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1709"><a data-pagefind-ignore href="?t=1709#t-1709" title="Play at 28:29">28:29</a> And now we can use the player's duration and time in our UI. Even though <code>time</code> is a normal <code>TimeInterval</code> property, we can easily create a <code>Binding&lt;TimeInterval&gt;</code> out of it — using the <code>$player.time</code> notation — because <code>player</code> is an observable object:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span> <span class="hljs-comment">// TODO create lazily
+</span>    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-number">0</span>))
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">timeString</span>(<span class="hljs-identifier">player</span>.<span class="hljs-identifier">duration</span>))
+            }
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$player</span>.<span class="hljs-identifier">time</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-identifier">player</span>.<span class="hljs-identifier">duration</span>)
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-1783"><a data-pagefind-ignore href="?t=1783#t-1783" title="Play at 29:43">29:43</a> After we toggle the play state in the play button's action closure and we run the app, we see that the slider starts moving as the recording plays:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Play&quot;</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">player</span>.<span class="hljs-identifier">togglePlay</span>() }
+                .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">PrimaryButtonStyle</span>())
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1819"><a data-pagefind-ignore href="?t=1819#t-1819" title="Play at 30:19">30:19</a> In the MVC version of this app, we update the label of the play button to indicate whether tapping it will play, pause, or resume the player. We can implement this logic in a computed property that returns a label based on various properties exposed by the player:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PlayerView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">playButtonTitle</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">player</span>.<span class="hljs-identifier">isPlaying</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Pause&quot;</span> }
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">player</span>.<span class="hljs-identifier">isPaused</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Resume&quot;</span> }
+        <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Play&quot;</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">20</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">playButtonTitle</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">player</span>.<span class="hljs-identifier">togglePlay</span>() }
+                .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">PrimaryButtonStyle</span>())
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<h2>To Do</h2>
+<p id="t-1912"><a data-pagefind-ignore href="?t=1912#t-1912" title="Play at 31:52">31:52</a> At this point, there's quite a bit of cleaning up left: we inserted some to-do list items, e.g. to lazily load the player and to stop force-unwrapping some optionals, and we still need to use an alert to set the name of a new recording. We will return to all these things in a future episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode197.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E197-from-mvc-to-swiftui-reusing-the-model-part-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E197-from-mvc-to-swiftui-reusing-the-model-part-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">April 3, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

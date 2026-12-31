@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swift 6 Concurrency (Part 5) - Swift Talk - objc.io</title>
+  <meta name="description" content="We abstract all database accesses in a class to avoid switching isolating contexts all the time.">
+  <meta data-pagefind-meta="collection[content]" content="Swift, the Language"><meta data-pagefind-meta="date[content]" content="Nov 8, 2024"><meta data-pagefind-meta="duration[content]" content="30 min"><meta data-pagefind-meta="number[content]" content="428"><meta data-pagefind-meta="synopsis[content]" content="We abstract all database accesses in a class to avoid switching isolating contexts all the time."><meta data-pagefind-filter="collection[content]" content="swift-the-language"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1940471938-9443ff9949702b59684481fda1f88e0c0e63de065a5cf42ba20c613a4e8a9f4d-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E428-swift-6-concurrency-part-5">
+  <meta property="og:title" content="Swift 6 Concurrency (Part 5)"><meta property="og:description" content="We abstract all database accesses in a class to avoid switching isolating contexts all the time.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E428-swift-6-concurrency-part-5">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1940471938-9443ff9949702b59684481fda1f88e0c0e63de065a5cf42ba20c613a4e8a9f4d-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 428</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Swift 6 Concurrency (Part 5)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1021666067?dnt=1" title="Swift 6 Concurrency (Part 5) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">30:03</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="407" href="?t=407#video"><span class="hover-cascade__underline">DatabaseImpl</span><span class="ml-auto color-orange pl-">06:47</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="570" href="?t=570#video"><span class="hover-cascade__underline">Inserting Data</span><span class="ml-auto color-orange pl-">09:30</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="926" href="?t=926#video"><span class="hover-cascade__underline">Binding Parameters</span><span class="ml-auto color-orange pl-">15:26</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1465" href="?t=1465#video"><span class="hover-cascade__underline">Finishing</span><span class="ml-auto color-orange pl-">24:25</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1665" href="?t=1665#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">27:45</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We abstract all database accesses in a class to avoid switching isolating contexts all the time.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> The compiler threw a concurrency error at the end of the previous episode, and we postponed dealing with it until today. The error — in the <code>setup</code> method of our <code>Database</code> actor — happens due to the <code>statement</code> variable being captured in an actor-isolated closure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">actor</span> <span class="hljs-identifier">Database</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setup</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">query</span> = <span class="hljs-string">&quot;&quot;&quot;
+        CREATE TABLE PageData (
+            id TEXT PRIMARY KEY NOT NULL,
+            lastUpdated INTEGER NOT NULL,
+            url TEXT NOT NULL,
+            title TEXT NOT NULL,
+            fullText TEXT,
+            snapshot BLOB
+        );
+        &quot;&quot;&quot;</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">query</span>.<span class="hljs-identifier">withCString</span> { <span class="hljs-identifier">cStr</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">sqlite3_prepare_v3</span>(<span class="hljs-identifier">connection</span>, <span class="hljs-identifier">cStr</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, &amp;<span class="hljs-identifier">statement</span>, <span class="hljs-keyword">nil</span>) <span class="hljs-comment">// error
+</span>            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">code</span> = <span class="hljs-identifier">sqlite3_step</span>(<span class="hljs-identifier">statement</span>)
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">code</span> == <span class="hljs-identifier">SQLITE_DONE</span> <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">code</span> }
+            <span class="hljs-keyword">return</span> <span class="hljs-comment">// todo throw an error as well?
+</span>        }
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">sqlite3_finalize</span>(<span class="hljs-identifier">statement</span>) }
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;DONE&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-69"><a data-pagefind-ignore href="?t=69#t-69" title="Play at 01:09">01:09</a> It's not just that the variable is captured in the closure, though — the compiler tells us that usage of the variable inside the closure may race against later, non-isolated uses. So, this has to do with the rest of the code in the method. If we comment out the lines where we use <code>statement</code> <em>after</em> the closure, there can't be any data races, and the error goes away:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">actor</span> <span class="hljs-identifier">Database</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setup</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">query</span>.<span class="hljs-identifier">withCString</span> { <span class="hljs-identifier">cStr</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">sqlite3_prepare_v3</span>(<span class="hljs-identifier">connection</span>, <span class="hljs-identifier">cStr</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, &amp;<span class="hljs-identifier">statement</span>, <span class="hljs-keyword">nil</span>)
+            }
+        }
+<span class="hljs-comment">//        let code = sqlite3_step(statement)
+</span><span class="hljs-comment">//        guard code == SQLITE_DONE else {
+</span><span class="hljs-comment">//            try checkError { code }
+</span><span class="hljs-comment">//            return // todo throw an error as well?
+</span><span class="hljs-comment">//        }
+</span><span class="hljs-comment">//        try checkError { sqlite3_finalize(statement) }
+</span>        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;DONE&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-134"><a data-pagefind-ignore href="?t=134#t-134" title="Play at 02:14">02:14</a> We know that <code>setup</code> and the closures all run on the <code>Database</code> actor, while <code>checkError</code> and <code>withCString</code> are non-isolated functions. We also know that the functions take non-escaping closures, so it's not like the closures are kept around after the functions return, but we're still crossing an execution boundary — i.e. we're switching from the actor context to the non-isolated context — and the compiler doesn't allow it.</p>
+<p id="t-228"><a data-pagefind-ignore href="?t=228#t-228" title="Play at 03:48">03:48</a> If we comment out the function calls, it works just fine:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">actor</span> <span class="hljs-identifier">Database</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setup</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+<span class="hljs-comment">//        try checkError {
+</span><span class="hljs-comment">//            query.withCString { cStr in
+</span>                <span class="hljs-identifier">sqlite3_prepare_v3</span>(<span class="hljs-identifier">connection</span>, <span class="hljs-keyword">nil</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, &amp;<span class="hljs-identifier">statement</span>, <span class="hljs-keyword">nil</span>)
+<span class="hljs-comment">//            }
+</span><span class="hljs-comment">//        }
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">code</span> = <span class="hljs-identifier">sqlite3_step</span>(<span class="hljs-identifier">statement</span>)
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">code</span> == <span class="hljs-identifier">SQLITE_DONE</span> <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">code</span> }
+            <span class="hljs-keyword">return</span> <span class="hljs-comment">// todo throw an error as well?
+</span>        }
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">sqlite3_finalize</span>(<span class="hljs-identifier">statement</span>) }
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;DONE&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-240"><a data-pagefind-ignore href="?t=240#t-240" title="Play at 04:00">04:00</a> It's interesting that we're allowed to hand the mutable <code>statement</code> variable off to the <code>sqlite3_prepare_v3</code> function, which is also non-isolated, although the compiler can't prove that the function doesn't do anything fishy with it behind the scenes. The compiler only starts to complain when we capture the variable in an actor-isolated closure before passing it to a non-isolated function.</p>
+<p id="t-291"><a data-pagefind-ignore href="?t=291#t-291" title="Play at 04:51">04:51</a> We could mark the local variable as <code>nonisolated(unsafe)</code> to tell the compiler we take full responsibility for the context switch. This gets rid of the error, but it also removes the compiler's safeguards:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">nonisolated(unsafe)</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+</code></pre>
+<p id="t-323"><a data-pagefind-ignore href="?t=323#t-323" title="Play at 05:23">05:23</a> Another idea is to split our actor into two parts. We can move the <code>setup</code> function into a non-isolated <code>DatabaseImpl</code> class. We wrap an instance of that class in <code>Database</code> to make sure the code always runs on a single actor off the main thread. This hides all unsafe SQLite code in the implementation class behind a safe, actor-isolated interface.</p>
+<h2>DatabaseImpl</h2>
+<p id="t-407"><a data-pagefind-ignore href="?t=407#t-407" title="Play at 06:47">06:47</a> Let's give it a try. We move the code from the actor into a new class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DatabaseImpl</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">connection</span>: <span class="hljs-type">OpaquePointer</span>?
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">connection</span>: <span class="hljs-type">OpaquePointer</span>?
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">url</span>.<span class="hljs-identifier">absoluteString</span>.<span class="hljs-identifier">withCString</span> { <span class="hljs-identifier">str</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">sqlite3_open</span>(<span class="hljs-identifier">str</span>, &amp;<span class="hljs-identifier">connection</span>)
+            }
+        }
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">connection</span> = <span class="hljs-identifier">connection</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setup</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">query</span> = <span class="hljs-string">&quot;&quot;&quot;
+        CREATE TABLE PageData (
+            id TEXT PRIMARY KEY NOT NULL,
+            lastUpdated INTEGER NOT NULL,
+            url TEXT NOT NULL,
+            title TEXT NOT NULL,
+            fullText TEXT,
+            snapshot BLOB
+        );
+        &quot;&quot;&quot;</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">query</span>.<span class="hljs-identifier">withCString</span> { <span class="hljs-identifier">cStr</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">sqlite3_prepare_v3</span>(<span class="hljs-identifier">connection</span>, <span class="hljs-keyword">nil</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, &amp;<span class="hljs-identifier">statement</span>, <span class="hljs-keyword">nil</span>)
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">code</span> = <span class="hljs-identifier">sqlite3_step</span>(<span class="hljs-identifier">statement</span>)
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">code</span> == <span class="hljs-identifier">SQLITE_DONE</span> <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">code</span> }
+            <span class="hljs-keyword">return</span> <span class="hljs-comment">// todo throw an error as well?
+</span>        }
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">sqlite3_finalize</span>(<span class="hljs-identifier">statement</span>) }
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;DONE&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-426"><a data-pagefind-ignore href="?t=426#t-426" title="Play at 07:06">07:06</a> We store an instance of the class in the <code>Database</code> actor, and we forward the <code>setup</code> call to the instance:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">actor</span> <span class="hljs-identifier">Database</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">impl</span>: <span class="hljs-type">DatabaseImpl</span>
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">impl</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">DatabaseImpl</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setup</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">impl</span>.<span class="hljs-identifier">setup</span>()
+    }
+}
+</code></pre>
+<p id="t-453"><a data-pagefind-ignore href="?t=453#t-453" title="Play at 07:33">07:33</a> We can see that it works if we call <code>setup</code> again in our test function — and this should throw an error because the table already exists. Note that we have to use <code>await</code>, because calling <code>setup</code> involves a switch from the main actor to the <code>Database</code> actor:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">test</span>() {
+    <span class="hljs-identifier">Task</span> {
+        <span class="hljs-keyword">do</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">URL</span>.<span class="hljs-identifier">downloadsDirectory</span>.<span class="hljs-identifier">appending</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;db.sqlite&quot;</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">db</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Database</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>)
+            <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">db</span>.<span class="hljs-identifier">setup</span>()
+        } <span class="hljs-keyword">catch</span> {
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Error&quot;</span>, <span class="hljs-identifier">error</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-483"><a data-pagefind-ignore href="?t=483#t-483" title="Play at 08:03">08:03</a> This looks like a workable approach. All our thread-unsafe code is inside the <code>DatabaseImpl</code> class, and the class itself isn't thread-safe at all, but by only using an actor-isolated instance, we've created a basic level of thread safety.</p>
+<h2>Inserting Data</h2>
+<p id="t-570"><a data-pagefind-ignore href="?t=570#t-570" title="Play at 09:30">09:30</a> To insert data into our table, we write a method on <code>DatabaseImpl</code> that can be called to execute a query. The method takes a query string and a variadic list of parameters. We separate the parameters from the query string because we want to let the API insert the parameters for us. Not only does this prevent SQL injection, but the API also escapes any special characters, like quotes and semicolons, which will surely be contained in the HTML we're going to store:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DatabaseImpl</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">query</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">params</span>: <span class="hljs-keyword">Any</span>...) {
+
+
+    }
+}
+</code></pre>
+<p id="t-673"><a data-pagefind-ignore href="?t=673#t-673" title="Play at 11:13">11:13</a> Just like when we created the table, we execute a query by going through a specific sequence of actions: we prepare a statement, we bind parameter values to it, we &quot;step&quot; to execute it, and then we finalize the statement.</p>
+<p id="t-692"><a data-pagefind-ignore href="?t=692#t-692" title="Play at 11:32">11:32</a> But first, we expand our <code>Page</code> struct so that it has a property for each of the columns in our database table:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Page</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;No title&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">fullText</span>: <span class="hljs-type">String</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lastUpdated</span>: <span class="hljs-type">Date</span> = .<span class="hljs-identifier">now</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">snapshot</span>: <span class="hljs-type">Data</span>?
+}
+</code></pre>
+<p id="t-811"><a data-pagefind-ignore href="?t=811#t-811" title="Play at 13:31">13:31</a> In <code>Database</code>, we pass a query string, as well as the necessary parameter values from a <code>Page</code>, to the <code>execute</code> method to insert the page:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">actor</span> <span class="hljs-identifier">Database</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">impl</span>: <span class="hljs-type">DatabaseImpl</span>
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">insert</span>(<span class="hljs-identifier">page</span>: <span class="hljs-type">Page</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">impl</span>.<span class="hljs-identifier">execute</span>(<span class="hljs-identifier">query</span>: <span class="hljs-string">&quot;INSERT INTO PageData (id, title, url, lastUpdated, fullText, snapshot) VALUES (?, ?, ?, ?, ?, ?)&quot;</span>, <span class="hljs-identifier">params</span>: <span class="hljs-identifier">page</span>.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">page</span>.<span class="hljs-identifier">title</span>, <span class="hljs-identifier">page</span>.<span class="hljs-identifier">url</span>, <span class="hljs-identifier">page</span>.<span class="hljs-identifier">lastUpdated</span>, <span class="hljs-identifier">page</span>.<span class="hljs-identifier">fullText</span>, <span class="hljs-identifier">page</span>.<span class="hljs-identifier">snapshot</span>)
+    }
+}
+</code></pre>
+<p id="t-868"><a data-pagefind-ignore href="?t=868#t-868" title="Play at 14:28">14:28</a> To execute the query, we first prepare a statement by creating a pointer for it and passing it to <code>sqlite3_prepare_v3</code>, along with the <code>connection</code> pointer, the query string, the <code>-1</code> integer value (to let the query string's size be detected from its zero-termination), and a <code>0</code> for the flags:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DatabaseImpl</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">connection</span>: <span class="hljs-type">OpaquePointer</span>?
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">query</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">params</span>: <span class="hljs-type">Bindable</span>...) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">query</span>.<span class="hljs-identifier">withCString</span> {
+                <span class="hljs-identifier">sqlite3_prepare_v3</span>(<span class="hljs-identifier">connection</span>, <span class="hljs-identifier">$0</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, &amp;<span class="hljs-identifier">statement</span>, <span class="hljs-keyword">nil</span>)
+            }
+        }
+
+    }
+}
+</code></pre>
+<p id="t-919"><a data-pagefind-ignore href="?t=919#t-919" title="Play at 15:19">15:19</a> We check the result by wrapping the call in a <code>checkError</code> closure, which means we have to make both <code>execute</code> and <code>insert(page:)</code> throwing.</p>
+<h2>Binding Parameters</h2>
+<p id="t-926"><a data-pagefind-ignore href="?t=926#t-926" title="Play at 15:26">15:26</a> The next step is to loop over the passed-in parameters and bind them to the statement. To prevent just any type from being passed in, we create a protocol to which we conform the types of values we'll accept.</p>
+<p id="t-944"><a data-pagefind-ignore href="?t=944#t-944" title="Play at 15:44">15:44</a> The functions that bind values all need a pointer to a statement, as well as a column number (referring to a column's position in our query string), so we also add these requirements to our protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>)
+}
+</code></pre>
+<p id="t-1002"><a data-pagefind-ignore href="?t=1002#t-1002" title="Play at 16:42">16:42</a> We can conform <code>Int64</code> by calling the <code>sqlite3_bind_int64</code> function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Int64</span>: <span class="hljs-type">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) {
+        <span class="hljs-identifier">sqlite3_bind_int64</span>(<span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>, <span class="hljs-keyword">self</span>)
+    }
+}
+</code></pre>
+<p id="t-1027"><a data-pagefind-ignore href="?t=1027#t-1027" title="Play at 17:07">17:07</a> For <code>String</code>, we have to call <code>sqlite3_bind_text</code>. In addition to the statement, the column, and the value, this function also takes the size of the string and a function that tells SQLite how to handle the C string object; we'd like to pass in the <code>SQLITE_TRANSIENT</code> constant for this parameter to indicate that the string should be copied because we won't retain it. Unfortunately, this constant from the C library isn't exposed to Swift, but we can implement it ourselves using <code>unsafeBitCast</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">SQLITE_TRANSIENT</span> = <span class="hljs-identifier">unsafeBitCast</span>(<span class="hljs-number">-1</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">sqlite3_destructor_type</span>.<span class="hljs-keyword">self</span>)
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">String</span>: <span class="hljs-type">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">withCString</span> {
+                <span class="hljs-identifier">sqlite3_bind_text</span>(<span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>, <span class="hljs-identifier">$0</span>, <span class="hljs-number">-1</span>, <span class="hljs-identifier">SQLITE_TRANSIENT</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1143"><a data-pagefind-ignore href="?t=1143#t-1143" title="Play at 19:03">19:03</a> The binding functions also return a status code, which we can check with <code>checkError</code> if we make the protocol's <code>bind</code> method throwing:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span>
+}
+</code></pre>
+<p id="t-1155"><a data-pagefind-ignore href="?t=1155#t-1155" title="Play at 19:15">19:15</a> Now we can change the type of the parameter values to <code>Bindable</code> and loop over them, calling <code>bind</code> on each one. We generate a column number for each parameter by zipping the parameters with a partial range, <code>1...</code>. This number needs to be an <code>Int32</code>, so we explicitly type the range's starting bound with that type:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DatabaseImpl</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">query</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">params</span>: <span class="hljs-type">Bindable</span>...) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">query</span>.<span class="hljs-identifier">withCString</span> {
+                <span class="hljs-identifier">sqlite3_prepare_v3</span>(<span class="hljs-identifier">connection</span>, <span class="hljs-identifier">$0</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, &amp;<span class="hljs-identifier">statement</span>, <span class="hljs-keyword">nil</span>)
+            }
+        }
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">param</span>, <span class="hljs-identifier">ix</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">params</span>, (<span class="hljs-number">1</span> <span class="hljs-keyword">as</span> <span class="hljs-type">Int32</span>)...) {
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">param</span>.<span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>: <span class="hljs-identifier">ix</span>)
+        }
+        
+    }
+}
+</code></pre>
+<p id="t-1207"><a data-pagefind-ignore href="?t=1207#t-1207" title="Play at 20:07">20:07</a> Then we have some missing <code>Bindable</code> conformances. We need <code>URL</code> to conform, and we can simply take the value's <code>absoluteString</code> and use the implementation for <code>String</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">URL</span>: <span class="hljs-type">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">absoluteString</span>.<span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>: <span class="hljs-identifier">column</span>)
+    }
+}
+</code></pre>
+<p id="t-1247"><a data-pagefind-ignore href="?t=1247#t-1247" title="Play at 20:47">20:47</a> For a <code>Date</code> value, we cast its number of seconds since the 1970 epoch to an <code>Int64</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Date</span>: <span class="hljs-type">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) {
+        <span class="hljs-identifier">Int64</span>(<span class="hljs-identifier">timeIntervalSince1970</span>).<span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>: <span class="hljs-identifier">column</span>)
+    }
+}
+</code></pre>
+<p id="t-1274"><a data-pagefind-ignore href="?t=1274#t-1274" title="Play at 21:14">21:14</a> We can conform <code>UUID</code> by calling the <code>String</code> implementation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UUID</span>: <span class="hljs-type">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">uuidString</span>.<span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>: <span class="hljs-identifier">column</span>)
+    }
+}
+</code></pre>
+<p id="t-1296"><a data-pagefind-ignore href="?t=1296#t-1296" title="Play at 21:36">21:36</a> To bind a <code>Data</code> value, or blob, we call <code>withUnsafeBytes</code> with a closure in which we receive a buffer pointer. We pass the base address of this pointer into <code>sqlite3_bind_blob</code>, and we pass in the data value's number of bytes as the blob's size. The final parameter needed is the <code>SQLITE_TRANSIENT</code> constant (again):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Data</span>: <span class="hljs-type">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">withUnsafeBytes</span> {
+                <span class="hljs-identifier">sqlite3_bind_blob</span>(<span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>, <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">baseAddress</span>, <span class="hljs-identifier">Int32</span>(<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">count</span>), <span class="hljs-identifier">SQLITE_TRANSIENT</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1384"><a data-pagefind-ignore href="?t=1384#t-1384" title="Play at 23:04">23:04</a> Last but not least, we have to conform <code>Optional</code>, which we can do if its wrapped type conforms to <code>Bindable</code>. In the <code>.none</code> case, we bind a null value. In the <code>.some</code> case, we call the wrapped value's <code>bind</code> implementation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Optional</span>: <span class="hljs-type">Bindable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Wrapped</span>: <span class="hljs-type">Bindable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?, <span class="hljs-identifier">column</span>: <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">none</span>: <span class="hljs-identifier">sqlite3_bind_null</span>(<span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">some</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">x</span>): <span class="hljs-keyword">try</span> <span class="hljs-identifier">x</span>.<span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>: <span class="hljs-identifier">column</span>)
+        }
+    }
+}
+</code></pre>
+<h2>Finishing</h2>
+<p id="t-1465"><a data-pagefind-ignore href="?t=1465#t-1465" title="Play at 24:25">24:25</a> Before seeing if our insertion query works, we print out the absolute path to the database file so that we can open and inspect the file:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">actor</span> <span class="hljs-identifier">Database</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;sqlite3 </span>\<span class="hljs-string">(</span><span class="hljs-identifier">url</span>.<span class="hljs-identifier">path</span>()<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        <span class="hljs-identifier">impl</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">DatabaseImpl</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1486"><a data-pagefind-ignore href="?t=1486#t-1486" title="Play at 24:46">24:46</a> In the <code>test</code> function, we try inserting a page:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">test</span>() {
+    <span class="hljs-identifier">Task</span> {
+        <span class="hljs-keyword">do</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">URL</span>.<span class="hljs-identifier">downloadsDirectory</span>.<span class="hljs-identifier">appending</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;db.sqlite&quot;</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">db</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Database</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>)
+            <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">db</span>.<span class="hljs-identifier">setup</span>()
+            <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">db</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">page</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">url</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-string">&quot;https://www.objc.io&quot;</span>)!))
+        } <span class="hljs-keyword">catch</span> {
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Error&quot;</span>, <span class="hljs-identifier">error</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1518"><a data-pagefind-ignore href="?t=1518#t-1518" title="Play at 25:18">25:18</a> Running this, we see that we get a vague error about API misuse. By including a line number in our error struct, it should be easier to debug the error:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">checkError</span>(<span class="hljs-identifier">line</span>: <span class="hljs-type">UInt</span> = <span class="hljs-keyword">#line</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">fn</span>: () -&gt; <span class="hljs-type">Int32</span>) <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">code</span> = <span class="hljs-identifier">fn</span>()
+    <span class="hljs-keyword">guard</span> <span class="hljs-identifier">code</span> == <span class="hljs-identifier">SQLITE_OK</span> <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">str</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">cString</span>: <span class="hljs-identifier">sqlite3_errstr</span>(<span class="hljs-identifier">code</span>))
+        <span class="hljs-keyword">throw</span> <span class="hljs-identifier">DatabaseError</span>(<span class="hljs-identifier">line</span>: <span class="hljs-identifier">line</span>, <span class="hljs-identifier">code</span>: <span class="hljs-identifier">code</span>, <span class="hljs-identifier">message</span>: <span class="hljs-identifier">str</span>)
+    }
+}
+</code></pre>
+<p id="t-1557"><a data-pagefind-ignore href="?t=1557#t-1557" title="Play at 25:57">25:57</a> After that, we see that the error comes from line 59, which is in the <code>setup</code> method. Perhaps the problem is that our table already exists, so we comment out the setup call:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">test</span>() {
+    <span class="hljs-identifier">Task</span> {
+        <span class="hljs-keyword">do</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">URL</span>.<span class="hljs-identifier">downloadsDirectory</span>.<span class="hljs-identifier">appending</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;db.sqlite&quot;</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">db</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Database</span>(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>)
+<span class="hljs-comment">//            try await db.setup()
+</span>            <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">db</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">page</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">url</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-string">&quot;https://www.objc.io&quot;</span>)!))
+        } <span class="hljs-keyword">catch</span> {
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Error&quot;</span>, <span class="hljs-identifier">error</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1595"><a data-pagefind-ignore href="?t=1595#t-1595" title="Play at 26:35">26:35</a> Now the test function runs without errors, but if we connect to the database via the command line and query the <code>PageData</code> table, no rows are found. This makes sense, because we haven't finished implementing the <code>execute</code> method — we still need to call the step function and finalize the statement:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DatabaseImpl</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">query</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">params</span>: <span class="hljs-type">Bindable</span>...) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">statement</span>: <span class="hljs-type">OpaquePointer</span>?
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> {
+            <span class="hljs-identifier">query</span>.<span class="hljs-identifier">withCString</span> {
+                <span class="hljs-identifier">sqlite3_prepare_v3</span>(<span class="hljs-identifier">connection</span>, <span class="hljs-identifier">$0</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, &amp;<span class="hljs-identifier">statement</span>, <span class="hljs-keyword">nil</span>)
+            }
+        }
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">param</span>, <span class="hljs-identifier">ix</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">params</span>, (<span class="hljs-number">1</span> <span class="hljs-keyword">as</span> <span class="hljs-type">Int32</span>)...) {
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">param</span>.<span class="hljs-identifier">bind</span>(<span class="hljs-identifier">statement</span>: <span class="hljs-identifier">statement</span>, <span class="hljs-identifier">column</span>: <span class="hljs-identifier">ix</span>)
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">code</span> = <span class="hljs-identifier">sqlite3_step</span>(<span class="hljs-identifier">statement</span>)
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">code</span> == <span class="hljs-identifier">SQLITE_DONE</span> <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">code</span> }
+            <span class="hljs-keyword">return</span> <span class="hljs-comment">// todo throw an error as well?
+</span>        }
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">checkError</span> { <span class="hljs-identifier">sqlite3_finalize</span>(<span class="hljs-identifier">statement</span>) }
+    }
+}
+</code></pre>
+<p id="t-1647"><a data-pagefind-ignore href="?t=1647#t-1647" title="Play at 27:27">27:27</a> Now we can see that our database has its first entry.</p>
+<h2>Discussion</h2>
+<p id="t-1665"><a data-pagefind-ignore href="?t=1665#t-1665" title="Play at 27:45">27:45</a> It took us quite a bit of work to get our database client up and running with the SQLite C library, and we haven't even talked about retrieving records yet. We'll finish laying some of the groundwork off-camera.</p>
+<p id="t-1687"><a data-pagefind-ignore href="?t=1687#t-1687" title="Play at 28:07">28:07</a> Playing nice with structured concurrency also wasn't smooth sailing. In the end, the combination of the <code>DatabaseImpl</code> class and the <code>Database</code> actor was a simple solution, once we got there. Our takeaway is that we should avoid switching contexts as much as possible; rather than going back and forth repeatedly, it's better to make a round trip once, by going from our actor to our non-isolated context to perform the work that needs to be done, and then going back with the results. This is reminiscent of how we worked with threads in the past; we wanted to minimize the number of times we jumped between threads or dispatch queues.</p>
+<p id="t-1760"><a data-pagefind-ignore href="?t=1760#t-1760" title="Play at 29:20">29:20</a> Going back to our specific use case, it'd be interesting to see how we can add observation to a query. That'll require us to think about context switches again, because we'll probably want to observe changes in the non-isolated context and trigger effects in an actor-isolated context. On top of that, we'll probably want to spin up parallel processes to crawl websites, and we're curious how this will tie in with our database actor.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode428.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E428-swift-6-concurrency-part-5" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E428-swift-6-concurrency-part-5">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swift-the-language" aria-label="Swift, the Language"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Swift,%20the%20Language.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swift-the-language">Swift, the Language</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">63 Episodes<span class="ph---">·</span>22h21min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E488-the-formatstyle-api">The FormatStyle API</a></span><span class="flex-none pl- pv- color-gray-70">22:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E428-swift-6-concurrency-part-5">Swift 6 Concurrency (Part 5)</a></span><span class="flex-none pl- pv- color-gray-70">30:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E427-swift-6-concurrency-part-4">Swift 6 Concurrency (Part 4)</a></span><span class="flex-none pl- pv- color-gray-70">23:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E426-swift-6-concurrency-part-3">Swift 6 Concurrency (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">18:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E425-swift-6-concurrency-part-2">Swift 6 Concurrency (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">18:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E424-swift-6-concurrency-part-1">Swift 6 Concurrency (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">22:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E365-swift-observation-observable-macro-part-2">Swift Observation: Observable Macro (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">11:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E364-swift-observation-observable-macro-part-1">Swift Observation: Observable Macro (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">27:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E363-swift-observation-calling-observers">Swift Observation: Calling Observers</a></span><span class="flex-none pl- pv- color-gray-70">17:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E362-swift-observation-access-tracking">Swift Observation: Access Tracking</a></span><span class="flex-none pl- pv- color-gray-70">22:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E342-attributed-string-builder-part-6">Attributed String Builder (Part 6)</a></span><span class="flex-none pl- pv- color-gray-70">17:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E341-attributed-string-builder-part-5">Attributed String Builder (Part 5)</a></span><span class="flex-none pl- pv- color-gray-70">20:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E340-attributed-string-builder-part-4">Attributed String Builder (Part 4)</a></span><span class="flex-none pl- pv- color-gray-70">23:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E339-attributed-string-builder-part-3">Attributed String Builder (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">16:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E338-attributed-string-builder-part-2">Attributed String Builder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">19:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E337-attributed-string-builder-part-1">Attributed String Builder (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E307-visualizing-async-algorithms-ui-for-combining-algorithms">SwiftUI: Visualizing Async Algorithms: UI for Combining Algorithms</a></span><span class="flex-none pl- pv- color-gray-70">24:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E306-visualizing-async-algorithms-combining-algorithms">SwiftUI: Visualizing Async Algorithms: Combining Algorithms</a></span><span class="flex-none pl- pv- color-gray-70">23:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E305-visualizing-async-algorithms-supporting-more-algorithms">SwiftUI: Visualizing Async Algorithms: Supporting More Algorithms</a></span><span class="flex-none pl- pv- color-gray-70">13:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E304-visualizing-async-algorithms-interactive-inputs">SwiftUI: Visualizing Async Algorithms: Interactive Inputs</a></span><span class="flex-none pl- pv- color-gray-70">26:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E303-visualizing-async-algorithms-merging-async-streams">SwiftUI: Visualizing Async Algorithms: Merging Async Streams</a></span><span class="flex-none pl- pv- color-gray-70">18:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E302-visualizing-async-algorithms-timeline-view">SwiftUI: Visualizing Async Algorithms: Timeline View</a></span><span class="flex-none pl- pv- color-gray-70">18:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E290-asyncstream-cancelation">AsyncStream &amp; Cancelation</a></span><span class="flex-none pl- pv- color-gray-70">18:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E289-reporting-results-with-asyncstream">Reporting Results with AsyncStream</a></span><span class="flex-none pl- pv- color-gray-70">16:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E288-manual-continuations">Manual Continuations</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E287-concurrent-web-crawler-part-2">Concurrent Web Crawler (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E286-concurrent-web-crawler">Concurrent Web Crawler</a></span><span class="flex-none pl- pv- color-gray-70">25:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E284-async-delegates">Async Delegates</a></span><span class="flex-none pl- pv- color-gray-70">27:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E283-delegates-and-asyncstream">Delegates and AsyncStream</a></span><span class="flex-none pl- pv- color-gray-70">27:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E282-structured-concurrency-part-2">Structured Concurrency (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E281-structured-concurrency-part-1">Structured Concurrency (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E272-swift-concurrency-async-streams">Swift Concurrency: Async Streams</a></span><span class="flex-none pl- pv- color-gray-70">19:01</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E271-swift-concurrency-async-sequences-part-3">Swift Concurrency: Async Sequences (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">24:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E270-swift-concurrency-async-sequences-part-2">Swift Concurrency: Async Sequences (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">20:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E269-swift-concurrency-async-sequences-part-1">Swift Concurrency: Async Sequences (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">23:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E170-parsing-with-mutating-methods">Parsing with Mutating Methods</a></span><span class="flex-none pl- pv- color-gray-70">33:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E144-string-interpolation-in-swift-5-part-2">String Interpolation in Swift 5 (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">14:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E143-string-interpolation-in-swift-5">String Interpolation in Swift 5</a></span><span class="flex-none pl- pv- color-gray-70">16:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E116-building-a-custom-xml-decoder-part-2">Server-Side Swift: Building a Custom XML Decoder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E115-building-a-custom-xml-decoder">Server-Side Swift: Building a Custom XML Decoder</a></span><span class="flex-none pl- pv- color-gray-70">24:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E114-reflection-with-mirror-and-decodable">Server-Side Swift: Reflection with Mirror and Decodable</a></span><span class="flex-none pl- pv- color-gray-70">23:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E93-handling-optionals">Handling Optionals</a></span><span class="flex-none pl- pv- color-gray-70">22:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E92-practicing-with-pointers">Practicing with Pointers</a></span><span class="flex-none pl- pv- color-gray-70">22:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E90-concurrent-map">Concurrent Map</a></span><span class="flex-none pl- pv- color-gray-70">21:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E80-swift-string-vs-nsstring">Swift String vs. NSString</a></span><span class="flex-none pl- pv- color-gray-70">13:22</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E79-string-parsing-performance">String Parsing Performance</a></span><span class="flex-none pl- pv- color-gray-70">25:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E78-swift-strings-and-substrings">Swift Strings and Substrings</a></span><span class="flex-none pl- pv- color-gray-70">28:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E75-auto-layout-with-key-paths">Auto Layout with Key Paths</a></span><span class="flex-none pl- pv- color-gray-70">17:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E71-type-safe-file-paths-with-phantom-types">Type-Safe File Paths with Phantom Types</a></span><span class="flex-none pl- pv- color-gray-70">24:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E52-deleting-code-with-swift-4">Deleting Code with Swift 4</a></span><span class="flex-none pl- pv- color-gray-70">11:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E46-combined-class-and-protocol-requirements">Combined Class and Protocol Requirements</a></span><span class="flex-none pl- pv- color-gray-70">15:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E31-mutating-untyped-dictionaries">Mutating Untyped Dictionaries</a></span><span class="flex-none pl- pv- color-gray-70">15:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E29-protocols-class-hierarchies">Protocols &amp; Class Hierarchies</a></span><span class="flex-none pl- pv- color-gray-70">16:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E23-splitting-arrays">Splitting Arrays</a></span><span class="flex-none pl- pv- color-gray-70">24:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E21-structs-and-mutation">Structs and Mutation</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E20-understanding-value-type-performance">Understanding Value Type Performance</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 8, 2024</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

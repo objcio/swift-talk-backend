@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connecting View Controllers - Swift Talk - objc.io</title>
+  <meta name="description" content="We refactor our code by moving the app&#39;s flow from the storyboard into a separate coordinator class. This avoids view controllers having implicit knowledge of their context.">
+  <meta data-pagefind-meta="collection[content]" content="Architecture"><meta data-pagefind-meta="date[content]" content="Jul 8, 2016"><meta data-pagefind-meta="duration[content]" content="20 min"><meta data-pagefind-meta="number[content]" content="5"><meta data-pagefind-meta="synopsis[content]" content="We refactor our code by moving the app&#39;s flow from the storyboard into a separate coordinator class. This avoids view controllers having implicit knowledge of their context."><meta data-pagefind-filter="collection[content]" content="architecture"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731746253-df2eb1c8c29207816a6c2afba5449629dd0bc010d8868c49f2b74b88aade8d3b-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E5-connecting-view-controllers">
+  <meta property="og:title" content="Connecting View Controllers"><meta property="og:description" content="We refactor our code by moving the app&#39;s flow from the storyboard into a separate coordinator class. This avoids view controllers having implicit knowledge of their context.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E5-connecting-view-controllers">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731746253-df2eb1c8c29207816a6c2afba5449629dd0bc010d8868c49f2b74b88aade8d3b-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 05</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Connecting View Controllers</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294532339?dnt=1" title="Connecting View Controllers — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:14</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="164" href="?t=164#video"><span class="hover-cascade__underline">Refactoring the Storyboard</span><span class="ml-auto color-orange pl-">02:44</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="402" href="?t=402#video"><span class="hover-cascade__underline">Connecting Two View Controllers</span><span class="ml-auto color-orange pl-">06:42</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="792" href="?t=792#video"><span class="hover-cascade__underline">Creating an App class</span><span class="ml-auto color-orange pl-">13:12</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="890" href="?t=890#video"><span class="hover-cascade__underline">Reducing Nested Callbacks</span><span class="ml-auto color-orange pl-">14:50</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We refactor our code by moving the app's flow from the storyboard into a separate coordinator class. This avoids view controllers having implicit knowledge of their context.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 0:06">0:06</a> Today we'll talk about storyboards and how we can refactor some parts of them.
+0:13 We have an app that displays a table view. If you tap on one of the items in the table, it shows the detail view controller. There's also a profile button, which pops up a modal navigation controller with another view controller inside. If you click &quot;Done,&quot; the modal navigation controller gets dismissed:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/s01e01-storyboard.png" alt="s01e01-storyboard.png" /></p>
+<p id="t-33"><a data-pagefind-ignore href="?t=33#t-33" title="Play at 0:33">0:33</a> In the storyboard, we have a few view controllers: the navigation controller; the episodes list; the detail view controller; and finally, the navigation controller, which contains the modal profile view.
+0:51 In the code, we have three classes. The first two are simple: the <code>ProfileViewController</code> and the <code>DetailViewController</code>. The <code>EpisodesViewController</code> is a little bit more complicated. It's a simple table view controller, but it also has the <code>prepareForSegue</code> method, which we want to refactor. The <code>prepareForSegue</code> method distinguishes between two different segues and configures the respective view controllers.
+1:34 Finally, there's the unwind <code>IBAction</code>, which gets a segue whenever the modal view controller is dismissed.</p>
+<p id="t-119"><a data-pagefind-ignore href="?t=119#t-119" title="Play at 1:59">1:59</a> It's nice that the storyboard gives us a visual representation of how the view controllers are connected.
+2:11 However, it's difficult to change the way the view controllers are connected, because not everything is done in the storyboard: we have segues in the storyboard, but we have the <code>prepareForSegue</code> methods in the view controllers. We need to be careful to ensure that the code matches up with the storyboard. Instead of having the connections in both the storyboard and the code, it would be nice to have a single place where this all happens.</p>
+<h2>Refactoring the <code>Storyboard</code></h2>
+<p id="t-164"><a data-pagefind-ignore href="?t=164#t-164" title="Play at 2:44">2:44</a> First, we remove some segues from the storyboard. We'll keep the storyboard around for now, in order to define our view controllers and lay out views.
+3:03 We remove the push segue, the modal presentation segue, and the unwind <code>IBAction</code>.
+3:25 Now our storyboard is only used to define the view controllers.</p>
+<p id="t-213"><a data-pagefind-ignore href="?t=213#t-213" title="Play at 3:33">3:33</a> In our code, we start by removing the <code>prepareForSegue</code> method, along with the unwind <code>IBAction</code>.
+3:50 Now we have to find a different way to connect our view controllers.
+3:58 The starting point is to override the <code>tableView:didSelectRowAtIndexPath</code> method.
+4:07 Within this method, we don't want to push the next view controller, because it would entangle these two view controllers. Instead, we want to control this flow from the outside. That way, the view controllers are standalone and don't know about the context they're used in.
+4:28 To achieve that, when a row gets selected, we just call a function, <code>didSelect</code>, with the selected episode:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tableView</span>(<span class="hljs-identifier">tableView</span>: <span class="hljs-type">UITableView</span>, <span class="hljs-identifier">didSelectRowAtIndexPath</span> <span class="hljs-identifier">indexPath</span>: <span class="hljs-type">NSIndexPath</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episode</span> = <span class="hljs-identifier">episodes</span>[<span class="hljs-identifier">indexPath</span>.<span class="hljs-identifier">row</span>]
+    <span class="hljs-identifier">didSelect</span>(<span class="hljs-identifier">episode</span>)
+}
+</code></pre>
+<p id="t-291"><a data-pagefind-ignore href="?t=291#t-291" title="Play at 4:51">4:51</a> The <code>didSelect</code> property is simple — it's a function with type <code>Episode -&gt; ()</code>, and we provide a default implementation, which does nothing:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">didSelect</span>: (<span class="hljs-type">Episode</span>) -&gt; () = { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> }
+</code></pre>
+<p id="t-317"><a data-pagefind-ignore href="?t=317#t-317" title="Play at 5:17">5:17</a> Now we configure this property in our <code>AppDelegate</code>.
+5:21 First, we get a reference to the navigation controller via the window object.
+5:45 Second, we get a reference to the <code>EpisodesViewController</code>, which is the first view controller in the navigation controller's stack:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">nc</span> = <span class="hljs-identifier">window</span>?.<span class="hljs-identifier">rootViewController</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">episodesVC</span> = <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">viewControllers</span>[<span class="hljs-number">0</span>] <span class="hljs-keyword">as</span>! <span class="hljs-type">EpisodesViewController</span>
+</code></pre>
+<p id="t-363"><a data-pagefind-ignore href="?t=363#t-363" title="Play at 6:03">6:03</a> The force casting isn't nice, but it's a result of us still holding on to the storyboard. We could get rid of it if we would instantiate all our view controllers in code, but as long as we use storyboards, we have to deal with force casting. However, we can create a central place where we do this — for example, in an extension on <code>UIStoryboard</code>.</p>
+<h2>Connecting Two View Controllers</h2>
+<p id="t-402"><a data-pagefind-ignore href="?t=402#t-402" title="Play at 6:42">6:42</a> Now that we have a reference to the <code>EpisodesViewController</code>, we can set the <code>didSelect</code> property. The anonymous function gets the episode in and calls <code>pushViewController</code> on the navigation controller.
+7:08 Since we want to instantiate our detail view controller from the storyboard, we first create a reference to the storyboard. We can then get our detail view controller by calling <code>instantiateViewControllerWithIdentifier</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">storyboard</span> = <span class="hljs-identifier">UIStoryboard</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Main&quot;</span>, <span class="hljs-identifier">bundle</span>: <span class="hljs-keyword">nil</span>)
+<span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didSelect</span> = { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">detailVC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Detail&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">DetailViewController</span>
+    <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">pushViewController</span>(<span class="hljs-identifier">detailVC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>)
+}
+</code></pre>
+<p id="t-469"><a data-pagefind-ignore href="?t=469#t-469" title="Play at 7:49">7:49</a> We've connected these two view controllers, and our episodes view controller doesn't know anything about the detail view controller, as the flow is controlled only within the <code>didSelect</code> callback.
+8:01 Finally, we need to configure the detail view controller, so we pass in the episode we received in the <code>didSelect</code> callback:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didSelect</span> = { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">detailVC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Detail&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">DetailViewController</span>
+    <span class="hljs-identifier">detailVC</span>.<span class="hljs-identifier">episode</span> = <span class="hljs-identifier">episode</span>
+    <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">pushViewController</span>(<span class="hljs-identifier">detailVC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>)
+}
+</code></pre>
+<p id="t-504"><a data-pagefind-ignore href="?t=504#t-504" title="Play at 8:24">8:24</a> In our app, we can now select cells, and the detail view controller gets configured correctly. However, the profile screen doesn't work yet.
+8:35 In our storyboard, we have to hook up the &quot;My Profile&quot; button with an action in the episodes view controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">EpisodesViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">@IBAction</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">showProfile</span>(<span class="hljs-identifier">sender</span>: <span class="hljs-type">AnyObject</span>) {
+        <span class="hljs-comment">// TODO
+</span>    }
+}
+</code></pre>
+<p id="t-544"><a data-pagefind-ignore href="?t=544#t-544" title="Play at 9:04">9:04</a> We also need to dismiss the profile screen at a later point, so we'll create an action for that as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ProfileViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">@IBAction</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">close</span>(<span class="hljs-identifier">sender</span>: <span class="hljs-type">AnyObject</span>) {
+        <span class="hljs-comment">// TODO
+</span>    }
+}
+</code></pre>
+<p id="t-571"><a data-pagefind-ignore href="?t=571#t-571" title="Play at 9:31">9:31</a> In the <code>showProfile</code> action, we don't want to hardcode the presentation of the <code>ProfileViewController</code>. Just like before, we introduce a function, <code>didTapProfile</code>, which we hand into <code>EpisodesViewController</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">EpisodesViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">didTapProfile</span>: () -&gt; () = {}
+    
+    <span class="hljs-keyword">@IBAction</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">showProfile</span>(<span class="hljs-identifier">sender</span>: <span class="hljs-type">AnyObject</span>) {
+        <span class="hljs-identifier">didTapProfile</span>()
+    }
+}
+</code></pre>
+<p id="t-613"><a data-pagefind-ignore href="?t=613#t-613" title="Play at 10:13">10:13</a> We do the same thing for our close action in <code>ProfileViewController</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ProfileViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">didTapClose</span>: () -&gt; () = {}
+
+    <span class="hljs-keyword">@IBAction</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">close</span>(<span class="hljs-identifier">sender</span>: <span class="hljs-type">AnyObject</span>) {
+        <span class="hljs-identifier">didTapClose</span>()
+    }
+}
+</code></pre>
+<p id="t-645"><a data-pagefind-ignore href="?t=645#t-645" title="Play at 10:45">10:45</a> In the <code>AppDelegate</code>, we configure the <code>didTapProfile</code> property with a closure, which instantiates the <code>ProfileViewController</code> and presents it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didTapProfile</span> = {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">profileVC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Profile&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+    <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">presentViewController</span>(<span class="hljs-identifier">profileVC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+}
+</code></pre>
+<p id="t-697"><a data-pagefind-ignore href="?t=697#t-697" title="Play at 11:37">11:37</a> To make the dismissal work as well, we have to set the <code>didTapClose</code> property. For this, we need to get the <code>ProfileViewController</code> out of the navigation controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didTapProfile</span> = {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">profileNC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Profile&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">profileVC</span> = <span class="hljs-identifier">profileNC</span>.<span class="hljs-identifier">viewControllers</span>[<span class="hljs-number">0</span>] <span class="hljs-keyword">as</span>! <span class="hljs-type">ProfileViewController</span>
+    <span class="hljs-identifier">profileVC</span>.<span class="hljs-identifier">didTapClose</span> = {
+        <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">dismissViewControllerAnimated</span>(<span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+    }
+    <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">presentViewController</span>(<span class="hljs-identifier">profileNC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+}
+</code></pre>
+<p id="t-764"><a data-pagefind-ignore href="?t=764#t-764" title="Play at 12:44">12:44</a> This pattern decouples our view controllers: they don't know about each other and they don't present each other. They're connected in a central place outside, so the view controllers don't even know that they're inside a navigation controller.
+13:02 However, it's not nice that all this code is still living in the <code>AppDelegate</code>. We need to refactor that.</p>
+<h2>Creating an <code>App</code> class</h2>
+<p id="t-792"><a data-pagefind-ignore href="?t=792#t-792" title="Play at 13:12">13:12</a> The easiest way to improve this situation is to put this code inside its own class, <code>App</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">App</span> {
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">window</span>: <span class="hljs-type">UIWindow</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">nc</span> = <span class="hljs-identifier">window</span>.<span class="hljs-identifier">rootViewController</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodesVC</span> = <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">viewControllers</span>[<span class="hljs-number">0</span>] <span class="hljs-keyword">as</span>! <span class="hljs-type">EpisodesViewController</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">storyboard</span> = <span class="hljs-identifier">UIStoryboard</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Main&quot;</span>, <span class="hljs-identifier">bundle</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didSelect</span> = { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">detailVC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Detail&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">DetailViewController</span>
+            <span class="hljs-identifier">detailVC</span>.<span class="hljs-identifier">episode</span> = <span class="hljs-identifier">episode</span>
+            <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">pushViewController</span>(<span class="hljs-identifier">detailVC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>)
+        }
+        <span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didTapProfile</span> = {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">profileNC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Profile&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">profileVC</span> = <span class="hljs-identifier">profileNC</span>.<span class="hljs-identifier">viewControllers</span>[<span class="hljs-number">0</span>] <span class="hljs-keyword">as</span>! <span class="hljs-type">ProfileViewController</span>
+            <span class="hljs-identifier">profileVC</span>.<span class="hljs-identifier">didTapClose</span> = {
+                <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">dismissViewControllerAnimated</span>(<span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+            }
+            <span class="hljs-identifier">nc</span>.<span class="hljs-identifier">presentViewController</span>(<span class="hljs-identifier">profileNC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-834"><a data-pagefind-ignore href="?t=834#t-834" title="Play at 13:54">13:54</a> In the <code>AppDelegate</code>, we create a property for <code>App</code> and instantiate it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">AppDelegate</span>: <span class="hljs-type">UIResponder</span>, <span class="hljs-type">UIApplicationDelegate</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">window</span>: <span class="hljs-type">UIWindow</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">app</span>: <span class="hljs-type">App</span>?
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">application</span>(<span class="hljs-identifier">application</span>: <span class="hljs-type">UIApplication</span>, <span class="hljs-identifier">didFinishLaunchingWithOptions</span> <span class="hljs-identifier">launchOptions</span>: [<span class="hljs-type">NSObject</span>: <span class="hljs-type">AnyObject</span>]?) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">window</span> = <span class="hljs-identifier">window</span> {
+            <span class="hljs-identifier">app</span> = <span class="hljs-identifier">App</span>(<span class="hljs-identifier">window</span>: <span class="hljs-identifier">window</span>)
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>
+    }
+}
+</code></pre>
+<p id="t-867"><a data-pagefind-ignore href="?t=867#t-867" title="Play at 14:27">14:27</a> One problem is that our <code>App.init</code> is a large blob of code. There are many callbacks, including callbacks inside callbacks. We should improve the code by factoring those callbacks out, since the callback situation will only get more complicated with time: each level in the navigation stack will result in another nested callback.</p>
+<h2>Reducing Nested Callbacks</h2>
+<p id="t-890"><a data-pagefind-ignore href="?t=890#t-890" title="Play at 14:50">14:50</a> Instead of configuring a callback with a closure, we can put that code into a method called <code>didSelectEpisode</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">didSelectEpisode</span>(<span class="hljs-identifier">episode</span>: <span class="hljs-type">Episode</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">detailVC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Detail&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">DetailViewController</span>
+    <span class="hljs-identifier">detailVC</span>.<span class="hljs-identifier">episode</span> = <span class="hljs-identifier">episode</span>
+    <span class="hljs-identifier">navigationController</span>.<span class="hljs-identifier">pushViewController</span>(<span class="hljs-identifier">detailVC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>)
+}
+</code></pre>
+<p id="t-919"><a data-pagefind-ignore href="?t=919#t-919" title="Play at 15:19">15:19</a> In our closure, we can call the <code>didSelectEpisode</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didSelect</span> = { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">didSelectEpisode</span>(<span class="hljs-identifier">episode</span>)
+}
+</code></pre>
+<p id="t-927"><a data-pagefind-ignore href="?t=927#t-927" title="Play at 15:27">15:27</a> <code>didSelectEpisode</code> sounds like a delegate method. To improve the naming, something more active — like <code>showEpisode</code> — would be better:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">showEpisode</span>(<span class="hljs-identifier">episode</span>: <span class="hljs-type">Episode</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">detailVC</span> = <span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Detail&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">DetailViewController</span>
+    <span class="hljs-identifier">detailVC</span>.<span class="hljs-identifier">episode</span> = <span class="hljs-identifier">episode</span>
+    <span class="hljs-identifier">navigationController</span>.<span class="hljs-identifier">pushViewController</span>(<span class="hljs-identifier">detailVC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>)
+}
+</code></pre>
+<p id="t-947"><a data-pagefind-ignore href="?t=947#t-947" title="Play at 15:47">15:47</a> To make it compile, we pull the storyboard and the navigation controller out into properties on <code>App</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">App</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">storyboard</span> = <span class="hljs-identifier">UIStoryboard</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Main&quot;</span>, <span class="hljs-identifier">bundle</span>: <span class="hljs-keyword">nil</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">navigationController</span>: <span class="hljs-type">UINavigationController</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">window</span>: <span class="hljs-type">UIWindow</span>) {
+        <span class="hljs-identifier">navigationController</span> = <span class="hljs-identifier">window</span>.<span class="hljs-identifier">rootViewController</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1004"><a data-pagefind-ignore href="?t=1004#t-1004" title="Play at 16:44">16:44</a> Instead of writing the closure and calling the method, we can directly assign the method to <code>didSelect</code>, which cleans up the code a lot:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didSelect</span> = <span class="hljs-identifier">showEpisode</span>
+</code></pre>
+<p id="t-1020"><a data-pagefind-ignore href="?t=1020#t-1020" title="Play at 17:00">17:00</a> We can do the same thing for the profile selection.  We create a method called <code>showProfile</code> and pull out the closure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">init</span>(<span class="hljs-identifier">window</span>: <span class="hljs-type">UIWindow</span>) {
+    <span class="hljs-identifier">navigationController</span> = <span class="hljs-identifier">window</span>.<span class="hljs-identifier">rootViewController</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodesVC</span> = <span class="hljs-identifier">navigationController</span>.<span class="hljs-identifier">viewControllers</span>[<span class="hljs-number">0</span>] <span class="hljs-keyword">as</span>! <span class="hljs-type">EpisodesViewController</span>
+    <span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didSelect</span> = <span class="hljs-identifier">showEpisode</span>
+    <span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didTapProfile</span> = <span class="hljs-identifier">showProfile</span>
+}
+
+<span class="hljs-keyword">func</span> <span class="hljs-identifier">showProfile</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">profileNC</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">storyboard</span>.<span class="hljs-identifier">instantiateViewControllerWithIdentifier</span>(<span class="hljs-string">&quot;Profile&quot;</span>) <span class="hljs-keyword">as</span>! <span class="hljs-type">UINavigationController</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">profileVC</span> = <span class="hljs-identifier">profileNC</span>.<span class="hljs-identifier">viewControllers</span>[<span class="hljs-number">0</span>] <span class="hljs-keyword">as</span>! <span class="hljs-type">ProfileViewController</span>
+    <span class="hljs-identifier">profileVC</span>.<span class="hljs-identifier">didTapClose</span> = {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">navigationController</span>.<span class="hljs-identifier">dismissViewControllerAnimated</span>(<span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+    }
+    <span class="hljs-identifier">navigationController</span>.<span class="hljs-identifier">presentViewController</span>(<span class="hljs-identifier">profileNC</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+}
+</code></pre>
+<p id="t-1053"><a data-pagefind-ignore href="?t=1053#t-1053" title="Play at 17:33">17:33</a> Having these method names really helps readability, as the named methods are easier to understand than all those nested callbacks.</p>
+<p id="t-1067"><a data-pagefind-ignore href="?t=1067#t-1067" title="Play at 17:47">17:47</a> We managed to keep the view controllers simple; only the app class knows how they're connected.
+18:04 To show how easy it is to change things around, we can show the profile view controller when an episode is selected.
+18:15 We only need to make changes in this one place, and now our app behaves differently:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">episodesVC</span>.<span class="hljs-identifier">didSelect</span> = { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">showProfile</span>() }
+</code></pre>
+<p id="t-1108"><a data-pagefind-ignore href="?t=1108#t-1108" title="Play at 18:28">18:28</a> The <code>App</code> class is a dense piece of code, but the rest of the code is very simple and decoupled.
+18:52 One problem though: when you see a closure with a <code>self</code> reference inside, you start wondering if there are reference cycles. In our case, there aren't. For example, only the navigation controller references the profile view controller. Once you hit dismiss, the reference goes away. Still, having all these closures in your code might make you think: &quot;Is this still good, or do I have to mark something as <code>weak</code>?&quot;
+19:27 When refactoring, it's also easy to introduce reference cycles accidentally.</p>
+<p id="t-1191"><a data-pagefind-ignore href="?t=1191#t-1191" title="Play at 19:51">19:51</a> Our approach lends itself well to creating more reusable view controllers. For example, we can introduce some generic view controllers to reuse in different places. Let's look at that in a future episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode5.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E05-connecting-view-controllers" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E05-connecting-view-controllers">Playground</a></h3><p class="color-gray-50">Written in Swift 2.2</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/architecture" aria-label="Architecture"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Architecture.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/architecture">Architecture</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">20 Episodes<span class="ph---">·</span>7h25min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E108-extracting-view-code">Refactoring Large View Controllers: Extracting View Code</a></span><span class="flex-none pl- pv- color-gray-70">27:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E107-child-view-controllers-2">Refactoring Large View Controllers: Child View Controllers (2)</a></span><span class="flex-none pl- pv- color-gray-70">29:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E106-child-view-controllers">Refactoring Large View Controllers: Child View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">26:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E105-extracting-networking-code">Refactoring Large View Controllers: Extracting Networking Code</a></span><span class="flex-none pl- pv- color-gray-70">27:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E104-extracting-model-code">Refactoring Large View Controllers: Extracting Model Code</a></span><span class="flex-none pl- pv- color-gray-70">18:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E103-extracting-pure-functions">Refactoring Large View Controllers: Extracting Pure Functions</a></span><span class="flex-none pl- pv- color-gray-70">26:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E87-sharing-state-between-view-controllers-in-mvc-part-2">Sharing State between View Controllers in MVC (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E86-sharing-state-between-view-controllers-in-mvc-part-1">Sharing State between View Controllers in MVC (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">19:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E84-introducing-our-new-book-app-architecture">Introducing Our New Book: App Architecture</a></span><span class="flex-none pl- pv- color-gray-70">04:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E72-adding-a-custom-view-to-a-view-state-driven-app">Adding a Custom View to a View-State Driven App</a></span><span class="flex-none pl- pv- color-gray-70">33:31</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E68-the-elm-architecture-part-2">The Elm Architecture (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E66-the-elm-architecture-part-1">The Elm Architecture (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E62-testable-view-controllers-with-reducers">Testable View Controllers with Reducers</a></span><span class="flex-none pl- pv- color-gray-70">31:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E54-ui-elements-with-callbacks">UI Elements with Callbacks</a></span><span class="flex-none pl- pv- color-gray-70">16:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E43-view-controller-refactoring">View Controller Refactoring</a></span><span class="flex-none pl- pv- color-gray-70">16:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E24-delegates-callbacks">Delegates &amp; Callbacks</a></span><span class="flex-none pl- pv- color-gray-70">15:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E7-stack-views-with-enums">Stack Views with Enums</a></span><span class="flex-none pl- pv- color-gray-70">21:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E5-connecting-view-controllers">Connecting View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">20:14</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 8, 2016</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Shooting</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/rickminnich">Rick Minnich</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

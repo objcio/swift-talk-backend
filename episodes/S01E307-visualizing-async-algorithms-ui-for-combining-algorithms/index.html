@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visualizing Async Algorithms: UI for Combining Algorithms - Swift Talk - objc.io</title>
+  <meta name="description" content="We build a UI for creating chains of async algorithms and visualizing the results.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI · Swift, the Language"><meta data-pagefind-meta="date[content]" content="Jun 3, 2022"><meta data-pagefind-meta="duration[content]" content="25 min"><meta data-pagefind-meta="number[content]" content="307"><meta data-pagefind-meta="synopsis[content]" content="We build a UI for creating chains of async algorithms and visualizing the results."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-filter="collection[content]" content="swift-the-language"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1437892585-975b5fe6fee6213232227936f75204a384959a24106de7a02c6e083e9b15300f-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E307-visualizing-async-algorithms-ui-for-combining-algorithms">
+  <meta property="og:title" content="Visualizing Async Algorithms: UI for Combining Algorithms"><meta property="og:description" content="We build a UI for creating chains of async algorithms and visualizing the results.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E307-visualizing-async-algorithms-ui-for-combining-algorithms">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1437892585-975b5fe6fee6213232227936f75204a384959a24106de7a02c6e083e9b15300f-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 307</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Visualizing Async Algorithms: UI for Combining Algorithms</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/713230086?dnt=1" title="Visualizing Async Algorithms: UI for Combining Algorithms — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">24:39</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="31" href="?t=31#video"><span class="hover-cascade__underline">Array of Streams</span><span class="ml-auto color-orange pl-">00:31</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="310" href="?t=310#video"><span class="hover-cascade__underline">Computing Results</span><span class="ml-auto color-orange pl-">05:10</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="753" href="?t=753#video"><span class="hover-cascade__underline">Composing Streams</span><span class="ml-auto color-orange pl-">12:33</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1088" href="?t=1088#video"><span class="hover-cascade__underline">More Operators</span><span class="ml-auto color-orange pl-">18:08</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1247" href="?t=1247#video"><span class="hover-cascade__underline">Descriptions</span><span class="ml-auto color-orange pl-">20:47</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We build a UI for creating chains of async algorithms and visualizing the results.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we'll build a UI for composing streams of async algorithms. <a href="https://talk.objc.io/episodes/S01E306-visualizing-async-algorithms-combining-algorithms">Last week</a>, we restructured the model to prepare this feature.</p>
+<h2>Array of Streams</h2>
+<p id="t-31"><a data-pagefind-ignore href="?t=31#t-31" title="Play at 00:31">00:31</a> We strip the list and the navigation view from <code>ContentView</code>, leaving behind a <code>RunView</code>, which will manage the timelines displayed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">RunView</span>()
+    }
+}
+</code></pre>
+<p id="t-47"><a data-pagefind-ignore href="?t=47#t-47" title="Play at 00:47">00:47</a> Inside <code>RunView</code>, we no longer take in an <code>algorithm</code>, but instead, we store an array of streams in a state property. At first, the array is populated with the two sample input streams:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">algorithms</span>: [<span class="hljs-type">Stream</span>] = [.<span class="hljs-identifier">input1</span>, .<span class="hljs-identifier">input2</span>]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample1</span> = <span class="hljs-identifier">sampleInt</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample2</span> = <span class="hljs-identifier">sampleString</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">Event</span>]? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-66"><a data-pagefind-ignore href="?t=66#t-66" title="Play at 01:06">01:06</a> This means we should replace the <code>VStack</code> with a <code>List</code>. Since <code>List</code> wants to iterate over an <code>Identifiable</code> type — and it's a bad idea to iterate over the array's indices — we introduce a wrapper struct with an ID:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StreamWithID</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">stream</span>: <span class="hljs-type">Stream</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">stream</span>: <span class="hljs-type">Stream</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">stream</span> = <span class="hljs-identifier">stream</span>
+    }
+}
+</code></pre>
+<p id="t-119"><a data-pagefind-ignore href="?t=119#t-119" title="Play at 01:59">01:59</a> For <code>StreamWithID</code> to be <code>Equatable</code>, <code>Stream</code> must also conform to the protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">indirect</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Stream</span>: <span class="hljs-type">Sendable</span>, <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">input1</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">input2</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">merge</span>(<span class="hljs-type">Stream</span>, <span class="hljs-type">Stream</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">chain</span>(<span class="hljs-type">Stream</span>, <span class="hljs-type">Stream</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">zip</span>(<span class="hljs-type">Stream</span>, <span class="hljs-type">Stream</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">combineLatest</span>(<span class="hljs-type">Stream</span>, <span class="hljs-type">Stream</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">adjacentPairs</span>(<span class="hljs-type">Stream</span>)
+}
+</code></pre>
+<p id="t-129"><a data-pagefind-ignore href="?t=129#t-129" title="Play at 02:09">02:09</a> Within the <code>List</code> view, we have to check which timelines need a functional binding (i.e. the timelines for the input streams) and which don't (i.e. the ones displaying a computed output):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">algorithms</span>: [<span class="hljs-type">StreamWithID</span>] = [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input1</span>), .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input2</span>)]
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input1</span>:
+                <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: <span class="hljs-identifier">$sample1</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input2</span>:
+                <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: <span class="hljs-identifier">$sample2</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+            <span class="hljs-keyword">default</span>:
+                <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">result</span> ?? []), <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+                    .<span class="hljs-identifier">drawingGroup</span>()
+                    .<span class="hljs-identifier">opacity</span>(<span class="hljs-identifier">loading</span> ? <span class="hljs-number">0.5</span> : <span class="hljs-number">1</span>)
+                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">result</span>)
+            }
+        }
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">20</span>)
+        .<span class="hljs-identifier">task</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-193"><a data-pagefind-ignore href="?t=193#t-193" title="Play at 03:13">03:13</a> In the view's task, we can no longer run a single algorithm; we have to run all streams in the <code>algorithms</code> array. For this, we first change the <code>result</code> array into a dictionary where we can store the results for each of the streams. The keys of this dictionary will correspond to the IDs of the streams in the <code>algorithms</code> array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">algorithms</span>: [<span class="hljs-type">StreamWithID</span>] = [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input1</span>), .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input2</span>)]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample1</span> = <span class="hljs-identifier">sampleInt</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample2</span> = <span class="hljs-identifier">sampleString</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">StreamWithID</span>.<span class="hljs-type">ID</span>:[<span class="hljs-type">Event</span>]] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-272"><a data-pagefind-ignore href="?t=272#t-272" title="Play at 04:32">04:32</a> To find the duration of the timeline, we have to <code>flatMap</code> over the dictionary's values to find the maximum <code>time</code> of all events:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span> {
+        (<span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span> + <span class="hljs-identifier">result</span>.<span class="hljs-identifier">values</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">$0</span> }).<span class="hljs-identifier">lazy</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">time</span> }.<span class="hljs-identifier">max</span>() ?? <span class="hljs-number">1</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-302"><a data-pagefind-ignore href="?t=302#t-302" title="Play at 05:02">05:02</a> We look up the results for each timeline in the <code>result</code> dictionary, and we pass them into the timeline view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedIDs</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input1</span>:
+                <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: <span class="hljs-identifier">$sample1</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input2</span>:
+                <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: <span class="hljs-identifier">$sample2</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+            <span class="hljs-keyword">default</span>:
+                <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">result</span>[<span class="hljs-identifier">algo</span>.<span class="hljs-identifier">id</span>] ?? []), <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+                    .<span class="hljs-identifier">drawingGroup</span>()
+                    .<span class="hljs-identifier">opacity</span>(<span class="hljs-identifier">loading</span> ? <span class="hljs-number">0.5</span> : <span class="hljs-number">1</span>)
+                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">result</span>)
+            }
+        }
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">20</span>)
+        .<span class="hljs-identifier">task</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span>) {
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">true</span>
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<h2>Computing Results</h2>
+<p id="t-310"><a data-pagefind-ignore href="?t=310#t-310" title="Play at 05:10">05:10</a> The code now compiles again, but we aren't computing any results yet; only the two inputs are displayed. We can verify this by adding a custom stream to the array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">algorithms</span>: [<span class="hljs-type">StreamWithID</span>] = [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input1</span>), .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input2</span>), .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">zip</span>(.<span class="hljs-identifier">input1</span>, .<span class="hljs-identifier">input2</span>))]
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-329"><a data-pagefind-ignore href="?t=329#t-329" title="Play at 05:29">05:29</a> In the task attached to <code>RunView</code>, we have to loop over all streams in the <code>algorithms</code> array, run them, and store the results in the <code>result</code> dictionary. We can use a task group to run the streams in parallel.</p>
+<p id="t-405"><a data-pagefind-ignore href="?t=405#t-405" title="Play at 06:45">06:45</a> For each stream, we add a task to the group. We create the context needed to run the streams once, outside the task group:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">algorithms</span>: [<span class="hljs-type">StreamWithID</span>] = [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input1</span>), .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input2</span>)]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample1</span> = <span class="hljs-identifier">sampleInt</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample2</span> = <span class="hljs-identifier">sampleString</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">StreamWithID</span>.<span class="hljs-type">ID</span>:[<span class="hljs-type">Event</span>]] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">20</span>)
+        .<span class="hljs-identifier">task</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span>) {
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">true</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">context</span> = <span class="hljs-identifier">StreamContext</span>(<span class="hljs-identifier">events1</span>: <span class="hljs-identifier">sample1</span>, <span class="hljs-identifier">events2</span>: <span class="hljs-identifier">sample2</span>)
+            <span class="hljs-keyword">await</span> <span class="hljs-identifier">withTaskGroup</span>(<span class="hljs-identifier">of</span>: [<span class="hljs-identifier">Event</span>].<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">group</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">algorithms</span> {
+                    <span class="hljs-identifier">group</span>.<span class="hljs-identifier">addTask</span> {
+                        <span class="hljs-keyword">await</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">algorithm</span>: <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span>, <span class="hljs-identifier">context</span>)
+                    }
+                }
+            }
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-470"><a data-pagefind-ignore href="?t=470#t-470" title="Play at 07:50">07:50</a> We're running the streams, but we aren't doing anything with the computed results. To assign the results from the task group to the <code>result</code> state property, first we create a local dictionary inside the task, then we loop over the task group to store each array of events in the dictionary, and finally, we return the dictionary from the task group:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">algorithms</span>: [<span class="hljs-type">StreamWithID</span>] = [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input1</span>), .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input2</span>)]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample1</span> = <span class="hljs-identifier">sampleInt</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample2</span> = <span class="hljs-identifier">sampleString</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">StreamWithID</span>.<span class="hljs-type">ID</span>:[<span class="hljs-type">Event</span>]] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">20</span>)
+        .<span class="hljs-identifier">task</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span>) {
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">true</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">context</span> = <span class="hljs-identifier">StreamContext</span>(<span class="hljs-identifier">events1</span>: <span class="hljs-identifier">sample1</span>, <span class="hljs-identifier">events2</span>: <span class="hljs-identifier">sample2</span>)
+            <span class="hljs-identifier">result</span> = <span class="hljs-keyword">await</span> <span class="hljs-identifier">withTaskGroup</span>(<span class="hljs-identifier">of</span>: [<span class="hljs-identifier">Event</span>].<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">group</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">algorithms</span> {
+                    <span class="hljs-identifier">group</span>.<span class="hljs-identifier">addTask</span> {
+                        <span class="hljs-keyword">await</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">algorithm</span>: <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span>, <span class="hljs-identifier">context</span>)
+                    }
+                }
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = [<span class="hljs-identifier">StreamWithID</span>.<span class="hljs-identifier">ID</span>:[<span class="hljs-identifier">Event</span>]] = [:]
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">await</span> <span class="hljs-identifier">events</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">group</span> {
+                    <span class="hljs-comment">// store events in result
+</span>                }
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+            }
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-554"><a data-pagefind-ignore href="?t=554#t-554" title="Play at 09:14">09:14</a> To store values in the dictionary, we also need the ID of each stream. So we change the task group's result type to a <code>(UUID, [Event])</code> tuple:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">20</span>)
+        .<span class="hljs-identifier">task</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span>) {
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">true</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">context</span> = <span class="hljs-identifier">StreamContext</span>(<span class="hljs-identifier">events1</span>: <span class="hljs-identifier">sample1</span>, <span class="hljs-identifier">events2</span>: <span class="hljs-identifier">sample2</span>)
+            <span class="hljs-identifier">result</span> = <span class="hljs-keyword">await</span> <span class="hljs-identifier">withTaskGroup</span>(<span class="hljs-identifier">of</span>: (<span class="hljs-identifier">UUID</span>, [<span class="hljs-identifier">Event</span>]).<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">group</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">algorithms</span> {
+                    <span class="hljs-identifier">group</span>.<span class="hljs-identifier">addTask</span> {
+                        (<span class="hljs-identifier">algo</span>.<span class="hljs-identifier">id</span>, <span class="hljs-keyword">await</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">algorithm</span>: <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span>, <span class="hljs-identifier">context</span>))
+                    }
+                }
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = [<span class="hljs-identifier">StreamWithID</span>.<span class="hljs-identifier">ID</span>:[<span class="hljs-identifier">Event</span>]] = [:]
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">await</span> (<span class="hljs-identifier">id</span>, <span class="hljs-identifier">events</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">group</span> {
+                    <span class="hljs-identifier">result</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-identifier">events</span>
+                }
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+            }
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-604"><a data-pagefind-ignore href="?t=604#t-604" title="Play at 10:04">10:04</a> Instead of manually populating the dictionary, we can also use the async initializer on <code>Dictionary</code>, which is provided by the Swift Async Algorithms package:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">20</span>)
+        .<span class="hljs-identifier">task</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span>) {
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">true</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">context</span> = <span class="hljs-identifier">StreamContext</span>(<span class="hljs-identifier">events1</span>: <span class="hljs-identifier">sample1</span>, <span class="hljs-identifier">events2</span>: <span class="hljs-identifier">sample2</span>)
+            <span class="hljs-identifier">result</span> = <span class="hljs-keyword">await</span> <span class="hljs-identifier">withTaskGroup</span>(<span class="hljs-identifier">of</span>: (<span class="hljs-identifier">UUID</span>, [<span class="hljs-identifier">Event</span>]).<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">group</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">algorithms</span> {
+                    <span class="hljs-identifier">group</span>.<span class="hljs-identifier">addTask</span> {
+                        (<span class="hljs-identifier">algo</span>.<span class="hljs-identifier">id</span>, <span class="hljs-keyword">await</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">algorithm</span>: <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span>, <span class="hljs-identifier">context</span>))
+                    }
+                }
+                <span class="hljs-keyword">return</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">Dictionary</span>(<span class="hljs-identifier">uniqueKeysWithValues</span>: <span class="hljs-identifier">group</span>)
+            }
+            <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-650"><a data-pagefind-ignore href="?t=650#t-650" title="Play at 10:50">10:50</a> When we run the app, we see that the timeline's duration shifts slightly when the results come in. This has to do with the call to <code>runHelper</code> being included in the recorded time. And it can be a pretty slow call, because <code>runHelper</code> may have to switch to the main actor to schedule events. It's better to do this before assigning <code>startDate</code>, so that we only record the time it takes to receive the events:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">algorithm</span>: <span class="hljs-type">Stream</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">context</span>: <span class="hljs-type">StreamContext</span>) <span class="hljs-keyword">async</span> -&gt; [<span class="hljs-type">Event</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">Event</span>] = []
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">events</span> = <span class="hljs-keyword">await</span> <span class="hljs-identifier">runHelper</span>(<span class="hljs-identifier">algorithm</span>, <span class="hljs-identifier">context</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">startDate</span> = <span class="hljs-identifier">Date</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">interval</span>: <span class="hljs-type">TimeInterval</span> { <span class="hljs-identifier">Date</span>().<span class="hljs-identifier">timeIntervalSince</span>(<span class="hljs-identifier">startDate</span>) * <span class="hljs-identifier">context</span>.<span class="hljs-identifier">factor</span> }
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">await</span> <span class="hljs-identifier">event</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">events</span> {
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">Event</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">event</span>.<span class="hljs-identifier">id</span>, <span class="hljs-identifier">time</span>: <span class="hljs-identifier">interval</span>, <span class="hljs-identifier">color</span>: <span class="hljs-identifier">event</span>.<span class="hljs-identifier">color</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">event</span>.<span class="hljs-identifier">value</span>))
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<h2>Composing Streams</h2>
+<p id="t-753"><a data-pagefind-ignore href="?t=753#t-753" title="Play at 12:33">12:33</a> Next, we want to add the ability to compose algorithms. For this, we need to be able to select timelines as the input for a new algorithm. So we add a property to store a set of stream IDs, and we pass it as a binding to the <code>List</code> view's selection parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedIDs</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">StreamWithID</span>.<span class="hljs-type">ID</span>&gt; = []
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedIDs</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-806"><a data-pagefind-ignore href="?t=806#t-806" title="Play at 13:26">13:26</a> To quickly check that this works, we display the selected IDs below the list of timelines:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedIDs</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">StreamWithID</span>.<span class="hljs-type">ID</span>&gt; = []
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">list</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">str</span> = <span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">selectedIDs</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">str</span>)
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">list</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedIDs</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-831"><a data-pagefind-ignore href="?t=831#t-831" title="Play at 13:51">13:51</a> When we select input streams, their IDs appear in the bottom of the view, so selection seems to work. Depending on how many streams are selected, we can now display buttons to create a new stream. If the selection contains a single item, we can offer the <code>adjacentPairs</code> operator:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">algorithms</span>: [<span class="hljs-type">StreamWithID</span>] = [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input1</span>), .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">input2</span>)]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample1</span> = <span class="hljs-identifier">sampleInt</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample2</span> = <span class="hljs-identifier">sampleString</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">StreamWithID</span>.<span class="hljs-type">ID</span>:[<span class="hljs-type">Event</span>]] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">loading</span> = <span class="hljs-keyword">false</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedIDs</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">StreamWithID</span>.<span class="hljs-type">ID</span>&gt; = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedAlgorithms</span>: [<span class="hljs-type">Stream</span>] {
+        <span class="hljs-identifier">algorithms</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">selectedIDs</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">id</span>) }.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">stream</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">list</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">selectedAlgos</span> = <span class="hljs-identifier">selectedAlgorithms</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">selectedAlgos</span>.<span class="hljs-identifier">count</span> == <span class="hljs-number">1</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;adjacentPairs&quot;</span>) {
+                    <span class="hljs-identifier">algorithms</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">adjacentPairs</span>(<span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">0</span>])))
+                }
+            }
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">list</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-984"><a data-pagefind-ignore href="?t=984#t-984" title="Play at 16:24">16:24</a> We run the app and try clicking the <code>adjacentPairs</code> button: an empty timeline is added, but no results ever appear. This is because the task that computes the results is only rerun when the two input streams change. To make the task dependent on all streams, we have to include them in the <code>id</code> passed to the task.</p>
+<p id="t-1010"><a data-pagefind-ignore href="?t=1010#t-1010" title="Play at 16:50">16:50</a> We can't pass a tuple into <code>id</code> because tuples can't conform to <code>Equatable</code>. So we create a wrapper struct that we can use instead:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Pair</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">B</span>&gt; {
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">a</span>: <span class="hljs-type">A</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">B</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">a</span> = <span class="hljs-identifier">a</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">b</span> = <span class="hljs-identifier">b</span>
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">a</span>: <span class="hljs-type">A</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">B</span>
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Pair</span>: <span class="hljs-type">Equatable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">A</span>: <span class="hljs-type">Equatable</span>, <span class="hljs-type">B</span>: <span class="hljs-type">Equatable</span> { }
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">list</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedIDs</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">20</span>)
+        .<span class="hljs-identifier">task</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">Pair</span>(<span class="hljs-identifier">sample1</span> + <span class="hljs-identifier">sample2</span>, <span class="hljs-identifier">algorithms</span>)) {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1070"><a data-pagefind-ignore href="?t=1070#t-1070" title="Play at 17:50">17:50</a> Now the results are correctly updated when we add new streams to the list. So let's add buttons for the other operators, and then we can also add some helpful descriptions for the displayed timelines.</p>
+<h2>More Operators</h2>
+<p id="t-1088"><a data-pagefind-ignore href="?t=1088#t-1088" title="Play at 18:08">18:08</a> If two streams are selected, we want to show buttons for the algorithms that can be applied. We could generate a list of algorithms by annotating them with how many inputs they take, but it's easier to add the buttons manually. We also lay out the buttons horizontally by adding an <code>HStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">list</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">selectedAlgos</span> = <span class="hljs-identifier">selectedAlgorithms</span>
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">selectedAlgos</span>.<span class="hljs-identifier">count</span> == <span class="hljs-number">1</span> {
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;adjacentPairs&quot;</span>) {
+                        <span class="hljs-identifier">algorithms</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">adjacentPairs</span>(<span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">0</span>])))
+                    }
+                } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">selectedAlgos</span>.<span class="hljs-identifier">count</span> == <span class="hljs-number">2</span> {
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;merge&quot;</span>) {
+                        <span class="hljs-identifier">algorithms</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">0</span>], <span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">1</span>])))
+                    }
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;zip&quot;</span>) {
+                        <span class="hljs-identifier">algorithms</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">0</span>], <span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">1</span>])))
+                    }
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;combineLatest&quot;</span>) {
+                        <span class="hljs-identifier">algorithms</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">combineLatest</span>(<span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">0</span>], <span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">1</span>])))
+                    }
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;chain&quot;</span>) {
+                        <span class="hljs-identifier">algorithms</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">chain</span>(<span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">0</span>], <span class="hljs-identifier">selectedAlgos</span>[<span class="hljs-number">1</span>])))
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">list</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1236"><a data-pagefind-ignore href="?t=1236#t-1236" title="Play at 20:36">20:36</a> Now it's possible to compose algorithms by selecting one or two streams and clicking one of the buttons, and each time we do so, the results are displayed in an additional timeline:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/307-1.png" alt="" /></p>
+<h2>Descriptions</h2>
+<p id="t-1247"><a data-pagefind-ignore href="?t=1247#t-1247" title="Play at 20:47">20:47</a> After chaining a few operators, it becomes impossible to see what each timeline represents. So it'd be a good idea to add a label that describes how each timeline's stream is constructed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RunView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">list</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">algorithms</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedIDs</span>) { <span class="hljs-identifier">algo</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>) {
+                <span class="hljs-keyword">switch</span> <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span> {
+                <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input1</span>:
+                    <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: <span class="hljs-identifier">$sample1</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+                <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input2</span>:
+                    <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: <span class="hljs-identifier">$sample2</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+                <span class="hljs-keyword">default</span>:
+                    <span class="hljs-identifier">TimelineView</span>(<span class="hljs-identifier">events</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">result</span>[<span class="hljs-identifier">algo</span>.<span class="hljs-identifier">id</span>] ?? []), <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">duration</span>)
+                        .<span class="hljs-identifier">drawingGroup</span>()
+                        .<span class="hljs-identifier">opacity</span>(<span class="hljs-identifier">loading</span> ? <span class="hljs-number">0.5</span> : <span class="hljs-number">1</span>)
+                        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">result</span>)
+                }
+                <span class="hljs-identifier">algo</span>.<span class="hljs-identifier">stream</span>.<span class="hljs-identifier">pretty</span>
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1286"><a data-pagefind-ignore href="?t=1286#t-1286" title="Play at 21:26">21:26</a> In an extension of <code>Stream</code>, we write a property that returns a <code>Text</code> view with a pretty-printed description of the stream:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Stream</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pretty</span>: <span class="hljs-type">Text</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input1</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;input1&quot;</span>).<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">red</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">input2</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;input1&quot;</span>).<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">green</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">merge</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;merge(</span>\<span class="hljs-string">(</span><span class="hljs-identifier">l</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">, </span>\<span class="hljs-string">(</span><span class="hljs-identifier">r</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">chain</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;chain(</span>\<span class="hljs-string">(</span><span class="hljs-identifier">l</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">, </span>\<span class="hljs-string">(</span><span class="hljs-identifier">r</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">zip</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;zip(</span>\<span class="hljs-string">(</span><span class="hljs-identifier">l</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">, </span>\<span class="hljs-string">(</span><span class="hljs-identifier">r</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">combineLatest</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;combineLatest(</span>\<span class="hljs-string">(</span><span class="hljs-identifier">l</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">, </span>\<span class="hljs-string">(</span><span class="hljs-identifier">r</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">adjacentPairs</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">stream</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">stream</span>.<span class="hljs-identifier">pretty</span><span class="hljs-string">)</span><span class="hljs-string">.adjacentPairs()&quot;</span>) 
+        }
+    }
+}
+</code></pre>
+<p id="t-1408"><a data-pagefind-ignore href="?t=1408#t-1408" title="Play at 23:28">23:28</a> Now it's much easier to see what's going on:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/307-2.png" alt="" /></p>
+<p id="t-1451"><a data-pagefind-ignore href="?t=1451#t-1451" title="Play at 24:11">24:11</a> That concludes this series. Writing the visualization has been good practice, and it'll be helpful to get a better understanding of what each of the async algorithms does, so we know how and when to make use of them.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode307.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E307-visualizing-async-algorithms-ui-for-combining-algorithms" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E307-visualizing-async-algorithms-ui-for-combining-algorithms">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.6</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 3, 2022</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

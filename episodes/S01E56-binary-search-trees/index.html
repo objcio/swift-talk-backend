@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binary Search Trees - Swift Talk - objc.io</title>
+  <meta name="description" content="We look at binary search trees as an alternative to last episode&#39;s sorted array implementation. We benchmark the performance of insertion and lookup in both data structures, with some surprising results.">
+  <meta data-pagefind-meta="collection[content]" content="Data Structures · Functional Programming"><meta data-pagefind-meta="date[content]" content="Jun 30, 2017"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="56"><meta data-pagefind-meta="synopsis[content]" content="We look at binary search trees as an alternative to last episode&#39;s sorted array implementation. We benchmark the performance of insertion and lookup in both data structures, with some surprising results."><meta data-pagefind-filter="collection[content]" content="data-structures"><meta data-pagefind-filter="collection[content]" content="functional-programming"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731750866-c5f12d9e1b91352dced53b7e511e311fd6d66eda1a20b4a40be9b1445fb98e25-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E56-binary-search-trees">
+  <meta property="og:title" content="Binary Search Trees"><meta property="og:description" content="We look at binary search trees as an alternative to last episode&#39;s sorted array implementation. We benchmark the performance of insertion and lookup in both data structures, with some surprising results.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E56-binary-search-trees">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731750866-c5f12d9e1b91352dced53b7e511e311fd6d66eda1a20b4a40be9b1445fb98e25-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 56</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Binary Search Trees</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294568476?dnt=1" title="Binary Search Trees — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:00</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="248" href="?t=248#video"><span class="hover-cascade__underline">Benchmarking insert</span><span class="ml-auto color-orange pl-">04:08</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1108" href="?t=1108#video"><span class="hover-cascade__underline">Benchmarking contains</span><span class="ml-auto color-orange pl-">18:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1500" href="?t=1500#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">25:00</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We look at binary search trees as an alternative to last episode's sorted array implementation. We benchmark the performance of insertion and lookup in both data structures, with some surprising results.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In <a href="https://talk.objc.io/episodes/S01E55-sorted-arrays-with-binary-search">last week's episode</a>, Károly showed us an implementation of <code>SortedArray</code> that was backed by a simple <code>Array</code>. Today we want to implement binary search trees and see how they benchmark against <code>SortedArray</code>.</p>
+<p id="t-61"><a data-pagefind-ignore href="?t=61#t-61" title="Play at 01:01">01:01</a> We set up a new enum type, <code>BinaryTree</code>. In most programming languages, classes or structs would be more conventional types. But in Swift, enums are very powerful and they turn out to be a good fit for our tree structure.</p>
+<p id="t-103"><a data-pagefind-ignore href="?t=103#t-103" title="Play at 01:43">01:43</a> <code>BinaryTree</code> has a generic element type, and it makes sense for this element type to be <code>Comparable</code>, since we're sorting these elements. A tree can be empty or it can start with a node at its top. Each node of a binary tree has two children, a left tree and a right tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">BinaryTree</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Comparable</span>&gt; {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">empty</span>
+    <span class="hljs-keyword">indirect</span> <span class="hljs-keyword">case</span> <span class="hljs-identifier">node</span>(<span class="hljs-type">Element</span>, <span class="hljs-identifier">left</span>: <span class="hljs-type">BinaryTree</span>&lt;<span class="hljs-type">Element</span>&gt;, <span class="hljs-identifier">right</span>: <span class="hljs-type">BinaryTree</span>&lt;<span class="hljs-type">Element</span>&gt;)
+}
+</code></pre>
+<p id="t-198"><a data-pagefind-ignore href="?t=198#t-198" title="Play at 03:18">03:18</a> The compiler forces us to mark the node case as <code>indirect</code> because our enum is a recursive data structure, which means it could contain copies of itself. In other words, if it were represented inline internally, the compiler wouldn't be able to calculate a constant size for the enum. By adding the <code>indirect</code> keyword, the <code>node</code> case is boxed up, allocated in the heap, and used by reference, which makes it constant size.</p>
+<h2>Benchmarking insert</h2>
+<p id="t-248"><a data-pagefind-ignore href="?t=248#t-248" title="Play at 04:08">04:08</a> The structure is already defined now, so we can continue with implementing the logic. We start by writing an insert method. It's easiest to begin with a non-mutating version.</p>
+<p id="t-340"><a data-pagefind-ignore href="?t=340#t-340" title="Play at 05:40">05:40</a> Inserting an element into an <code>.empty</code> tree is straightforward — we simply return a <code>.node</code> with the new element and two empty subtrees:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BinaryTree</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">inserting</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">newElement</span>: <span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">BinaryTree</span>&lt;<span class="hljs-type">Element</span>&gt; {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">empty</span>:
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">newElement</span>, <span class="hljs-identifier">left</span>: .<span class="hljs-identifier">empty</span>, <span class="hljs-identifier">right</span>: .<span class="hljs-identifier">empty</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">element</span>, <span class="hljs-identifier">left</span>, <span class="hljs-identifier">right</span>):
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-373"><a data-pagefind-ignore href="?t=373#t-373" title="Play at 06:13">06:13</a> If a node already exists in the tree, we have to insert the new element in one of the two subtrees. Every value in the left subtree has to be less than the node's element, and every value in the right one has to be greater.</p>
+<p id="t-420"><a data-pagefind-ignore href="?t=420#t-420" title="Play at 07:00">07:00</a> By comparing a node's element and the new element we need to insert, we can decide into which of the two subtrees the new element should be recursively inserted:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BinaryTree</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">inserting</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">newElement</span>: <span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">BinaryTree</span>&lt;<span class="hljs-type">Element</span>&gt; {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">empty</span>:
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">newElement</span>, <span class="hljs-identifier">left</span>: .<span class="hljs-identifier">empty</span>, <span class="hljs-identifier">right</span>: .<span class="hljs-identifier">empty</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">element</span>, <span class="hljs-identifier">left</span>, <span class="hljs-identifier">right</span>):
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">element</span> &lt; <span class="hljs-identifier">newElement</span> {
+                <span class="hljs-keyword">return</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">element</span>, <span class="hljs-identifier">left</span>: <span class="hljs-identifier">left</span>, <span class="hljs-identifier">right</span>: <span class="hljs-identifier">right</span>.<span class="hljs-identifier">inserting</span>(<span class="hljs-identifier">newElement</span>))
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">return</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">element</span>, <span class="hljs-identifier">left</span>: <span class="hljs-identifier">left</span>.<span class="hljs-identifier">inserting</span>(<span class="hljs-identifier">newElement</span>), <span class="hljs-identifier">right</span>: <span class="hljs-identifier">right</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-481"><a data-pagefind-ignore href="?t=481#t-481" title="Play at 08:01">08:01</a> On a side note, we're not worrying about duplicate values in this case.</p>
+<p id="t-512"><a data-pagefind-ignore href="?t=512#t-512" title="Play at 08:32">08:32</a> What we're doing in this implementation is making a copy of the root node and adjusting the child values.</p>
+<p id="t-520"><a data-pagefind-ignore href="?t=520#t-520" title="Play at 08:40">08:40</a> Let's try it out and construct a tree. Because the <code>inserting</code> method returns a new tree, we can chain some calls together:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">tree</span> = <span class="hljs-identifier">BinaryTree</span>&lt;<span class="hljs-type">Int</span>&gt;.<span class="hljs-identifier">empty</span>
+<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">inserting</span>(<span class="hljs-number">3</span>).<span class="hljs-identifier">inserting</span>(<span class="hljs-number">5</span>).<span class="hljs-identifier">inserting</span>(<span class="hljs-number">2</span>)
+</code></pre>
+<p id="t-557"><a data-pagefind-ignore href="?t=557#t-557" title="Play at 09:17">09:17</a> If we dump the result to the console, we can see the top node with the element <code>3</code>, a left subtree with one node containing <code>2</code>, and a right subtree with one node containing <code>5</code>. This is exactly what we expect.</p>
+<p id="t-600"><a data-pagefind-ignore href="?t=600#t-600" title="Play at 10:00">10:00</a> We can print a clearer description of a <code>BinaryTree</code> value by conforming to <code>CustomStringConvertible</code>. We represent the tree structure with nested parentheses:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BinaryTree</span>: <span class="hljs-type">CustomStringConvertible</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">description</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">empty</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;()&quot;</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">element</span>, <span class="hljs-identifier">left</span>, <span class="hljs-identifier">right</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;(</span>\<span class="hljs-string">(</span><span class="hljs-identifier">left</span><span class="hljs-string">)</span><span class="hljs-string"> </span>\<span class="hljs-string">(</span><span class="hljs-identifier">element</span><span class="hljs-string">)</span><span class="hljs-string"> </span>\<span class="hljs-string">(</span><span class="hljs-identifier">right</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>
+        }
+    }
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">tree</span> = <span class="hljs-identifier">BinaryTree</span>&lt;<span class="hljs-type">Int</span>&gt;.<span class="hljs-identifier">empty</span>
+<span class="hljs-identifier">dump</span>(<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">inserting</span>(<span class="hljs-number">3</span>).<span class="hljs-identifier">inserting</span>(<span class="hljs-number">5</span>).<span class="hljs-identifier">inserting</span>(<span class="hljs-number">2</span>))
+<span class="hljs-comment">// prints: ((() 2 ()) 3 (() 5 ()))
+</span></code></pre>
+<p id="t-717"><a data-pagefind-ignore href="?t=717#t-717" title="Play at 11:57">11:57</a> To declutter this a bit, we can skip the empty parentheses if both children of a node are empty, and we can use Swift's pattern matching to write the following additional case:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BinaryTree</span>: <span class="hljs-type">CustomStringConvertible</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">description</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">empty</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;()&quot;</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">element</span>, .<span class="hljs-identifier">empty</span>, .<span class="hljs-identifier">empty</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;(</span>\<span class="hljs-string">(</span><span class="hljs-identifier">element</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">element</span>, <span class="hljs-identifier">left</span>, <span class="hljs-identifier">right</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;(</span>\<span class="hljs-string">(</span><span class="hljs-identifier">left</span><span class="hljs-string">)</span><span class="hljs-string"> </span>\<span class="hljs-string">(</span><span class="hljs-identifier">element</span><span class="hljs-string">)</span><span class="hljs-string"> </span>\<span class="hljs-string">(</span><span class="hljs-identifier">right</span><span class="hljs-string">)</span><span class="hljs-string">)&quot;</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-774"><a data-pagefind-ignore href="?t=774#t-774" title="Play at 12:54">12:54</a> This prints our test tree as a more readable line:</p>
+<pre><code>((2) 3 (5))
+</code></pre>
+<p id="t-781"><a data-pagefind-ignore href="?t=781#t-781" title="Play at 13:01">13:01</a> To prepare the benchmark, we copy the code into last week's Attabench project. We also add a benchmark task for <code>BinaryTree.insert</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">sampleBenchmark</span>() -&gt; <span class="hljs-type">BenchmarkProtocol</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">benchmark</span> = <span class="hljs-identifier">Benchmark</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Insertion&quot;</span>, <span class="hljs-identifier">inputGenerator</span>: <span class="hljs-identifier">randomArrayGenerator</span>)
+    
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-identifier">benchmark</span>.<span class="hljs-identifier">addSimpleTask</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;BinaryTree.insert&quot;</span>) { <span class="hljs-identifier">input</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span> = <span class="hljs-identifier">BinaryTree</span>&lt;<span class="hljs-type">Int</span>&gt;.<span class="hljs-identifier">empty</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">input</span> {
+            <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">value</span>)
+        }
+    }
+    
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">benchmark</span>
+}
+</code></pre>
+<p id="t-858"><a data-pagefind-ignore href="?t=858#t-858" title="Play at 14:18">14:18</a> We haven't actually implemented the mutating <code>insert</code> method yet, so we should go back to our code. We can simply call on the non-mutating version:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BinaryTree</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">insert</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">newElement</span>: <span class="hljs-type">Element</span>) {
+        <span class="hljs-keyword">self</span> = <span class="hljs-identifier">inserting</span>(<span class="hljs-identifier">newElement</span>)
+    }
+}
+</code></pre>
+<p id="t-919"><a data-pagefind-ignore href="?t=919#t-919" title="Play at 15:19">15:19</a> With this in place, we can run the benchmark to compare the insert implementations of <code>BinaryTree</code> and <code>SortedArray</code>:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/binary-tree-insertion.png" alt="" /></p>
+<p id="t-940"><a data-pagefind-ignore href="?t=940#t-940" title="Play at 15:40">15:40</a> We see three curves. The yellow one describes the new <code>BinaryTree</code> implementation. It appears that the <code>SortedArray</code> insertions are still faster for sizes smaller than around 300 elements. It's a fact that, in most cases, algorithms using a small continuous buffer — like <code>SortedArray</code> does — win.</p>
+<p id="t-1015"><a data-pagefind-ignore href="?t=1015#t-1015" title="Play at 16:55">16:55</a> To let the benchmark continue a bit faster, we disable the slowest implementation of <code>SortedArray</code>. We finally see the lines cross where <code>BinaryTree</code> becomes faster, after around 50,000 inserted elements — a remarkably high number. Before that point, <code>BinaryTree</code> is an order of magnitude slower.</p>
+<h2>Benchmarking contains</h2>
+<p id="t-1108"><a data-pagefind-ignore href="?t=1108#t-1108" title="Play at 18:28">18:28</a> We also write a <code>contains</code> implementation to compare against last week's version.</p>
+<p id="t-1149"><a data-pagefind-ignore href="?t=1149#t-1149" title="Play at 19:09">19:09</a> In the simple case of an empty tree, we can return <code>false</code>. In case of a node, we compare its element to the one we're looking for. If they're equal, we've found our element and we can return <code>true</code>. If the node's element is less than the one we're looking for, we can continue looking in the right tree. Otherwise, we check the left tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BinaryTree</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">contains</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">element</span>: <span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">empty</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">node</span>(<span class="hljs-identifier">member</span>, <span class="hljs-identifier">left</span>, <span class="hljs-identifier">right</span>):
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">member</span> == <span class="hljs-identifier">element</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>
+            } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">member</span> &lt; <span class="hljs-identifier">element</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">right</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">element</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">left</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">element</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1252"><a data-pagefind-ignore href="?t=1252#t-1252" title="Play at 20:52">20:52</a> This works:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">inserting</span>(<span class="hljs-number">3</span>).<span class="hljs-identifier">inserting</span>(<span class="hljs-number">5</span>).<span class="hljs-identifier">inserting</span>(<span class="hljs-number">2</span>)
+<span class="hljs-identifier">t</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-number">2</span>) <span class="hljs-comment">// true
+</span><span class="hljs-identifier">t</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-number">1</span>) <span class="hljs-comment">// false
+</span></code></pre>
+<p id="t-1300"><a data-pagefind-ignore href="?t=1300#t-1300" title="Play at 21:40">21:40</a> We plug the <code>contains</code> implementation into the benchmark project and we add a task:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">containsBenchmark</span>() -&gt; <span class="hljs-type">BenchmarkProtocol</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">benchmark</span> = <span class="hljs-identifier">Benchmark</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Contains&quot;</span>, <span class="hljs-identifier">inputGenerator</span>: <span class="hljs-identifier">randomArrayGenerator</span>)
+    
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-identifier">benchmark</span>.<span class="hljs-identifier">addTask</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;BinaryTree.contains&quot;</span>) { <span class="hljs-identifier">input</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">tree</span> = <span class="hljs-identifier">BinaryTree</span>&lt;<span class="hljs-type">Int</span>&gt;.<span class="hljs-identifier">empty</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">input</span> {
+            <span class="hljs-identifier">tree</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">value</span>)
+        }
+        <span class="hljs-keyword">return</span> { <span class="hljs-identifier">timer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">timer</span>.<span class="hljs-identifier">measure</span> {
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">input</span> {
+                    <span class="hljs-keyword">if</span> !<span class="hljs-identifier">tree</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">value</span>) { <span class="hljs-identifier">fatalError</span>() }
+                }
+            }
+        }
+    }
+
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">benchmark</span>
+}
+</code></pre>
+<p id="t-1393"><a data-pagefind-ignore href="?t=1393#t-1393" title="Play at 23:13">23:13</a> By inserting the input elements one by one, we're not being efficient about initializing the tree. The order in which elements are inserted into the tree matters a lot in the case of our implementation, but the benchmark will still work, so we won't bother improving this. Let's look at the benchmark results:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/binary-tree-contains.png" alt="" /></p>
+<p id="t-1461"><a data-pagefind-ignore href="?t=1461#t-1461" title="Play at 24:21">24:21</a> That's kind of disappointing. <code>BinaryTree</code> is about 10 times slower than the binary search algorithm of <code>SortedArray</code>, and we can't optimize <code>BinaryTree</code> any further.</p>
+<h2>Conclusion</h2>
+<p id="t-1500"><a data-pagefind-ignore href="?t=1500#t-1500" title="Play at 25:00">25:00</a> We were able to speed up insertions with the algorithm of <code>BinaryTree</code>, but it came at the cost of the speed of finding elements in it.</p>
+<p id="t-1522"><a data-pagefind-ignore href="?t=1522#t-1522" title="Play at 25:22">25:22</a> The reasoning behind this is complicated: we're no longer working with a continuous <code>Array</code>. Instead, the tree's nodes are allocated all over the heap. This means that by traversing our data structure, we're randomly accessing memory — and that's much slower than looking up values in an <code>Array</code>.</p>
+<p id="t-1552"><a data-pagefind-ignore href="?t=1552#t-1552" title="Play at 25:52">25:52</a> On top of that, we go through <code>BinaryTree</code> using recursion, which is slower than iterating an array in a for-loop.</p>
+<p id="t-1563"><a data-pagefind-ignore href="?t=1563#t-1563" title="Play at 26:03">26:03</a> In the end, we'll have to look at each use case — the size of our data and the most frequently performed operations — to decide which algorithm's tradeoff is optimal. On one hand, sorted arrays are inconvenient and slow if we need to modify the data structure a lot. On the other hand, they're more efficient than binary tree-based algorithms for read-only operations.</p>
+<p id="t-1600"><a data-pagefind-ignore href="?t=1600#t-1600" title="Play at 26:40">26:40</a> Károly's new book, <a href="https://www.objc.io/books/optimizing-collections"><em>Optimizing Collections</em></a>, discusses many more benchmarks, and it offers great insight into how to optimize algorithms.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode56.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E56-binary-search-trees" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E56-binary-search-trees">Playground</a></h3><p class="color-gray-50">Written in Swift 3.1</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/data-structures" aria-label="Data Structures"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Data%20Structures.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/data-structures">Data Structures</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">4 Episodes<span class="ph---">·</span>1h53min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E65-playground-quicklook-for-binary-trees">Playground QuickLook for Binary Trees</a></span><span class="flex-none pl- pv- color-gray-70">27:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E58-red-black-trees">Red-Black Trees</a></span><span class="flex-none pl- pv- color-gray-70">31:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E56-binary-search-trees">Binary Search Trees</a></span><span class="flex-none pl- pv- color-gray-70">27:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E55-sorted-arrays-with-binary-search">Sorted Arrays with Binary Search</a></span><span class="flex-none pl- pv- color-gray-70">26:51</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 30, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Guest Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/lorentey">Károly Lőrentey</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

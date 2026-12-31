@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retro Rampage: Collision Handling - Swift Talk - objc.io</title>
+  <meta name="description" content="After making some improvements to the virtual joystick, we move on to collision detection and collision response.">
+  <meta data-pagefind-meta="collection[content]" content="Retro Rampage"><meta data-pagefind-meta="date[content]" content="Jan 24, 2020"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="187"><meta data-pagefind-meta="synopsis[content]" content="After making some improvements to the virtual joystick, we move on to collision detection and collision response."><meta data-pagefind-filter="collection[content]" content="retro-rampage"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/848651473-f2a2666e94a0cd8cc9648b277a5827b43e1870b6cb533918949ac7fdaae18c12-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E187-collision-handling">
+  <meta property="og:title" content="Retro Rampage: Collision Handling"><meta property="og:description" content="After making some improvements to the virtual joystick, we move on to collision detection and collision response.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E187-collision-handling">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/848651473-f2a2666e94a0cd8cc9648b277a5827b43e1870b6cb533918949ac7fdaae18c12-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 187</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Retro Rampage: Collision Handling</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/386205117?dnt=1" title="Retro Rampage: Collision Handling — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">26:59</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="25" href="?t=25#video"><span class="hover-cascade__underline">Limiting the Joystick</span><span class="ml-auto color-orange pl-">00:25</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="247" href="?t=247#video"><span class="hover-cascade__underline">A More Responsive Joystick</span><span class="ml-auto color-orange pl-">04:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="490" href="?t=490#video"><span class="hover-cascade__underline">Collision Detection</span><span class="ml-auto color-orange pl-">08:10</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="911" href="?t=911#video"><span class="hover-cascade__underline">Collision Response</span><span class="ml-auto color-orange pl-">15:11</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>After making some improvements to the virtual joystick, we move on to collision detection and collision response.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we continue working on Retro Rampage by making the player's movement more fluid and preventing it from walking through walls.</p>
+<h2>Limiting the Joystick</h2>
+<p id="t-25"><a data-pagefind-ignore href="?t=25#t-25" title="Play at 00:25">00:25</a> First, we want to make a few refinements to the joystick. Because we haven't capped the joystick, we're able to move the player really fast by moving our finger across the screen. We should limit the user's input for better control over the player.</p>
+<p id="t-37"><a data-pagefind-ignore href="?t=37#t-37" title="Play at 00:37">00:37</a> We're dividing the pan gesture's translation by 40; this magic number defines the radius of our joystick. This parameter works well when we move our finger up to 40 pixels. When we move beyond that radius, the input vector shouldn't be getting any larger.</p>
+<p id="t-66"><a data-pagefind-ignore href="?t=66#t-66" title="Play at 01:06">01:06</a> In other words, we need to cap the input vector. The problem is that there's no <code>min</code> or <code>max</code> function for the <code>Vector</code> type. We could write those functions, but it's easier to limit the joystick vector by changing the value that divides the translation.</p>
+<p id="t-89"><a data-pagefind-ignore href="?t=89#t-89" title="Play at 01:29">01:29</a> We want the value we're dividing the vector by to be the maximum of 40 and its actual length. This normalizes the input vector to a length between zero and one — say the input vector's length is 50. We divide it by that length so that we end up with a vector length of one.</p>
+<p id="t-122"><a data-pagefind-ignore href="?t=122#t-122" title="Play at 02:02">02:02</a> Using the Pythagorean theorem, we compute the <code>length</code> of a <code>Vector</code> by taking the square root of the sum of the two components squared:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">length</span>: <span class="hljs-type">Double</span> {
+        (<span class="hljs-identifier">x</span>*<span class="hljs-identifier">x</span> + <span class="hljs-identifier">y</span>*<span class="hljs-identifier">y</span>).<span class="hljs-identifier">squareRoot</span>()
+    }
+}
+</code></pre>
+<p id="t-154"><a data-pagefind-ignore href="?t=154#t-154" title="Play at 02:34">02:34</a> Now we can use the input vector's length to limit the input:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">joystickVector</span>: <span class="hljs-type">Vector</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">translation</span> = <span class="hljs-identifier">panRecognizer</span>.<span class="hljs-identifier">translation</span>(<span class="hljs-identifier">in</span>: <span class="hljs-identifier">view</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">vector</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">translation</span>.<span class="hljs-identifier">x</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">translation</span>.<span class="hljs-identifier">y</span>))
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">vector</span> / <span class="hljs-identifier">max</span>(<span class="hljs-identifier">joystickRadius</span>, <span class="hljs-identifier">vector</span>.<span class="hljs-identifier">length</span>)
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-180"><a data-pagefind-ignore href="?t=180#t-180" title="Play at 03:00">03:00</a> When we run the app and move the player, it moves at a maximum speed of one world unit per second. This feels a little slow, so we define an extra parameter on <code>Player</code> to give it a speed that works well in our game world:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">velocity</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">radius</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">0.25</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">speed</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">2</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-type">Double</span>, <span class="hljs-identifier">input</span>: <span class="hljs-type">Vector</span>) {
+        <span class="hljs-identifier">velocity</span> = <span class="hljs-identifier">input</span> * <span class="hljs-identifier">speed</span>
+        <span class="hljs-identifier">position</span> += <span class="hljs-identifier">velocity</span> * <span class="hljs-identifier">timestep</span>
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>A More Responsive Joystick</h2>
+<p id="t-247"><a data-pagefind-ignore href="?t=247#t-247" title="Play at 04:07">04:07</a> There's another issue with how the joystick works. Wherever we touch down first is the center of the joystick. If we then move further than the joystick's radius, it's hard to remember where exactly the center point is. So it's pretty difficult to move back in the other direction in a single motion. And since we've capped the input vector, there's no point in moving beyond the joystick's radius.</p>
+<p id="t-297"><a data-pagefind-ignore href="?t=297#t-297" title="Play at 04:57">04:57</a> What works really well on a touchscreen is to drag the joystick along with the gesture. That way, our gesture never leaves the joystick's radius and we can start to slow down or move backward as soon as we move our finger in the opposite direction.</p>
+<p id="t-340"><a data-pagefind-ignore href="?t=340#t-340" title="Play at 05:40">05:40</a> Where we calculate the joystick vector, we can update the gesture recognizer's translation in order to retroactively set it to the value it would have had if we never moved outside of the joystick's limits. We do this by applying our normalized translation, which we convert back to a <code>CGPoint</code> within the joystick's radius:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">joystickVector</span>: <span class="hljs-type">Vector</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">translation</span> = <span class="hljs-identifier">panRecognizer</span>.<span class="hljs-identifier">translation</span>(<span class="hljs-identifier">in</span>: <span class="hljs-identifier">view</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">vector</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">translation</span>.<span class="hljs-identifier">x</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">translation</span>.<span class="hljs-identifier">y</span>))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">vector</span> / <span class="hljs-identifier">max</span>(<span class="hljs-identifier">joystickRadius</span>, <span class="hljs-identifier">vector</span>.<span class="hljs-identifier">length</span>)
+        <span class="hljs-identifier">panRecognizer</span>.<span class="hljs-identifier">setTranslation</span>(<span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">result</span>.<span class="hljs-identifier">x</span> * <span class="hljs-identifier">joystickRadius</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">result</span>.<span class="hljs-identifier">y</span> * <span class="hljs-identifier">joystickRadius</span>), <span class="hljs-identifier">in</span>: <span class="hljs-identifier">view</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-475"><a data-pagefind-ignore href="?t=475#t-475" title="Play at 07:55">07:55</a> Controlling the player now feels much more responsive because we can move the player back as soon as we pan in the opposite direction without first having to travel with our finger back to the invisible starting point.</p>
+<h2>Collision Detection</h2>
+<p id="t-490"><a data-pagefind-ignore href="?t=490#t-490" title="Play at 08:10">08:10</a> Next up is making sure the player stops walking through the walls of our maze. Collision handling is a complicated problem to solve, but we can break it up into two parts: we'll first work on collision detection, and then we'll deal with collision response.</p>
+<p id="t-522"><a data-pagefind-ignore href="?t=522#t-522" title="Play at 08:42">08:42</a> Collision detection is finding out when the player's rect is intersecting with a wall tile. We add a method on <code>Player</code> into which we pass the tile map, and which loops through all tiles that the player is touching to check if any of them is a wall:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">isIntersecting</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">map</span>: <span class="hljs-type">Tilemap</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rect</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">rect</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">minX</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">x</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">minY</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">maxX</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">x</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">maxY</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">y</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">minY</span>...<span class="hljs-identifier">maxY</span> {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">minX</span>...<span class="hljs-identifier">maxX</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">map</span>[<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>].<span class="hljs-identifier">isWall</span> {
+                    <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>
+                }
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>
+    }
+}
+</code></pre>
+<p id="t-691"><a data-pagefind-ignore href="?t=691#t-691" title="Play at 11:31">11:31</a> This nested for-loop may look expensive, but in practice, it never looks at more than four tiles.</p>
+<p id="t-702"><a data-pagefind-ignore href="?t=702#t-702" title="Play at 11:42">11:42</a> Now we can check if the player intersects with a wall when we update the world, and if so, decide what we should do about it. The simplest approach is to let the player update, and then check if it's intersecting a wall, and if so, rewind the player's position.</p>
+<p id="t-768"><a data-pagefind-ignore href="?t=768#t-768" title="Play at 12:48">12:48</a> The nice thing about using value types for our game models is that we can set back a copy of the <code>Player</code> from before the update if we need to:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">World</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">map</span>: <span class="hljs-type">Tilemap</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-type">Double</span>, <span class="hljs-identifier">input</span>: <span class="hljs-type">Vector</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">oldPlayer</span> = <span class="hljs-identifier">player</span>
+        <span class="hljs-identifier">player</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-identifier">timestep</span>, <span class="hljs-identifier">input</span>: <span class="hljs-identifier">input</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">player</span>.<span class="hljs-identifier">isIntersecting</span>(<span class="hljs-identifier">map</span>) {
+            <span class="hljs-identifier">player</span> = <span class="hljs-identifier">oldPlayer</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-797"><a data-pagefind-ignore href="?t=797#t-797" title="Play at 13:17">13:17</a> We update the player's starting position so that it isn't overlapping with any walls when the game launches:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">world</span> = <span class="hljs-identifier">World</span>(<span class="hljs-identifier">player</span>: <span class="hljs-identifier">Player</span>(<span class="hljs-identifier">position</span>: <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">2.5</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">2.5</span>), <span class="hljs-identifier">velocity</span>: <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">0</span>)), <span class="hljs-identifier">map</span>: <span class="hljs-identifier">loadMap</span>())
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-818"><a data-pagefind-ignore href="?t=818#t-818" title="Play at 13:38">13:38</a> Now we can walk up to a wall and the player stops if we hit the wall. But this behavior doesn't feel very natural, because as soon as we touch a wall, we're not allowed to move at all. Our response to a collision should be more tolerant by partially applying the player's motion in such a way that the player is allowed to bounce off or brush against a wall.</p>
+<p id="t-869"><a data-pagefind-ignore href="?t=869#t-869" title="Play at 14:29">14:29</a> Before we move on to make our collision response more sophisticated, we give the player a smaller radius so that it will be able to squeeze through an opening of a single tile:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">position</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">velocity</span>: <span class="hljs-type">Vector</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">radius</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">0.25</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">speed</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">2</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Collision Response</h2>
+<p id="t-911"><a data-pagefind-ignore href="?t=911#t-911" title="Play at 15:11">15:11</a> We've already built a primitive collision response: we simply undo an update of the player as soon as it collides with a wall. But now we need to figure out exactly how far the player has moved into the wall, which we'll compute as a vector, and we'll use that vector to work out where the player actually needs to end up.</p>
+<p id="t-940"><a data-pagefind-ignore href="?t=940#t-940" title="Play at 15:40">15:40</a> Therefore, we have to change the <code>isIntersecting(_:)</code> method into one that returns a vector if the player's rectangle is indeed intersecting with a wall tile.</p>
+<p id="t-961"><a data-pagefind-ignore href="?t=961#t-961" title="Play at 16:01">16:01</a> Inside the method, we need to calculate by how much the player's rectangle is overlapping a wall rectangle. For each wall tile, we create a <code>wallRect</code> in order to compute an intersection with <code>playerRect</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-comment">// ...    
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">with</span> <span class="hljs-identifier">map</span>: <span class="hljs-type">Tilemap</span>) -&gt; <span class="hljs-type">Vector</span>? {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">playerRect</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">rect</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">minX</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">x</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">minY</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">maxX</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">x</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">maxY</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">y</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">minY</span>...<span class="hljs-identifier">maxY</span> {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">minX</span>...<span class="hljs-identifier">maxX</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">min</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">x</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">y</span>))
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">wallRect</span> = <span class="hljs-identifier">Rect</span>(<span class="hljs-identifier">min</span>: <span class="hljs-identifier">min</span>, <span class="hljs-identifier">max</span>: <span class="hljs-identifier">min</span> + <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">1</span>))
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">map</span>[<span class="hljs-identifier">x</span>,<span class="hljs-identifier">y</span>].<span class="hljs-identifier">isWall</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">intersection</span> = <span class="hljs-identifier">wallRect</span>.<span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">playerRect</span>) {
+                    <span class="hljs-comment">// ...
+</span>                }
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+</code></pre>
+<p id="t-1108"><a data-pagefind-ignore href="?t=1108#t-1108" title="Play at 18:28">18:28</a> This calls a new method on <code>Rect</code> that returns a <code>Vector?</code> describing the intersection with another rectangle. And in order to turn an overlap into a vector, we'll assume that the side of the shortest overlap is the side the other rectangle is coming from.</p>
+<p>We first calculate the overlap on each of the four sides of the rectangle. If we then find that there is an intersection, we return the shortest of the four vectors:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Rect</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">with</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Rect</span>) -&gt; <span class="hljs-type">Vector</span>? {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">left</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">max</span>.<span class="hljs-identifier">x</span> - <span class="hljs-identifier">other</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">left</span>.<span class="hljs-identifier">x</span> &lt;= <span class="hljs-number">0</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">right</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">min</span>.<span class="hljs-identifier">x</span> - <span class="hljs-identifier">other</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">right</span>.<span class="hljs-identifier">x</span> &gt;= <span class="hljs-number">0</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>}
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">top</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">max</span>.<span class="hljs-identifier">y</span> - <span class="hljs-identifier">other</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">top</span>.<span class="hljs-identifier">y</span> &lt;= <span class="hljs-number">0</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">bottom</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">min</span>.<span class="hljs-identifier">y</span> - <span class="hljs-identifier">other</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">bottom</span>.<span class="hljs-identifier">y</span> &gt;= <span class="hljs-number">0</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">left</span>, <span class="hljs-identifier">right</span>, <span class="hljs-identifier">top</span>, <span class="hljs-identifier">bottom</span>].<span class="hljs-identifier">sorted</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">length</span> &lt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">length</span> }).<span class="hljs-identifier">first</span>
+    }
+}
+</code></pre>
+<p id="t-1360"><a data-pagefind-ignore href="?t=1360#t-1360" title="Play at 22:40">22:40</a> If the result from the above method is some <code>Vector</code>, it means that the player is intersecting the wall tile. But the player can actually be intersecting multiple walls, and as it turns out for our use case, we need to find the largest of these intersections in order to correctly adjust the player's position. So instead of exiting when we find the first intersection, we collect all the intersections and return the largest one:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Player</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">with</span> <span class="hljs-identifier">map</span>: <span class="hljs-type">Tilemap</span>) -&gt; <span class="hljs-type">Vector</span>? {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">playerRect</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">rect</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">minX</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">x</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">minY</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">min</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">maxX</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">x</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">maxY</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">playerRect</span>.<span class="hljs-identifier">max</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">largestIntersection</span>: <span class="hljs-type">Vector</span>? = <span class="hljs-keyword">nil</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">y</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">minY</span>...<span class="hljs-identifier">maxY</span> {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">minX</span>...<span class="hljs-identifier">maxX</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">min</span> = <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">x</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">y</span>))
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">wallRect</span> = <span class="hljs-identifier">Rect</span>(<span class="hljs-identifier">min</span>: <span class="hljs-identifier">min</span>, <span class="hljs-identifier">max</span>: <span class="hljs-identifier">min</span> + <span class="hljs-identifier">Vector</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">1</span>))
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">map</span>[<span class="hljs-identifier">x</span>,<span class="hljs-identifier">y</span>].<span class="hljs-identifier">isWall</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">intersection</span> = <span class="hljs-identifier">wallRect</span>.<span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">playerRect</span>) {
+                    <span class="hljs-keyword">if</span> <span class="hljs-identifier">intersection</span>.<span class="hljs-identifier">length</span> &gt; (<span class="hljs-identifier">largestIntersection</span>?.<span class="hljs-identifier">length</span> ?? <span class="hljs-number">0</span>) {
+                        <span class="hljs-identifier">largestIntersection</span> = <span class="hljs-identifier">intersection</span>
+                    }
+                }
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">largestIntersection</span>
+    }
+}
+</code></pre>
+<p id="t-1469"><a data-pagefind-ignore href="?t=1469#t-1469" title="Play at 24:29">24:29</a> Then, instead of completely resetting the player, we use the intersection vector to modify the player's position so that we undo the intersection with the wall:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">World</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">map</span>: <span class="hljs-type">Tilemap</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-type">Double</span>, <span class="hljs-identifier">input</span>: <span class="hljs-type">Vector</span>) {
+        <span class="hljs-identifier">player</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-identifier">timestep</span>, <span class="hljs-identifier">input</span>: <span class="hljs-identifier">input</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">intersection</span> = <span class="hljs-identifier">player</span>.<span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">map</span>) {
+            <span class="hljs-identifier">player</span>.<span class="hljs-identifier">position</span> += <span class="hljs-identifier">intersection</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-1524"><a data-pagefind-ignore href="?t=1524#t-1524" title="Play at 25:24">25:24</a> Now when we hit a wall, the player slides along the wall instead of stopping completely. But when we move the player into a corner, we see a glitch where the player is moved from one wall to the other and back. This happens because we're only dealing with the largest intersection with a wall tile. By turning the if-let into a while-let, we keep detecting and handling collisions until the player doesn't intersect with any walls:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">World</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">player</span>: <span class="hljs-type">Player</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">map</span>: <span class="hljs-type">Tilemap</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-type">Double</span>, <span class="hljs-identifier">input</span>: <span class="hljs-type">Vector</span>) {
+        <span class="hljs-identifier">player</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">timestep</span>: <span class="hljs-identifier">timestep</span>, <span class="hljs-identifier">input</span>: <span class="hljs-identifier">input</span>)
+        <span class="hljs-keyword">while</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">intersection</span> = <span class="hljs-identifier">player</span>.<span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">map</span>) {
+            <span class="hljs-identifier">player</span>.<span class="hljs-identifier">position</span> += <span class="hljs-identifier">intersection</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-1592"><a data-pagefind-ignore href="?t=1592#t-1592" title="Play at 26:32">26:32</a> The player can now slide along a wall and ends up neatly tucked into a corner if it hits two wall tiles. That means we've already got a well-working 2D game: we can move the player through a maze without walking through walls. In the next episode, we'll make the jump into 3D.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode187.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/nicklockwood/RetroRampage" aria-label="Retro Rampage Tutorials"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/nicklockwood/RetroRampage">Retro Rampage Tutorials</a></h3><p class="color-gray-50">By Nick Lockwood</p></div></li><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/retro-rampage/tree/episode-4" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/retro-rampage/tree/episode-4">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/retro-rampage" aria-label="Retro Rampage"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Retro%20Rampage.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/retro-rampage">Retro Rampage</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>3h01min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E184-pushing-pixels">Pushing Pixels</a></span><span class="flex-none pl- pv- color-gray-70">28:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E185-setting-the-player-in-motion">Setting the Player in Motion</a></span><span class="flex-none pl- pv- color-gray-70">28:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E186-enter-the-maze">Enter the Maze</a></span><span class="flex-none pl- pv- color-gray-70">22:17</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E187-collision-handling">Collision Handling</a></span><span class="flex-none pl- pv- color-gray-70">26:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E188-line-drawing">Line Drawing</a></span><span class="flex-none pl- pv- color-gray-70">16:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E189-ray-casting">Ray Casting</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E190-drawing-in-3d">Drawing in 3D</a></span><span class="flex-none pl- pv- color-gray-70">21:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E191-final-tweaks">Final Tweaks</a></span><span class="flex-none pl- pv- color-gray-70">17:12</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">January 24, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Guest Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/nicklockwood">Nick Lockwood</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

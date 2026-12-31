@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI-Style Backend Library – Paths - Swift Talk - objc.io</title>
+  <meta name="description" content="We add helpers to construct static and dynamic paths.">
+  <meta data-pagefind-meta="collection[content]" content="Server-Side Swift"><meta data-pagefind-meta="date[content]" content="Feb 24, 2023"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="344"><meta data-pagefind-meta="synopsis[content]" content="We add helpers to construct static and dynamic paths."><meta data-pagefind-filter="collection[content]" content="server-side-swift"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1607555345-e8e1e50d4097394963d71bf47cae0d544d6cc012235236ac1d76d7a58aa3874c-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E344-swiftui-style-backend-library-paths">
+  <meta property="og:title" content="SwiftUI-Style Backend Library – Paths"><meta property="og:description" content="We add helpers to construct static and dynamic paths.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E344-swiftui-style-backend-library-paths">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1607555345-e8e1e50d4097394963d71bf47cae0d544d6cc012235236ac1d76d7a58aa3874c-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 344</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI-Style Backend Library – Paths</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/797629563?dnt=1" title="SwiftUI-Style Backend Library – Paths — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">26:37</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="79" href="?t=79#video"><span class="hover-cascade__underline">Creating the Environment</span><span class="ml-auto color-orange pl-">01:19</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="334" href="?t=334#video"><span class="hover-cascade__underline">Path</span><span class="ml-auto color-orange pl-">05:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="757" href="?t=757#video"><span class="hover-cascade__underline">PathReader</span><span class="ml-auto color-orange pl-">12:37</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1117" href="?t=1117#video"><span class="hover-cascade__underline">If-Else Statements</span><span class="ml-auto color-orange pl-">18:37</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1516" href="?t=1516#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">25:16</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add helpers to construct static and dynamic paths.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, let's have a look at the <code>path</code> modifier for our rules. It's currently implemented with a fatal error, so we should think about what we need to do to make this work:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">path</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;TODO&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>
+    }
+}
+</code></pre>
+<p id="t-20"><a data-pagefind-ignore href="?t=20#t-20" title="Play at 00:20">00:20</a> Looking at the sample rules in our tests, we can figure out how <code>path</code> should work — when we get a request containing a &quot;users&quot; path, we want to run the <code>Users</code> rule. Otherwise, we want to respond with <code>&quot;Index&quot;</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Root</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Users</span>().<span class="hljs-identifier">path</span>(<span class="hljs-string">&quot;users&quot;</span>)
+        <span class="hljs-string">&quot;Index&quot;</span>
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-string">&quot;User Index&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-37"><a data-pagefind-ignore href="?t=37#t-37" title="Play at 00:37">00:37</a> This suggests we should keep track of a remaining path. It makes sense to pass this path down through the environment. That way, we can access it from anywhere. The <code>path</code> modifier then needs to check if the path in the environment matches the expected component. If it does, the underlying rule is run. If there isn't a match, the modifier returns <code>nil</code>, and we proceed with the next rule.</p>
+<h2>Creating the Environment</h2>
+<p id="t-79"><a data-pagefind-ignore href="?t=79#t-79" title="Play at 01:19">01:19</a> So let's start to implement the environment by writing an <code>EnvironmentValues</code> struct (reserving the <code>Environment</code> name for a property wrapper we'll implement later on). We add properties for a <code>Request</code> and an array of <code>remainingPath</code> components:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentValues</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">request</span>: <span class="hljs-type">Request</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingPath</span>: [<span class="hljs-type">String</span>]
+}
+</code></pre>
+<p id="t-113"><a data-pagefind-ignore href="?t=113#t-113" title="Play at 01:53">01:53</a> <code>Request</code> only holds a path for now. Later, it might contain more information, like headers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Request</span>: <span class="hljs-type">Hashable</span>, <span class="hljs-type">Codable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">path</span>: <span class="hljs-type">String</span>
+    <span class="hljs-comment">// TODO headers, etc.
+</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-type">String</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">path</span> = <span class="hljs-identifier">path</span>
+    }
+}
+</code></pre>
+<p id="t-138"><a data-pagefind-ignore href="?t=138#t-138" title="Play at 02:18">02:18</a> In the initializer of <code>EnvironmentValues</code>, we store the passed-in request, and we separate the request's path into components separated by slashes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentValues</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">request</span>: <span class="hljs-type">Request</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingPath</span>: [<span class="hljs-type">String</span>]
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">request</span>: <span class="hljs-type">Request</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">request</span> = <span class="hljs-identifier">request</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">remainingPath</span> = <span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">components</span>(<span class="hljs-identifier">separatedBy</span>: <span class="hljs-string">&quot;/&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-181"><a data-pagefind-ignore href="?t=181#t-181" title="Play at 03:01">03:01</a> Next, we need to loop the environment through the (built-in) rules via the <code>run</code> and <code>execute</code> methods:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">BuiltinRule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>?
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span> = <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">BuiltinRule</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">b</span>.<span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">rules</span>.<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+        }
+    }
+}
+</code></pre>
+<p>For now, the environment is a static value: it only has the two predefined properties — <code>request</code> and <code>remainingPath</code> — and it's not yet extensible like SwiftUI's environment.</p>
+<p id="t-217"><a data-pagefind-ignore href="?t=217#t-217" title="Play at 03:37">03:37</a> We update <code>Response</code> to take the environment parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Response</span>: <span class="hljs-type">Rule</span>, <span class="hljs-type">BuiltinRule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>
+    }
+}
+</code></pre>
+<p id="t-236"><a data-pagefind-ignore href="?t=236#t-236" title="Play at 03:56">03:56</a> And we implement <code>RulePair</code>. Its behavior is simple — if the first rule's response is non-<code>nil</code>, we return it. Otherwise, we run the second rule:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">RulePair</span>&lt;<span class="hljs-identifier">R0</span>: <span class="hljs-type">Rule</span>, <span class="hljs-identifier">R1</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">r0</span>: <span class="hljs-type">R0</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">r1</span>: <span class="hljs-type">R1</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span> = <span class="hljs-identifier">r0</span>.<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>) {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">r</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">r1</span>.<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+    }
+}
+</code></pre>
+<p id="t-275"><a data-pagefind-ignore href="?t=275#t-275" title="Play at 04:35">04:35</a> For our <code>Users</code> rule test, we now need to create an environment and a request. For this test, we want to assert that running the rule with a request whose path is <code>&quot;/&quot;</code> returns the user index response:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">BackendTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testUsers</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Users</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+    }
+}
+</code></pre>
+<h2>Path</h2>
+<p id="t-334"><a data-pagefind-ignore href="?t=334#t-334" title="Play at 05:34">05:34</a> We also want to test the <code>Root</code> rule. Unlike the <code>Users</code> test, this still fails because the <code>path</code> modifier hasn't yet been implemented:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">BackendTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testUsers</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Users</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+    }
+}
+
+<span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-370"><a data-pagefind-ignore href="?t=370#t-370" title="Play at 06:10">06:10</a> The <code>path</code> method should return a rule, so we need to create a wrapper struct that conforms to <code>Rule</code>. In this struct, we check whether or not the given path component matches the environment's remaining path. If it does, we return the wrapped rule. Otherwise, we return <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Path</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">expectedPathComponent</span>: <span class="hljs-type">String</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">environment</span>.<span class="hljs-identifier">remainingPath</span>.<span class="hljs-identifier">first</span>, <span class="hljs-identifier">c</span> == <span class="hljs-identifier">expectedPathComponent</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        
+
+    }
+}
+</code></pre>
+<p id="t-491"><a data-pagefind-ignore href="?t=491#t-491" title="Play at 08:11">08:11</a> And if there's a match, we should also modify the environment by removing the matched path component. So we create a copy of the environment, we drop the first element of the <code>remainingPath</code> array, and we run the wrapped rule with the modified environment:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Path</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">expectedPathComponent</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">environment</span>.<span class="hljs-identifier">remainingPath</span>.<span class="hljs-identifier">first</span>, <span class="hljs-identifier">c</span> == <span class="hljs-identifier">expectedPathComponent</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">environment</span>
+        <span class="hljs-identifier">copy</span>.<span class="hljs-identifier">remainingPath</span>.<span class="hljs-identifier">removeFirst</span>()
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">content</span>.<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">copy</span>)
+    }
+}
+</code></pre>
+<p id="t-549"><a data-pagefind-ignore href="?t=549#t-549" title="Play at 09:09">09:09</a> From the <code>path</code> method, we can now return a <code>Path</code> wrapper containing <code>self</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">path</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Path</span>(<span class="hljs-identifier">expectedPathComponent</span>: <span class="hljs-identifier">component</span>, <span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>)
+    }
+}
+</code></pre>
+<p id="t-573"><a data-pagefind-ignore href="?t=573#t-573" title="Play at 09:33">09:33</a> Running the <code>Root</code> rule with <code>&quot;/&quot;</code> as the requested path, we now get the expected response of <code>&quot;Index&quot;</code> back. We write a third test to assert that the response changes to <code>&quot;User Index&quot;</code> if we request the <code>&quot;/users&quot;</code> path:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">BackendTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testUsers</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Users</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/users&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+    }
+}
+</code></pre>
+<p id="t-628"><a data-pagefind-ignore href="?t=628#t-628" title="Play at 10:28">10:28</a> This test fails, due to how we create the <code>remainingPath</code> array. We split the request's path into components separated by slashes. For an absolute path (with a leading slash), this means we end up with an empty string for the first path component.</p>
+<p>We don't need to support requests with relative paths, so we could add an assertion that every path starts with a slash, and then immediately remove that slash:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentValues</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">request</span>: <span class="hljs-type">Request</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingPath</span>: [<span class="hljs-type">String</span>]
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">request</span>: <span class="hljs-type">Request</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">request</span> = <span class="hljs-identifier">request</span>
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">first</span> == <span class="hljs-string">&quot;/&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>.<span class="hljs-identifier">dropFirst</span>()
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">remainingPath</span> = <span class="hljs-identifier">p</span>.<span class="hljs-identifier">components</span>(<span class="hljs-identifier">separatedBy</span>: <span class="hljs-string">&quot;/&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-691"><a data-pagefind-ignore href="?t=691#t-691" title="Play at 11:31">11:31</a> We don't want a server to crash, so it'd be better to throw errors, let them propagate all the way up, and handle them with some catch-all rule. But we'll fix that later.</p>
+<p id="t-731"><a data-pagefind-ignore href="?t=731#t-731" title="Play at 12:11">12:11</a> The test now passes. Next, we should be able to make the full version of the <code>Users</code> rule work:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">PathReader</span> { <span class="hljs-identifier">comp</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>(<span class="hljs-identifier">uuidString</span>: <span class="hljs-identifier">comp</span>) {
+                <span class="hljs-identifier">Profile</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-string">&quot;Not found&quot;</span>
+            }
+        }
+        <span class="hljs-string">&quot;User Index&quot;</span>
+    }
+}
+</code></pre>
+<h2>PathReader</h2>
+<p id="t-757"><a data-pagefind-ignore href="?t=757#t-757" title="Play at 12:37">12:37</a> For this, we need to implement <code>PathReader</code>. This struct is similar to <code>Path</code>, but instead of an expected path component, it stores a <code>content</code> closure that takes the path and returns a rule:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathReader</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Content</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(@<span class="hljs-type">RuleBuilder</span> <span class="hljs-identifier">content</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Content</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">content</span> = <span class="hljs-identifier">content</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-812"><a data-pagefind-ignore href="?t=812#t-812" title="Play at 13:32">13:32</a> In the <code>execute</code> method, we check that the remaining path isn't empty. Otherwise, we return <code>nil</code>. If we do have a path, we remove its first component, and we run the <code>content</code> closure with it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathReader</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Content</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(@<span class="hljs-type">RuleBuilder</span> <span class="hljs-identifier">content</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Content</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">content</span> = <span class="hljs-identifier">content</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">component</span> = <span class="hljs-identifier">environment</span>.<span class="hljs-identifier">remainingPath</span>.<span class="hljs-identifier">first</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">environment</span>
+        <span class="hljs-identifier">copy</span>.<span class="hljs-identifier">remainingPath</span>.<span class="hljs-identifier">removeFirst</span>()
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">content</span>(<span class="hljs-identifier">component</span>).<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">copy</span>)
+    }
+}
+</code></pre>
+<p id="t-835"><a data-pagefind-ignore href="?t=835#t-835" title="Play at 13:55">13:55</a> <code>RuleBuilder</code> needs more work to support if statements, so we first try out the <code>PathReader</code> with a simpler example in which we consume whatever path component we read:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">PathReader</span> { <span class="hljs-identifier">comp</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-string">&quot;User </span>\<span class="hljs-string">(</span><span class="hljs-identifier">comp</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+<span class="hljs-comment">//            if let id = UUID(uuidString: comp) {
+</span><span class="hljs-comment">//                Profile(id: id)
+</span><span class="hljs-comment">//            } else {
+</span><span class="hljs-comment">//                &quot;Not found&quot;
+</span><span class="hljs-comment">//            }
+</span>        }
+        <span class="hljs-string">&quot;User Index&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-866"><a data-pagefind-ignore href="?t=866#t-866" title="Play at 14:26">14:26</a> Now we should be able to request <code>&quot;/users/foo&quot;</code> and receive a profile response:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">BackendTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testUsers</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Users</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/users&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User Index&quot;</span>.<span class="hljs-identifier">toData</span>))
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/users/foo&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User foo&quot;</span>.<span class="hljs-identifier">toData</span>))
+    }
+}
+</code></pre>
+<p id="t-877"><a data-pagefind-ignore href="?t=877#t-877" title="Play at 14:37">14:37</a> Unfortunately, the first test now fails. For some reason, requesting the <code>&quot;/&quot;</code> path no longer results in the user index response. Instead, the <code>PathReader</code> rule gets executed. We set a breakpoint in the path reader, and we run the test again, after which we find out that the remaining path in the environment is an empty string. That's no good: after removing the slash from <code>&quot;/&quot;</code>, we expect an empty <code>remainingPath</code> array. So, something is wrong in our parsing.</p>
+<p id="t-954"><a data-pagefind-ignore href="?t=954#t-954" title="Play at 15:54">15:54</a> When we split an empty string, we also end up with an empty string. So maybe we should keep the leading slash and instead drop the first component of the array:</p>
+<pre class="highlight"><code class="swift language-swift">
+</code></pre>
+<p id="t-1027"><a data-pagefind-ignore href="?t=1027#t-1027" title="Play at 17:07">17:07</a> This isn't beautiful code, and it doesn't even do the job; there's another empty string in the <code>remainingPath</code> array, because splitting the <code>&quot;/&quot;</code> string results in two empty string components — one before the slash and one after the slash. This is getting quite messy, so let's switch to using an <code>NSString</code> API that's actually meant for this use case.</p>
+<p id="t-1055"><a data-pagefind-ignore href="?t=1055#t-1055" title="Play at 17:35">17:35</a> We cast the path string to an <code>NSString</code>, and we read its <code>pathComponents</code> property. This gives us an array of components. If the path is an absolute path, the first component is a <code>&quot;/&quot;</code>. So, now we can assert the first element in the array is a slash and then remove it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentValues</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">request</span>: <span class="hljs-type">Request</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingPath</span>: [<span class="hljs-type">String</span>]
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">request</span>: <span class="hljs-type">Request</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">request</span> = <span class="hljs-identifier">request</span>
+        <span class="hljs-identifier">remainingPath</span> = (<span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span> <span class="hljs-keyword">as</span> <span class="hljs-type">NSString</span>).<span class="hljs-identifier">pathComponents</span>
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">remainingPath</span>.<span class="hljs-identifier">first</span> == <span class="hljs-string">&quot;/&quot;</span>)
+        <span class="hljs-identifier">remainingPath</span>.<span class="hljs-identifier">removeFirst</span>()
+    }
+}
+</code></pre>
+<p id="t-1112"><a data-pagefind-ignore href="?t=1112#t-1112" title="Play at 18:32">18:32</a> The test finally succeeds.</p>
+<h2>If-Else Statements</h2>
+<p id="t-1117"><a data-pagefind-ignore href="?t=1117#t-1117" title="Play at 18:37">18:37</a> Lastly, we want to comment the if-else statement back in and make that work. And to simplify things, we change the user ID type to be an integer instead of a <code>UUID</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">PathReader</span> { <span class="hljs-identifier">comp</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">comp</span>) {
+                <span class="hljs-identifier">Profile</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-string">&quot;Not found&quot;</span>
+            }
+        }
+        <span class="hljs-string">&quot;User Index&quot;</span>
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Profile</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-string">&quot;User Profile </span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-1161"><a data-pagefind-ignore href="?t=1161#t-1161" title="Play at 19:21">19:21</a> We test that we get a user profile response if we request a path with an integer as a user ID, and that we get the <code>&quot;Not found&quot;</code> response if the ID isn't an integer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">BackendTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testUsers</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-comment">// ...
+</span>
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/users/1&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;User Profile 1&quot;</span>.<span class="hljs-identifier">toData</span>))
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">Root</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-string">&quot;/users/foo&quot;</span>))), <span class="hljs-identifier">Response</span>(<span class="hljs-identifier">body</span>: <span class="hljs-string">&quot;Not found&quot;</span>.<span class="hljs-identifier">toData</span>))
+    }
+}
+</code></pre>
+<p id="t-1205"><a data-pagefind-ignore href="?t=1205#t-1205" title="Play at 20:05">20:05</a> This last response describes an error, so it should contain a different status code than the default <code>200</code>, but we'll worry about that later.</p>
+<p id="t-1237"><a data-pagefind-ignore href="?t=1237#t-1237" title="Play at 20:37">20:37</a> Let's take a look at <code>RuleBuilder</code>. Currently, it only has <code>buildPartialBlock</code> methods, but we now also need <code>buildEither</code> methods to add support for if-else statements. To be precise, we need two of these methods — the first one is called with the result of the <code>if</code> case, and the second one is called with the result of the <code>else</code> case:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@resultBuilder</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">RuleBuilder</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildEither</span>(<span class="hljs-identifier">first</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">Component</span>) -&gt; <span class="hljs-type">Component</span> {
+
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildEither</span>(<span class="hljs-identifier">second</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">Component</span>) -&gt; <span class="hljs-type">Component</span> {
+
+    }
+}
+</code></pre>
+<p id="t-1259"><a data-pagefind-ignore href="?t=1259#t-1259" title="Play at 20:59">20:59</a> The methods need two generic parameters, because both will return an <code>Either</code> value, which also has two generic parameters:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@resultBuilder</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">RuleBuilder</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildEither</span>&lt;<span class="hljs-identifier">R0</span>: <span class="hljs-type">Rule</span>, <span class="hljs-identifier">R1</span>: <span class="hljs-type">Rule</span>&gt;(<span class="hljs-identifier">first</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">R0</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Either</span>&lt;<span class="hljs-type">R0</span>, <span class="hljs-type">R1</span>&gt;.<span class="hljs-identifier">left</span>(<span class="hljs-identifier">component</span>)
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildEither</span>&lt;<span class="hljs-identifier">R0</span>: <span class="hljs-type">Rule</span>, <span class="hljs-identifier">R1</span>: <span class="hljs-type">Rule</span>&gt;(<span class="hljs-identifier">second</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">R1</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Either</span>&lt;<span class="hljs-type">R0</span>, <span class="hljs-type">R1</span>&gt;.<span class="hljs-identifier">right</span>(<span class="hljs-identifier">component</span>)
+    }
+}
+</code></pre>
+<p id="t-1351"><a data-pagefind-ignore href="?t=1351#t-1351" title="Play at 22:31">22:31</a> The <code>Either</code> rule is an enum with two cases. In the <code>execute</code> method, we switch on <code>self</code>, and we run the rule stored as the associated value of each case:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Either</span>&lt;<span class="hljs-identifier">R0</span>: <span class="hljs-type">Rule</span>, <span class="hljs-identifier">R1</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">left</span>(<span class="hljs-type">R0</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">right</span>(<span class="hljs-type">R1</span>)
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">left</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span>): <span class="hljs-keyword">return</span> <span class="hljs-identifier">r</span>.<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">right</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span>): <span class="hljs-keyword">return</span> <span class="hljs-identifier">r</span>.<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1463"><a data-pagefind-ignore href="?t=1463#t-1463" title="Play at 24:23">24:23</a> The test passes after we help the compiler out by specifying the type of rule returned by the <code>buildEither</code> methods:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@resultBuilder</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">RuleBuilder</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildEither</span>&lt;<span class="hljs-identifier">R0</span>: <span class="hljs-type">Rule</span>, <span class="hljs-identifier">R1</span>: <span class="hljs-type">Rule</span>&gt;(<span class="hljs-identifier">first</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">R0</span>) -&gt; <span class="hljs-type">Either</span>&lt;<span class="hljs-type">R0</span>, <span class="hljs-type">R1</span>&gt; {
+        <span class="hljs-identifier">Either</span>&lt;<span class="hljs-type">R0</span>, <span class="hljs-type">R1</span>&gt;.<span class="hljs-identifier">left</span>(<span class="hljs-identifier">component</span>)
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildEither</span>&lt;<span class="hljs-identifier">R0</span>: <span class="hljs-type">Rule</span>, <span class="hljs-identifier">R1</span>: <span class="hljs-type">Rule</span>&gt;(<span class="hljs-identifier">second</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">R1</span>) -&gt; <span class="hljs-type">Either</span>&lt;<span class="hljs-type">R0</span>, <span class="hljs-type">R1</span>&gt; {
+        <span class="hljs-identifier">Either</span>&lt;<span class="hljs-type">R0</span>, <span class="hljs-type">R1</span>&gt;.<span class="hljs-identifier">right</span>(<span class="hljs-identifier">component</span>)
+    }
+}
+</code></pre>
+<h2>Discussion</h2>
+<p id="t-1516"><a data-pagefind-ignore href="?t=1516#t-1516" title="Play at 25:16">25:16</a> We've already built quite a lot of infrastructure up to now. With it, we can define simple rules that only return some data. We can write more complex rules with if-else statements. We can define static paths (e.g. <code>users</code>). And we can work with dynamic paths by reading a single path component.</p>
+<p id="t-1546"><a data-pagefind-ignore href="?t=1546#t-1546" title="Play at 25:46">25:46</a> The next step is to build out the environment in such a way that we can read from it in our rule structs using an <code>@Environment</code> property wrapper, and that we can modify the environment without needing to use built-in rules. This would help to clean up our path logic.</p>
+<p id="t-1572"><a data-pagefind-ignore href="?t=1572#t-1572" title="Play at 26:12">26:12</a> In the end, the environment could hold many useful things, such as simple strings needed for rendering (e.g. a site name), helpers to construct paths, and breadcrumbs.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode344.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E344-swiftui-style-backend-library-paths" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E344-swiftui-style-backend-library-paths">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/server-side-swift" aria-label="Server-Side Swift"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Server-Side%20Swift.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/server-side-swift">Server-Side Swift</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">21 Episodes<span class="ph---">·</span>7h57min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E349-routing-with-codable-decoding">Routing with Codable – Decoding</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E348-routing-with-codable-encoding">Routing with Codable – Encoding</a></span><span class="flex-none pl- pv- color-gray-70">19:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E347-swiftui-style-backend-library-rule-modifiers">SwiftUI-Style Backend Library – Rule Modifiers</a></span><span class="flex-none pl- pv- color-gray-70">19:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E346-swiftui-style-backend-library-async-await">SwiftUI-Style Backend Library – Async Await</a></span><span class="flex-none pl- pv- color-gray-70">20:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E345-swiftui-style-backend-library-environment">SwiftUI-Style Backend Library – Environment</a></span><span class="flex-none pl- pv- color-gray-70">25:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E344-swiftui-style-backend-library-paths">SwiftUI-Style Backend Library – Paths</a></span><span class="flex-none pl- pv- color-gray-70">26:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E343-swiftui-style-backend-library">SwiftUI-Style Backend Library</a></span><span class="flex-none pl- pv- color-gray-70">25:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E144-string-interpolation-in-swift-5-part-2">Swift, the Language: String Interpolation in Swift 5 (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">14:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E143-string-interpolation-in-swift-5">Swift, the Language: String Interpolation in Swift 5</a></span><span class="flex-none pl- pv- color-gray-70">16:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E142-flow-testing-with-protocols">Flow Testing with Protocols</a></span><span class="flex-none pl- pv- color-gray-70">18:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E141-functional-dependencies">Functional Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">26:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E140-the-swift-talk-backend-part-3">The Swift Talk Backend (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">20:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E139-the-swift-talk-backend-part-2">The Swift Talk Backend (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E138-the-swift-talk-backend-part-1">The Swift Talk Backend (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">25:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E116-building-a-custom-xml-decoder-part-2">Building a Custom XML Decoder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E115-building-a-custom-xml-decoder">Building a Custom XML Decoder</a></span><span class="flex-none pl- pv- color-gray-70">24:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E114-reflection-with-mirror-and-decodable">Reflection with Mirror and Decodable</a></span><span class="flex-none pl- pv- color-gray-70">23:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E50-interfacing-with-postgresql-part-2">Interfacing with PostgreSQL (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E48-interfacing-with-postgresql">Interfacing with PostgreSQL</a></span><span class="flex-none pl- pv- color-gray-70">28:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E45-routing">Routing</a></span><span class="flex-none pl- pv- color-gray-70">22:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E44-setting-up-a-server-side-swift-project">Setting Up a Server-Side Swift Project</a></span><span class="flex-none pl- pv- color-gray-70">24:33</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">February 24, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

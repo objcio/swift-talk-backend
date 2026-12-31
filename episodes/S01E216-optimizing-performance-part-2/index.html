@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Open: Optimizing Performance (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We execute the fuzzy matching algorithm concurrently to reach 60 frames per second.">
+  <meta data-pagefind-meta="collection[content]" content="Quick Open"><meta data-pagefind-meta="date[content]" content="Aug 14, 2020"><meta data-pagefind-meta="duration[content]" content="18 min"><meta data-pagefind-meta="number[content]" content="216"><meta data-pagefind-meta="synopsis[content]" content="We execute the fuzzy matching algorithm concurrently to reach 60 frames per second."><meta data-pagefind-filter="collection[content]" content="quick-open"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/939009958-ee9fd45699aef0f5e2d058ece93baab104cdea9591e0821fb23b187cc7bb582c-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E216-optimizing-performance-part-2">
+  <meta property="og:title" content="Quick Open: Optimizing Performance (Part 2)"><meta property="og:description" content="We execute the fuzzy matching algorithm concurrently to reach 60 frames per second.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E216-optimizing-performance-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/939009958-ee9fd45699aef0f5e2d058ece93baab104cdea9591e0821fb23b187cc7bb582c-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 216</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Quick Open: Optimizing Performance (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/447051664?dnt=1" title="Quick Open: Optimizing Performance (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">17:51</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="77" href="?t=77#video"><span class="hover-cascade__underline">Searching the Linux File Base</span><span class="ml-auto color-orange pl-">01:17</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="190" href="?t=190#video"><span class="hover-cascade__underline">Concurrency</span><span class="ml-auto color-orange pl-">03:10</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="416" href="?t=416#video"><span class="hover-cascade__underline">Reserve Capacity</span><span class="ml-auto color-orange pl-">06:56</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="472" href="?t=472#video"><span class="hover-cascade__underline">Chunks Per Core</span><span class="ml-auto color-orange pl-">07:52</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="863" href="?t=863#video"><span class="hover-cascade__underline">Room for Improvement</span><span class="ml-auto color-orange pl-">14:23</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We execute the fuzzy matching algorithm concurrently to reach 60 frames per second.</p>
+</div></div><aside class="border border-1 border-color-subtle-blue bgcolor-pale-blue pa radius-5 mb+"><h2 class="smallcaps color-blue-darker mb-">Update · December 11, 2020</h2><div class="c-text ms-1"><p>Both Patrick Sy and Julian Kahnert pointed out that there is a mistake in our code when creating the chunks. Julian also provided a <a href="https://github.com/objcio/S01E216-quick-open-optimizing-performance-part-2/pull/2">pull request with the fix</a>.</p>
+</div></aside>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we finish optimizing our fuzzy match algorithm. Our test search currently takes 39 ms, and we want to get this down to 16 ms.</p>
+<p id="t-37"><a data-pagefind-ignore href="?t=37#t-37" title="Play at 00:37">00:37</a> But first, we'll try searching in an even larger file base. We've downloaded a list of files of the Linux kernel, which consists of more than 70,000 strings. Using this list as our data, we'll see how fast we can make our algorithm.</p>
+<p id="t-62"><a data-pagefind-ignore href="?t=62#t-62" title="Play at 01:02">01:02</a> After looking at concurrency, we'll talk about some ideas for additional experimentation.</p>
+<h2>Searching the Linux File Base</h2>
+<p id="t-77"><a data-pagefind-ignore href="?t=77#t-77" title="Play at 01:17">01:17</a> We switch out the list of files we search in:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">linuxFiles</span> = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">String</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">Bundle</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">url</span>(<span class="hljs-identifier">forResource</span>: <span class="hljs-string">&quot;linux&quot;</span>, <span class="hljs-identifier">withExtension</span>: <span class="hljs-string">&quot;txt&quot;</span>)!).<span class="hljs-identifier">split</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;\n&quot;</span>)
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">files</span> = <span class="hljs-identifier">linuxFiles</span>
+</code></pre>
+<p id="t-104"><a data-pagefind-ignore href="?t=104#t-104" title="Play at 01:44">01:44</a> We get a crash when we run our test, and this is because of an easy-to-solve bug: we run into an out-of-bounds exception if the needle is longer than the string we're searching in. The reason we haven't seen this issue before is that the strings in the Swift file base are all longer than the word &quot;string&quot; (our test needle).</p>
+<p>We can check if the needle is longer than the string at the beginning and return <code>nil</code> if it is, because the string can't be a match in that case:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: [<span class="hljs-type">Element</span>]) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">count</span> &lt;= <span class="hljs-identifier">count</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-167"><a data-pagefind-ignore href="?t=167#t-167" title="Play at 02:47">02:47</a> Now the performance test reports 50 ms, and we set this as the baseline for searching in the longer list of files.</p>
+<h2>Concurrency</h2>
+<p id="t-190"><a data-pagefind-ignore href="?t=190#t-190" title="Play at 03:10">03:10</a> The simplest way to get started with concurrency is by using the <code>DispatchQueue.concurrentPerform</code> API, which takes both a number of iterations and a block to execute for each iteration:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">concurrentPerform</span>(<span class="hljs-identifier">iterations</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+    
+}
+</code></pre>
+<p id="t-216"><a data-pagefind-ignore href="?t=216#t-216" title="Play at 03:36">03:36</a> The number of iterations we choose matters, and we'll have to figure out what works best, but we start out by simply using <code>self.count</code> as the number of iterations. This means we'll get a block for each string we want to search in. However, it doesn't necessarily mean that hundreds of blocks are going to be executed at the same time — this is entirely up to Grand Central Dispatch.</p>
+<p id="t-251"><a data-pagefind-ignore href="?t=251#t-251" title="Play at 04:11">04:11</a> Inside each block, we receive the index of the iteration, and we use this to index into the list of strings and call the matching method on the corresponding string. Instead of calling <code>compactMap</code> on an array of strings, we now add the single string to a result array if it's a match:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == [<span class="hljs-type">UInt8</span>] {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">Array</span>&lt;<span class="hljs-type">UInt8</span>&gt;(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">utf8</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] = []
+        
+        <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">concurrentPerform</span>(<span class="hljs-identifier">iterations</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">element</span> = <span class="hljs-keyword">self</span>[<span class="hljs-identifier">ix</span>]
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">match</span> = <span class="hljs-identifier">element</span>.<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">n</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>((<span class="hljs-identifier">element</span>, <span class="hljs-identifier">match</span>.<span class="hljs-identifier">score</span>))
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-323"><a data-pagefind-ignore href="?t=323#t-323" title="Play at 05:23">05:23</a> But the above approach is problematic, because we can't mutate the result array from multiple threads — we have to serialize this work. So we create a queue for appending results to the array, and we synchronously dispatch onto this queue:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == [<span class="hljs-type">UInt8</span>] {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">Array</span>&lt;<span class="hljs-type">UInt8</span>&gt;(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">utf8</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] = []
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">resultQueue</span> = <span class="hljs-identifier">DispatchQueue</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;result&quot;</span>)
+        <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">concurrentPerform</span>(<span class="hljs-identifier">iterations</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">element</span> = <span class="hljs-keyword">self</span>[<span class="hljs-identifier">ix</span>]
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">match</span> = <span class="hljs-identifier">element</span>.<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">n</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-identifier">resultQueue</span>.<span class="hljs-identifier">sync</span> {
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>((<span class="hljs-identifier">element</span>, <span class="hljs-identifier">match</span>.<span class="hljs-identifier">score</span>))
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-360"><a data-pagefind-ignore href="?t=360#t-360" title="Play at 06:00">06:00</a> Calling <code>sync</code> on the queue is safe in this case because every block is independent from other blocks. In other words, there are no dependencies between blocks that could cause a gridlock of blocks waiting on each other.</p>
+<p id="t-393"><a data-pagefind-ignore href="?t=393#t-393" title="Play at 06:33">06:33</a> When we run the test, we see that it finished in half the time: 24 ms.</p>
+<h2>Reserve Capacity</h2>
+<p id="t-416"><a data-pagefind-ignore href="?t=416#t-416" title="Play at 06:56">06:56</a> Another thing we can try is reserving capacity for the result array upfront. We choose <code>self.count</code> as the capacity, which is more than we need, but it's a good start for this test:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == [<span class="hljs-type">UInt8</span>] {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] = []
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">reserveCapacity</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-452"><a data-pagefind-ignore href="?t=452#t-452" title="Play at 07:32">07:32</a> Unfortunately, this makes the search 11 percent slower, so we undo this change.</p>
+<h2>Chunks Per Core</h2>
+<p id="t-472"><a data-pagefind-ignore href="?t=472#t-472" title="Play at 07:52">07:52</a> We can also try to be a bit smarter about how we divide the file list in concurrent blocks. Using a list of 70,000 strings, we currently dispatch 70,000 blocks for matching strings. And then we also dispatch, say, 20,000 times onto the result queue. It might make a difference if we divide the list of strings into chunks.</p>
+<p id="t-504"><a data-pagefind-ignore href="?t=504#t-504" title="Play at 08:24">08:24</a> We look up how many cores there are available to us, and we use that as the number of iterations:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">cores</span> = <span class="hljs-identifier">ProcessInfo</span>.<span class="hljs-identifier">processInfo</span>.<span class="hljs-identifier">activeProcessorCount</span>
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">chunkSize</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">count</span>/<span class="hljs-identifier">cores</span>
+</code></pre>
+<p id="t-554"><a data-pagefind-ignore href="?t=554#t-554" title="Play at 09:14">09:14</a> Within the block, we calculate the start and end index of the chunk it operates on. And we have to make sure that the final chunk's end index doesn't exceed the array's overall end index:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == [<span class="hljs-type">UInt8</span>] {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">Array</span>&lt;<span class="hljs-type">UInt8</span>&gt;(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">utf8</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] = []
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">resultQueue</span> = <span class="hljs-identifier">DispatchQueue</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;result&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cores</span> = <span class="hljs-identifier">ProcessInfo</span>.<span class="hljs-identifier">processInfo</span>.<span class="hljs-identifier">activeProcessorCount</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">chunkSize</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">count</span>/<span class="hljs-identifier">cores</span>
+        <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">concurrentPerform</span>(<span class="hljs-identifier">iterations</span>: <span class="hljs-identifier">cores</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">start</span> = <span class="hljs-identifier">ix</span> * <span class="hljs-identifier">chunkSize</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">end</span> = <span class="hljs-identifier">Swift</span>.<span class="hljs-identifier">min</span>(<span class="hljs-identifier">start</span> + <span class="hljs-identifier">chunkSize</span>, <span class="hljs-identifier">endIndex</span>)
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-606"><a data-pagefind-ignore href="?t=606#t-606" title="Play at 10:06">10:06</a> Now we have the chunk. We call <code>compactMap</code> on it like we did with the full array before, and then we dispatch onto the result queue to append the chunk's matches to the result array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == [<span class="hljs-type">UInt8</span>] {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">Array</span>&lt;<span class="hljs-type">UInt8</span>&gt;(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">utf8</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [(<span class="hljs-identifier">string</span>: [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>)] = []
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">resultQueue</span> = <span class="hljs-identifier">DispatchQueue</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;result&quot;</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cores</span> = <span class="hljs-identifier">ProcessInfo</span>.<span class="hljs-identifier">processInfo</span>.<span class="hljs-identifier">activeProcessorCount</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">chunkSize</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">count</span>/<span class="hljs-identifier">cores</span>
+        <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">concurrentPerform</span>(<span class="hljs-identifier">iterations</span>: <span class="hljs-identifier">cores</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">start</span> = <span class="hljs-identifier">ix</span> * <span class="hljs-identifier">chunkSize</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">end</span> = <span class="hljs-identifier">Swift</span>.<span class="hljs-identifier">min</span>(<span class="hljs-identifier">start</span> + <span class="hljs-identifier">chunkSize</span>, <span class="hljs-identifier">endIndex</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">chunk</span> = <span class="hljs-keyword">self</span>[<span class="hljs-identifier">start</span>..&lt;<span class="hljs-identifier">end</span>].<span class="hljs-identifier">compactMap</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">match</span> = <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">n</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+                <span class="hljs-keyword">return</span> (<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">match</span>.<span class="hljs-identifier">score</span>)
+            }
+            <span class="hljs-identifier">resultQueue</span>.<span class="hljs-identifier">sync</span> {
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">chunk</span>)
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-700"><a data-pagefind-ignore href="?t=700#t-700" title="Play at 11:40">11:40</a> The compiler now needs some help to figure out the type of the <code>chunk</code> array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">chunk</span>: [([<span class="hljs-type">UInt8</span>], <span class="hljs-type">Int</span>)] = <span class="hljs-comment">// ...
+</span></code></pre>
+<p id="t-724"><a data-pagefind-ignore href="?t=724#t-724" title="Play at 12:04">12:04</a> We run the test and we have a 14 percent improvement in performance. After switching back to the Swift file base, the test runs in 11 ms, so we've reached our goal.</p>
+<p id="t-780"><a data-pagefind-ignore href="?t=780#t-780" title="Play at 13:00">13:00</a> We've cleaned up our UI code by removing the old versions of the matching algorithm. And we're now calling the same method as our test to perform a search. When we run the app in release mode by launching it through Instruments, it feels responsive when we type a query into the search field.</p>
+<p id="t-829"><a data-pagefind-ignore href="?t=829#t-829" title="Play at 13:49">13:49</a> The signpost calls are still in our code, and checking those measurements, we also see that it takes roughly 11 ms for searching for the word &quot;string.&quot; Shorter strings, e.g. &quot;s&quot; or &quot;st,&quot; take a longer time:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/216-1.png" alt="" /></p>
+<h2>Room for Improvement</h2>
+<p id="t-863"><a data-pagefind-ignore href="?t=863#t-863" title="Play at 14:23">14:23</a> We're happy with our results, so we'll leave our code like this. But there are several ways to approach improving the performance even more.</p>
+<p id="t-885"><a data-pagefind-ignore href="?t=885#t-885" title="Play at 14:45">14:45</a> Given the fact that we're searching through lists of files, and that they're typically sorted alphabetically, there's usually a substantial overlap between entries that are next to each other. Instead of recomputing an entire score matrix for each string, it would save a lot of work if we could reuse the part of the previous string's matrix that describes the prefix that both strings have in common.</p>
+<p id="t-933"><a data-pagefind-ignore href="?t=933#t-933" title="Play at 15:33">15:33</a> Another idea is to look at allocations. As the rest of our code gets more efficient, it can become more expensive to do lots of allocations. Instead of creating a matrix for each string, we could try using a single shared buffer as the matrix for all calls to the fuzzy match function.</p>
+<p id="t-977"><a data-pagefind-ignore href="?t=977#t-977" title="Play at 16:17">16:17</a> Because we're using the <code>Matrix</code> data type, we might be doing more index math than we need to. We're not sure if it'd make a big difference, but we could experiment with pulling this index logic up to one for loop higher.</p>
+<p id="t-999"><a data-pagefind-ignore href="?t=999#t-999" title="Play at 16:39">16:39</a> During our testing, we used a shared buffer for the matrix, and we found it was trivial to translate the method containing the matching algorithm to C. This improved the method's performance by 5 to 10 percent.</p>
+<p id="t-1046"><a data-pagefind-ignore href="?t=1046#t-1046" title="Play at 17:26">17:26</a> There are tradeoffs with all these steps. In the end, we've been able to make relatively simple changes and still dramatically improve the performance from hardly being able to type into the search field in the beginning. And with that, we conclude this series.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode216.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E216-quick-open-optimizing-performance-part-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E216-quick-open-optimizing-performance-part-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/quick-open" aria-label="Quick Open"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Quick%20Open.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/quick-open">Quick Open</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>2h21min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E211-simple-fuzzy-matching">Simple Fuzzy Matching</a></span><span class="flex-none pl- pv- color-gray-70">19:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E212-scoring-results">Scoring Results</a></span><span class="flex-none pl- pv- color-gray-70">17:53</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E213-complete-matching">Complete Matching</a></span><span class="flex-none pl- pv- color-gray-70">21:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E214-from-recursion-to-loops">From Recursion to Loops</a></span><span class="flex-none pl- pv- color-gray-70">32:19</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E215-optimizing-performance">Optimizing Performance</a></span><span class="flex-none pl- pv- color-gray-70">32:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E216-optimizing-performance-part-2">Optimizing Performance (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">17:51</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 14, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

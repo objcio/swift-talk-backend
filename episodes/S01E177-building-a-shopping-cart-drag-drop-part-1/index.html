@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Shopping Cart: Drag &amp; Drop (Part 1) - Swift Talk - objc.io</title>
+  <meta name="description" content="We make our shopping cart interactive by adding drag and drop.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Nov 8, 2019"><meta data-pagefind-meta="duration[content]" content="26 min"><meta data-pagefind-meta="number[content]" content="177"><meta data-pagefind-meta="synopsis[content]" content="We make our shopping cart interactive by adding drag and drop."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/827169990-fc84c3da6f9c4efa7b967a8dfb79f2f6755d13db4b52661a2776ff6a5583e529-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E177-building-a-shopping-cart-drag-drop-part-1">
+  <meta property="og:title" content="Building a Shopping Cart: Drag &amp; Drop (Part 1)"><meta property="og:description" content="We make our shopping cart interactive by adding drag and drop.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E177-building-a-shopping-cart-drag-drop-part-1">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/827169990-fc84c3da6f9c4efa7b967a8dfb79f2f6755d13db4b52661a2776ff6a5583e529-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 177</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Shopping Cart: Drag &amp; Drop (Part 1)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/370052649?dnt=1" title="Building a Shopping Cart: Drag &amp; Drop (Part 1) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">26:14</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="83" href="?t=83#video"><span class="hover-cascade__underline">Dragging</span><span class="ml-auto color-orange pl-">01:23</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="567" href="?t=567#video"><span class="hover-cascade__underline">Transition Back</span><span class="ml-auto color-orange pl-">09:27</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="718" href="?t=718#video"><span class="hover-cascade__underline">Dragging into the Cart</span><span class="ml-auto color-orange pl-">11:58</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We make our shopping cart interactive by adding drag and drop.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we'll continue working on our SwiftUI-based shopping cart and make it more interactive by adding the ability to drag shopping items into the cart.</p>
+<p id="t-27"><a data-pagefind-ignore href="?t=27#t-27" title="Play at 00:27">00:27</a> Let's first make the shopping cart area visible by adding a gray background and some padding:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                        .<span class="hljs-identifier">appearFrom</span>(<span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>)
+                        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">50</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                }
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+            .<span class="hljs-identifier">padding</span>()
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-60"><a data-pagefind-ignore href="?t=60#t-60" title="Play at 01:00">01:00</a> We want the cart to be visible even before it contains any items, so we make it span the entire width of the screen by adding spacers before and after the <code>ForEach</code> inside the <code>HStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                        .<span class="hljs-identifier">appearFrom</span>(<span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>)
+                        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">50</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                }
+                <span class="hljs-identifier">Spacer</span>()
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+            .<span class="hljs-identifier">padding</span>()
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+        }
+    }
+}
+</code></pre>
+<h2>Dragging</h2>
+<p id="t-83"><a data-pagefind-ignore href="?t=83#t-83" title="Play at 01:23">01:23</a> Now, as a first step, we want to be able to grab a shopping item and drag it around. Whenever we drag an item, we need to keep track of both which item it is that we're dragging and an anchor that tells us where the item was picked up from.</p>
+<p id="t-151"><a data-pagefind-ignore href="?t=151#t-151" title="Play at 02:31">02:31</a> Instead of storing these pieces of information as additional state in the main <code>ContentView</code> or modifying <code>ShoppingItem</code> itself, we write a separate view modifier that will store the drag state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+    }
+}
+</code></pre>
+<p id="t-186"><a data-pagefind-ignore href="?t=186#t-186" title="Play at 03:06">03:06</a> And we add the modifier to each shopping item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                        .<span class="hljs-identifier">overlayWithAnchor</span>(<span class="hljs-identifier">value</span>: .<span class="hljs-identifier">topLeading</span>) { <span class="hljs-identifier">anchor</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">append</span>((<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>))
+                            }, <span class="hljs-identifier">label</span>: { <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span> })
+                        }
+                        .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Draggable</span>())
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-203"><a data-pagefind-ignore href="?t=203#t-203" title="Play at 03:23">03:23</a> The view modifier adds a <code>DragGesture</code> to its content view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">DragGesture</span>())
+    }
+}
+</code></pre>
+<p id="t-250"><a data-pagefind-ignore href="?t=250#t-250" title="Play at 04:10">04:10</a> And we call the gesture's <code>updating</code> method to handle the gesture. This method takes two parameters: a binding to a <code>GestureState</code> — which is basically the same type as <code>State</code> except it resets itself when the gesture ends — and a function that should update the state with a given value. Inside this function, we simply assign the new value to the state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+            }))
+    }
+}
+</code></pre>
+<p id="t-306"><a data-pagefind-ignore href="?t=306#t-306" title="Play at 05:06">05:06</a> Now we're able to drag, but nothing happens onscreen because we aren't doing anything with the gesture state besides storing it.</p>
+<p id="t-327"><a data-pagefind-ignore href="?t=327#t-327" title="Play at 05:27">05:27</a> To be able to see if dragging works at all, we can add an offset to the dragged item. Because we don't want to drag the original shopping item, but rather a copy of it, we first add a copy of the <code>content</code> view to the view hierarchy when a drag gesture is in progress:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">state</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">content</span>
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-398"><a data-pagefind-ignore href="?t=398#t-398" title="Play at 06:38">06:38</a> Since <code>content</code> doesn't refer to an actual view object, but rather describes a view, we can simply render it again by including <code>content</code> a second time. And to make the second content view follow the drag gesture, we apply an offset to it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">state</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-439"><a data-pagefind-ignore href="?t=439#t-439" title="Play at 07:19">07:19</a> We try dragging a shopping item, but nothing happens. We set a break point inside the closure that's called to update the drag gesture, but it never hits, which means the updating method isn't called.</p>
+<p id="t-474"><a data-pagefind-ignore href="?t=474#t-474" title="Play at 07:54">07:54</a> The problem is that the drag gesture we added to the <code>ShoppingItem</code> is interfering with the button inside the item's overlay. In other words, there are two gesture recognizers that aren't working well together:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+    .<span class="hljs-identifier">overlayWithAnchor</span>(<span class="hljs-identifier">value</span>: .<span class="hljs-identifier">topLeading</span>) { <span class="hljs-identifier">anchor</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: { <span class="hljs-comment">/*...*/</span> }, <span class="hljs-identifier">label</span>: { <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span> })
+    }
+    .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Draggable</span>())
+</code></pre>
+<p id="t-495"><a data-pagefind-ignore href="?t=495#t-495" title="Play at 08:15">08:15</a> We try adding the drag gesture by calling <code>simultaneousGesture</code> instead of <code>gesture</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">simultaneousGesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-513"><a data-pagefind-ignore href="?t=513#t-513" title="Play at 08:33">08:33</a> Now we can drag the item, but when we release the item over the button, the gesture is still registered as a tap, causing the released item to be added to the cart.</p>
+<p id="t-536"><a data-pagefind-ignore href="?t=536#t-536" title="Play at 08:56">08:56</a> By calling <code>highPriorityGesture</code>, we get the behavior we want. The drag gesture now cancels the tap gesture recognizer, so when we start dragging, the gesture never turns into a tap gesture, even if we end the drag on the button:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">highPriorityGesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<h2>Transition Back</h2>
+<p id="t-567"><a data-pagefind-ignore href="?t=567#t-567" title="Play at 09:27">09:27</a> Next, when we stop dragging outside the drop area, we want to animate the released item back to its origin. Let's see if we can make that work by using a transition.</p>
+<p id="t-588"><a data-pagefind-ignore href="?t=588#t-588" title="Play at 09:48">09:48</a> Just to try it out, we add a transition with a hardcoded offset. We won't see the transition until we add an animation to the view as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">highPriorityGesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">state</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)
+                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">-100</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">-100</span>)))
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-645"><a data-pagefind-ignore href="?t=645#t-645" title="Play at 10:45">10:45</a> Instead of animating to a fixed offset, we want to transition back to the original position of the shopping item. This is basically the reverse of the offset that we add to place the item at the drag gesture's location:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">highPriorityGesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">state</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)
+                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(-(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)))
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-658"><a data-pagefind-ignore href="?t=658#t-658" title="Play at 10:58">10:58</a> A <code>-</code> function for <code>CGSize</code> makes it easy to reverse the offset:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">prefix</span> <span class="hljs-keyword">func</span> -(<span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGSize</span> {
+    <span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: -<span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: -<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)
+}
+</code></pre>
+<p id="t-705"><a data-pagefind-ignore href="?t=705#t-705" title="Play at 11:45">11:45</a> Now when we let go of the shopping item, the view copy that we were dragging around gets removed, which results in it transitioning back to its original place.</p>
+<h2>Dragging into the Cart</h2>
+<p id="t-718"><a data-pagefind-ignore href="?t=718#t-718" title="Play at 11:58">11:58</a> Then we want to drag an item into the cart, so we have to detect if we're dragging an item over the drop area. As a first action, we could highlight the drop area. To achieve this, we need to check if the dragged item's frame and the drop zone's frame intersect.</p>
+<p id="t-766"><a data-pagefind-ignore href="?t=766#t-766" title="Play at 12:46">12:46</a> So we need to propagate the rects of these two frames up the view hierarchy to a common ancestor where we can access both of them.</p>
+<p id="t-788"><a data-pagefind-ignore href="?t=788#t-788" title="Play at 13:08">13:08</a> Previously, we used anchors to represent points, which allowed us to resolve the anchors in the coordinate space where we needed the points. It's possible to use anchors to calculate whether an overlap exists between two frames, but it turns out to be rather complicated. It's much easier to work with plain <code>CGRect</code>s in the global coordinate space.</p>
+<p id="t-861"><a data-pagefind-ignore href="?t=861#t-861" title="Play at 14:21">14:21</a> Let's begin with the view that's being dragged. We need a <code>GeometryReader</code> to find the view's frame, and we put it in an overlay on the view. Then we can ask the geometry proxy for the frame in the global coordinate space:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">highPriorityGesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">state</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rect</span> = <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>)
+                        <span class="hljs-comment">// ...
+</span>                    })
+                    .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)
+                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(-(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)))
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-916"><a data-pagefind-ignore href="?t=916#t-916" title="Play at 15:16">15:16</a> We want to use a preference to propagate the rect, but this means we need a view to call <code>preference</code> on. Since we don't want to add anything visibly, we use <code>Color.clear</code> to set a preference:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Draggable</span>: <span class="hljs-type">ViewModifier</span> {
+    @<span class="hljs-type">GestureState</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">DragGesture</span>.<span class="hljs-type">Value</span> = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ZStack</span> {
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">highPriorityGesture</span>(<span class="hljs-identifier">DragGesture</span>().<span class="hljs-identifier">updating</span>(<span class="hljs-identifier">$state</span>, <span class="hljs-identifier">body</span>: { (<span class="hljs-identifier">value</span>, <span class="hljs-identifier">state</span>, <span class="hljs-keyword">_</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">state</span> = <span class="hljs-identifier">value</span>
+                }))
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">state</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rect</span> = <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>)
+                        <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+                            .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">DragRectKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">rect</span>)
+                    })
+                    .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)
+                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(-(<span class="hljs-identifier">state</span>?.<span class="hljs-identifier">translation</span> ?? .<span class="hljs-identifier">zero</span>)))
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-945"><a data-pagefind-ignore href="?t=945#t-945" title="Play at 15:45">15:45</a> We create a preference key to store the rect, like we've done a few times before:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DragRectKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">CGRect</span>? { <span class="hljs-keyword">nil</span> }
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">CGRect</span>?, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">CGRect</span>?) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">nextValue</span>()
+    }
+}
+</code></pre>
+<p id="t-1003"><a data-pagefind-ignore href="?t=1003#t-1003" title="Play at 16:43">16:43</a> We get an error (that's rather hard to decipher), because we can't write local variables inside a view builder function. We fix it by inlining the <code>proxy.frame(in:)</code> call:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+    .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">DragRectKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>))
+</code></pre>
+<p id="t-1048"><a data-pagefind-ignore href="?t=1048#t-1048" title="Play at 17:28">17:28</a> Now let's see if we can read this preference further up the view tree. We call <code>onPreferenceChange</code> on the top-level <code>VStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                        .<span class="hljs-identifier">overlayWithAnchor</span>(<span class="hljs-identifier">value</span>: .<span class="hljs-identifier">topLeading</span>) { <span class="hljs-identifier">anchor</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">append</span>((<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>))
+                            }, <span class="hljs-identifier">label</span>: { <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span> })
+                        }
+                        .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Draggable</span>())
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DragRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) }
+    }
+}
+</code></pre>
+<p id="t-1087"><a data-pagefind-ignore href="?t=1087#t-1087" title="Play at 18:07">18:07</a> We get a <code>nil</code> and nothing else. Where we're setting the preference, there's nothing much we could have done wrong. But in the key's reducer, we blindly overwrite the value with the next value. This function is called to combine values from branches of a view tree, and most views provide our default value, <code>nil</code>.</p>
+<p id="t-1163"><a data-pagefind-ignore href="?t=1163#t-1163" title="Play at 19:23">19:23</a> The solution would be to only assign a new value if the current value is not <code>nil</code>. That way, we propagate any non-<code>nil</code> value up the tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DragRectKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">CGRect</span>? { <span class="hljs-keyword">nil</span> }
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">CGRect</span>?, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">CGRect</span>?) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span> ?? <span class="hljs-identifier">nextValue</span>()
+    }
+}
+</code></pre>
+<p id="t-1196"><a data-pagefind-ignore href="?t=1196#t-1196" title="Play at 19:56">19:56</a> Previously, we always assigned the next value in the reducer, and it hasn't been a problem thus far because we've only been reading local preference values by responding to their changes. Only when we read a preference from higher up the view tree do we see the result of combining the preference's values using its key's <code>reduce</code> function.</p>
+<p id="t-1247"><a data-pagefind-ignore href="?t=1247#t-1247" title="Play at 20:47">20:47</a> Now when we drag, we see <code>CGRect</code> values printed in the console.</p>
+<p id="t-1255"><a data-pagefind-ignore href="?t=1255#t-1255" title="Play at 20:55">20:55</a> We need to do the same thing for the drop area. It's tempting to use the same preference key because we again want to store a <code>CGRect?</code>, but we need a different key type in order to distinguish between the drag rect and the drop area's rect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DropRectKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">CGRect</span>? { <span class="hljs-keyword">nil</span> }
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">CGRect</span>?, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">CGRect</span>?) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span> ?? <span class="hljs-identifier">nextValue</span>()
+    }
+}
+</code></pre>
+<p id="t-1295"><a data-pagefind-ignore href="?t=1295#t-1295" title="Play at 21:35">21:35</a> We copy the code for setting the preference value, making sure we use <code>DropRectKey</code> instead of <code>DragRectKey</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                        .<span class="hljs-identifier">appearFrom</span>(<span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>)
+                        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">50</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                }
+                <span class="hljs-identifier">Spacer</span>()
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+            .<span class="hljs-identifier">padding</span>()
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+            .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+                    .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">DropRectKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>))
+            })
+        }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DragRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DropRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>) }
+    }
+}
+</code></pre>
+<p id="t-1339"><a data-pagefind-ignore href="?t=1339#t-1339" title="Play at 22:19">22:19</a> And we're also listening for and printing out changes to this key at the root view level. With this in place, when we run the app, we see that we also receive the <code>CGRect</code> of the drop area's frame.</p>
+<p id="t-1389"><a data-pagefind-ignore href="?t=1389#t-1389" title="Play at 23:09">23:09</a> Instead of printing, we can now assign both the drag rect and the drop rect to state variables. During our testing, we found that it appeared safe to change the local state within <code>onPreferenceChange</code> without getting stuck in an update loop:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dragRect</span>: <span class="hljs-type">CGRect</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dropRect</span>: <span class="hljs-type">CGRect</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DragRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dragRect</span> = <span class="hljs-identifier">$0</span> }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DropRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dropRect</span> = <span class="hljs-identifier">$0</span> }
+    }
+}
+</code></pre>
+<p id="t-1460"><a data-pagefind-ignore href="?t=1460#t-1460" title="Play at 24:20">24:20</a> Given these two state variables, we can write a computed property that checks if the rects intersect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dragRect</span>: <span class="hljs-type">CGRect</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dropRect</span>: <span class="hljs-type">CGRect</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DragRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dragRect</span> = <span class="hljs-identifier">$0</span> }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DropRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dropRect</span> = <span class="hljs-identifier">$0</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isInDropZone</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">dragRect</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">drop</span> = <span class="hljs-identifier">dropRect</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">drag</span>.<span class="hljs-identifier">intersects</span>(<span class="hljs-identifier">drop</span>)
+    }
+}
+</code></pre>
+<p id="t-1512"><a data-pagefind-ignore href="?t=1512#t-1512" title="Play at 25:12">25:12</a> And we change the cart's background color if a shopping item is being dragged in the drop zone:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dragRect</span>: <span class="hljs-type">CGRect</span>? = <span class="hljs-keyword">nil</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dropRect</span>: <span class="hljs-type">CGRect</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-identifier">ix</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                        .<span class="hljs-identifier">appearFrom</span>(<span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>)
+                        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">50</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                }
+                <span class="hljs-identifier">Spacer</span>()
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+            .<span class="hljs-identifier">padding</span>()
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>(<span class="hljs-identifier">white</span>: <span class="hljs-identifier">isInDropZone</span> ? <span class="hljs-number">0.7</span> : <span class="hljs-number">0.5</span>))
+            .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+                    .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">DropRectKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>))
+            })
+        }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DragRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dragRect</span> = <span class="hljs-identifier">$0</span> }
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">DropRectKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dropRect</span> = <span class="hljs-identifier">$0</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isInDropZone</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">dragRect</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">drop</span> = <span class="hljs-identifier">dropRect</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">drag</span>.<span class="hljs-identifier">intersects</span>(<span class="hljs-identifier">drop</span>)
+    }
+}
+</code></pre>
+<p id="t-1548"><a data-pagefind-ignore href="?t=1548#t-1548" title="Play at 25:48">25:48</a> We run the app and we see that the cart's color changes when we drag a shopping item over it. There are a few more steps needed to make the drop happen, and our code can be cleaned up, but we'll continue with these things next time.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode177.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E177-drag-drop-part-1" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E177-drag-drop-part-1">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 8, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cubic Bezier Keyframes (Part 3) - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement the start and end velocity parameters for cubic keyframes.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Sep 8, 2023"><meta data-pagefind-meta="duration[content]" content="25 min"><meta data-pagefind-meta="number[content]" content="371"><meta data-pagefind-meta="synopsis[content]" content="We implement the start and end velocity parameters for cubic keyframes."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1720851113-ef00c70d7a1f399137f5fb580786dbeed1650ad0fa7fb2b42482e830e428eae3-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E371-cubic-bezier-keyframes-part-3">
+  <meta property="og:title" content="Cubic Bezier Keyframes (Part 3)"><meta property="og:description" content="We implement the start and end velocity parameters for cubic keyframes.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E371-cubic-bezier-keyframes-part-3">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1720851113-ef00c70d7a1f399137f5fb580786dbeed1650ad0fa7fb2b42482e830e428eae3-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 371</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Cubic Bezier Keyframes (Part 3)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/862102280?dnt=1" title="Cubic Bezier Keyframes (Part 3) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">25:17</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="68" href="?t=68#video"><span class="hover-cascade__underline">Plotting Values</span><span class="ml-auto color-orange pl-">01:08</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="594" href="?t=594#video"><span class="hover-cascade__underline">Precision</span><span class="ml-auto color-orange pl-">09:54</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="679" href="?t=679#video"><span class="hover-cascade__underline">Start Velocity</span><span class="ml-auto color-orange pl-">11:19</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1238" href="?t=1238#video"><span class="hover-cascade__underline">End Velocity</span><span class="ml-auto color-orange pl-">20:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1416" href="?t=1416#video"><span class="hover-cascade__underline">Next: Smoothing the Curve</span><span class="ml-auto color-orange pl-">23:36</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement the start and end velocity parameters for cubic keyframes.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In the last episode, we got a basic version of the cubic keyframe working. What's missing is the implementation of the keyframe's start and end velocities. We'll continue with this, and later on, we'll use these velocities to actually smoothen the curve between consecutive keyframes.</p>
+<p id="t-46"><a data-pagefind-ignore href="?t=46#t-46" title="Play at 00:46">00:46</a> Before we implement the start and end velocities, we want to plot values from our cubic keyframes over time and compare them to SwiftUI's implementation to see what the differences are.</p>
+<h2>Plotting Values</h2>
+<p id="t-68"><a data-pagefind-ignore href="?t=68#t-68" title="Play at 01:08">01:08</a> To plot some values, we define an array of points that can be used to populate the keyframes in a timeline. By using this array as the shared source data for both our timeline and SwiftUI's timeline, we can quickly compare the results for various values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">points</span>: [(<span class="hljs-type">Double</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>)] = [
+    (<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>),
+    (<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">1</span>),
+    (<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>),
+]
+</code></pre>
+<p id="t-145"><a data-pagefind-ignore href="?t=145#t-145" title="Play at 02:25">02:25</a> We no longer need an animator; we only need a timeline from which we can pull the interpolated values we want to plot in a graph. So we create a <code>KeyframeTimeline</code>, and we pass in the keyframes we construct from our <code>points</code> values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t0</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">point</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">points</span> {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">point</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">duration</span>)
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-221"><a data-pagefind-ignore href="?t=221#t-221" title="Play at 03:41">03:41</a> Then we also create a <code>MyKeyframeTimeline</code> with the same values. Since we haven't implemented the builder syntax for our timeline, we have to pass the keyframes in as an array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t0</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">point</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">points</span> {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">point</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">duration</span>)
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t1</span> = <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">tracks</span>:
+            [
+                <span class="hljs-identifier">MyKeyframeTrack</span>(\.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">points</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">MyCubicKeyframe</span>(<span class="hljs-identifier">p</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">duration</span>)
+                })
+            ]
+        )
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-291"><a data-pagefind-ignore href="?t=291#t-291" title="Play at 04:51">04:51</a> Now we can build a chart with two lines — one for SwiftUI's results, and one for ours. Using a <code>stride</code>, we generate a bunch of time values we can loop over. For each time value, we get the interpolated value from SwiftUI's timeline, and we add a <code>LineMark</code> to the graph. By giving the <code>LineMark</code> a series label, we can tell the chart which line the point belongs to:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t0</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">point</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">points</span> {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">point</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">duration</span>)
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t1</span> = <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">tracks</span>:
+            [
+                <span class="hljs-identifier">MyKeyframeTrack</span>(\.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">points</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">MyCubicKeyframe</span>(<span class="hljs-identifier">p</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">duration</span>)
+                })
+            ]
+        )
+        <span class="hljs-identifier">Chart</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">times</span> = <span class="hljs-identifier">stride</span>(<span class="hljs-identifier">from</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">through</span>: <span class="hljs-identifier">t0</span>.<span class="hljs-identifier">duration</span>, <span class="hljs-identifier">by</span>: <span class="hljs-number">0.01</span>)
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-identifier">times</span>), <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">time</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">LineMark</span>(<span class="hljs-identifier">x</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">time</span>), <span class="hljs-identifier">y</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-identifier">t0</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">time</span>: <span class="hljs-identifier">time</span>)), <span class="hljs-identifier">series</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-string">&quot;1&quot;</span>))
+            }
+        }
+        .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-1.png" alt="" /></p>
+<p id="t-483"><a data-pagefind-ignore href="?t=483#t-483" title="Play at 08:03">08:03</a> We now already see the curve SwiftUI generates. Next, we also add <code>LineMark</code>s using values from our timeline, <code>t1</code>. We give these marks a different series label and a green color:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t0</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">point</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">points</span> {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">point</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">duration</span>)
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t1</span> = <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">tracks</span>:
+            [
+                <span class="hljs-identifier">MyKeyframeTrack</span>(\.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">points</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">MyCubicKeyframe</span>(<span class="hljs-identifier">p</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">duration</span>)
+                })
+            ]
+        )
+        <span class="hljs-identifier">Chart</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">times</span> = <span class="hljs-identifier">stride</span>(<span class="hljs-identifier">from</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">through</span>: <span class="hljs-identifier">t0</span>.<span class="hljs-identifier">duration</span>, <span class="hljs-identifier">by</span>: <span class="hljs-number">0.01</span>)
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-identifier">times</span>), <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">time</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">LineMark</span>(<span class="hljs-identifier">x</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">time</span>), <span class="hljs-identifier">y</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-identifier">t0</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">time</span>: <span class="hljs-identifier">time</span>)), <span class="hljs-identifier">series</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-string">&quot;1&quot;</span>))
+                <span class="hljs-identifier">LineMark</span>(<span class="hljs-identifier">x</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">time</span>), <span class="hljs-identifier">y</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-identifier">t1</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">time</span>: <span class="hljs-identifier">time</span>)), <span class="hljs-identifier">series</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;2&quot;</span>, <span class="hljs-string">&quot;2&quot;</span>))
+                    .<span class="hljs-identifier">foregroundStyle</span>(.<span class="hljs-identifier">green</span>)
+            }
+        }
+        .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-2.png" alt="" /></p>
+<p id="t-543"><a data-pagefind-ignore href="?t=543#t-543" title="Play at 09:03">09:03</a> The curves look relatively similar, but we have two problems. If we zoom in, we can see that the line is a bit jagged. So perhaps there's something off with the precision of our Bézier curve. Zooming back out and looking at the overall shape, we can also see that the points on our curve are slightly shifted to the middle, which is probably caused by differences in how we calculate the start velocity of each keyframe.</p>
+<h2>Precision</h2>
+<p id="t-594"><a data-pagefind-ignore href="?t=594#t-594" title="Play at 09:54">09:54</a> Let's fix the first problem. In <code>CubicBezier</code>, we interpolate a value by finding the <code>t</code> parameter for the given progress. This is that special parameter of a Bézier curve that goes from <code>0</code> to <code>1</code>, and it feels similar to time, but it's not; that's why we wrote a search algorithm. Let's see what happens if we increase the precision of this algorithm by adding two zeros to <code>epsilon</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">CubicBezier</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Value</span> == <span class="hljs-type">Double</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">findT</span>(<span class="hljs-identifier">time</span>: <span class="hljs-type">Double</span>) -&gt; <span class="hljs-type">Double</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">epsilon</span> = <span class="hljs-number">0.0001</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">lower</span> = <span class="hljs-number">0.0</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">upper</span> = <span class="hljs-number">1.0</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">mid</span> = <span class="hljs-number">0.5</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">mid</span>)
+        <span class="hljs-keyword">repeat</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">result</span>-<span class="hljs-identifier">time</span> &gt; <span class="hljs-number">0</span> {
+                <span class="hljs-identifier">upper</span> = <span class="hljs-identifier">mid</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">lower</span> = <span class="hljs-identifier">mid</span>
+            }
+            <span class="hljs-identifier">mid</span> = (<span class="hljs-identifier">lower</span> + <span class="hljs-identifier">upper</span>)/<span class="hljs-number">2</span>
+            <span class="hljs-identifier">result</span> = <span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">mid</span>)
+        } <span class="hljs-keyword">while</span> <span class="hljs-identifier">abs</span>(<span class="hljs-identifier">result</span>-<span class="hljs-identifier">time</span>) &gt; <span class="hljs-identifier">epsilon</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">mid</span>
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-3.png" alt="" /></p>
+<p id="t-630"><a data-pagefind-ignore href="?t=630#t-630" title="Play at 10:30">10:30</a> This looks much better already. Ideally, the <code>epsilon</code> value should be dependent on the duration of the animation — the longer the animation, the smaller the <code>epsilon</code> should be. On the other hand, our approach of doing a binary search isn't the right choice to begin with, and we should be using Newton's algorithm, which uses the curve's derivative.</p>
+<h2>Start Velocity</h2>
+<p id="t-679"><a data-pagefind-ignore href="?t=679#t-679" title="Play at 11:19">11:19</a> Next, let's look at the start velocities of our cubic keyframes. We can define some explicit start velocities in our source data, pass those into the keyframes, and compare the results of the two curves. At first, we set the start and end velocities of all keyframes to zero, which are also the default velocities in <code>MyCubicKeyframe</code>. After this change, the curves are exactly the same:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">points</span>: [(<span class="hljs-type">Double</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Double</span>?)] = [
+    (<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">0</span>),
+    (<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">2</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">0</span>),
+    (<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">0</span>),
+]
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t0</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">point</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">points</span> {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">point</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">duration</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">startVelocity</span>)
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t1</span> = <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">tracks</span>:
+            [
+                <span class="hljs-identifier">MyKeyframeTrack</span>(\.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">points</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">MyCubicKeyframe</span>(<span class="hljs-identifier">p</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">duration</span>)
+                })
+            ]
+        )
+        <span class="hljs-identifier">Chart</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">times</span> = <span class="hljs-identifier">stride</span>(<span class="hljs-identifier">from</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">through</span>: <span class="hljs-identifier">t0</span>.<span class="hljs-identifier">duration</span>, <span class="hljs-identifier">by</span>: <span class="hljs-number">0.01</span>)
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-identifier">times</span>), <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">time</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">LineMark</span>(<span class="hljs-identifier">x</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">time</span>), <span class="hljs-identifier">y</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-identifier">t0</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">time</span>: <span class="hljs-identifier">time</span>)), <span class="hljs-identifier">series</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-string">&quot;1&quot;</span>))
+                <span class="hljs-identifier">LineMark</span>(<span class="hljs-identifier">x</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">time</span>), <span class="hljs-identifier">y</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-identifier">t1</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">time</span>: <span class="hljs-identifier">time</span>)), <span class="hljs-identifier">series</span>: .<span class="hljs-identifier">value</span>(<span class="hljs-string">&quot;2&quot;</span>, <span class="hljs-string">&quot;2&quot;</span>))
+                    .<span class="hljs-identifier">foregroundStyle</span>(.<span class="hljs-identifier">green</span>)
+            }
+        }
+        .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-717"><a data-pagefind-ignore href="?t=717#t-717" title="Play at 11:57">11:57</a> Then, we change the start velocity of the second keyframe to <code>100</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">points</span>: [(<span class="hljs-type">Double</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Double</span>?)] = [
+    (<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">0</span>),
+    (<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">2</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">100</span>),
+    (<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">0</span>),
+]
+</code></pre>
+<p id="t-747"><a data-pagefind-ignore href="?t=747#t-747" title="Play at 12:27">12:27</a> SwiftUI's curve now makes a jump at the start of the second keyframe, which starts at <code>0.5</code> seconds in:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-4.png" alt="" /></p>
+<p id="t-775"><a data-pagefind-ignore href="?t=775#t-775" title="Play at 12:55">12:55</a> We can also pass the start velocity into our <code>MyCubicKeyframe</code> after we update its initializer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyCubicKeyframe</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">Animatable</span>&gt;: <span class="hljs-type">MyKeyframes</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Value</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Value</span>?
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Value</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Value</span>? = <span class="hljs-keyword">nil</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">to</span> = <span class="hljs-identifier">to</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">duration</span> = <span class="hljs-identifier">duration</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">startVelocity</span> = <span class="hljs-identifier">startVelocity</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">endVelocity</span> = <span class="hljs-identifier">endVelocity</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-825"><a data-pagefind-ignore href="?t=825#t-825" title="Play at 13:45">13:45</a> Now we need to do something with these velocities inside the <code>interpolate</code> method of <code>MyCubicKeyframe</code>. The curve of this interpolation is controlled with the two control points. Currently, the first control point, <code>p1</code>, is set to the <code>from</code> value at one third of the time. If we'd draw this in a vector-drawing program, the control point would be horizontally to the right, at the same Y as the start point. The same goes for the ending of the curve: by using the <code>to</code> value for the second control point, we set the end velocity to zero, because the tangent is horizontal.</p>
+<p id="t-933"><a data-pagefind-ignore href="?t=933#t-933" title="Play at 15:33">15:33</a> To implement the start velocity of the keyframe's curve, we need to do something with the Y value of the first control point. The <code>startVelocity</code> parameter is an optional <code>Value?</code>, which we can <code>nil</code>-coalesce with <code>.zero</code>. Since the parameter represents a velocity, rather than an absolute value, we need to make it relative to the <code>from</code> value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyCubicKeyframe</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">Animatable</span>&gt;: <span class="hljs-type">MyKeyframes</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Value</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Value</span>?
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Value</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Value</span>? = <span class="hljs-keyword">nil</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">to</span> = <span class="hljs-identifier">to</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">duration</span> = <span class="hljs-identifier">duration</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">startVelocity</span> = <span class="hljs-identifier">startVelocity</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">endVelocity</span> = <span class="hljs-identifier">endVelocity</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpolate</span>(<span class="hljs-identifier">from</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span>) -&gt; <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">progress</span> = <span class="hljs-identifier">time</span>/<span class="hljs-identifier">duration</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cp1</span> = <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">1</span>/<span class="hljs-number">3.0</span>, <span class="hljs-identifier">from</span>.<span class="hljs-identifier">animatableData</span> + (<span class="hljs-identifier">startVelocity</span>?.<span class="hljs-identifier">animatableData</span> ?? .<span class="hljs-identifier">zero</span>))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">bezier</span> = <span class="hljs-identifier">CubicBezier</span>(<span class="hljs-identifier">p0</span>: <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">from</span>.<span class="hljs-identifier">animatableData</span>), <span class="hljs-identifier">p1</span>: <span class="hljs-identifier">cp1</span>, <span class="hljs-identifier">p2</span>: <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">2</span>/<span class="hljs-number">3.0</span>, <span class="hljs-identifier">to</span>.<span class="hljs-identifier">animatableData</span>), <span class="hljs-identifier">p3</span>: <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">to</span>.<span class="hljs-identifier">animatableData</span>))
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">from</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">bezier</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">first</span> }.<span class="hljs-identifier">findT</span>(<span class="hljs-identifier">time</span>: <span class="hljs-identifier">progress</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">animatableData</span> = <span class="hljs-identifier">bezier</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">t</span>).<span class="hljs-identifier">second</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-996"><a data-pagefind-ignore href="?t=996#t-996" title="Play at 16:36">16:36</a> And because <code>startVelocity</code> represents a <code>Value</code> per second, we'll have to multiply it by the duration of our keyframe to get a <code>Value</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">cp1</span> = <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">1</span>/<span class="hljs-number">3.0</span>, <span class="hljs-identifier">from</span>.<span class="hljs-identifier">animatableData</span> + (<span class="hljs-identifier">startVelocity</span>?.<span class="hljs-identifier">animatableData</span> ?? .<span class="hljs-identifier">zero</span>).<span class="hljs-identifier">scaled</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">duration</span>))
+</code></pre>
+<p id="t-1065"><a data-pagefind-ignore href="?t=1065#t-1065" title="Play at 17:45">17:45</a> Let's go back to <code>ContentView</code> and look at the graph:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-5.png" alt="" /></p>
+<p id="t-1078"><a data-pagefind-ignore href="?t=1078#t-1078" title="Play at 17:58">17:58</a> Before, our green line was below the blue line, but now the control point is too far up. We're already using one third as the X value for our control point, and it turns out that we have to do the same for the Y value.</p>
+<p id="t-1100"><a data-pagefind-ignore href="?t=1100#t-1100" title="Play at 18:20">18:20</a> The Wikipedia page about <a href="https://en.wikipedia.org/wiki/Cubic_Hermite_spline">Hermite splines</a> says that to convert a Hermite spline — i.e. a curve that takes two points and two tangents — into a Bézier curve, we can compute the first control point by taking the starting point and a third of the tangent. In our case, the tangent is the start velocity, and if we add the 1/3 factor to the <code>scaled</code> call, our curve actually matches the one from SwiftUI:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">cp1</span> = <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">1</span>/<span class="hljs-number">3.0</span>, <span class="hljs-identifier">from</span>.<span class="hljs-identifier">animatableData</span> + (<span class="hljs-identifier">startVelocity</span>?.<span class="hljs-identifier">animatableData</span> ?? .<span class="hljs-identifier">zero</span>).<span class="hljs-identifier">scaled</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">duration</span>/<span class="hljs-number">3</span>))
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-6.png" alt="" /></p>
+<p id="t-1194"><a data-pagefind-ignore href="?t=1194#t-1194" title="Play at 19:54">19:54</a> And the curves continue to match when we change some of the source values around.</p>
+<h2>End Velocity</h2>
+<p id="t-1238"><a data-pagefind-ignore href="?t=1238#t-1238" title="Play at 20:38">20:38</a> Let's add the end velocity as well. That's basically the same thing on the other side of the curve. We define some end velocities in our source data, and we pass them into the keyframes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">points</span>: [(<span class="hljs-type">Double</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Double</span>?, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Double</span>?)] = [
+    (<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-number">0</span>),
+    (<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">2</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">50</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-number">50</span>),
+    (<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-number">0</span>),
+]
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t0</span> = <span class="hljs-identifier">KeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">point</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">points</span> {
+                <span class="hljs-identifier">CubicKeyframe</span>(<span class="hljs-identifier">point</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">duration</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">startVelocity</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-identifier">point</span>.<span class="hljs-identifier">endVelocity</span>)
+            }
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t1</span> = <span class="hljs-identifier">MyKeyframeTimeline</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">tracks</span>:
+            [
+                <span class="hljs-identifier">MyKeyframeTrack</span>(\.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">points</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">MyCubicKeyframe</span>(<span class="hljs-identifier">p</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">duration</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">startVelocity</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">endVelocity</span>)
+                })
+            ]
+        )
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-7.png" alt="" /></p>
+<p id="t-1311"><a data-pagefind-ignore href="?t=1311#t-1311" title="Play at 21:51">21:51</a> We see the effect the end velocity has on SwiftUI's blue curve, but the green one hasn't changed yet. So we need to go into <code>MyCubicKeyframe</code> and do something with the <code>endVelocity</code> parameter. We compute the second keyframe, which is back a third of the duration from the end, by subtracting from the <code>to</code> value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyCubicKeyframe</span>&lt;<span class="hljs-identifier">Value</span>: <span class="hljs-type">Animatable</span>&gt;: <span class="hljs-type">MyKeyframes</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Value</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Value</span>?
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Value</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Value</span>? = <span class="hljs-keyword">nil</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">to</span> = <span class="hljs-identifier">to</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">duration</span> = <span class="hljs-identifier">duration</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">startVelocity</span> = <span class="hljs-identifier">startVelocity</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">endVelocity</span> = <span class="hljs-identifier">endVelocity</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpolate</span>(<span class="hljs-identifier">from</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span>) -&gt; <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">progress</span> = <span class="hljs-identifier">time</span>/<span class="hljs-identifier">duration</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cp1</span> = <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">1</span>/<span class="hljs-number">3.0</span>, <span class="hljs-identifier">from</span>.<span class="hljs-identifier">animatableData</span> + (<span class="hljs-identifier">startVelocity</span>?.<span class="hljs-identifier">animatableData</span> ?? .<span class="hljs-identifier">zero</span>).<span class="hljs-identifier">scaled</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">duration</span>/<span class="hljs-number">3</span>))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cp2</span> = <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">2</span>/<span class="hljs-number">3.0</span>, <span class="hljs-identifier">to</span>.<span class="hljs-identifier">animatableData</span> - (<span class="hljs-identifier">endVelocity</span>?.<span class="hljs-identifier">animatableData</span> ?? .<span class="hljs-identifier">zero</span>).<span class="hljs-identifier">scaled</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">duration</span>/<span class="hljs-number">3</span>))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">bezier</span> = <span class="hljs-identifier">CubicBezier</span>(<span class="hljs-identifier">p0</span>: <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">from</span>.<span class="hljs-identifier">animatableData</span>), <span class="hljs-identifier">p1</span>: <span class="hljs-identifier">cp1</span>, <span class="hljs-identifier">p2</span>: <span class="hljs-identifier">cp2</span>, <span class="hljs-identifier">p3</span>: <span class="hljs-identifier">AnimatablePair</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">to</span>.<span class="hljs-identifier">animatableData</span>))
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">from</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">bezier</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">first</span> }.<span class="hljs-identifier">findT</span>(<span class="hljs-identifier">time</span>: <span class="hljs-identifier">progress</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">animatableData</span> = <span class="hljs-identifier">bezier</span>.<span class="hljs-identifier">value</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">t</span>).<span class="hljs-identifier">second</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-8.png" alt="" /></p>
+<h2>Next: Smoothing the Curve</h2>
+<p id="t-1416"><a data-pagefind-ignore href="?t=1416#t-1416" title="Play at 23:36">23:36</a> We can immediately see how, once we specify a start or end velocity, we end up with a hard corner in the curve; we don't have the smooth line through the keyframes that SwiftUI automatically computes. We can see this when we set all velocities to <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">points</span>: [(<span class="hljs-type">Double</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-type">TimeInterval</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-type">Double</span>?, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-type">Double</span>?)] = [
+    (<span class="hljs-number">-30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-keyword">nil</span>),
+    (<span class="hljs-number">30</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">2</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-keyword">nil</span>),
+    (<span class="hljs-number">0</span>, <span class="hljs-identifier">duration</span>: <span class="hljs-number">0.5</span>, <span class="hljs-identifier">startVelocity</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">endVelocity</span>: <span class="hljs-keyword">nil</span>),
+]
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/371-9.png" alt="" /></p>
+<p id="t-1450"><a data-pagefind-ignore href="?t=1450#t-1450" title="Play at 24:10">24:10</a> In our implementation, if there's no start or end velocity specified, we just take the start and end points, effectively falling back to a velocity of <code>0</code>. But this isn't correct. The documentation of keyframes tells us that multiple keyframes will be interpolated as a single, so-called Catmull-Rom curve, which smoothly connects all points with a continuous velocity.</p>
+<p>The control points of the start and end of the curve already match with SwiftUI's curve, because those points aren't connected to any other keyframe, and so the default velocity is zero. But to correctly compute the velocities at which the curve goes through the points where two keyframes meet, we need to take some other values into account. Let's talk about that next time.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode371.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E371-cubic-bezier-keyframes-part-3" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E371-cubic-bezier-keyframes-part-3">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.9</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">September 8, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

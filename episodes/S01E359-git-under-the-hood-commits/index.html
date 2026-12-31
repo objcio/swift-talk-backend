@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git Under the Hood: Commits - Swift Talk - objc.io</title>
+  <meta name="description" content="We parse Git commits, including the commit message and multiline metadata.">
+  <meta data-pagefind-meta="collection[content]" content="Experiments"><meta data-pagefind-meta="date[content]" content="Jun 16, 2023"><meta data-pagefind-meta="duration[content]" content="24 min"><meta data-pagefind-meta="number[content]" content="359"><meta data-pagefind-meta="synopsis[content]" content="We parse Git commits, including the commit message and multiline metadata."><meta data-pagefind-filter="collection[content]" content="experiments"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1683304522-c590ddc8794a6812d7cdbad4d8931168bdd2baf5564e9c3580eaefb9099cc7ca-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E359-git-under-the-hood-commits">
+  <meta property="og:title" content="Git Under the Hood: Commits"><meta property="og:description" content="We parse Git commits, including the commit message and multiline metadata.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E359-git-under-the-hood-commits">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1683304522-c590ddc8794a6812d7cdbad4d8931168bdd2baf5564e9c3580eaefb9099cc7ca-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 359</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Git Under the Hood: Commits</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/835719064?dnt=1" title="Git Under the Hood: Commits — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">24:03</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="46" href="?t=46#video"><span class="hover-cascade__underline">Structure of a Commit</span><span class="ml-auto color-orange pl-">00:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="373" href="?t=373#video"><span class="hover-cascade__underline">Parsing Commits</span><span class="ml-auto color-orange pl-">06:13</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1220" href="?t=1220#video"><span class="hover-cascade__underline">Supporting Multiline Fields</span><span class="ml-auto color-orange pl-">20:20</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1419" href="?t=1419#video"><span class="hover-cascade__underline">Next: Writing Commits</span><span class="ml-auto color-orange pl-">23:39</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We parse Git commits, including the commit message and multiline metadata.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we'll continue our Git implementation in Swift, which was inspired by the online book <a href="https://wyag.thb.lt/">Write Yourself a Git</a>. So far, we've dealt with blobs and trees, and we need to parse commits next. After that, we'll have the basic building blocks of Git.</p>
+<h2>Structure of a Commit</h2>
+<p id="t-46"><a data-pagefind-ignore href="?t=46#t-46" title="Play at 00:46">00:46</a> We'll write a small test for reading a commit object. By running <code>git log</code>, we can find the two commits in our repo. We copy the second commit's hash so that we can read its object:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testCommit</span>() <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">obj</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">repo</span>.<span class="hljs-identifier">readObject</span>(<span class="hljs-string">&quot;bdf09c59915a4eaa51fe72639a875aeeb0994427&quot;</span>)
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">obj</span>)
+    <span class="hljs-identifier">XCTFail</span>()
+}
+</code></pre>
+<p id="t-89"><a data-pagefind-ignore href="?t=89#t-89" title="Play at 01:29">01:29</a> We add a branch for commit objects to the <code>readObject</code> method, in which we print the <code>remainder</code> data decoded to a string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Repository</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">readObject</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">hash</span>: <span class="hljs-type">String</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Object</span> {
+        <span class="hljs-comment">// todo verify that this is an actual hash
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">objectPath</span> = <span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">hash</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-number">2</span>)<span class="hljs-string">)</span><span class="hljs-string">/</span>\<span class="hljs-string">(</span><span class="hljs-identifier">hash</span>.<span class="hljs-identifier">dropFirst</span>(<span class="hljs-number">2</span>)<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Data</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">gitURL</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-string">&quot;objects/</span>\<span class="hljs-string">(</span><span class="hljs-identifier">objectPath</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)).<span class="hljs-identifier">decompressed</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainder</span> = <span class="hljs-identifier">data</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">typeStr</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">decoding</span>: <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">upTo</span>: <span class="hljs-number">0x20</span>), <span class="hljs-identifier">as</span>: <span class="hljs-identifier">UTF8</span>.<span class="hljs-keyword">self</span>)
+        <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">upTo</span>: <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">typeStr</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;blob&quot;</span>: <span class="hljs-keyword">return</span> .<span class="hljs-identifier">blob</span>(<span class="hljs-identifier">remainder</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;tree&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> .<span class="hljs-identifier">tree</span>(<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">parseTreeItems</span>())
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;commit&quot;</span>:
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">String</span>(<span class="hljs-identifier">decoding</span>: <span class="hljs-identifier">remainder</span>, <span class="hljs-identifier">as</span>: <span class="hljs-identifier">UTF8</span>.<span class="hljs-keyword">self</span>))
+            <span class="hljs-identifier">fatalError</span>()
+        <span class="hljs-keyword">default</span>: <span class="hljs-identifier">fatalError</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-126"><a data-pagefind-ignore href="?t=126#t-126" title="Play at 02:06">02:06</a> Running this, we can see the structure of a commit object. It starts with a number of key-value pairs. Each key is followed by a space, and the rest of the line is the value. After the key-value pairs and an empty separator line, the remainder of the string is the message of the commit:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/359-1.png" alt="" /></p>
+<p id="t-148"><a data-pagefind-ignore href="?t=148#t-148" title="Play at 02:28">02:28</a> There are key-value pairs for the commit's file tree, a parent commit, the author, and the committer. In this case, there's a parent commit, but there can also be multiple parents if the commit is the result of merging two branches, or, if it's the first commit of the repository, no parent at all:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/359-2.png" alt="" /></p>
+<p id="t-190"><a data-pagefind-ignore href="?t=190#t-190" title="Play at 03:10">03:10</a> We create a <code>Commit</code> struct to store this information. We could add individual fields for the author, the committer, and so on, or we could store key-value pairs in an array. In the future, we'll want to be able to compute an SHA-1 hash from the commit, for which the key-value pairs need to be in a consistent order, so we choose to store them in an array. The message can be its own property, because this is always the last part of a commit object:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Commit</span>: <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">metadata</span>: [(<span class="hljs-type">String</span>, <span class="hljs-type">String</span>)]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">message</span>: <span class="hljs-type">String</span>
+}
+</code></pre>
+<p id="t-301"><a data-pagefind-ignore href="?t=301#t-301" title="Play at 05:01">05:01</a> As the compiler tells us, we can't conform tuples to <code>Hashable</code>, so we have to wrap each of them in another struct, <code>KeyValue</code>, and make that struct <code>Hashable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">KeyValue</span>: <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">String</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">value</span>: <span class="hljs-type">String</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">key</span> = <span class="hljs-identifier">key</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Commit</span>: <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">metadata</span>: [<span class="hljs-type">KeyValue</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">message</span>: <span class="hljs-type">String</span>
+}
+</code></pre>
+<p id="t-365"><a data-pagefind-ignore href="?t=365#t-365" title="Play at 06:05">06:05</a> Finally, we add a <code>Commit</code> to the <code>Object.commit</code> case as an associated value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Object</span>: <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">blob</span>(<span class="hljs-type">Data</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">commit</span>(<span class="hljs-type">Commit</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">tree</span>([<span class="hljs-type">TreeItem</span>])
+}
+</code></pre>
+<h2>Parsing Commits</h2>
+<p id="t-373"><a data-pagefind-ignore href="?t=373#t-373" title="Play at 06:13">06:13</a> To start parsing commits, we write a method in an extension on <code>String</code>, since commits are stored in a string format, not a binary format. This method can throw, and it returns a <code>Commit</code>. The first thing we should do in this method is turn the string into a <code>Substring</code> and defer the parsing to that type — even though our aim isn't to write the most efficient code, a substring lets us pop characters off the beginning of the base string without having to copy the string over and over:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">s</span> = <span class="hljs-keyword">self</span>[...]
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-identifier">s</span>.<span class="hljs-identifier">parseCommit</span>()
+    }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">ParseError</span>: <span class="hljs-type">Error</span> { }
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+    }
+}
+</code></pre>
+<p id="t-465"><a data-pagefind-ignore href="?t=465#t-465" title="Play at 07:45">07:45</a> We immediately throw an error in <code>parseCommit</code>, because we want to write a simple test before implementing the method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testParseCommit</span>() <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">commit</span> = <span class="hljs-string">&quot;&quot;&quot;
+    tree 123
+    author 456 test
+
+    The commit message
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">expected</span> = <span class="hljs-identifier">Commit</span>(<span class="hljs-identifier">metadata</span>: [
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-string">&quot;tree&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-string">&quot;123&quot;</span>),
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-string">&quot;author&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-string">&quot;456 test&quot;</span>)
+    ], <span class="hljs-identifier">message</span>: <span class="hljs-string">&quot;The commit message&quot;</span>)
+    <span class="hljs-keyword">try</span> <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">commit</span>.<span class="hljs-identifier">parseCommit</span>(), <span class="hljs-identifier">expected</span>)
+}
+</code></pre>
+<p id="t-579"><a data-pagefind-ignore href="?t=579#t-579" title="Play at 09:39">09:39</a> In <code>parseCommit</code>, we create a loop that continues until the substring is empty. Inside the loop, we parse and remove pieces off the beginning of the substring. First, we're looking for a key, a space, and a value. But, if there are no key-value pairs left, we might encounter a newline. So we need to remove everything until we see a space or a newline:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+
+        }
+
+    }
+}
+</code></pre>
+<p id="t-645"><a data-pagefind-ignore href="?t=645#t-645" title="Play at 10:45">10:45</a> We don't have this <code>remove(while:)</code> method yet, but we wrote something very similar on <code>Data</code> — <code>remove(upTo:)</code> — so we can copy that and tweak it to work on <code>RangeReplaceableCollection</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">RangeReplaceableCollection</span> {
+    <span class="hljs-keyword">@discardableResult</span>
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span> <span class="hljs-identifier">cond</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-type">SubSequence</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">part</span> = <span class="hljs-identifier">prefix</span>(<span class="hljs-identifier">while</span>: <span class="hljs-identifier">cond</span>)
+        <span class="hljs-identifier">removeFirst</span>(<span class="hljs-identifier">part</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">part</span>
+    }
+}
+</code></pre>
+<p id="t-687"><a data-pagefind-ignore href="?t=687#t-687" title="Play at 11:27">11:27</a> Back in <code>parseCommit</code>, we check if the part we removed is empty. If it is, we need to start parsing the commit message. If it's not empty, we know that we've found a key, and we should remove the next character and check that it's a space. If there's no space character, we should throw a parse error as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">key</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-comment">// todo: parse message
+</span>            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+                }
+
+            }
+        }
+
+    }
+}
+</code></pre>
+<p id="t-738"><a data-pagefind-ignore href="?t=738#t-738" title="Play at 12:18">12:18</a> If we have a space, we can parse the rest of the line as the value for our key. So, we remove everything up to the newline, and we append a <code>KeyValue</code> to a result array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">KeyValue</span>] = []
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">key</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-comment">// todo: parse message
+</span>            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+                }
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">key</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">value</span>)))
+            }
+        }
+
+    }
+}
+</code></pre>
+<p id="t-775"><a data-pagefind-ignore href="?t=775#t-775" title="Play at 12:55">12:55</a> We still need to remove the newline after the value as well. But we could also be at the end of the string, in which case there's no newline, so we call <code>popFirst</code>, and we ignore the optional character it returns:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">KeyValue</span>] = []
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">key</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-comment">// todo: parse message
+</span>            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+                }
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+                <span class="hljs-keyword">_</span> = <span class="hljs-identifier">popFirst</span>()
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">key</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">value</span>)))
+            }
+        }
+
+    }
+}
+</code></pre>
+<p id="t-843"><a data-pagefind-ignore href="?t=843#t-843" title="Play at 14:03">14:03</a> Let's take a look at the message branch. We arrive there if we've encountered a space or a newline. If the next character is a space, something went wrong and we should throw an error. If it's a newline, we're looking at the empty separator line between the key-value pairs and the commit message. After that, the remainder of the string is the commit message, so we can break out of the <code>while</code> loop:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">KeyValue</span>] = []
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">key</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot;\n&quot;</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>() }
+                <span class="hljs-keyword">break</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+                }
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+                <span class="hljs-keyword">_</span> = <span class="hljs-identifier">popFirst</span>()
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">key</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">value</span>)))
+            }
+        }
+
+    }
+}
+</code></pre>
+<p id="t-932"><a data-pagefind-ignore href="?t=932#t-932" title="Play at 15:32">15:32</a> After the <code>while</code> loop, we can construct a <code>Commit</code> value with the key-value pairs as the metadata and the rest of the substring as the commit message:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">KeyValue</span>] = []
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">key</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot;\n&quot;</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>() }
+                <span class="hljs-keyword">break</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+                }
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+                <span class="hljs-keyword">_</span> = <span class="hljs-identifier">popFirst</span>()
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">key</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">value</span>)))
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Commit</span>(<span class="hljs-identifier">metadata</span>: <span class="hljs-identifier">result</span>, <span class="hljs-identifier">message</span>: <span class="hljs-identifier">String</span>(<span class="hljs-keyword">self</span>))
+    }
+}
+</code></pre>
+<p id="t-954"><a data-pagefind-ignore href="?t=954#t-954" title="Play at 15:54">15:54</a> The parsing test succeeds. To also make the commit reading test pass, we need to finish <code>readObject</code> by converting the <code>remainder</code> of the commit object into a string and parsing a <code>Commit</code> from it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Repository</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">readObject</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">hash</span>: <span class="hljs-type">String</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Object</span> {
+        <span class="hljs-comment">// todo verify that this is an actual hash
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">objectPath</span> = <span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">hash</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-number">2</span>)<span class="hljs-string">)</span><span class="hljs-string">/</span>\<span class="hljs-string">(</span><span class="hljs-identifier">hash</span>.<span class="hljs-identifier">dropFirst</span>(<span class="hljs-number">2</span>)<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Data</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">gitURL</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-string">&quot;objects/</span>\<span class="hljs-string">(</span><span class="hljs-identifier">objectPath</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)).<span class="hljs-identifier">decompressed</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainder</span> = <span class="hljs-identifier">data</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">typeStr</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">decoding</span>: <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">upTo</span>: <span class="hljs-number">0x20</span>), <span class="hljs-identifier">as</span>: <span class="hljs-identifier">UTF8</span>.<span class="hljs-keyword">self</span>)
+        <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">upTo</span>: <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">typeStr</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;blob&quot;</span>: <span class="hljs-keyword">return</span> .<span class="hljs-identifier">blob</span>(<span class="hljs-identifier">remainder</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;tree&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> .<span class="hljs-identifier">tree</span>(<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">parseTreeItems</span>())
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;commit&quot;</span>:
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">str</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">decoding</span>: <span class="hljs-identifier">remainder</span>, <span class="hljs-identifier">as</span>: <span class="hljs-identifier">UTF8</span>.<span class="hljs-keyword">self</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> .<span class="hljs-identifier">commit</span>(<span class="hljs-identifier">str</span>.<span class="hljs-identifier">parseCommit</span>())
+        <span class="hljs-keyword">default</span>: <span class="hljs-identifier">fatalError</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-1041"><a data-pagefind-ignore href="?t=1041#t-1041" title="Play at 17:21">17:21</a> The reading of the commit object should run without crashing, so we can move on to comparing the return value to an expected result. We run <code>git cat-file</code> to see the commit object, and we use that information to construct the <code>Commit</code> value we expect to parse:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/359-3.png" alt="" /></p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testCommit</span>() <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">obj</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">repo</span>.<span class="hljs-identifier">readObject</span>(<span class="hljs-string">&quot;bdf09c59915a4eaa51fe72639a875aeeb0994427&quot;</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">expected</span> = <span class="hljs-identifier">Object</span>.<span class="hljs-identifier">commit</span>(<span class="hljs-identifier">Commit</span>(<span class="hljs-identifier">metadata</span>: [
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-string">&quot;tree&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-string">&quot;c1be61088247955e5bda5984cbc675b7bd2751db&quot;</span>),
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-string">&quot;parent&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-string">&quot;c8ac29c05793b566593c308bee71c2428f505f7c&quot;</span>),
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-string">&quot;author&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-string">&quot;Chris Eidhof &lt;chris@example.com&gt; 1684850271 +0200&quot;</span>),
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-string">&quot;committer&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-string">&quot;Chris Eidhof &lt;chris@example.com&gt; 1684850271 +0200&quot;</span>)
+    ], <span class="hljs-identifier">message</span>: <span class="hljs-string">&quot;Second commit\n&quot;</span>))
+    <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">obj</span>, <span class="hljs-identifier">expected</span>)
+}
+</code></pre>
+<p id="t-1184"><a data-pagefind-ignore href="?t=1184#t-1184" title="Play at 19:44">19:44</a> In theory, we now have the tools to analyze a simple repository, or maybe even a complicated one. We can find the latest commit by looking at the head of the repository. From there, we can read the entire commit tree. And we can read each commit's file tree.</p>
+<h2>Supporting Multiline Fields</h2>
+<p id="t-1220"><a data-pagefind-ignore href="?t=1220#t-1220" title="Play at 20:20">20:20</a> There's one caveat, which will make our code break on many real-world commits, and that's the lack of support for multiline fields in commits. These are specifically used for GPG signatures, which are long hexadecimal strings spread out over many lines. So let's write a quick test for this. According to the specification, a multiline value is constructed by starting each subsequent line with a space character:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testParseMultilineCommit</span>() <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">commit</span> = <span class="hljs-string">&quot;&quot;&quot;
+    multiline first
+     second
+     third
+
+    The commit message
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">expected</span> = <span class="hljs-identifier">Commit</span>(<span class="hljs-identifier">metadata</span>: [
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-string">&quot;multiline&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-string">&quot;first\nsecond\nthird&quot;</span>),
+    ], <span class="hljs-identifier">message</span>: <span class="hljs-string">&quot;The commit message&quot;</span>)
+    <span class="hljs-keyword">try</span> <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">commit</span>.<span class="hljs-identifier">parseCommit</span>(), <span class="hljs-identifier">expected</span>)
+}
+</code></pre>
+<p id="t-1278"><a data-pagefind-ignore href="?t=1278#t-1278" title="Play at 21:18">21:18</a> Where we parse a value for a key-value pair in <code>parseCommit</code>, we can add a new loop that repeats as long as we see a space at the start of a line. Inside the loop, we remove the space, and then we take the continuation of the line and append it to the value. We also remove the newline at the end of the line:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">KeyValue</span>] = []
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">key</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot;\n&quot;</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>() }
+                <span class="hljs-keyword">break</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+                }
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> }))
+                <span class="hljs-keyword">_</span> = <span class="hljs-identifier">popFirst</span>()
+                <span class="hljs-keyword">while</span> <span class="hljs-identifier">first</span> == <span class="hljs-string">&quot; &quot;</span> {
+                    <span class="hljs-identifier">removeFirst</span>()
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">cont</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+                    <span class="hljs-keyword">_</span> = <span class="hljs-identifier">popFirst</span>()
+                    <span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">cont</span>)
+                }
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">key</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">value</span>))
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Commit</span>(<span class="hljs-identifier">metadata</span>: <span class="hljs-identifier">result</span>, <span class="hljs-identifier">message</span>: <span class="hljs-identifier">String</span>(<span class="hljs-keyword">self</span>))
+    }
+}
+</code></pre>
+<p id="t-1382"><a data-pagefind-ignore href="?t=1382#t-1382" title="Play at 23:02">23:02</a> Running this, we see that we parse the value as <code>firstsecondthird</code>, because we forgot to add a newline before appending a new part to the multiline value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCommit</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Commit</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">KeyValue</span>] = []
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">key</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot; &quot;</span> &amp;&amp; <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">key</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot;\n&quot;</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>() }
+                <span class="hljs-keyword">break</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">popFirst</span>() == <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-identifier">ParseError</span>()
+                }
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">String</span>(<span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> }))
+                <span class="hljs-keyword">_</span> = <span class="hljs-identifier">popFirst</span>()
+                <span class="hljs-keyword">while</span> <span class="hljs-identifier">first</span> == <span class="hljs-string">&quot; &quot;</span> {
+                    <span class="hljs-identifier">removeFirst</span>()
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">cont</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span> != <span class="hljs-string">&quot;\n&quot;</span> })
+                    <span class="hljs-keyword">_</span> = <span class="hljs-identifier">popFirst</span>()
+                    <span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-string">&quot;\n&quot;</span>)
+                    <span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">cont</span>)
+                }
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">String</span>(<span class="hljs-identifier">key</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">value</span>))
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Commit</span>(<span class="hljs-identifier">metadata</span>: <span class="hljs-identifier">result</span>, <span class="hljs-identifier">message</span>: <span class="hljs-identifier">String</span>(<span class="hljs-keyword">self</span>))
+    }
+}
+</code></pre>
+<h2>Next: Writing Commits</h2>
+<p id="t-1419"><a data-pagefind-ignore href="?t=1419#t-1419" title="Play at 23:39">23:39</a> These are all the basic building blocks of Git. Next, there are two things we can look into. One is to try our code with a real repository and visualize some of the details we can read. And the other thing is to write commits to the repository.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode359.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E359-git-under-the-hood-commits" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E359-git-under-the-hood-commits">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/experiments" aria-label="Experiments"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Experiments.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/experiments">Experiments</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">51 Episodes<span class="ph---">·</span>20h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></span><span class="flex-none pl- pv- color-gray-70">34:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></span><span class="flex-none pl- pv- color-gray-70">15:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">38:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E492-building-a-language-model-neural-nets">Building a Language Model: Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">30:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E491-building-a-language-model-tokenization">Building a Language Model: Tokenization</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E490-building-a-language-model-n-grams">Building a Language Model: N-grams</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E489-rewriting-recursive-expressions">Rewriting Recursive Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E480-building-a-coding-agent-part-2">Building a Coding Agent (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E479-building-a-coding-agent-part-1">Building a Coding Agent (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">29:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E396-pretty-printing-annotations">Pretty Printing: Annotations</a></span><span class="flex-none pl- pv- color-gray-70">16:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E395-pretty-printing-indentation">Pretty Printing: Indentation</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E394-pretty-printing-choices">Pretty Printing: Choices</a></span><span class="flex-none pl- pv- color-gray-70">16:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E393-pretty-printing-data-structure">Pretty Printing: Data Structure</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Swift, the Language: Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Swift, the Language: Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Swift, the Language: Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Swift, the Language: Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Swift, the Language: Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Swift, the Language: Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Swift, the Language: Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E361-git-under-the-hood-writing-trees-commits">Git Under the Hood: Writing Trees &amp; Commits</a></span><span class="flex-none pl- pv- color-gray-70">16:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E360-git-under-the-hood-writing-blobs">Git Under the Hood: Writing Blobs</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E359-git-under-the-hood-commits">Git Under the Hood: Commits</a></span><span class="flex-none pl- pv- color-gray-70">24:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E358-git-under-the-hood-trees">Git Under the Hood: Trees</a></span><span class="flex-none pl- pv- color-gray-70">21:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E357-git-under-the-hood-blobs">Git Under the Hood: Blobs</a></span><span class="flex-none pl- pv- color-gray-70">26:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E301-crdts-collection-conformance">CRDTs – Collection Conformance</a></span><span class="flex-none pl- pv- color-gray-70">30:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E300-crdts-deletion-in-sequences">CRDTs – Deletion in Sequences</a></span><span class="flex-none pl- pv- color-gray-70">15:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E299-crdts-array-based-sequences">CRDTs – Array-Based Sequences</a></span><span class="flex-none pl- pv- color-gray-70">32:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E298-crdts-merging-sequences">CRDTs – Merging Sequences</a></span><span class="flex-none pl- pv- color-gray-70">20:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E297-crdts-sequences">CRDTs – Sequences</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E296-crdts-testing-integration">CRDTs – Testing &amp; Integration</a></span><span class="flex-none pl- pv- color-gray-70">20:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E295-crdts-grow-only-counter">CRDTs – Grow-Only Counter</a></span><span class="flex-none pl- pv- color-gray-70">24:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E294-crdts-introduction">CRDTs – Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E277-static-site-generator-environment-property-wrapper">Static Site Generator: Environment Property Wrapper</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E276-static-site-generator-foreach-and-templates">Static Site Generator: ForEach and Templates</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E275-static-site-generator-result-builders">Static Site Generator: Result Builders</a></span><span class="flex-none pl- pv- color-gray-70">13:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E274-static-site-generator-the-environment">Static Site Generator: The Environment</a></span><span class="flex-none pl- pv- color-gray-70">21:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E273-static-site-generator-defining-rules">Static Site Generator: Defining Rules</a></span><span class="flex-none pl- pv- color-gray-70">12:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E224-drawing-trees-part-2">Drawing Trees (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E223-drawing-trees-part-1">Drawing Trees (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">21:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E172-a-parser-using-simd-and-bitwise-operations-part-2">A Parser Using SIMD and Bitwise Operations (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">33:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">A Parser Using SIMD and Bitwise Operations (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">40:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E100-100th-episode-live-q-a">100th Episode Live Q&amp;A</a></span><span class="flex-none pl- pv- color-gray-70">48:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">Architecture: View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">Architecture: View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E63-mutable-shared-structs-part-2">Mutable Shared Structs (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E61-mutable-shared-structs-part-1">Mutable Shared Structs (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">30:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 16, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

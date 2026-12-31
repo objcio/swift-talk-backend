@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Elements with Callbacks - Swift Talk - objc.io</title>
+  <meta name="description" content="We write a dedicated target-action to make it easier to augment existing UI controls with callbacks.">
+  <meta data-pagefind-meta="collection[content]" content="Architecture"><meta data-pagefind-meta="date[content]" content="Jun 16, 2017"><meta data-pagefind-meta="duration[content]" content="16 min"><meta data-pagefind-meta="number[content]" content="54"><meta data-pagefind-meta="synopsis[content]" content="We write a dedicated target-action to make it easier to augment existing UI controls with callbacks."><meta data-pagefind-filter="collection[content]" content="architecture"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731750982-5eee427d0a867a3c99d73177a0b65a561a4fa3ae9b9941e709ee780dcbf546bd-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E54-ui-elements-with-callbacks">
+  <meta property="og:title" content="UI Elements with Callbacks"><meta property="og:description" content="We write a dedicated target-action to make it easier to augment existing UI controls with callbacks.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E54-ui-elements-with-callbacks">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731750982-5eee427d0a867a3c99d73177a0b65a561a4fa3ae9b9941e709ee780dcbf546bd-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 54</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">UI Elements with Callbacks</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294566841?dnt=1" title="UI Elements with Callbacks — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">16:27</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="194" href="?t=194#video"><span class="hover-cascade__underline">Target Action</span><span class="ml-auto color-orange pl-">03:14</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="604" href="?t=604#video"><span class="hover-cascade__underline">Text Field Delegate</span><span class="ml-auto color-orange pl-">10:04</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="902" href="?t=902#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">15:02</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We write a dedicated target-action to make it easier to augment existing UI controls with callbacks.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we're going to revisit code we wrote in <a href="https://talk.objc.io/episodes/S01E07-stack-views-with-enums">episode #7: StackViews with Enums</a>. In that episode, we created a <code>StackViewController</code>, which takes an array of elements that describe views. The elements aren't views themselves, but they're declarative abstractions of the views we want. This makes it easy to mock up an interface without needing to write repeated boilerplate code, such as <code>addArrangedSubview</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">elements</span>: [<span class="hljs-type">ContentElement</span>] = [
+    .<span class="hljs-identifier">label</span>(<span class="hljs-string">&quot;Please login&quot;</span>),
+    .<span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-string">&quot;Name&quot;</span>),
+    .<span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-string">&quot;Password&quot;</span>),
+    .<span class="hljs-identifier">button</span>(<span class="hljs-string">&quot;Login&quot;</span>, {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Button tapped&quot;</span>)
+    })
+]
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">vc</span> = <span class="hljs-identifier">StackViewController</span>(<span class="hljs-identifier">elements</span>: <span class="hljs-identifier">elements</span>)
+</code></pre>
+<p id="t-65"><a data-pagefind-ignore href="?t=65#t-65" title="Play at 01:05">01:05</a> One of the elements is a button that prints a line to the console when tapped. For this, we had to create a wrapper, <code>CallbackButton</code>, to store the callback that gets called when the button is tapped:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">ContentElement</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">label</span>(<span class="hljs-type">String</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">button</span>(<span class="hljs-type">String</span>, () -&gt; ())
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">image</span>(<span class="hljs-type">UIImage</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-type">String</span>?)
+}
+
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">ContentElement</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">view</span>: <span class="hljs-type">UIView</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">button</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">title</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">callback</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">CallbackButton</span>(<span class="hljs-identifier">title</span>: <span class="hljs-identifier">title</span>, <span class="hljs-identifier">onTap</span>: <span class="hljs-identifier">callback</span>)
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-95"><a data-pagefind-ignore href="?t=95#t-95" title="Play at 01:35">01:35</a> We couldn't simply return a <code>UIButton</code>, because that class works with a target action and not a callback closure — hence the wrapper view, which retains the callback and adds a button as a subview. Another way to store the callback would be to subclass <code>UIButton</code>, but that's quite tricky and it's not recommended. It's unfortunate that we need a solution in which we're no longer dealing with a <code>UIButton</code> directly, but rather a subclass or a wrapper.</p>
+<p id="t-168"><a data-pagefind-ignore href="?t=168#t-168" title="Play at 02:48">02:48</a> But there's a third approach to bridging the gap between the callback-based API we're building and the non-callback API of UIKit.</p>
+<h2>Target Action</h2>
+<p id="t-194"><a data-pagefind-ignore href="?t=194#t-194" title="Play at 03:14">03:14</a> We set up our refactoring by creating a <code>UIButton</code> without yet adding the callback functionality:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">ContentElement</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">view</span> -&gt; <span class="hljs-identifier">UIView</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">button</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">title</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">callback</span>):
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">button</span> = <span class="hljs-identifier">UIButton</span>(<span class="hljs-identifier">type</span>: .<span class="hljs-identifier">system</span>)
+            <span class="hljs-identifier">button</span>.<span class="hljs-identifier">setTitle</span>(<span class="hljs-identifier">title</span>, <span class="hljs-keyword">for</span>: .<span class="hljs-identifier">normal</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">button</span>
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-257"><a data-pagefind-ignore href="?t=257#t-257" title="Play at 04:17">04:17</a> Now we want to add a target to the button for <code>.touchUpInside</code> events, so we create a simple class that serves as this target. In order to use a selector on this class, it needs to be an <code>NSObject</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">TargetAction</span>: <span class="hljs-type">NSObject</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">callback</span>: () -&gt; ()
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">callback</span>: <span class="hljs-keyword">@escaping</span> () -&gt; ()) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">callback</span> = <span class="hljs-identifier">callback</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">action</span>(<span class="hljs-identifier">sender</span>: <span class="hljs-keyword">Any</span>) {
+        <span class="hljs-identifier">callback</span>()
+    }
+}
+</code></pre>
+<p id="t-382"><a data-pagefind-ignore href="?t=382#t-382" title="Play at 06:22">06:22</a> We create an instance of <code>TargetAction</code> and add it as a target to the button:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">ContentElement</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">view</span> -&gt; <span class="hljs-identifier">UIView</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">button</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">title</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">callback</span>):
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">button</span> = <span class="hljs-identifier">UIButton</span>(<span class="hljs-identifier">type</span>: .<span class="hljs-identifier">system</span>)
+            <span class="hljs-identifier">button</span>.<span class="hljs-identifier">setTitle</span>(<span class="hljs-identifier">title</span>, <span class="hljs-keyword">for</span>: .<span class="hljs-identifier">normal</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">target</span> = <span class="hljs-identifier">TargetAction</span>(<span class="hljs-identifier">callback</span>)
+            <span class="hljs-identifier">button</span>.<span class="hljs-identifier">addTarget</span>(<span class="hljs-identifier">target</span>, <span class="hljs-identifier">action</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">TargetAction</span>.<span class="hljs-identifier">action</span>(<span class="hljs-identifier">sender</span>:)), <span class="hljs-keyword">for</span>: .<span class="hljs-identifier">touchUpInside</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">button</span>
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-422"><a data-pagefind-ignore href="?t=422#t-422" title="Play at 07:02">07:02</a> Still, nothing happens when we tap the button, because we're not retaining the target object. We need to keep a strong reference to the <code>TargetAction</code> instance.</p>
+<p id="t-432"><a data-pagefind-ignore href="?t=432#t-432" title="Play at 07:12">07:12</a> We change <code>ContentElement.view</code> to a <code>render</code> function that can return an opaque object, <code>Any?</code>, alongside the returned view in a tuple. This technique reminds us of dispose bags in reactive programming. We return <code>nil</code> for the second tuple element in most cases, but for <code>.button</code>, we return the <code>TargetAction</code> instance:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">ContentElement</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">render</span>() -&gt; (<span class="hljs-identifier">UIView</span>, <span class="hljs-keyword">Any</span>?) {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">label</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">text</span>):
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">label</span> = <span class="hljs-identifier">UILabel</span>()
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">label</span>, <span class="hljs-keyword">nil</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">button</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">title</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">callback</span>):
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">button</span> = <span class="hljs-identifier">UIButton</span>(<span class="hljs-identifier">type</span>: .<span class="hljs-identifier">system</span>)
+            <span class="hljs-identifier">button</span>.<span class="hljs-identifier">setTitle</span>(<span class="hljs-identifier">title</span>, <span class="hljs-keyword">for</span>: .<span class="hljs-identifier">normal</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">target</span> = <span class="hljs-identifier">TargetAction</span>(<span class="hljs-identifier">callback</span>)
+            <span class="hljs-identifier">button</span>.<span class="hljs-identifier">addTarget</span>(<span class="hljs-identifier">target</span>, <span class="hljs-identifier">action</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">TargetAction</span>.<span class="hljs-identifier">action</span>(<span class="hljs-identifier">sender</span>:)), <span class="hljs-keyword">for</span>: .<span class="hljs-identifier">touchUpInside</span>)
+            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">button</span>, <span class="hljs-identifier">target</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">image</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">image</span>):
+            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">UIImageView</span>(<span class="hljs-identifier">image</span>: <span class="hljs-identifier">image</span>), <span class="hljs-keyword">nil</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-identifier">placeholder</span>, <span class="hljs-identifier">callback</span>):
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">field</span> = <span class="hljs-identifier">UITextField</span>()
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">field</span>, <span class="hljs-keyword">nil</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-515"><a data-pagefind-ignore href="?t=515#t-515" title="Play at 08:35">08:35</a> In our <code>StackViewController</code>, we need to maintain a reference to the objects returned by <code>render</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">StackViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">strongReferences</span>: [<span class="hljs-keyword">Any</span>] = []
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">for</span> <span class="hljs-identifier">element</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">elements</span> {
+            <span class="hljs-keyword">let</span> (<span class="hljs-identifier">view</span>, <span class="hljs-identifier">obj</span>) = <span class="hljs-identifier">element</span>.<span class="hljs-identifier">render</span>()
+            <span class="hljs-identifier">stack</span>.<span class="hljs-identifier">addArrangedSubview</span>(<span class="hljs-identifier">view</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">o</span> = <span class="hljs-identifier">obj</span> {
+                <span class="hljs-identifier">strongReferences</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">o</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-567"><a data-pagefind-ignore href="?t=567#t-567" title="Play at 09:27">09:27</a> If we tap the button it works again. But this time, we're dealing with a &quot;clean&quot; <code>UIButton</code>, without subclassing or wrapping it. The only drawback of this implementation is that we have to hold on to some extra target objects.</p>
+<h2>Text Field Delegate</h2>
+<p id="t-604"><a data-pagefind-ignore href="?t=604#t-604" title="Play at 10:04">10:04</a> We'd like to know when the user has changed a text field's text. We can apply the same principle from above to achieve this by assigning a delegate to the text field and returning it for retention by the view controller.</p>
+<p id="t-656"><a data-pagefind-ignore href="?t=656#t-656" title="Play at 10:56">10:56</a> We update the <code>ContentElement.textfield</code> case to use a closure that can be called by a text field delegate with a new value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">ContentElement</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">case</span> <span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-type">String</span>?, <span class="hljs-identifier">didEnd</span>: (<span class="hljs-type">String</span>?) -&gt; ())
+}
+</code></pre>
+<p id="t-680"><a data-pagefind-ignore href="?t=680#t-680" title="Play at 11:20">11:20</a> For both text fields, we pass in a closure that prints new values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">elements</span>: [<span class="hljs-type">ContentElement</span>] = [
+    .<span class="hljs-identifier">label</span>(<span class="hljs-string">&quot;Please login&quot;</span>),
+    .<span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-identifier">didEnd</span>: { <span class="hljs-identifier">str</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">str</span>)
+    }),
+    .<span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-string">&quot;Password&quot;</span>, <span class="hljs-identifier">didEnd</span>: { <span class="hljs-identifier">str</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">str</span>)
+    }),
+    .<span class="hljs-identifier">button</span>(<span class="hljs-string">&quot;Login&quot;</span>, {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Button tapped&quot;</span>)
+    })
+]
+</code></pre>
+<p id="t-708"><a data-pagefind-ignore href="?t=708#t-708" title="Play at 11:48">11:48</a> We write a <code>TextFieldDelegate</code> class that looks a lot like <code>TargetAction</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">TextFieldDelegate</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">UITextFieldDelegate</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">didEnd</span>: (<span class="hljs-type">String</span>?) -&gt; ()
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">didEnd</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">String</span>?) -&gt; ()) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">didEnd</span> = <span class="hljs-identifier">didEnd</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">textFieldDidEndEditing</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">textField</span>: <span class="hljs-type">UITextField</span>) {
+        <span class="hljs-identifier">didEnd</span>(<span class="hljs-identifier">textField</span>.<span class="hljs-identifier">text</span>)
+    }
+}
+</code></pre>
+<p id="t-799"><a data-pagefind-ignore href="?t=799#t-799" title="Play at 13:19">13:19</a> Because there are so many delegate methods, we could also add optional properties that can store closures for all methods instead of setting them all at once in an initializer.</p>
+<p id="t-817"><a data-pagefind-ignore href="?t=817#t-817" title="Play at 13:37">13:37</a> Finally, we create and return a delegate in the <code>render</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">ContentElement</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>() -&gt; (<span class="hljs-type">UIView</span>, <span class="hljs-keyword">Any</span>?) {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">textField</span>(<span class="hljs-identifier">placeholder</span>: <span class="hljs-identifier">placeholder</span>, <span class="hljs-identifier">didEnd</span>: <span class="hljs-identifier">didEnd</span>):
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">field</span> = <span class="hljs-identifier">UITextField</span>()
+            <span class="hljs-identifier">field</span>.<span class="hljs-identifier">borderStyle</span> = .<span class="hljs-identifier">roundedRect</span>
+            <span class="hljs-identifier">field</span>.<span class="hljs-identifier">placeholder</span> = <span class="hljs-identifier">placeholder</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">delegate</span> = <span class="hljs-identifier">TextFieldDelegate</span>(<span class="hljs-identifier">didEnd</span>: <span class="hljs-identifier">callback</span>)
+            <span class="hljs-identifier">field</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-identifier">delegate</span>
+            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">field</span>, <span class="hljs-identifier">delegate</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-868"><a data-pagefind-ignore href="?t=868#t-868" title="Play at 14:28">14:28</a> After this, the <code>StackViewController</code> stores a strong reference to the returned delegate, just like it did with the <code>TargetAction</code>. When we edit the text field, the delegate gets called, which in turn calls the callback that prints the new text.</p>
+<h2>Discussion</h2>
+<p id="t-902"><a data-pagefind-ignore href="?t=902#t-902" title="Play at 15:02">15:02</a> We think this technique can scale up well. Take, for example, a nested stack view, which puts a horizontal stack inside the vertical one. The child stack views can also return objects that are held on to by the view controller.</p>
+<p id="t-930"><a data-pagefind-ignore href="?t=930#t-930" title="Play at 15:30">15:30</a> Looking beyond our specific use case, the discussed technique can be applied in many other places. It's a way to set up views from code with support for callbacks for interactive UI elements.</p>
+<p id="t-956"><a data-pagefind-ignore href="?t=956#t-956" title="Play at 15:56">15:56</a> Alternatively, instead of callbacks, we could use specific delegate classes that do exactly what we want as a way to pull more code out of the view controller.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode54.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E54-ui-elements-with-callbacks" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E54-ui-elements-with-callbacks">Playground</a></h3><p class="color-gray-50">Written in Swift 3.1</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/architecture" aria-label="Architecture"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Architecture.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/architecture">Architecture</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">20 Episodes<span class="ph---">·</span>7h25min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E108-extracting-view-code">Refactoring Large View Controllers: Extracting View Code</a></span><span class="flex-none pl- pv- color-gray-70">27:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E107-child-view-controllers-2">Refactoring Large View Controllers: Child View Controllers (2)</a></span><span class="flex-none pl- pv- color-gray-70">29:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E106-child-view-controllers">Refactoring Large View Controllers: Child View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">26:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E105-extracting-networking-code">Refactoring Large View Controllers: Extracting Networking Code</a></span><span class="flex-none pl- pv- color-gray-70">27:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E104-extracting-model-code">Refactoring Large View Controllers: Extracting Model Code</a></span><span class="flex-none pl- pv- color-gray-70">18:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E103-extracting-pure-functions">Refactoring Large View Controllers: Extracting Pure Functions</a></span><span class="flex-none pl- pv- color-gray-70">26:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E87-sharing-state-between-view-controllers-in-mvc-part-2">Sharing State between View Controllers in MVC (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E86-sharing-state-between-view-controllers-in-mvc-part-1">Sharing State between View Controllers in MVC (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">19:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E84-introducing-our-new-book-app-architecture">Introducing Our New Book: App Architecture</a></span><span class="flex-none pl- pv- color-gray-70">04:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E72-adding-a-custom-view-to-a-view-state-driven-app">Adding a Custom View to a View-State Driven App</a></span><span class="flex-none pl- pv- color-gray-70">33:31</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E68-the-elm-architecture-part-2">The Elm Architecture (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E66-the-elm-architecture-part-1">The Elm Architecture (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E62-testable-view-controllers-with-reducers">Testable View Controllers with Reducers</a></span><span class="flex-none pl- pv- color-gray-70">31:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E54-ui-elements-with-callbacks">UI Elements with Callbacks</a></span><span class="flex-none pl- pv- color-gray-70">16:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E43-view-controller-refactoring">View Controller Refactoring</a></span><span class="flex-none pl- pv- color-gray-70">16:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E24-delegates-callbacks">Delegates &amp; Callbacks</a></span><span class="flex-none pl- pv- color-gray-70">15:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E7-stack-views-with-enums">Stack Views with Enums</a></span><span class="flex-none pl- pv- color-gray-70">21:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E5-connecting-view-controllers">Connecting View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">20:14</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 16, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

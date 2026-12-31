@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow Layout Revisited - Swift Talk - objc.io</title>
+  <meta name="description" content="We revisit our SwiftUI flow layout implementation from 1.5 years ago and write a simpler and more correct version.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="May 7, 2021"><meta data-pagefind-meta="duration[content]" content="26 min"><meta data-pagefind-meta="number[content]" content="253"><meta data-pagefind-meta="synopsis[content]" content="We revisit our SwiftUI flow layout implementation from 1.5 years ago and write a simpler and more correct version."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1130106401-02159b5ba7cdb445a5936ee19a6e2534e43d857bd18acb749bf40ca5f61fcf73-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E253-flow-layout-revisited">
+  <meta property="og:title" content="Flow Layout Revisited"><meta property="og:description" content="We revisit our SwiftUI flow layout implementation from 1.5 years ago and write a simpler and more correct version.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E253-flow-layout-revisited">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1130106401-02159b5ba7cdb445a5936ee19a6e2534e43d857bd18acb749bf40ca5f61fcf73-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 253</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Flow Layout Revisited</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/545868606?dnt=1" title="Flow Layout Revisited — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">25:53</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="214" href="?t=214#video"><span class="hover-cascade__underline">Setting Up</span><span class="ml-auto color-orange pl-">03:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="481" href="?t=481#video"><span class="hover-cascade__underline">Populating the Flow Layout</span><span class="ml-auto color-orange pl-">08:01</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="745" href="?t=745#video"><span class="hover-cascade__underline">Computing Layout</span><span class="ml-auto color-orange pl-">12:25</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1288" href="?t=1288#video"><span class="hover-cascade__underline">Finishing Touches</span><span class="ml-auto color-orange pl-">21:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1461" href="?t=1461#video"><span class="hover-cascade__underline">What&#39;s Next</span><span class="ml-auto color-orange pl-">24:21</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We revisit our SwiftUI flow layout implementation from 1.5 years ago and write a simpler and more correct version.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll take another stab at building a flow layout in SwiftUI. We think we can implement a better version of it — and in a simpler way — than when we discussed this topic a year and a half ago over the course of <a href="https://talk.objc.io/episodes/S01E167-building-a-collection-view-part-1">three episodes</a>.</p>
+<p id="t-29"><a data-pagefind-ignore href="?t=29#t-29" title="Play at 00:29">00:29</a> Let's first take a look at what we built back then. When we run the app in the simulator, we can control the container's width using a slider and see how the flow layout behaves. If we add a red border around the layout, we see one of the issues with this implementation — the flow layout container's height doesn't match the content:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/253-1.png" alt="" /></p>
+<p id="t-71"><a data-pagefind-ignore href="?t=71#t-71" title="Play at 01:11">01:11</a> The border basically illustrates the proposed size for this flow layout. If we were to look at the implementation, we'd see that the outermost view is a geometry reader, which always takes on the proposed size in order to measure it.</p>
+<p id="t-89"><a data-pagefind-ignore href="?t=89#t-89" title="Play at 01:29">01:29</a> An ideal version of this component would only use the proposed width, not allow the view to become any wider, and only let it become as high as it needs to fit around its contents. That way, the flow layout view could also work inside a scroll view. And it would become possible to place two instances below each other.</p>
+<p id="t-130"><a data-pagefind-ignore href="?t=130#t-130" title="Play at 02:10">02:10</a> Besides having the geometry reader on the outside, there's also a problem in the way we measure the size of each item in the flow layout. We should propose a <code>nil</code> size to these items and then measure them, so that the measured size is constant and not dependent on the surrounding layout.</p>
+<p id="t-155"><a data-pagefind-ignore href="?t=155#t-155" title="Play at 02:35">02:35</a> Another reason why the container's height doesn't match with its contents is that we're using offsets to place the items within a frame with a hardcoded size. When we offset a view, we draw it in a different place without influencing the rest of the layout, thus taking away the chance for the container view to adapt its size naturally to its contents.</p>
+<h2>Setting Up</h2>
+<p id="t-214"><a data-pagefind-ignore href="?t=214#t-214" title="Play at 03:34">03:34</a> Let's start working on a new implementation. The only thing we're keeping from the previous version is an array of random strings, which serve as the data elements for the flow layout's items:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">strings</span>: [<span class="hljs-type">String</span>] = (<span class="hljs-number">1</span>...<span class="hljs-number">10</span>).<span class="hljs-identifier">map</span> { <span class="hljs-string">&quot;Item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> &quot;</span> + (<span class="hljs-identifier">Bool</span>.<span class="hljs-identifier">random</span>() ? <span class="hljs-string">&quot;\n&quot;</span> : <span class="hljs-string">&quot;&quot;</span>)  + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">10</span>)) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+
+    }
+}
+</code></pre>
+<p id="t-239"><a data-pagefind-ignore href="?t=239#t-239" title="Play at 03:59">03:59</a> We set up a new <code>FlowLayout</code> view, and we add in a zero-height geometry reader to measure the view's proposed width. We place this geometry reader at the top of a <code>VStack</code>, and we set the stack view's spacing to zero so that there's no visible hint of the geometry reader. Below the geometry reader in the <code>VStack</code>, we add a <code>ZStack</code> to house the view's visible contents:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-314"><a data-pagefind-ignore href="?t=314#t-314" title="Play at 05:14">05:14</a> We want to propagate the measured width up from the geometry reader, so we need a preference key that can store a <code>CGSize</code>. Since we're also going to need to aggregate sizes from the items in the <code>ZStack</code> and propagate them up through the preference system, we immediately choose an array of sizes — <code>[CGSize]</code> — as the key's type. That way, we can use the same key in both places:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">SizeKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span>: [<span class="hljs-type">CGSize</span>] = []
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Value</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Value</span>) {
+        <span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">nextValue</span>())
+    }
+}
+</code></pre>
+<p id="t-399"><a data-pagefind-ignore href="?t=399#t-399" title="Play at 06:39">06:39</a> Using the preference key, we store the measured size from the geometry reader's closure. Outside the geometry reader, we listen for changes to the preference and, for now, print out the received size to test that it works:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>)
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-441"><a data-pagefind-ignore href="?t=441#t-441" title="Play at 07:21">07:21</a> We add a <code>FlowLayout</code> view to the <code>ContentView</code>, and we wrap it in a frame that can become as large as the window wants to be:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">strings</span>: [<span class="hljs-type">String</span>] = (<span class="hljs-number">1</span>...<span class="hljs-number">10</span>).<span class="hljs-identifier">map</span> { <span class="hljs-string">&quot;Item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> &quot;</span> + (<span class="hljs-identifier">Bool</span>.<span class="hljs-identifier">random</span>() ? <span class="hljs-string">&quot;\n&quot;</span> : <span class="hljs-string">&quot;&quot;</span>)  + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">10</span>)) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">FlowLayout</span>()
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+    }
+}
+</code></pre>
+<p>Now that we have an empty view and we know its width, we can add in some item cells and calculate their layout.</p>
+<h2>Populating the Flow Layout</h2>
+<p id="t-481"><a data-pagefind-ignore href="?t=481#t-481" title="Play at 08:01">08:01</a> We add generic parameters to <code>FlowLayout</code> for the cell view type and for the type of the data element that goes into each cell. We also add two properties: an array of elements, and a function that takes an element and returns a cell. At some point, we'll probably want to animate the cells when the array of elements changes, and by constraining the element type to be <code>Identifiable</code>, we ensure there's a stable identifier to compare elements by:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-548"><a data-pagefind-ignore href="?t=548#t-548" title="Play at 09:08">09:08</a> We convert our sample string data into an array of <code>Identifiable</code> structs, and we pass this <code>items</code> array to the <code>FlowLayout</code> view, along with a function that produces a <code>Text</code> view with a blue background for a given item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Item</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">String</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Item</span>] = (<span class="hljs-number">1</span>...<span class="hljs-number">10</span>).<span class="hljs-identifier">map</span> { <span class="hljs-string">&quot;Item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> &quot;</span> + (<span class="hljs-identifier">Bool</span>.<span class="hljs-identifier">random</span>() ? <span class="hljs-string">&quot;\n&quot;</span> : <span class="hljs-string">&quot;&quot;</span>)  + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">10</span>)) }.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$0</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">FlowLayout</span>(<span class="hljs-identifier">items</span>: <span class="hljs-identifier">items</span>, <span class="hljs-identifier">cell</span>: { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span> 
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">value</span>)
+                .<span class="hljs-identifier">padding</span>()
+                .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>).<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>))
+        })
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+    }
+}
+</code></pre>
+<p id="t-610"><a data-pagefind-ignore href="?t=610#t-610" title="Play at 10:10">10:10</a> In <code>FlowLayout</code>, we loop over the items and render them in the <code>ZStack</code>. For now, the text views all sit on top of each other:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>)
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">cell</span>(<span class="hljs-identifier">item</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-628"><a data-pagefind-ignore href="?t=628#t-628" title="Play at 10:28">10:28</a> Next, we measure the size of each item by calling <code>fixedSize</code> on it and placing a geometry reader in a background view. We propagate the sizes up, and we collect them at the stack view level, storing them in a private state variable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>)
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">cell</span>(<span class="hljs-identifier">item</span>)
+                        .<span class="hljs-identifier">fixedSize</span>()
+                        .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+                        })
+                }
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizes</span> = <span class="hljs-identifier">value</span>
+            })
+        }
+    }
+}
+</code></pre>
+<p id="t-695"><a data-pagefind-ignore href="?t=695#t-695" title="Play at 11:35">11:35</a> In the previous version of this project, we also stored the IDs of items along with their sizes. It's undocumented, but the aggregated sizes seem to always be in the same order as the cells, so we can look up each cell's size by its index, and we don't need its ID.</p>
+<h2>Computing Layout</h2>
+<p id="t-745"><a data-pagefind-ignore href="?t=745#t-745" title="Play at 12:25">12:25</a> Next, we can use the measured sizes to compute a layout. We write a function that takes in the sizes, along with a spacing parameter. It returns an array of <code>CGPoint</code>s, with each point representing the coordinates of the top-leading corner of a view. The returned array of points has the same number of elements as the given array of sizes, and the corresponding size and point use the same index.</p>
+<p id="t-800"><a data-pagefind-ignore href="?t=800#t-800" title="Play at 13:20">13:20</a> To compute the points, we can first create a layout that places all items on a single line. We keep track of a point and we loop over the sizes, appending the current point to the result array, and then incrementing it with the current size's width plus the spacing:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>], <span class="hljs-identifier">spacing</span>: <span class="hljs-type">CGSize</span> = .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">10</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">10</span>)) -&gt; [<span class="hljs-type">CGPoint</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentPoint</span>: <span class="hljs-type">CGPoint</span> = .<span class="hljs-identifier">zero</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGPoint</span>] = []
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">size</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sizes</span> {
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">currentPoint</span>)
+        <span class="hljs-identifier">currentPoint</span>.<span class="hljs-identifier">x</span> += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span> + <span class="hljs-identifier">spacing</span>.<span class="hljs-identifier">width</span>
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-852"><a data-pagefind-ignore href="?t=852#t-852" title="Play at 14:12">14:12</a> We call <code>layout</code> in the <code>body</code> of <code>FlowLayout</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">laidout</span> = <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: <span class="hljs-identifier">sizes</span>)
+        
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-869"><a data-pagefind-ignore href="?t=869#t-869" title="Play at 14:29">14:29</a> Before, we rendered each item at a calculated offset. But by using alignment guides instead of offsets, we let the layout system place the items, allowing the <code>ZStack</code> to automatically grow with its contents:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">laidout</span> = <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: <span class="hljs-identifier">sizes</span>)
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>)
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">cell</span>(<span class="hljs-identifier">item</span>)
+                        .<span class="hljs-identifier">fixedSize</span>()
+                        .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+                        })
+                        .<span class="hljs-identifier">alignmentGuide</span>(.<span class="hljs-identifier">leading</span>, <span class="hljs-identifier">computeValue</span>: { <span class="hljs-identifier">dimension</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-comment">// ...
+</span>                        })
+                        .<span class="hljs-identifier">alignmentGuide</span>(.<span class="hljs-identifier">top</span>, <span class="hljs-identifier">computeValue</span>: { <span class="hljs-identifier">dimension</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-comment">// ...
+</span>                        })
+                }
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizes</span> = <span class="hljs-identifier">value</span>
+            })
+        }
+    }
+}
+</code></pre>
+<p id="t-932"><a data-pagefind-ignore href="?t=932#t-932" title="Play at 15:32">15:32</a> To set the horizontal and vertical alignment guides of an item, we need to look up the computed point for that item in the <code>laidout</code> array. So we need to know the index of the current item.</p>
+<p id="t-947"><a data-pagefind-ignore href="?t=947#t-947" title="Play at 15:47">15:47</a> We zip the items with their indices. We could also use <code>enumerated</code> instead of zipping, but using the actual indices makes the iteration work with any type of collection. That gives us an array of tuples, with each tuple holding an item and an index, and we need to tell the <code>ForEach</code> how to identify these tuples by specifying the key path from a tuple to the item identifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">items</span>, <span class="hljs-identifier">items</span>.<span class="hljs-identifier">indices</span>)), <span class="hljs-identifier">id</span>: \.<span class="hljs-number">0</span>.<span class="hljs-identifier">id</span>) { (<span class="hljs-identifier">item</span>, <span class="hljs-identifier">index</span>) <span class="hljs-keyword">in</span>
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-992"><a data-pagefind-ignore href="?t=992#t-992" title="Play at 16:32">16:32</a> Now we can compute the alignment guides by looking up the item's point in the <code>laidout</code> array. But the array might still be empty when the view is first laid out, and if it is, we should return <code>0</code> for the alignment guide. Otherwise, we use the point's <code>x</code> coordinate to set the item's leading alignment guide. To move an item to the right, its leading alignment guide needs to move to the left, so we invert the <code>x</code> coordinate:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">laidout</span> = <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: <span class="hljs-identifier">sizes</span>)
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">print</span>(<span class="hljs-identifier">$0</span>)
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">items</span>, <span class="hljs-identifier">items</span>.<span class="hljs-identifier">indices</span>)), <span class="hljs-identifier">id</span>: \.<span class="hljs-number">0</span>.<span class="hljs-identifier">id</span>) { (<span class="hljs-identifier">item</span>, <span class="hljs-identifier">index</span>) <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">cell</span>(<span class="hljs-identifier">item</span>)
+                        .<span class="hljs-identifier">fixedSize</span>()
+                        .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+                        })
+                        .<span class="hljs-identifier">alignmentGuide</span>(.<span class="hljs-identifier">leading</span>, <span class="hljs-identifier">computeValue</span>: { <span class="hljs-identifier">dimension</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">laidout</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">0</span> }
+                            <span class="hljs-keyword">return</span> -<span class="hljs-identifier">laidout</span>[<span class="hljs-identifier">index</span>].<span class="hljs-identifier">x</span>
+                        })
+                        .<span class="hljs-identifier">alignmentGuide</span>(.<span class="hljs-identifier">top</span>, <span class="hljs-identifier">computeValue</span>: { <span class="hljs-identifier">dimension</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">laidout</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">0</span> }
+                            <span class="hljs-keyword">return</span> -<span class="hljs-identifier">laidout</span>[<span class="hljs-identifier">index</span>].<span class="hljs-identifier">y</span>
+                        })
+                }
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizes</span> = <span class="hljs-identifier">value</span>
+            })
+        }
+    }
+}
+</code></pre>
+<p id="t-1089"><a data-pagefind-ignore href="?t=1089#t-1089" title="Play at 18:09">18:09</a> Since the layout function places the items in a single line, the items are all laid out horizontally:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/253-2.png" alt="" /></p>
+<p id="t-1107"><a data-pagefind-ignore href="?t=1107#t-1107" title="Play at 18:27">18:27</a> For the <code>layout</code> function to create multiple lines, it needs to know the available width. So we store the measured width from the container's geometry reader, and we pass it to <code>layout</code> as an additional parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>], <span class="hljs-identifier">spacing</span>: <span class="hljs-type">CGSize</span> = .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">10</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">10</span>), <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">CGPoint</span>] {
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">laidout</span> = <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: <span class="hljs-identifier">sizes</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-identifier">containerWidth</span>)
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: [<span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">size</span>])
+            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">containerWidth</span> = <span class="hljs-identifier">value</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">width</span>
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1183"><a data-pagefind-ignore href="?t=1183#t-1183" title="Play at 19:43">19:43</a> Before we append a point to the result array inside <code>layout</code>, we check that the sum of the current <code>x</code> position and the current size doesn't exceed the available width. If it does, we have to wrap to the next line by resetting the current point's <code>x</code> to zero, and by adding the current line's height to its <code>y</code> position:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>], <span class="hljs-identifier">spacing</span>: <span class="hljs-type">CGSize</span> = .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">10</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">10</span>), <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span>) -&gt; [<span class="hljs-type">CGPoint</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentPoint</span>: <span class="hljs-type">CGPoint</span> = .<span class="hljs-identifier">zero</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGPoint</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lineHeight</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">size</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sizes</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">currentPoint</span>.<span class="hljs-identifier">x</span> + <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span> &gt; <span class="hljs-identifier">containerWidth</span> {
+            <span class="hljs-identifier">currentPoint</span>.<span class="hljs-identifier">x</span> = <span class="hljs-number">0</span>
+            <span class="hljs-identifier">currentPoint</span>.<span class="hljs-identifier">y</span> += <span class="hljs-identifier">lineHeight</span> + <span class="hljs-identifier">spacing</span>.<span class="hljs-identifier">height</span>
+        }
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">currentPoint</span>)
+        <span class="hljs-identifier">currentPoint</span>.<span class="hljs-identifier">x</span> += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span> + <span class="hljs-identifier">spacing</span>.<span class="hljs-identifier">width</span>
+        <span class="hljs-identifier">lineHeight</span> = <span class="hljs-identifier">max</span>(<span class="hljs-identifier">lineHeight</span>, <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<h2>Finishing Touches</h2>
+<p id="t-1288"><a data-pagefind-ignore href="?t=1288#t-1288" title="Play at 21:28">21:28</a> The app now launches with two lines of items. But there's still a problem. If we make the window smaller, we expect the flow layout to move items to the next line if they stop fitting on their current one. This doesn't happen, and we can only make the window as small as the initial layout:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/253-3.png" alt="" /></p>
+<p id="t-1306"><a data-pagefind-ignore href="?t=1306#t-1306" title="Play at 21:46">21:46</a> By giving the <code>ZStack</code> a flexible frame with a minimum width of <code>0</code> and a maximum width of <code>.infinity</code>, it always becomes as wide as proposed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">laidout</span> = <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: <span class="hljs-identifier">sizes</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-identifier">containerWidth</span>)
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                <span class="hljs-comment">// ...
+</span>            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizes</span> = <span class="hljs-identifier">value</span>
+            })
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1344"><a data-pagefind-ignore href="?t=1344#t-1344" title="Play at 22:24">22:24</a> In our SwiftUI Layout Explained series, we reimplement the <a href="https://talk.objc.io/episodes/S01E229-flexible-frames">flexible frame</a> and find out why it works this way.</p>
+<p id="t-1362"><a data-pagefind-ignore href="?t=1362#t-1362" title="Play at 22:42">22:42</a> Now we can resize the window, and the items reflow to fit inside the available width. When we put a border around the <code>FlowLayout</code> view, we can also see that it resizes itself to match the height of its content:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/253-4.png" alt="" /></p>
+<p id="t-1390"><a data-pagefind-ignore href="?t=1390#t-1390" title="Play at 23:10">23:10</a> We set the alignments of both the <code>ZStack</code> and the flexible frame to <code>.leading</code> to align the items to the leading edge:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlowLayout</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-identifier">Cell</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Element</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cell</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Cell</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">sizes</span>: [<span class="hljs-type">CGSize</span>] = []
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">containerWidth</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">laidout</span> = <span class="hljs-identifier">layout</span>(<span class="hljs-identifier">sizes</span>: <span class="hljs-identifier">sizes</span>, <span class="hljs-identifier">containerWidth</span>: <span class="hljs-identifier">containerWidth</span>)
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>, <span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+                <span class="hljs-comment">// ...
+</span>            }
+            .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">SizeKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sizes</span> = <span class="hljs-identifier">value</span>
+            })
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1429"><a data-pagefind-ignore href="?t=1429#t-1429" title="Play at 23:49">23:49</a> When we put the <code>FlowLayout</code> in a vertical <code>ScrollView</code>, we can see that it scrolls exactly to the bottom of the last item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">Item</span>] = (<span class="hljs-number">1</span>...<span class="hljs-number">10</span>).<span class="hljs-identifier">map</span> { <span class="hljs-string">&quot;Item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> &quot;</span> + (<span class="hljs-identifier">Bool</span>.<span class="hljs-identifier">random</span>() ? <span class="hljs-string">&quot;\n&quot;</span> : <span class="hljs-string">&quot;&quot;</span>)  + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">random</span>(<span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">10</span>)) }.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$0</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollView</span> {
+            <span class="hljs-identifier">FlowLayout</span>(<span class="hljs-identifier">items</span>: <span class="hljs-identifier">items</span>, <span class="hljs-identifier">cell</span>: { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">value</span>)
+                    .<span class="hljs-identifier">padding</span>()
+                    .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>).<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>))
+            })
+            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/253-5.png" alt="" /></p>
+<h2>What's Next</h2>
+<p id="t-1461"><a data-pagefind-ignore href="?t=1461#t-1461" title="Play at 24:21">24:21</a> It could be interesting to see if we can make the <code>ZStack</code> only as wide as it needs to be, instead of always taking on the proposed width. We could experiment with this in the future.</p>
+<p id="t-1490"><a data-pagefind-ignore href="?t=1490#t-1490" title="Play at 24:50">24:50</a> It's important to note that <code>FlowLayout</code> computes its layout eagerly, so it isn't a good replacement for a collection view, nor is it comparable to <code>List</code> or <code>LazyVStack</code>. It's difficult to build a <code>LazyFlowLayout</code>, because we don't really have the proper primitives to do so in SwiftUI. It might be possible by using <code>LazyVStack</code> with lines of items, but that comes with other difficulties that we'd need to investigate further.</p>
+<p id="t-1530"><a data-pagefind-ignore href="?t=1530#t-1530" title="Play at 25:30">25:30</a> But the current implementation works much better than the previous one. And we're curious where we'll be able to take it a year and a half into the future.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode253.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E253-flow-layout-revisited" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E253-flow-layout-revisited">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.3</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">May 7, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

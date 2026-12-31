@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI Path Builder - Swift Talk - objc.io</title>
+  <meta name="description" content="We build a simple macOS vector-drawing app to visually construct SwiftUI paths.">
+  
+  <link rel="canonical" href="https://talk.objc.io/collections/swiftui-path-builder">
+  <meta property="og:title" content="SwiftUI Path Builder"><meta property="og:description" content="We build a simple macOS vector-drawing app to visually construct SwiftUI paths.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://talk.objc.io/collections/swiftui-path-builder">
+  
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-collection">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="pattern-illustration overflow-hidden" style="background-image:url('/assets/images/collections/SwiftUI%20Path%20Builder@4x.png')"><div class="wrapper"><header class="offset-content offset-header pv++ bgcolor-white">
+  <p class="ms1 color-gray-70 links clearfix"><a class="bold" href="/">Swift Talk</a>&#8202; <a href="/collections">Collection</a></p>
+  <h1 class="ms5 bold color-black mt--- lh-110 mb-">SwiftUI Path Builder</h1><p class="ms1 color-gray-40 text-wrapper lh-135">We build a simple macOS vector-drawing app to visually construct SwiftUI paths.</p>
+  <p class="color-gray-65 lh-125 mt">9 Episodes<span class="ph---">·</span>3h15min</p>
+</header></div></div>
+<div class="wrapper pt++"><ul class="offset-content"><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">1.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E244-detecting-taps" aria-label="Watch SwiftUI Path Builder: Detecting Taps">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1073040527-69b88474a533e6afba4603921a2b3c88ea35873e4d9b61cd639561947599307d-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E244-detecting-taps">Detecting Taps</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We start building a Mac app to visually construct SwiftUI paths.</p>
+    <p class="color-gray-65 ">Episode 244<span class="ph---">·</span><time datetime="2021-03-05">Mar 05 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">2.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E245-drawing-curves" aria-label="Watch SwiftUI Path Builder: Drawing Curves">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1078766947-07dccf11174fe7f361779dc5a6ae9036107153bc8c51ee4506039dd1c482b8e1-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E245-drawing-curves">Drawing Curves</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We implement a click and drag gesture to draw curves and quad curves.</p>
+    <p class="color-gray-65 ">Episode 245<span class="ph---">·</span><time datetime="2021-03-12">Mar 12 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">3.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E246-moving-points" aria-label="Watch SwiftUI Path Builder: Moving Points">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1078767125-5839b293827abc63cd02328696bdbec0990b9a00e948cff73a96ae2b1effdfab-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">26 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E246-moving-points">Moving Points</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We use drag gestures to allow moving existing points and control points around.</p>
+    <p class="color-gray-65 ">Episode 246<span class="ph---">·</span><time datetime="2021-03-19">Mar 19 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">4.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E247-more-gestures" aria-label="Watch SwiftUI Path Builder: More Gestures">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1078767284-6e0b55174e2619cab60691d31dcd725df0345a1687ce9364f6da6cec0ea57c5a-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">27 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E247-more-gestures">More Gestures</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We add more gestures, like double-clicks and dragging with modifiers, to allow editing control points.</p>
+    <p class="color-gray-65 ">Episode 247<span class="ph---">·</span><time datetime="2021-03-26">Mar 26 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">5.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E248-generating-code" aria-label="Watch SwiftUI Path Builder: Generating Code">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1078767989-31d19290bc01043d9d73c722789dacd67f5e8464d6e3776c1af3272a4be7b6bc-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">19 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E248-generating-code">Generating Code</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We generate SwiftUI path code from the drawing in our app.</p>
+    <p class="color-gray-65 ">Episode 248<span class="ph---">·</span><time datetime="2021-04-02">Apr 02 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">6.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E249-selection" aria-label="Watch SwiftUI Path Builder: Selection">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1078776992-ecddc3ae642ba2a2befc7016fa88b69b7bfec4c1b04cff133143b17af8dbb0cd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">25 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E249-selection">Selection</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We add selection and multi-selection to our path drawing tool.</p>
+    <p class="color-gray-65 ">Episode 249<span class="ph---">·</span><time datetime="2021-04-09">Apr 09 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">7.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E250-keyboard-commands" aria-label="Watch SwiftUI Path Builder: Keyboard Commands">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1111872619-1db8a05619cc9af36ea2e257fb738f4d816f7a8bc8b74e721d1fca9513e927c4-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E250-keyboard-commands">Keyboard Commands</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We implement keyboard commands with modifiers to be able to move points more precisely.</p>
+    <p class="color-gray-65 ">Episode 250<span class="ph---">·</span><time datetime="2021-04-16">Apr 16 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">8.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E251-grid-snapping" aria-label="Watch SwiftUI Path Builder: Grid Snapping">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1111978626-f944cf0e273e7de5905c6a77953bf714ca307b9fe26024bb121903cc6cd6b5f0-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E251-grid-snapping">Grid Snapping</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We draw grid lines on our canvas and implement point snapping to this grid.</p>
+    <p class="color-gray-65 ">Episode 251<span class="ph---">·</span><time datetime="2021-04-23">Apr 23 2021</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">9.</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E252-app-lifecycle" aria-label="Watch SwiftUI Path Builder: App Lifecycle">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/1112030143-951003833c33d4080359b011b6e9f0f4b54e0fe7e010a85e0dc68e2b7c89fbf2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E252-app-lifecycle">App Lifecycle</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We change our app to use the SwiftUI app life cycle, make it document based, and add a custom menu.</p>
+    <p class="color-gray-65 ">Episode 252<span class="ph---">·</span><time datetime="2021-04-30">Apr 30 2021</time></p>
+  </div>
+</article></li></ul></div></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

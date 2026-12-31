@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI Layout Explained: Flexible Frames - Swift Talk - objc.io</title>
+  <meta name="description" content="We replicate the behavior of flexible frames with minimum and maximum widths.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI Layout Explained"><meta data-pagefind-meta="date[content]" content="Nov 13, 2020"><meta data-pagefind-meta="duration[content]" content="22 min"><meta data-pagefind-meta="number[content]" content="229"><meta data-pagefind-meta="synopsis[content]" content="We replicate the behavior of flexible frames with minimum and maximum widths."><meta data-pagefind-filter="collection[content]" content="swiftui-layout-explained"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/988781993-a1d92b3ed386957a6b70f249898423722db18626a817e5999dba8b120e074648-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E229-flexible-frames">
+  <meta property="og:title" content="SwiftUI Layout Explained: Flexible Frames"><meta property="og:description" content="We replicate the behavior of flexible frames with minimum and maximum widths.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E229-flexible-frames">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/988781993-a1d92b3ed386957a6b70f249898423722db18626a817e5999dba8b120e074648-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 229</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI Layout Explained: Flexible Frames</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/475804839?dnt=1" title="SwiftUI Layout Explained: Flexible Frames — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">22:05</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="60" href="?t=60#video"><span class="hover-cascade__underline">Setting Up FlexibleFrame</span><span class="ml-auto color-orange pl-">01:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="334" href="?t=334#video"><span class="hover-cascade__underline">Minimum and Maximum Width</span><span class="ml-auto color-orange pl-">05:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="600" href="?t=600#video"><span class="hover-cascade__underline">Content Size</span><span class="ml-auto color-orange pl-">10:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1144" href="?t=1144#video"><span class="hover-cascade__underline">TL;DR</span><span class="ml-auto color-orange pl-">19:04</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We replicate the behavior of flexible frames with minimum and maximum widths.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll continue our reimplementation of SwiftUI's layout system with a component that's more complicated than the ones we discussed before: flexible frames.</p>
+<p id="t-24"><a data-pagefind-ignore href="?t=24#t-24" title="Play at 00:24">00:24</a> Where the fixed frame modifier gives a view a specific size, a flexible frame needs to consider a multitude of optional parameters. In addition to an alignment, it lets us specify a minimum, maximum, and/or ideal value for both the width and height of the frame. To figure out how to implement this, we'll have to closely examine how SwiftUI deals with each parameter.</p>
+<h2>Setting Up FlexibleFrame</h2>
+<p id="t-60"><a data-pagefind-ignore href="?t=60#t-60" title="Play at 01:00">01:00</a> Let's get started by wrapping the ellipse with a flexible frame. We keep the geometry reader overlay so that we can read the size the flexible frame adopts. We also add a slider to play with the minimum width passed to the flexible frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">600</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">400</span>)
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">Ellipse_</span>()
+            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">red</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-identifier">minWidth</span>.<span class="hljs-identifier">rounded</span>())
+            .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader_</span> { <span class="hljs-identifier">size</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Text_</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">Int</span>(<span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>)<span class="hljs-string">)</span><span class="hljs-string">x</span>\<span class="hljs-string">(</span><span class="hljs-identifier">Int</span>(<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            })
+            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">blue</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>.<span class="hljs-identifier">rounded</span>(), <span class="hljs-identifier">height</span>: <span class="hljs-number">300</span>)
+            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">yellow</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+    }
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">opacity</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">0.5</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span>  = <span class="hljs-number">300</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">minWidth</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">100</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">ZStack</span>  {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">nsImage</span>: <span class="hljs-identifier">NSImage</span>(<span class="hljs-identifier">data</span>: <span class="hljs-identifier">render</span>(<span class="hljs-identifier">view</span>: <span class="hljs-identifier">sample</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>))!)
+                    .<span class="hljs-identifier">opacity</span>(<span class="hljs-number">1</span>-<span class="hljs-identifier">opacity</span>)
+                <span class="hljs-identifier">sample</span>.<span class="hljs-identifier">swiftUI</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)
+                    .<span class="hljs-identifier">opacity</span>(<span class="hljs-identifier">opacity</span>)
+            }
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$opacity</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">1</span>)
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Width </span>\<span class="hljs-string">(</span><span class="hljs-identifier">width</span>.<span class="hljs-identifier">rounded</span>()<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$width</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">600</span>)
+            }
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Min Width </span>\<span class="hljs-string">(</span><span class="hljs-identifier">minWidth</span>.<span class="hljs-identifier">rounded</span>()<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$minWidth</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">600</span>)
+            }
+        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+    }
+}
+</code></pre>
+<p id="t-127"><a data-pagefind-ignore href="?t=127#t-127" title="Play at 02:07">02:07</a> We need a method on <code>View_</code> to apply the flexible frame wrapper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span> = .<span class="hljs-identifier">center</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">FixedFrame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">height</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">idealWidth</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">maxWidth</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">minHeight</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">idealHeight</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">maxHeight</span>: <span class="hljs-type">CGFloat</span>? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span> = .<span class="hljs-identifier">center</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">FlexibleFrame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-identifier">minWidth</span>, <span class="hljs-identifier">idealWidth</span>: <span class="hljs-identifier">idealWidth</span>, <span class="hljs-identifier">maxWidth</span>: <span class="hljs-identifier">maxWidth</span>, <span class="hljs-identifier">minHeight</span>: <span class="hljs-identifier">minHeight</span>, <span class="hljs-identifier">idealHeight</span>: <span class="hljs-identifier">idealHeight</span>, <span class="hljs-identifier">maxHeight</span>: <span class="hljs-identifier">maxHeight</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>)
+    }
+}
+</code></pre>
+<p id="t-176"><a data-pagefind-ignore href="?t=176#t-176" title="Play at 02:56">02:56</a> The <code>FlexibleFrame</code> wrapper we need to write is similar to <code>FixedFrame</code>, so we can copy its code and modify it to include the extra parameters:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlexibleFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">minWidth</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">idealWidth</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxWidth</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">minHeight</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">idealHeight</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxHeight</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-216"><a data-pagefind-ignore href="?t=216#t-216" title="Play at 03:36">03:36</a> To stub out the <code>size</code> method, we just return the content size for now:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlexibleFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span> <span class="hljs-identifier">p</span>: <span class="hljs-type">ProposedSize</span>) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposed</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">childSize</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-235"><a data-pagefind-ignore href="?t=235#t-235" title="Play at 03:55">03:55</a> We don't have to change anything about the <code>render</code> method — it already correctly sizes the content and applies the alignment:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlexibleFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">RenderingContext</span>, <span class="hljs-identifier">size</span>: <span class="hljs-type">ProposedSize</span>) {
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">saveGState</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">size</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">align</span>(<span class="hljs-identifier">childSize</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">alignment</span>)
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">childSize</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">restoreGState</span>()
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+}
+</code></pre>
+<p id="t-245"><a data-pagefind-ignore href="?t=245#t-245" title="Play at 04:05">04:05</a> In the <code>swiftUI</code> computed property, we convert the content view, and we call SwiftUI's <code>frame</code> method on it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlexibleFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">swiftUI</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">swiftUI</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minWidth</span>: <span class="hljs-identifier">minWidth</span>, <span class="hljs-identifier">idealWidth</span>: <span class="hljs-identifier">idealWidth</span>, <span class="hljs-identifier">maxWidth</span>: <span class="hljs-identifier">maxWidth</span>, <span class="hljs-identifier">minHeight</span>: <span class="hljs-identifier">minHeight</span>, <span class="hljs-identifier">idealHeight</span>: <span class="hljs-identifier">idealHeight</span>, <span class="hljs-identifier">maxHeight</span>: <span class="hljs-identifier">maxHeight</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">swiftUI</span>)
+    }
+}
+</code></pre>
+<p id="t-282"><a data-pagefind-ignore href="?t=282#t-282" title="Play at 04:42">04:42</a> The code now compiles, but since we don't do anything with the parameters in the <code>size</code> method of <code>FlexibleFrame</code>, the content is always rendered at its intrinsic size.</p>
+<h2>Minimum and Maximum Width</h2>
+<p>If we play with the slider and increase the flexible frame's minimum width, we can see that SwiftUI renders the view at the minimum width if that value is larger than the content's width.</p>
+<p id="t-334"><a data-pagefind-ignore href="?t=334#t-334" title="Play at 05:34">05:34</a> To copy this behavior, we unwrap the optional minimum and maximum widths and clamp the proposed size's width between those values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlexibleFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span> <span class="hljs-identifier">p</span>: <span class="hljs-type">ProposedSize</span>) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">proposed</span> = <span class="hljs-identifier">p</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">min</span> = <span class="hljs-identifier">minWidth</span>, <span class="hljs-identifier">min</span> &gt; <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> {
+            <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">min</span>
+        }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">max</span> = <span class="hljs-identifier">maxWidth</span>, <span class="hljs-identifier">max</span> &lt;  <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> {
+            <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">max</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposed</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">childSize</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-428"><a data-pagefind-ignore href="?t=428#t-428" title="Play at 07:08">07:08</a> We add another slider to test the maximum width parameter. And to see what happens when we enable or disable each parameter, we also add a toggle next to each slider. By modeling the state variables for these controls as tuples instead of optional floats, the slider's value is preserved when the toggle is switched off:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">Ellipse_</span>()
+            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">red</span>)
+            .<span class="hljs-identifier">frame</span>(
+                <span class="hljs-identifier">minWidth</span>: <span class="hljs-identifier">minWidth</span>.<span class="hljs-identifier">enabled</span> ? <span class="hljs-identifier">minWidth</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">rounded</span>() : <span class="hljs-keyword">nil</span>,
+                <span class="hljs-identifier">maxWidth</span>: <span class="hljs-identifier">maxWidth</span>.<span class="hljs-identifier">enabled</span> ? <span class="hljs-identifier">maxWidth</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">rounded</span>() : <span class="hljs-keyword">nil</span>
+            )
+            .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader_</span> { <span class="hljs-identifier">size</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Text_</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">Int</span>(<span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>)<span class="hljs-string">)</span><span class="hljs-string">x</span>\<span class="hljs-string">(</span><span class="hljs-identifier">Int</span>(<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            })
+            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">blue</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>.<span class="hljs-identifier">rounded</span>(), <span class="hljs-identifier">height</span>: <span class="hljs-number">300</span>)
+            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">yellow</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+    }
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">opacity</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">0.5</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span>  = <span class="hljs-number">300</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">minWidth</span>: (<span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">enabled</span>: <span class="hljs-type">Bool</span>)  = (<span class="hljs-number">100</span>, <span class="hljs-keyword">true</span>)
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxWidth</span>: (<span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">enabled</span>: <span class="hljs-type">Bool</span>)  = (<span class="hljs-number">400</span>, <span class="hljs-keyword">true</span>)
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Min Width </span>\<span class="hljs-string">(</span><span class="hljs-identifier">minWidth</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">rounded</span>()<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$minWidth</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">600</span>)
+                <span class="hljs-identifier">Toggle</span>(<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-identifier">isOn</span>: <span class="hljs-identifier">$minWidth</span>.<span class="hljs-identifier">enabled</span>)
+            }
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Max Width </span>\<span class="hljs-string">(</span><span class="hljs-identifier">maxWidth</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">rounded</span>()<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$maxWidth</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">600</span>)
+                <span class="hljs-identifier">Toggle</span>(<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-identifier">isOn</span>: <span class="hljs-identifier">$maxWidth</span>.<span class="hljs-identifier">enabled</span>)
+            }
+        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+    }
+}
+</code></pre>
+<p id="t-573"><a data-pagefind-ignore href="?t=573#t-573" title="Play at 09:33">09:33</a> Now we can see how our flexible frame behaves if it has both a minimum and maximum width. If we increase the minimum width beyond the proposed width, the ellipse grows to the minimum width. And likewise for the opposite direction: if the flexible frame's maximum width is less than the proposed width, it takes on the maximum width.</p>
+<h2>Content Size</h2>
+<p id="t-600"><a data-pagefind-ignore href="?t=600#t-600" title="Play at 10:00">10:00</a> So far so good, but what happens when we have to take the content size into account? By giving the ellipse a fixed width of 150 points, it no longer takes on the proposed size:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">Ellipse_</span>()
+            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">red</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">150</span>)
+            .<span class="hljs-identifier">frame</span>(
+                <span class="hljs-identifier">minWidth</span>: <span class="hljs-identifier">minWidth</span>.<span class="hljs-identifier">enabled</span> ? <span class="hljs-identifier">minWidth</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">rounded</span>() : <span class="hljs-keyword">nil</span>,
+                <span class="hljs-identifier">maxWidth</span>: <span class="hljs-identifier">maxWidth</span>.<span class="hljs-identifier">enabled</span> ? <span class="hljs-identifier">maxWidth</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">rounded</span>() : <span class="hljs-keyword">nil</span>
+            )
+            .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader_</span> { <span class="hljs-identifier">size</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Text_</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">Int</span>(<span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>)<span class="hljs-string">)</span><span class="hljs-string">x</span>\<span class="hljs-string">(</span><span class="hljs-identifier">Int</span>(<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            })
+            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">blue</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>.<span class="hljs-identifier">rounded</span>(), <span class="hljs-identifier">height</span>: <span class="hljs-number">300</span>)
+            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">NSColor</span>.<span class="hljs-identifier">yellow</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span>  = <span class="hljs-number">300</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">minWidth</span>: (<span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">enabled</span>: <span class="hljs-type">Bool</span>)  = (<span class="hljs-number">100</span>, <span class="hljs-keyword">true</span>)
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxWidth</span>: (<span class="hljs-type">CGFloat</span>, <span class="hljs-identifier">enabled</span>: <span class="hljs-type">Bool</span>)  = (<span class="hljs-number">400</span>, <span class="hljs-keyword">false</span>)
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-658"><a data-pagefind-ignore href="?t=658#t-658" title="Play at 10:58">10:58</a> We now have an outer frame that's 300 points wide. It proposes this width to the flexible frame, whose minimum width is 100 points and whose content is an ellipse that's 150 points wide. In the SwiftUI view, the flexible frame becomes 150 points wide.</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/229-1.png" alt="" /></p>
+<p id="t-719"><a data-pagefind-ignore href="?t=719#t-719" title="Play at 11:59">11:59</a> But when we propose a width of 60 by shrinking the outermost frame, the flexible frame shrinks down to its minimum width of 100, and it also reports this size, ignoring the content's fixed width of 150:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/229-2.png" alt="" /></p>
+<p id="t-778"><a data-pagefind-ignore href="?t=778#t-778" title="Play at 12:58">12:58</a> Just looking at the API, we might assume that if we only define a minimum width, the flexible frame would follow the content's width as long as the content is wider than the minimum value. But the opposite is true: the flexible frame gives a higher priority to its own parameters.</p>
+<p id="t-817"><a data-pagefind-ignore href="?t=817#t-817" title="Play at 13:37">13:37</a> However, if we don't define a maximum width and the proposed width is larger than the content, the flexible frame takes on the content's size. In the absence of a maximum width value, the content's width becomes the maximum.</p>
+<p id="t-840"><a data-pagefind-ignore href="?t=840#t-840" title="Play at 14:00">14:00</a> To implement this, we need to first clamp the proposed size between the minimum width and the content size, if a minimum is defined. And then, if we have a maximum width value, we also need to clamp the proposed size between the content's size and that maximum:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FlexibleFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span> <span class="hljs-identifier">p</span>: <span class="hljs-type">ProposedSize</span>) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">proposed</span> = <span class="hljs-identifier">p</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">min</span> = <span class="hljs-identifier">minWidth</span>, <span class="hljs-identifier">min</span> &gt; <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> {
+            <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">min</span>
+        }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">max</span> = <span class="hljs-identifier">maxWidth</span>, <span class="hljs-identifier">max</span> &lt;  <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> {
+            <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">max</span>
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposed</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">m</span> = <span class="hljs-identifier">minWidth</span> {
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">max</span>(<span class="hljs-identifier">m</span>, <span class="hljs-identifier">min</span>(<span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>))
+        }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">m</span> = <span class="hljs-identifier">maxWidth</span> {
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span> = <span class="hljs-identifier">min</span>(<span class="hljs-identifier">m</span>, <span class="hljs-identifier">max</span>(<span class="hljs-identifier">result</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>))
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>TL;DR</h2>
+<p id="t-1144"><a data-pagefind-ignore href="?t=1144#t-1144" title="Play at 19:04">19:04</a> A flexible frame clamps the proposed size between two values. If both a minimum and maximum width are set and the proposed width is between those values, the flexible frame becomes as wide as proposed, ignoring its content view's size. And if we define only a minimum or only a maximum width, the content's width is used as the missing constraint.</p>
+<p id="t-1220"><a data-pagefind-ignore href="?t=1220#t-1220" title="Play at 20:20">20:20</a> It takes time to fully understand this logic because there's more to it than simply defining a minimum or maximum value. We've implemented our version of the flexible frame three times, and we've spent hours trying to find out exactly how SwiftUI behaves. We've also tested our implementation by generating random values for all parameters and checking that SwiftUI's results matched with our own (within rounding margins).</p>
+<p id="t-1306"><a data-pagefind-ignore href="?t=1306#t-1306" title="Play at 21:46">21:46</a> But we're not done yet: we've only implemented the minimum and maximum width parameters. We'll add the corresponding parameters for the frame's height off-camera, and next time, we'll take a look at the ideal width parameter.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode229.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E229-swiftui-layout-explained-flexible-frames" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E229-swiftui-layout-explained-flexible-frames">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swiftui-layout-explained" aria-label="SwiftUI Layout Explained"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/SwiftUI%20Layout%20Explained.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swiftui-layout-explained">SwiftUI Layout Explained</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">14 Episodes<span class="ph---">·</span>6h09min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E225-view-protocols-and-shapes">View Protocols and Shapes</a></span><span class="flex-none pl- pv- color-gray-70">21:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E226-fixed-frames">Fixed Frames</a></span><span class="flex-none pl- pv- color-gray-70">24:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E227-alignment">Alignment</a></span><span class="flex-none pl- pv- color-gray-70">21:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E228-overlays-geometry-readers">Overlays &amp; Geometry Readers</a></span><span class="flex-none pl- pv- color-gray-70">28:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E229-flexible-frames">Flexible Frames</a></span><span class="flex-none pl- pv- color-gray-70">22:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E230-ideal-size-and-fixed-size">Ideal Size and Fixed Size</a></span><span class="flex-none pl- pv- color-gray-70">20:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E231-hstack-with-fixed-views">HStack with Fixed Views</a></span><span class="flex-none pl- pv- color-gray-70">25:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E232-hstack-with-flexible-views">HStack with Flexible Views</a></span><span class="flex-none pl- pv- color-gray-70">35:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E233-custom-alignment">Custom Alignment</a></span><span class="flex-none pl- pv- color-gray-70">35:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E234-custom-alignment-part-2">Custom Alignment (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">35:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E235-layout-priorities">Layout Priorities</a></span><span class="flex-none pl- pv- color-gray-70">25:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E236-fuzzing-hstack">Fuzzing HStack</a></span><span class="flex-none pl- pv- color-gray-70">36:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E237-grids-with-fixed-columns">Grids with Fixed Columns</a></span><span class="flex-none pl- pv- color-gray-70">19:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E238-grids-with-flexible-columns">Grids with Flexible Columns</a></span><span class="flex-none pl- pv- color-gray-70">19:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 13, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

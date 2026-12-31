@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markdown Playgrounds: Improving Performance - Swift Talk - objc.io</title>
+  <meta name="description" content="We improve the performance of syntax highlighting to be able to work in large documents.">
+  <meta data-pagefind-meta="collection[content]" content="Markdown Playgrounds"><meta data-pagefind-meta="date[content]" content="Jun 7, 2019"><meta data-pagefind-meta="duration[content]" content="21 min"><meta data-pagefind-meta="number[content]" content="155"><meta data-pagefind-meta="synopsis[content]" content="We improve the performance of syntax highlighting to be able to work in large documents."><meta data-pagefind-filter="collection[content]" content="markdown-playgrounds"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/788679769-9b11238da516182832dbe97f63ed3040b7086efc008eee4f7b4d4fcd892b428b-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E155-improving-performance">
+  <meta property="og:title" content="Markdown Playgrounds: Improving Performance"><meta property="og:description" content="We improve the performance of syntax highlighting to be able to work in large documents.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E155-improving-performance">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/788679769-9b11238da516182832dbe97f63ed3040b7086efc008eee4f7b4d4fcd892b428b-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 155</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Markdown Playgrounds: Improving Performance</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/340366021?dnt=1" title="Markdown Playgrounds: Improving Performance — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">21:15</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="172" href="?t=172#video"><span class="hover-cascade__underline">Using the Changed Range</span><span class="ml-auto color-orange pl-">02:52</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="363" href="?t=363#video"><span class="hover-cascade__underline">Getting the Invalidated Blocks</span><span class="ml-auto color-orange pl-">06:03</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="719" href="?t=719#video"><span class="hover-cascade__underline">Highlighting the Invalid Blocks</span><span class="ml-auto color-orange pl-">11:59</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1200" href="?t=1200#video"><span class="hover-cascade__underline">Result</span><span class="ml-auto color-orange pl-">20:00</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We improve the performance of syntax highlighting to be able to work in large documents.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll look at the editing performance of the Markdown Playgrounds app. Everything works fine when we start out with an empty or small document. Opening a large file, such as the Strings chapter from <a href="https://www.objc.io/books/advanced-swift/"><em>Advanced Swift</em></a>, and doing its initial highlighting also still works. But when we press a key to start editing, the app comes to a grinding halt: the highlighting is reset and it takes a very long time before it comes back.</p>
+<p id="t-37"><a data-pagefind-ignore href="?t=37#t-37" title="Play at 00:37">00:37</a> We started by building the app in the simplest way possible, and this naive approach resulted in bad performance. Currently, any time the document changes, we parse the entire Markdown document using cmark, and then we go over all the code blocks and highlight them individually by spinning up a child process for each one.</p>
+<p id="t-86"><a data-pagefind-ignore href="?t=86#t-86" title="Play at 01:26">01:26</a> There are a few things we can do to improve the performance. We could collect all the code blocks and put them together so that we only have to highlight once, after which point we could cut them up into the original blocks again. However, that would improve the editing but not the initial highlighting that happens when we open a document.</p>
+<p id="t-106"><a data-pagefind-ignore href="?t=106#t-106" title="Play at 01:46">01:46</a> Instead, our first step is to highlight only the parts that have actually changed. By no longer removing and reapplying the attributes of the entire document, the text view's work load will decrease dramatically, because it'll only have to lay out the changed ranges.</p>
+<p id="t-156"><a data-pagefind-ignore href="?t=156#t-156" title="Play at 02:36">02:36</a> Later on, we'll look into what we can do about having to parse the entire document as Markdown with each edit.</p>
+<h2>Using the Changed Range</h2>
+<p id="t-172"><a data-pagefind-ignore href="?t=172#t-172" title="Play at 02:52">02:52</a> We need to find out which piece of the document has changed when an update is triggered. Currently, we're using an observer of <code>NSTextView.didChangeNotification</code> to kick off the highlighting process. We've tried doing the highlighting directly in a delegate method, but this unfortunately confused the <code>NSTextView</code> — we're no experts on this, so if anyone knows a better way to implement the following, we'd love to hear about it.</p>
+<p id="t-204"><a data-pagefind-ignore href="?t=204#t-204" title="Play at 03:24">03:24</a> In order to know the range of the text that's being changed, we need to use a delegate method. Specifically, we use the delegate method of the text view's storage, which gives us the changes' range inside the text, and we store this range in a property. Then, in the notification observer, we take the stored range and pass it on to the highlighter.</p>
+<p id="t-229"><a data-pagefind-ignore href="?t=229#t-229" title="Play at 03:49">03:49</a> We add a property to store an invalid range, assigning an empty range as its initial value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">NSViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">invalidRange</span>: <span class="hljs-type">NSRange</span> = <span class="hljs-identifier">NSRange</span>()
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-247"><a data-pagefind-ignore href="?t=247#t-247" title="Play at 04:07">04:07</a> In the observer, we pass the invalid range to the <code>parse</code> method. If this method doesn't receive a range, it falls back to the range of the entire string (which we get from a helper property):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">NSViewController</span>, <span class="hljs-type">NSTextStorageDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">observerToken</span> = <span class="hljs-identifier">NotificationCenter</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">addObserver</span>(<span class="hljs-identifier">forName</span>: <span class="hljs-identifier">NSTextView</span>.<span class="hljs-identifier">didChangeNotification</span>, <span class="hljs-identifier">object</span>: <span class="hljs-identifier">editor</span>, <span class="hljs-identifier">queue</span>: <span class="hljs-keyword">nil</span>) { [<span class="hljs-keyword">unowned</span> <span class="hljs-keyword">self</span>] <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">parse</span>(<span class="hljs-identifier">range</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">invalidRange</span>)
+        }
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">parse</span>()
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>(<span class="hljs-identifier">range</span>: <span class="hljs-type">NSRange</span>? = <span class="hljs-keyword">nil</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">attributedString</span> = <span class="hljs-identifier">editor</span>.<span class="hljs-identifier">textStorage</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">invalidRange</span> = <span class="hljs-identifier">range</span> ?? <span class="hljs-identifier">attributedString</span>.<span class="hljs-identifier">range</span>
+        <span class="hljs-identifier">codeBlocks</span> = <span class="hljs-identifier">attributedString</span>.<span class="hljs-identifier">highlightMarkdown</span>(<span class="hljs-identifier">invalid</span>: <span class="hljs-identifier">invalidRange</span>)
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-290"><a data-pagefind-ignore href="?t=290#t-290" title="Play at 04:50">04:50</a> The highlight function now takes an invalid range:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">NSMutableAttributedString</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">range</span>: <span class="hljs-type">NSRange</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">NSMakeRange</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">length</span>) }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">highlightMarkdown</span>(<span class="hljs-identifier">invalid</span>: <span class="hljs-type">NSRange</span>) -&gt; [<span class="hljs-type">CodeBlock</span>] {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-300"><a data-pagefind-ignore href="?t=300#t-300" title="Play at 05:00">05:00</a> Before we update the highlight function further, we set the view controller as the text storage's delegate, and we update the invalid range in the delegate method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">NSViewController</span>, <span class="hljs-type">NSTextStorageDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">invalidRange</span>: <span class="hljs-type">NSRange</span> = <span class="hljs-identifier">NSRange</span>()
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+        <span class="hljs-identifier">editor</span>.<span class="hljs-identifier">textStorage</span>?.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">textStorage</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">textStorage</span>: <span class="hljs-type">NSTextStorage</span>, <span class="hljs-identifier">willProcessEditing</span> <span class="hljs-identifier">editedMask</span>: <span class="hljs-type">NSTextStorageEditActions</span>, <span class="hljs-identifier">range</span> <span class="hljs-identifier">editedRange</span>: <span class="hljs-type">NSRange</span>, <span class="hljs-identifier">changeInLength</span> <span class="hljs-identifier">delta</span>: <span class="hljs-type">Int</span>) {
+        <span class="hljs-identifier">invalidRange</span> = <span class="hljs-identifier">editedRange</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Getting the Invalidated Blocks</h2>
+<p id="t-363"><a data-pagefind-ignore href="?t=363#t-363" title="Play at 06:03">06:03</a> In the <code>highlightMarkdown</code> function, we have to find the top-level Markdown blocks that overlap with the given invalid range and highlight only those blocks. Or, in other words, we want to filter out the top-level blocks that don't overlap with the invalid range:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">NSMutableAttributedString</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">range</span>: <span class="hljs-type">NSRange</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">NSMakeRange</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">length</span>) }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">highlightMarkdown</span>(<span class="hljs-identifier">invalid</span>: <span class="hljs-type">NSRange</span>) -&gt; [<span class="hljs-type">CodeBlock</span>] {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>(<span class="hljs-identifier">markdown</span>: <span class="hljs-identifier">string</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">lineOffsets</span> = <span class="hljs-identifier">string</span>.<span class="hljs-identifier">lineOffsets</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">codeBlocks</span>: [<span class="hljs-type">CodeBlock</span>] = []
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">invalidBlocks</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// todo
+</span>        }
+        
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-436"><a data-pagefind-ignore href="?t=436#t-436" title="Play at 07:16">07:16</a> Now we want to add an inline helper function that returns the range of a block. The reason to do this in an inline function, and not, for example, in an extension of <code>Node</code>, is that we'll use the <code>index(of:)</code> helper, which relies on the pre-calculated line offsets of the attributed string.</p>
+<p id="t-519"><a data-pagefind-ignore href="?t=519#t-519" title="Play at 08:39">08:39</a> We already wrote the code that constructs a range for a block further down in the function where we visit all nodes. We copy this code, including the guard statements that check for some peculiarities of the cmark library, into a new helper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">NSMutableAttributedString</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">range</span>: <span class="hljs-type">NSRange</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">NSMakeRange</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">length</span>) }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">highlightMarkdown</span>(<span class="hljs-identifier">invalid</span>: <span class="hljs-type">NSRange</span>) -&gt; [<span class="hljs-type">CodeBlock</span>] {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>(<span class="hljs-identifier">markdown</span>: <span class="hljs-identifier">string</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">lineOffsets</span> = <span class="hljs-identifier">string</span>.<span class="hljs-identifier">lineOffsets</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">codeBlocks</span>: [<span class="hljs-type">CodeBlock</span>] = []
+        
+        <span class="hljs-keyword">func</span> <span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span> <span class="hljs-identifier">pos</span>: <span class="hljs-type">Position</span>) -&gt; <span class="hljs-type">String</span>.<span class="hljs-type">Index</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        
+        <span class="hljs-keyword">func</span> <span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>) -&gt; <span class="hljs-type">NSRange</span>? {
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">node</span>.<span class="hljs-identifier">start</span>.<span class="hljs-identifier">line</span> != <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> } <span class="hljs-comment">// CommonMark returns (0, 0) position for soft breaks
+</span>            <span class="hljs-keyword">let</span> <span class="hljs-identifier">start</span> = <span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">node</span>.<span class="hljs-identifier">start</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">end</span> = <span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">node</span>.<span class="hljs-identifier">end</span>)
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">start</span> &lt; <span class="hljs-identifier">end</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">NSRange</span>(<span class="hljs-identifier">start</span>...<span class="hljs-identifier">end</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">string</span>)
+        }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">invalidBlocks</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// todo
+</span>        }
+        
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-608"><a data-pagefind-ignore href="?t=608#t-608" title="Play at 10:08">10:08</a> We then update the closure used to visit all nodes so that it uses the <code>range(of:)</code> helper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">NSMutableAttributedString</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">range</span>: <span class="hljs-type">NSRange</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">NSMakeRange</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">length</span>) }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">highlightMarkdown</span>(<span class="hljs-identifier">invalid</span>: <span class="hljs-type">NSRange</span>) -&gt; [<span class="hljs-type">CodeBlock</span>] {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">visitAll</span>(<span class="hljs-identifier">defaultAttributes</span>) { <span class="hljs-identifier">c</span>, <span class="hljs-identifier">attributes</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">nsRange</span> = <span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">c</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+            <span class="hljs-comment">// ...
+</span>	      }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">codeBlocks</span>
+    }
+}
+</code></pre>
+<p id="t-630"><a data-pagefind-ignore href="?t=630#t-630" title="Play at 10:30">10:30</a> On another line, the compiler needs some help distinguishing the <code>range(of:)</code> helper and the <code>range</code> property, so we write <code>self.range</code> to specify that we mean to use the computed property and not the local helper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">setAttributes</span>(<span class="hljs-identifier">defaultAttributes</span>.<span class="hljs-identifier">atts</span>, <span class="hljs-identifier">range</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">range</span>)
+</code></pre>
+<p id="t-657"><a data-pagefind-ignore href="?t=657#t-657" title="Play at 10:57">10:57</a> Now we can finally get back to filtering out the Markdown blocks that aren't invalid. We do so by checking the block's intersection with the invalid range:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">invalidBlocks</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span> = <span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">child</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">invalid</span>.<span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">r</span>) != <span class="hljs-keyword">nil</span>
+}
+</code></pre>
+<p id="t-702"><a data-pagefind-ignore href="?t=702#t-702" title="Play at 11:42">11:42</a> The <code>invalidBlocks</code> array now contains all blocks that intersect with the invalidated range. We're going to ignore all other blocks.</p>
+<h2>Highlighting the Invalid Blocks</h2>
+<p id="t-719"><a data-pagefind-ignore href="?t=719#t-719" title="Play at 11:59">11:59</a> Moving forward, we only have to reset the attributes of the invalid blocks. So we need the range that describes all invalid blocks:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">setAttributes</span>(<span class="hljs-identifier">defaultAttributes</span>.<span class="hljs-identifier">atts</span>, <span class="hljs-identifier">range</span>: <span class="hljs-identifier">invalidRange</span>)
+</code></pre>
+<p id="t-758"><a data-pagefind-ignore href="?t=758#t-758" title="Play at 12:38">12:38</a> To compute this <code>invalidRange</code>, we have to consider two cases: we either have some invalid block, or we have none. If there are no invalid blocks, we don't have to invalidate anything, so we use an empty range. If there are blocks, the invalid range goes from the start of the first block's range until the end of the last block's range. After checking that <code>invalidBlocks</code> is not empty, we can safely unwrap the first and last element. We also know that the range for each of these blocks is not <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">invalidRange</span>: <span class="hljs-type">NSRange</span>
+<span class="hljs-keyword">if</span> <span class="hljs-identifier">invalidBlocks</span>.<span class="hljs-identifier">isEmpty</span> {
+    <span class="hljs-identifier">invalidRange</span> = <span class="hljs-identifier">NSRange</span>()
+} <span class="hljs-keyword">else</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">start</span> = <span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">invalidBlocks</span>[<span class="hljs-number">0</span>])!.<span class="hljs-identifier">location</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">end</span> = <span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">invalidBlocks</span>.<span class="hljs-identifier">last</span>!)!.<span class="hljs-identifier">upperBound</span>
+    <span class="hljs-identifier">invalidRange</span> = <span class="hljs-identifier">NSRange</span>(<span class="hljs-identifier">location</span>: <span class="hljs-identifier">start</span>, <span class="hljs-identifier">length</span>: <span class="hljs-identifier">end</span>-<span class="hljs-identifier">start</span>)
+}
+</code></pre>
+<p id="t-882"><a data-pagefind-ignore href="?t=882#t-882" title="Play at 14:42">14:42</a> Next, we have to visit just the invalid blocks instead of visiting all children of the Markdown document:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">for</span> <span class="hljs-identifier">block</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">invalidBlocks</span> {
+    <span class="hljs-identifier">block</span>.<span class="hljs-identifier">visitAll</span>(<span class="hljs-identifier">defaultAttributes</span>) { <span class="hljs-identifier">c</span>, <span class="hljs-identifier">attributes</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">nsRange</span> = <span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">c</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">c</span>.<span class="hljs-identifier">type</span> {
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-966"><a data-pagefind-ignore href="?t=966#t-966" title="Play at 16:06">16:06</a> When we try to compile, we find there's a problem in the code block case of the highlighting function. We were using the <code>start</code> and <code>end</code> variables in order to construct an <code>NSString</code> from the code block's text, but we've moved these variables into the <code>range(of:)</code> helper. So instead, we can use the <code>nsRange</code> variable to construct a substring containing the code block's text:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">for</span> <span class="hljs-identifier">block</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">invalidBlocks</span> {
+    <span class="hljs-identifier">block</span>.<span class="hljs-identifier">visitAll</span>(<span class="hljs-identifier">defaultAttributes</span>) { <span class="hljs-identifier">c</span>, <span class="hljs-identifier">attributes</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">nsRange</span> = <span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">c</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">c</span>.<span class="hljs-identifier">type</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> <span class="hljs-identifier">CMARK_NODE_CODE_BLOCK</span>:
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">tokens</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">code</span>.<span class="hljs-identifier">highlightSwift</span>() {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">codeString</span> = (<span class="hljs-identifier">string</span> <span class="hljs-keyword">as</span> <span class="hljs-type">NSString</span>).<span class="hljs-identifier">substring</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">nsRange</span>) <span class="hljs-keyword">as</span> <span class="hljs-type">NSString</span>
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">offset</span> = <span class="hljs-identifier">nsRange</span>.<span class="hljs-identifier">location</span> + <span class="hljs-identifier">codeString</span>.<span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">code</span>).<span class="hljs-identifier">location</span>
+                <span class="hljs-comment">// ...
+</span>            }
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1046"><a data-pagefind-ignore href="?t=1046#t-1046" title="Play at 17:26">17:26</a> Now the app builds and runs, but the highlighting of the top-level elements is gone.</p>
+<p>Before, we called <code>visitAll</code> on the root node of the Markdown tree. This function then calls the callback for each child node:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">CommonMark</span>.<span class="hljs-type">Node</span> {
+    <span class="hljs-comment">/// When visiting a node, you can modify the state, and the modified state gets passed on to all children.
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitAll</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">initial</span>: <span class="hljs-type">State</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">callback</span>: (<span class="hljs-type">Node</span>, <span class="hljs-keyword">inout</span> <span class="hljs-type">State</span>) -&gt; ()) {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">c</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">children</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">initial</span>
+            <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">c</span>, &amp;<span class="hljs-identifier">copy</span>)
+            <span class="hljs-identifier">c</span>.<span class="hljs-identifier">visitAll</span>(<span class="hljs-identifier">copy</span>, <span class="hljs-identifier">callback</span>)
+        }
+    }
+}
+</code></pre>
+<p>This worked fine up until now because the root node doesn't contain any content of its own; it only contains the top-level blocks. But now that we're calling <code>visitAll</code> on a block, we also need the callback to be called for the block itself:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">CommonMark</span>.<span class="hljs-type">Node</span> {
+    <span class="hljs-comment">/// When visiting a node, you can modify the state, and the modified state gets passed on to all children.
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitAll</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">initial</span>: <span class="hljs-type">State</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">callback</span>: (<span class="hljs-type">Node</span>, <span class="hljs-keyword">inout</span> <span class="hljs-type">State</span>) -&gt; ()) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">initialState</span> = <span class="hljs-identifier">initial</span>
+        <span class="hljs-identifier">callback</span>(<span class="hljs-keyword">self</span>, &amp;<span class="hljs-identifier">initialState</span>)
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">c</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">children</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">initialState</span>
+            <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">c</span>, &amp;<span class="hljs-identifier">copy</span>)
+            <span class="hljs-identifier">c</span>.<span class="hljs-identifier">visitAll</span>(<span class="hljs-identifier">copy</span>, <span class="hljs-identifier">callback</span>)
+        }
+    }
+}
+</code></pre>
+<p>The callback that visits a node receives a mutable copy of the state (in our case, the attributes that need to be applied to the node). This state then gets passed on to the children of that node. In order to call the callback with <code>self</code>, we first create a local copy of the initial state, and then we copy that copy for each of the children. This way, changes to the state are propagated to children, but not to sibling nodes.</p>
+<h2>Result</h2>
+<p id="t-1200"><a data-pagefind-ignore href="?t=1200#t-1200" title="Play at 20:00">20:00</a> We run the app again, and we see that the root-level blocks are highlighted again. And editing is also much faster. It's still lagging slightly, but it's a big improvement from the beginning of the episode, when we could barely type at all.</p>
+<p id="t-1236"><a data-pagefind-ignore href="?t=1236#t-1236" title="Play at 20:36">20:36</a> Typing inside a code block works too, albeit with some lag and with flickering highlights. Let's look at improving the Swift highlighting of code blocks in a future episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode155.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E155-improving-performance" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E155-improving-performance">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/markdown-playgrounds" aria-label="Markdown Playgrounds"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/markdown-playgrounds">Markdown Playgrounds</a></h3><p class="color-gray-50">Open-Source Project</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/markdown-playgrounds" aria-label="Markdown Playgrounds"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Markdown%20Playgrounds.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/markdown-playgrounds">Markdown Playgrounds</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">7 Episodes<span class="ph---">·</span>2h54min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E145-setting-up-a-document-based-app">Setting Up a Document-Based App</a></span><span class="flex-none pl- pv- color-gray-70">25:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E146-markdown-syntax-highlighting">Markdown Syntax Highlighting</a></span><span class="flex-none pl- pv- color-gray-70">26:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E147-executing-swift-code">Executing Swift Code</a></span><span class="flex-none pl- pv- color-gray-70">23:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E148-string-handling">String Handling</a></span><span class="flex-none pl- pv- color-gray-70">29:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E149-swift-syntax-highlighting">Swift Syntax Highlighting</a></span><span class="flex-none pl- pv- color-gray-70">29:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E154-building-a-link-checker">Building a Link Checker</a></span><span class="flex-none pl- pv- color-gray-70">19:17</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E155-improving-performance">Improving Performance</a></span><span class="flex-none pl- pv- color-gray-70">21:15</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 7, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map Routing: Building the Graph (Part 1) - Swift Talk - objc.io</title>
+  <meta name="description" content="We start implementing the algorithm that transforms the GPS points into a graph, which we then visualize for debugging purposes.">
+  <meta data-pagefind-meta="collection[content]" content="Map Routing"><meta data-pagefind-meta="date[content]" content="Nov 30, 2018"><meta data-pagefind-meta="duration[content]" content="32 min"><meta data-pagefind-meta="number[content]" content="129"><meta data-pagefind-meta="synopsis[content]" content="We start implementing the algorithm that transforms the GPS points into a graph, which we then visualize for debugging purposes."><meta data-pagefind-filter="collection[content]" content="map-routing"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/741655635-2a68a21394a4f90158b33628f5c76b0e9ba55655c03a498e2368015400e0643d-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E129-building-the-graph-part-1">
+  <meta property="og:title" content="Map Routing: Building the Graph (Part 1)"><meta property="og:description" content="We start implementing the algorithm that transforms the GPS points into a graph, which we then visualize for debugging purposes.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E129-building-the-graph-part-1">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/741655635-2a68a21394a4f90158b33628f5c76b0e9ba55655c03a498e2368015400e0643d-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 129</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Map Routing: Building the Graph (Part 1)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/302788749?dnt=1" title="Map Routing: Building the Graph (Part 1) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">31:52</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="88" href="?t=88#video"><span class="hover-cascade__underline">Defining Graph</span><span class="ml-auto color-orange pl-">01:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="354" href="?t=354#video"><span class="hover-cascade__underline">Building a Graph from Tracks</span><span class="ml-auto color-orange pl-">05:54</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="590" href="?t=590#video"><span class="hover-cascade__underline">Visualizing the Graph</span><span class="ml-auto color-orange pl-">09:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="940" href="?t=940#video"><span class="hover-cascade__underline">Debugging Connected Vertices</span><span class="ml-auto color-orange pl-">15:40</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1475" href="?t=1475#video"><span class="hover-cascade__underline">Drawing in Steps from a Random Point</span><span class="ml-auto color-orange pl-">24:35</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We start implementing the algorithm that transforms the GPS points into a graph, which we then visualize for debugging purposes.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we'll start building a graph of our running tracks, and we'll visualize the graph so that we can see what we're doing. We'll connect each track's point to the next one in that track, but we won't yet use <a href="https://talk.objc.io/episodes/S01E128-shortest-distance-from-point-to-line">last week's</a> mathematics to connect the tracks to each other.</p>
+<p id="t-41"><a data-pagefind-ignore href="?t=41#t-41" title="Play at 00:41">00:41</a> Since last week, we've pasted the code from the vector operations playground into our project. We've also conformed <code>CLLocationCoordinate2D</code> to <code>Vector2</code>, which is an acceptable simplification for our use case: because we're working with coordinates in a very small area, we can ignore the fact that they're actually points on a sphere (the Earth).</p>
+<h2>Defining Graph</h2>
+<p id="t-88"><a data-pagefind-ignore href="?t=88#t-88" title="Play at 01:28">01:28</a> The first step now is to write the data structure of a graph, i.e. a collection of edges between vertices. We represent a vertex with our own type, <code>Coordinate</code>. The reason why we don't directly use the map view's coordinate type, <code>CLLocationCoordinate2D</code>, is that we need a <code>Hashable</code> type that can serve as the keys of a dictionary, and we don't want to make <code>CLLocationCoordinate2D</code> conform to <code>Hashable</code> ourselves.</p>
+<p id="t-142"><a data-pagefind-ignore href="?t=142#t-142" title="Play at 02:22">02:22</a> A graph edge connects a vertex to one or more other vertices, and we can model this as a dictionary from one vertex to an array of vertices. In the future, we'll also need to know the distance to each vertex, so we immediately wrap up a vertex and its distance in a struct called <code>Destination</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Graph</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Destination</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">coordinate</span>: <span class="hljs-type">Coordinate</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">distance</span>: <span class="hljs-type">CLLocationDistance</span>
+    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">edges</span>: [<span class="hljs-type">Coordinate</span>:[<span class="hljs-type">Destination</span>]]
+}
+</code></pre>
+<p id="t-202"><a data-pagefind-ignore href="?t=202#t-202" title="Play at 03:22">03:22</a> Storing the distance for each connected vertex is an optimization because we only have to compute the distance once instead of every time we need it. And we'll need it quite a few times.</p>
+<p id="t-228"><a data-pagefind-ignore href="?t=228#t-228" title="Play at 03:48">03:48</a> Now let's write a method to add an edge to the graph. We make the setter of <code>edges</code> private, in order to make it clear that this property shouldn't be modified directly. Then, in the <code>addEdge</code> method, we can calculate the distance between the two passed-in coordinates. Using the default subscript, we look up the starting point's destinations in the <code>edges</code> dictionary — or we default to an empty array if the starting point isn't in the dictionary yet — and we append the new destination:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Graph</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Destination</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">coordinate</span>: <span class="hljs-type">Coordinate</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">distance</span>: <span class="hljs-type">CLLocationDistance</span>
+    }
+    <span class="hljs-keyword">private(set)</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">edges</span>: [<span class="hljs-type">Coordinate</span>:[<span class="hljs-type">Destination</span>]] = [:]
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">addEdge</span>(<span class="hljs-identifier">from</span>: <span class="hljs-type">Coordinate</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">Coordinate</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">dist</span> = <span class="hljs-identifier">from</span>.<span class="hljs-identifier">distance</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">to</span>)
+        <span class="hljs-identifier">edges</span>[<span class="hljs-identifier">from</span>, <span class="hljs-identifier">default</span>: []].<span class="hljs-identifier">append</span>(<span class="hljs-identifier">Destination</span>(<span class="hljs-identifier">coordinate</span>: <span class="hljs-identifier">to</span>, <span class="hljs-identifier">distance</span>: <span class="hljs-identifier">dist</span>))
+    }
+}
+</code></pre>
+<h2>Building a Graph from Tracks</h2>
+<p id="t-354"><a data-pagefind-ignore href="?t=354#t-354" title="Play at 05:54">05:54</a> Next, we can start building a graph from our tracks. Our final goal is to take all tracks and build one interconnected graph from them. But as a first draft, we focus on adding the tracks to our graph as separate loops without making connections between these loops.</p>
+<p>To add a single track, we need to iterate over its array of coordinates in pairs, adding edges between each coordinate and its successor in the array. Because our tracks are loops, we also need to connect the last coordinate to the first one. We can do both these things by zipping the array with itself, offset by one element:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">buildGraph</span>(<span class="hljs-identifier">tracks</span>: [<span class="hljs-type">Track</span>]) -&gt; <span class="hljs-type">Graph</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">Graph</span>()
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">track</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">tracks</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">from</span>, <span class="hljs-identifier">to</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">track</span>.<span class="hljs-identifier">coordinates</span>, <span class="hljs-identifier">track</span>.<span class="hljs-identifier">coordinates</span>.<span class="hljs-identifier">dropFirst</span>() + [<span class="hljs-identifier">track</span>.<span class="hljs-identifier">coordinates</span>[<span class="hljs-number">0</span>]]) {
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">addEdge</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">from</span>.<span class="hljs-identifier">coordinate</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">to</span>.<span class="hljs-identifier">coordinate</span>)
+        }
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-515"><a data-pagefind-ignore href="?t=515#t-515" title="Play at 08:35">08:35</a> When using <code>zip</code>, we have to make sure we pass in two sequences with the same number of elements. Otherwise, the function would just zip pairs until it's done with the shortest of the two sequences, thereby failing silently.</p>
+<p>By copying the array, removing its first element, and appending it to the end, we're sure that the two sequences match up. This way, we're combining the first element with the second, the second with the third, and so on, until finally the last element is combined with the first element, which closes the loop. So, although the tracks aren't connected to each other yet, each track becomes a part of the graph that's connected to itself.</p>
+<h2>Visualizing the Graph</h2>
+<p id="t-590"><a data-pagefind-ignore href="?t=590#t-590" title="Play at 09:50">09:50</a> The code compiles, but we have no idea if it works correctly. We go to our view controller and, after we load and display the tracks on the map, we build a graph and call a render method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">global</span>(<span class="hljs-identifier">qos</span>: .<span class="hljs-identifier">userInitiated</span>).<span class="hljs-identifier">async</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">tracks</span> = <span class="hljs-identifier">Track</span>.<span class="hljs-identifier">load</span>()
+            <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">async</span> {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">updateMapView</span>(<span class="hljs-identifier">tracks</span>)
+                
+                <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">global</span>(<span class="hljs-identifier">qos</span>: .<span class="hljs-identifier">userInitiated</span>).<span class="hljs-identifier">async</span> {
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">buildGraph</span>(<span class="hljs-identifier">tracks</span>: <span class="hljs-identifier">tracks</span>)
+                    <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">async</span> {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">renderGraph</span>(<span class="hljs-identifier">graph</span>)
+                    }
+                }
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+</code></pre>
+<p>And in order to not crash the simulator, we'll focus on a small subset of the tracks — the pink colored ones in the northeast corner:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">tracks</span> = <span class="hljs-identifier">Track</span>.<span class="hljs-identifier">load</span>().<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">color</span> == .<span class="hljs-identifier">pink</span> }
+</code></pre>
+<p id="t-690"><a data-pagefind-ignore href="?t=690#t-690" title="Play at 11:30">11:30</a> In the <code>renderGraph</code> method, we add a line overlay for each of the graph's edges. We're just doing this for debugging purposes, so we won't worry about performance right now. We loop over the vertices stored in <code>edges</code>, and for each vertex, we loop over its destinations, adding an <code>MKPolyline</code> for each edge:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">renderGraph</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">graph</span>: <span class="hljs-type">Graph</span>) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-identifier">vertex</span>, <span class="hljs-identifier">edges</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">edges</span> {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">edge</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">edges</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">line</span> = <span class="hljs-identifier">MKPolyline</span>(<span class="hljs-identifier">coordinates</span>: [<span class="hljs-identifier">CLLocationCoordinate2d</span>(<span class="hljs-identifier">vertex</span>), <span class="hljs-identifier">CLLocationCoordinate2D</span>(<span class="hljs-identifier">edge</span>.<span class="hljs-identifier">coordinate</span>)], <span class="hljs-identifier">count</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">mapView</span>.<span class="hljs-identifier">addOverlay</span>(<span class="hljs-identifier">line</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-903"><a data-pagefind-ignore href="?t=903#t-903" title="Play at 15:03">15:03</a> We've already prepared a renderer for <code>MKPolyline</code>s, which now draws them as black lines on top of the track polygons. When we zoom in on the map, we see that the black lines overlap in some places, but they don't exactly match up.</p>
+<h2>Debugging Connected Vertices</h2>
+<p id="t-940"><a data-pagefind-ignore href="?t=940#t-940" title="Play at 15:40">15:40</a> In order to visualize the way the graph is connected, we want to apply something called a flood fill algorithm: we draw the edges in steps by starting at a random point on the graph, drawing each of its connected edges, and continuing by taking the destinations as the next step's starting points. We repeat this process until there's nothing more to draw.</p>
+<p id="t-1019"><a data-pagefind-ignore href="?t=1019#t-1019" title="Play at 16:59">16:59</a> We want to see the graph being drawn in a kind of animated way, which will reveal how the graph's vertices are connected. We write a function that takes a vertex as a starting point and returns an array of arrays of vertices, grouping all of the graph's vertices by the number of steps it takes to reach them from the given starting point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">debug_connectedVertices</span>(<span class="hljs-identifier">vertex</span> <span class="hljs-identifier">from</span>: <span class="hljs-type">Coordinate</span>) -&gt; [[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]] {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1088"><a data-pagefind-ignore href="?t=1088#t-1088" title="Play at 18:08">18:08</a> We start out with an array that contains an empty array, in which we can collect the first step's vertices:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">debug_connectedVertices</span>(<span class="hljs-identifier">vertex</span> <span class="hljs-identifier">from</span>: <span class="hljs-type">Coordinate</span>) -&gt; [[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]] = [[]]
+        
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">edge</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">edges</span>[<span class="hljs-identifier">from</span>] ?? [] {
+            <span class="hljs-identifier">result</span>[<span class="hljs-identifier">result</span>.<span class="hljs-identifier">endIndex</span>-<span class="hljs-number">1</span>].<span class="hljs-identifier">append</span>((<span class="hljs-identifier">from</span>, <span class="hljs-identifier">edge</span>.<span class="hljs-identifier">coordinate</span>))
+        }
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-1180"><a data-pagefind-ignore href="?t=1180#t-1180" title="Play at 19:40">19:40</a> This only works for the first step, but we want to continue collecting vertices until we've collected all steps that can be taken from the starting point. In other words, we now want to take the <code>edge.coordinate</code>s from this step and use them as starting points for the next step. So instead of looping over the destinations of a hardcoded starting point, we keep an array of starting points and fill it with the destinations we encounter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">debug_connectedVertices</span>(<span class="hljs-identifier">vertex</span> <span class="hljs-identifier">from</span>: <span class="hljs-type">Coordinate</span>) -&gt; [[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]] = [[]]
+        
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">sourcePoints</span> = [<span class="hljs-identifier">from</span>]
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">sourcePoints</span>.<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">newSourcePoints</span>: [<span class="hljs-type">Coordinate</span>] = []
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">source</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sourcePoints</span> {
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">edge</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">edges</span>[<span class="hljs-identifier">source</span>] ?? [] {
+                    <span class="hljs-identifier">result</span>[<span class="hljs-identifier">result</span>.<span class="hljs-identifier">endIndex</span>-<span class="hljs-number">1</span>].<span class="hljs-identifier">append</span>((<span class="hljs-identifier">source</span>, <span class="hljs-identifier">edge</span>.<span class="hljs-identifier">coordinate</span>))
+                    <span class="hljs-identifier">newSourcePoints</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">edge</span>.<span class="hljs-identifier">coordinate</span>)
+                }
+            }
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>([])
+            <span class="hljs-identifier">sourcePoints</span> = <span class="hljs-identifier">newSourcePoints</span>
+        }
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-1369"><a data-pagefind-ignore href="?t=1369#t-1369" title="Play at 22:49">22:49</a> And in order to not get stuck in an infinite loop — given that our tracks run in circles — we have to make sure to only look at each starting point once. We keep track of the &quot;seen&quot; coordinates by storing them in a set, and before we store the next step's starting points, we filter out those coordinates:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">debug_connectedVertices</span>(<span class="hljs-identifier">vertex</span> <span class="hljs-identifier">from</span>: <span class="hljs-type">Coordinate</span>) -&gt; [[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]] = [[]]
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">seen</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">Coordinate</span>&gt; = []
+        
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">sourcePoints</span> = [<span class="hljs-identifier">from</span>]
+        <span class="hljs-keyword">while</span> !<span class="hljs-identifier">sourcePoints</span>.<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">newSourcePoints</span>: [<span class="hljs-type">Coordinate</span>] = []
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">source</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sourcePoints</span> {
+                <span class="hljs-identifier">seen</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">source</span>)
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">edge</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">edges</span>[<span class="hljs-identifier">source</span>] ?? [] {
+                    <span class="hljs-identifier">result</span>[<span class="hljs-identifier">result</span>.<span class="hljs-identifier">endIndex</span>-<span class="hljs-number">1</span>].<span class="hljs-identifier">append</span>((<span class="hljs-identifier">source</span>, <span class="hljs-identifier">edge</span>.<span class="hljs-identifier">coordinate</span>))
+                    <span class="hljs-identifier">newSourcePoints</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">edge</span>.<span class="hljs-identifier">coordinate</span>)
+                }
+            }
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>([])
+            <span class="hljs-identifier">sourcePoints</span> = <span class="hljs-identifier">newSourcePoints</span>.<span class="hljs-identifier">filter</span> { !<span class="hljs-identifier">seen</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">$0</span>) }
+        }
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<h2>Drawing in Steps from a Random Point</h2>
+<p id="t-1475"><a data-pagefind-ignore href="?t=1475#t-1475" title="Play at 24:35">24:35</a> In the view controller, we replace the rendering of the graph with our new visualization. We take a starting point by getting a random element from the keys of the graph's <code>edges</code> dictionary, and we call the debug method to get the steps from this starting point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">renderGraph</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">graph</span>: <span class="hljs-type">Graph</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">startingPoint</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">edges</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">randomElement</span>()!
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">steps</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">debug_connectedVertices</span>(<span class="hljs-identifier">vertex</span>: <span class="hljs-identifier">startingPoint</span>)
+    
+}
+</code></pre>
+<p id="t-1543"><a data-pagefind-ignore href="?t=1543#t-1543" title="Play at 25:43">25:43</a> Next we want to add the lines from each step with a small delay, in order to get a nice animation that draws the graph. We create a helper function that draws the first step and then calls itself recursively with the remainder of the steps.</p>
+<p>In this function, we'll remove the first element and continue with the rest of the element, and by using <code>ArraySlice</code> as the parameter's type, we don't have to keep converting from and to <code>Array</code>. This means we need an <code>ArraySlice</code> containing the entire array for the initial call, which we get by using the triple-dot subscript:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">renderGraph</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">graph</span>: <span class="hljs-type">Graph</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">startingPoint</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">edges</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">randomElement</span>()!
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">steps</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">debug_connectedVertices</span>(<span class="hljs-identifier">vertex</span>: <span class="hljs-identifier">startingPoint</span>)
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">drawStep</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">remainder</span>: <span class="hljs-type">ArraySlice</span>&lt;[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]&gt;) {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">drawStep</span>(<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">dropFirst</span>())
+    }
+    
+    <span class="hljs-identifier">drawStep</span>(<span class="hljs-identifier">steps</span>[...])
+}
+</code></pre>
+<p id="t-1698"><a data-pagefind-ignore href="?t=1698#t-1698" title="Play at 28:18">28:18</a> To draw a step, we first check that the remainder is not empty. If we can get the first element, we loop over its edges and add a line to the map view for each edge:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">renderGraph</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">graph</span>: <span class="hljs-type">Graph</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">startingPoint</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">edges</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">randomElement</span>()!
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">steps</span> = <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">debug_connectedVertices</span>(<span class="hljs-identifier">vertex</span>: <span class="hljs-identifier">startingPoint</span>)
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">drawStep</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">remainder</span>: <span class="hljs-type">ArraySlice</span>&lt;[(<span class="hljs-type">Coordinate</span>, <span class="hljs-type">Coordinate</span>)]&gt;) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">step</span> = <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">first</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">edge</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">step</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">line</span> = <span class="hljs-identifier">MKPolyline</span>(<span class="hljs-identifier">coordinates</span>: [<span class="hljs-identifier">CLLocationCoordinate2D</span>(<span class="hljs-identifier">edge</span>.<span class="hljs-number">0</span>), <span class="hljs-identifier">CLLocationCoordinate2D</span>(<span class="hljs-identifier">edge</span>.<span class="hljs-number">1</span>)], <span class="hljs-identifier">count</span>: <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">mapView</span>.<span class="hljs-identifier">addOverlay</span>(<span class="hljs-identifier">line</span>)
+        }
+        <span class="hljs-identifier">drawStep</span>(<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">dropFirst</span>())
+    }
+    
+    <span class="hljs-identifier">drawStep</span>(<span class="hljs-identifier">steps</span>[...])
+}
+</code></pre>
+<p id="t-1772"><a data-pagefind-ignore href="?t=1772#t-1772" title="Play at 29:32">29:32</a> Before we run this, we want to defer the recursive call with a short delay. Since this code is only meant for visual debugging, we can make it easy for ourselves and use the <code>asyncAfter</code> API to introduce a 0.1 millisecond delay:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">asyncAfter</span>(<span class="hljs-identifier">deadline</span>: .<span class="hljs-identifier">now</span>() + <span class="hljs-number">0.0001</span>) {
+    <span class="hljs-identifier">drawStep</span>(<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">dropFirst</span>())
+}
+</code></pre>
+<p id="t-1819"><a data-pagefind-ignore href="?t=1819#t-1819" title="Play at 30:19">30:19</a> We run the app and we see a black line gradually drawing one of the tracks until it completes the loop. Only one of the tracks is drawn, which proves that our tracks aren't connected to each other.</p>
+<p>Ideally, when we reach a fork in the road, the line should continue in all directions, branching out until the entire graph is drawn. To make this work, our next step will be to detect where the tracks overlap and make connections between them.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode129.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E129-building-the-graph-pt-1" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E129-building-the-graph-pt-1">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.2</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/map-routing" aria-label="Map Routing"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Map%20Routing.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/map-routing">Map Routing</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">7 Episodes<span class="ph---">·</span>2h54min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E126-rendering-tracks">Rendering Tracks</a></span><span class="flex-none pl- pv- color-gray-70">19:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E127-selecting-points-on-tracks">Selecting Points on Tracks</a></span><span class="flex-none pl- pv- color-gray-70">25:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E128-shortest-distance-from-point-to-line">Shortest Distance from Point to Line</a></span><span class="flex-none pl- pv- color-gray-70">26:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E129-building-the-graph-part-1">Building the Graph (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">31:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E130-building-the-graph-part-2">Building the Graph (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">18:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E131-performance-optimizations">Performance Optimizations</a></span><span class="flex-none pl- pv- color-gray-70">21:15</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E132-dijkstra-s-shortest-path-algorithm">Dijkstra&#39;s Shortest Path Algorithm</a></span><span class="flex-none pl- pv- color-gray-70">30:46</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 30, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI-Style Backend Library – Async Await - Swift Talk - objc.io</title>
+  <meta name="description" content="We add a simple web server to test our library from the browser and add support for async code.">
+  <meta data-pagefind-meta="collection[content]" content="Server-Side Swift"><meta data-pagefind-meta="date[content]" content="Mar 10, 2023"><meta data-pagefind-meta="duration[content]" content="20 min"><meta data-pagefind-meta="number[content]" content="346"><meta data-pagefind-meta="synopsis[content]" content="We add a simple web server to test our library from the browser and add support for async code."><meta data-pagefind-filter="collection[content]" content="server-side-swift"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1626361478-6a1f4b18cc1a6bb24b80798dcb202591fdfd61af725f5c65fd16c656715f73b2-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E346-swiftui-style-backend-library-async-await">
+  <meta property="og:title" content="SwiftUI-Style Backend Library – Async Await"><meta property="og:description" content="We add a simple web server to test our library from the browser and add support for async code.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E346-swiftui-style-backend-library-async-await">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1626361478-6a1f4b18cc1a6bb24b80798dcb202591fdfd61af725f5c65fd16c656715f73b2-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 346</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI-Style Backend Library – Async Await</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/805452983?dnt=1" title="SwiftUI-Style Backend Library – Async Await — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:12</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="39" href="?t=39#video"><span class="hover-cascade__underline">Creating a Server</span><span class="ml-auto color-orange pl-">00:39</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="296" href="?t=296#video"><span class="hover-cascade__underline">Rules</span><span class="ml-auto color-orange pl-">04:56</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="646" href="?t=646#video"><span class="hover-cascade__underline">Async and Error Throwing</span><span class="ml-auto color-orange pl-">10:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1114" href="?t=1114#video"><span class="hover-cascade__underline">Next Steps</span><span class="ml-auto color-orange pl-">18:34</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add a simple web server to test our library from the browser and add support for async code.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we'll continue the development of our backend library. So far, we've implemented it abstractly, and we've written some tests, but it'd be interesting to hook it up to an actual web server.</p>
+<h2>Creating a Server</h2>
+<p id="t-39"><a data-pagefind-ignore href="?t=39#t-39" title="Play at 00:39">00:39</a> Ideally, we'd make this work with <a href="https://github.com/apple/swift-nio">SwiftNIO</a>, the standard framework for building servers. However, it's a bit complicated, and the API seems to change a lot, so we can just use a simple web server instead. What we've built so far isn't tied to any specific server anyway.</p>
+<p id="t-69"><a data-pagefind-ignore href="?t=69#t-69" title="Play at 01:09">01:09</a> So, we add the <a href="https://github.com/swhitty/FlyingFox">Flying Fox</a> package — a very lightweight web server — as a dependency. We also create an executable target, <code>BackendFF</code>, for our server:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">package</span> = <span class="hljs-identifier">Package</span>(
+    <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Backend&quot;</span>,
+    <span class="hljs-identifier">platforms</span>: [
+        .<span class="hljs-identifier">macOS</span>(.<span class="hljs-identifier">v12</span>),
+    ],
+    <span class="hljs-identifier">products</span>: [
+        .<span class="hljs-identifier">library</span>(
+            <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Backend&quot;</span>,
+            <span class="hljs-identifier">targets</span>: [<span class="hljs-string">&quot;Backend&quot;</span>]),
+    ],
+    <span class="hljs-identifier">dependencies</span>: [
+        .<span class="hljs-identifier">package</span>(<span class="hljs-identifier">url</span>: <span class="hljs-string">&quot;https://github.com/swhitty/FlyingFox.git&quot;</span>, .<span class="hljs-identifier">upToNextMajor</span>(<span class="hljs-identifier">from</span>: <span class="hljs-string">&quot;0.10.0&quot;</span>)),
+    ],
+    <span class="hljs-identifier">targets</span>: [
+        .<span class="hljs-identifier">target</span>(
+            <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Backend&quot;</span>,
+            <span class="hljs-identifier">dependencies</span>: []),
+        .<span class="hljs-identifier">executableTarget</span>(
+            <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;BackendFF&quot;</span>,
+            <span class="hljs-identifier">dependencies</span>: [
+                <span class="hljs-string">&quot;Backend&quot;</span>,
+                .<span class="hljs-identifier">product</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;FlyingFox&quot;</span>, <span class="hljs-identifier">package</span>: <span class="hljs-string">&quot;FlyingFox&quot;</span>),
+            ]),
+        .<span class="hljs-identifier">testTarget</span>(
+            <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;BackendTests&quot;</span>,
+            <span class="hljs-identifier">dependencies</span>: [<span class="hljs-string">&quot;Backend&quot;</span>]),
+    ]
+)
+</code></pre>
+<p id="t-107"><a data-pagefind-ignore href="?t=107#t-107" title="Play at 01:47">01:47</a> In the <code>main.swift</code> file of the <code>BackendFF</code> target, we import both Flying Fox and our backend library:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">Foundation</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">Backend</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">FlyingFox</span>
+</code></pre>
+<p id="t-169"><a data-pagefind-ignore href="?t=169#t-169" title="Play at 02:49">02:49</a> Now we can create an <code>HTTPServer</code> by passing in a port and a handler function. The handler function receives an <code>HTTPRequest</code>, and it returns an <code>HTTPResponse</code>. We start out by always returning a response with the &quot;OK&quot; status code, and we run the server by calling <code>start</code> on it — an async and throwing method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">server</span> = <span class="hljs-identifier">HTTPServer</span>(<span class="hljs-identifier">port</span>: <span class="hljs-number">8002</span>, <span class="hljs-identifier">handler</span>: { <span class="hljs-identifier">request</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">body</span> = <span class="hljs-string">&quot;Hello, world&quot;</span>.<span class="hljs-identifier">data</span>(<span class="hljs-identifier">using</span>: .<span class="hljs-identifier">utf8</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">HTTPResponse</span>(<span class="hljs-identifier">statusCode</span>: .<span class="hljs-identifier">ok</span>, <span class="hljs-identifier">body</span>: <span class="hljs-identifier">body</span>)
+})
+
+<span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">server</span>.<span class="hljs-identifier">start</span>()
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/346-1.png" alt="" /></p>
+<p id="t-268"><a data-pagefind-ignore href="?t=268#t-268" title="Play at 04:28">04:28</a> When we go to <code>http://localhost:8002</code> in our browser, it shows the expected response of &quot;Hello, world.&quot; If we include the path in the response, we can try opening more URLs, e.g. <code>http://localhost:8002/test/bar</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">server</span> = <span class="hljs-identifier">HTTPServer</span>(<span class="hljs-identifier">port</span>: <span class="hljs-number">8002</span>, <span class="hljs-identifier">handler</span>: { <span class="hljs-identifier">request</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">body</span> = <span class="hljs-identifier">path</span>.<span class="hljs-identifier">data</span>(<span class="hljs-identifier">using</span>: .<span class="hljs-identifier">utf8</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">HTTPResponse</span>(<span class="hljs-identifier">statusCode</span>: .<span class="hljs-identifier">ok</span>, <span class="hljs-identifier">body</span>: <span class="hljs-identifier">body</span>)
+})
+
+<span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">server</span>.<span class="hljs-identifier">start</span>()
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/346-2.png" alt="" /></p>
+<h2>Rules</h2>
+<p id="t-296"><a data-pagefind-ignore href="?t=296#t-296" title="Play at 04:56">04:56</a> Next, we want to use our backend library for routing. We create a <code>Home</code> rule, and we just let it return the string &quot;Home&quot; for now. Now we'll see if we can get this to work with the server:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Home</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-string">&quot;Home&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-353"><a data-pagefind-ignore href="?t=353#t-353" title="Play at 05:53">05:53</a> In the server's handler function, we construct a <code>Home</code> value, and we run it by passing in an environment with the requested path:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">Home</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>)))
+</code></pre>
+<p id="t-391"><a data-pagefind-ignore href="?t=391#t-391" title="Play at 06:31">06:31</a> Running a rule gives us an optional <code>Response?</code>. This will be <code>nil</code> if the rule doesn't match with the request, in which case we probably should respond with a <code>.notFound</code> status code. Otherwise, if we do get a response back from the rule, we pass its body data on to the server's <code>HTTPResponse</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">server</span> = <span class="hljs-identifier">HTTPServer</span>(<span class="hljs-identifier">port</span>: <span class="hljs-number">8002</span>, <span class="hljs-identifier">handler</span>: { <span class="hljs-identifier">request</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">resp</span> = <span class="hljs-identifier">Home</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>))) <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">HTTPResponse</span>(<span class="hljs-identifier">statusCode</span>: .<span class="hljs-identifier">notFound</span>)
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">HTTPResponse</span>(<span class="hljs-identifier">statusCode</span>: .<span class="hljs-identifier">ok</span>, <span class="hljs-identifier">body</span>: <span class="hljs-identifier">resp</span>.<span class="hljs-identifier">body</span>)
+})
+</code></pre>
+<p id="t-472"><a data-pagefind-ignore href="?t=472#t-472" title="Play at 07:52">07:52</a> When we refresh the browser, we see the &quot;Home&quot; response, no matter which path we request, because the <code>Home</code> rule currently accepts any path.</p>
+<p id="t-497"><a data-pagefind-ignore href="?t=497#t-497" title="Play at 08:17">08:17</a> If we want to create different routes for our server, we can introduce a second rule and make it depend on some subpath. For this, we write a <code>Users</code> rule, and we add it to the <code>Home</code> rule, using the <code>path</code> modifier to route requests for <code>/users</code> to the <code>Users</code> rule:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-string">&quot;User </span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Home</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Users</span>(<span class="hljs-identifier">id</span>: <span class="hljs-number">1</span>)
+            .<span class="hljs-identifier">path</span>(<span class="hljs-string">&quot;users&quot;</span>)
+        <span class="hljs-string">&quot;Home&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-574"><a data-pagefind-ignore href="?t=574#t-574" title="Play at 09:34">09:34</a> We can now go to <code>/</code> for the home page, and to <code>/users</code> for the users page. And if we go to any other path, e.g. <code>/test</code>, we still end up on the home page, which we can prevent by making the final text rule in the <code>rules</code> definition of <code>Home</code> only match against an empty path. We can fix this later by adding an if statement or a path reader to <code>Home</code>.</p>
+<h2>Async and Error Throwing</h2>
+<p id="t-646"><a data-pagefind-ignore href="?t=646#t-646" title="Play at 10:46">10:46</a> In principle, we now have a working server, and we can start to further build up our tree of rules, but there's something lacking in our backend library. If we take a closer look at the handler function, we notice it's marked with <code>async throws</code>, which means it can do async work, and it can throw errors. We eventually want to support both these capabilities in our rules as well, because this will allow us to, for example, load something from the database or from the file system. And rather than crashing when something goes wrong, we can throw an error. Let's see how we need to change the library to make these things possible.</p>
+<p id="t-700"><a data-pagefind-ignore href="?t=700#t-700" title="Play at 11:40">11:40</a> For the <code>Users</code> rule, let's say we need to load a user's information from the database. We might have the following async throwing function that returns an optional user:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">User</span> { }
+
+<span class="hljs-keyword">func</span> <span class="hljs-identifier">loadUser</span>(<span class="hljs-identifier">id</span>: <span class="hljs-type">Int</span>) <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">User</span>? {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">return</span> <span class="hljs-identifier">User</span>()
+}
+</code></pre>
+<p id="t-729"><a data-pagefind-ignore href="?t=729#t-729" title="Play at 12:09">12:09</a> In <code>Users</code>, we want to be able to call that function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">Int</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rules</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">loadUser</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-741"><a data-pagefind-ignore href="?t=741#t-741" title="Play at 12:21">12:21</a> The first thing we need to do to make this work is add a method to <code>RuleBuilder</code> to support if statements that don't have <code>else</code> branches. Specifically, we need to implement the <code>buildOptional</code> method for this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@resultBuilder</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">RuleBuilder</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildOptional</span>&lt;<span class="hljs-identifier">R</span>: <span class="hljs-type">Rule</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">component</span>: <span class="hljs-type">R</span>?) -&gt; <span class="hljs-type">R</span>? {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">component</span>
+    }
+}
+</code></pre>
+<p id="t-779"><a data-pagefind-ignore href="?t=779#t-779" title="Play at 12:59">12:59</a> We can return the optional rule itself as long as we make <code>Optional</code> conform. So, we write a conditional conformance for optionals whose wrapped values conform to the <code>Rule</code> protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Optional</span>: <span class="hljs-type">Rule</span>, <span class="hljs-type">BuiltinRule</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Wrapped</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-keyword">self</span>?.<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+    }
+}
+</code></pre>
+<p id="t-832"><a data-pagefind-ignore href="?t=832#t-832" title="Play at 13:52">13:52</a> The next problem we face is that we aren't allowed to call <code>try await loadUser(...)</code> inside the <code>rules</code> definition. To create an async context and to allow errors to be thrown, we need to convert <code>rules</code> into a function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">Int</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rules</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">loadUser</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>) {
+            <span class="hljs-string">&quot;User </span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-854"><a data-pagefind-ignore href="?t=854#t-854" title="Play at 14:14">14:14</a> This unfortunately means we have to change the <code>Rule</code> protocol in our library:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Rule</span> {
+    <span class="hljs-keyword">associatedtype</span> <span class="hljs-identifier">R</span>: <span class="hljs-type">Rule</span>
+    @<span class="hljs-type">RuleBuilder</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">rules</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">R</span>
+}
+</code></pre>
+<p id="t-868"><a data-pagefind-ignore href="?t=868#t-868" title="Play at 14:28">14:28</a> Even though the <code>rules</code> function is marked <code>async throws</code> in the protocol, not every implementation needs to be. If we don't do any async work and we don't throw any errors, we can skip the keywords:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">BuiltinRule</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">rules</span>() -&gt; <span class="hljs-type">Never</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Never</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">rules</span>() -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+}
+</code></pre>
+<p id="t-881"><a data-pagefind-ignore href="?t=881#t-881" title="Play at 14:41">14:41</a> In <code>run</code>, we now have to write <code>try await</code> when calling the <code>rules</code> function. This means that <code>run</code> itself also needs to be marked <code>async throws</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Response</span>? {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span> = <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">BuiltinRule</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">b</span>.<span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">m</span> = <span class="hljs-identifier">Mirror</span>(<span class="hljs-identifier">reflecting</span>: <span class="hljs-keyword">self</span>)
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">m</span>.<span class="hljs-identifier">children</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">child</span>.<span class="hljs-identifier">value</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">DynamicProperty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+            <span class="hljs-identifier">p</span>.<span class="hljs-identifier">install</span>(<span class="hljs-identifier">environment</span>)
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">rules</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+    }
+}
+</code></pre>
+<p id="t-914"><a data-pagefind-ignore href="?t=914#t-914" title="Play at 15:14">15:14</a> The <code>execute</code> method on <code>BuiltinRule</code> changes as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">BuiltinRule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Response</span>?
+}
+</code></pre>
+<p id="t-917"><a data-pagefind-ignore href="?t=917#t-917" title="Play at 15:17">15:17</a> These changes propagate through the entire codebase, because we need to update every built-in rule and all of our tests. Most types conforming to <code>Rule</code> only need to change their syntax by converting their <code>rules</code> properties into functions, but their implementations can remain the same.</p>
+<p id="t-993"><a data-pagefind-ignore href="?t=993#t-993" title="Play at 16:33">16:33</a> For example, the <code>rules</code> function of the <code>Home</code> rule doesn't need to be marked <code>async throws</code>, even though that of the <code>Users</code> rule is. That's because it isn't the rule struct's initializer that's <code>async throws</code>, but rather its <code>rules</code> implementation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Users</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">Int</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rules</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">loadUser</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>) {
+            <span class="hljs-string">&quot;User </span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Home</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rules</span>() -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Users</span>(<span class="hljs-identifier">id</span>: <span class="hljs-number">1</span>)
+            .<span class="hljs-identifier">path</span>(<span class="hljs-string">&quot;users&quot;</span>)
+        <span class="hljs-string">&quot;Home&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-1013"><a data-pagefind-ignore href="?t=1013#t-1013" title="Play at 16:53">16:53</a> In our server's handler function, we now <code>try await</code> the running of the <code>Home</code> value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">server</span> = <span class="hljs-identifier">HTTPServer</span>(<span class="hljs-identifier">port</span>: <span class="hljs-number">8002</span>, <span class="hljs-identifier">handler</span>: { <span class="hljs-identifier">request</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">path</span> = <span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">body</span> = <span class="hljs-identifier">path</span>.<span class="hljs-identifier">data</span>(<span class="hljs-identifier">using</span>: .<span class="hljs-identifier">utf8</span>)
+    <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">resp</span> = <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">Home</span>().<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">request</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">path</span>: <span class="hljs-identifier">request</span>.<span class="hljs-identifier">path</span>))) <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">HTTPResponse</span>(<span class="hljs-identifier">statusCode</span>: .<span class="hljs-identifier">notFound</span>)
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">HTTPResponse</span>(<span class="hljs-identifier">statusCode</span>: .<span class="hljs-identifier">ok</span>, <span class="hljs-identifier">body</span>: <span class="hljs-identifier">resp</span>.<span class="hljs-identifier">body</span>)
+})
+</code></pre>
+<p id="t-1022"><a data-pagefind-ignore href="?t=1022#t-1022" title="Play at 17:02">17:02</a> The compiler helps us out by pointing to all the places where code needs to be updated, but it's still very annoying to have to do this. Ideally, we'd avoid forcing the users of our library to do all this work, so it'd be wise to more carefully design our APIs earlier on.</p>
+<p id="t-1071"><a data-pagefind-ignore href="?t=1071#t-1071" title="Play at 17:51">17:51</a> After we comment out the test assertions — because we can't do async work inside the <code>XCTAssertEqual</code> function — our server works again. And now that the rules are async, our server can do all the things it typically does, like I/O operations.</p>
+<h2>Next Steps</h2>
+<p id="t-1114"><a data-pagefind-ignore href="?t=1114#t-1114" title="Play at 18:34">18:34</a> There are various things we can do to further improve our library. We could consider adding a <code>RuleModifier</code> protocol, similar to SwiftUI's <code>ViewModifier</code>. In doing so, we'll find that we'll also need some kind of <code>AnyRule</code>, because of how the generics system works.</p>
+<p id="t-1144"><a data-pagefind-ignore href="?t=1144#t-1144" title="Play at 19:04">19:04</a> We could also look into routing more. It's already possible to define a path for a subrule and to read path components. But at some point, we'll also need to be able to go in the other direction and construct a path from a rule — for example, to link to a specific user profile. And we want to do this in a type-safe way, so we want to avoid strings. It's become common practice to create a routing enum, so it'd make sense to add support for this in our rules.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode346.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E346-swiftui-style-backend-library-async-await" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E346-swiftui-style-backend-library-async-await">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/server-side-swift" aria-label="Server-Side Swift"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Server-Side%20Swift.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/server-side-swift">Server-Side Swift</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">21 Episodes<span class="ph---">·</span>7h57min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E349-routing-with-codable-decoding">Routing with Codable – Decoding</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E348-routing-with-codable-encoding">Routing with Codable – Encoding</a></span><span class="flex-none pl- pv- color-gray-70">19:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E347-swiftui-style-backend-library-rule-modifiers">SwiftUI-Style Backend Library – Rule Modifiers</a></span><span class="flex-none pl- pv- color-gray-70">19:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E346-swiftui-style-backend-library-async-await">SwiftUI-Style Backend Library – Async Await</a></span><span class="flex-none pl- pv- color-gray-70">20:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E345-swiftui-style-backend-library-environment">SwiftUI-Style Backend Library – Environment</a></span><span class="flex-none pl- pv- color-gray-70">25:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E344-swiftui-style-backend-library-paths">SwiftUI-Style Backend Library – Paths</a></span><span class="flex-none pl- pv- color-gray-70">26:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E343-swiftui-style-backend-library">SwiftUI-Style Backend Library</a></span><span class="flex-none pl- pv- color-gray-70">25:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E144-string-interpolation-in-swift-5-part-2">Swift, the Language: String Interpolation in Swift 5 (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">14:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E143-string-interpolation-in-swift-5">Swift, the Language: String Interpolation in Swift 5</a></span><span class="flex-none pl- pv- color-gray-70">16:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E142-flow-testing-with-protocols">Flow Testing with Protocols</a></span><span class="flex-none pl- pv- color-gray-70">18:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E141-functional-dependencies">Functional Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">26:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E140-the-swift-talk-backend-part-3">The Swift Talk Backend (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">20:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E139-the-swift-talk-backend-part-2">The Swift Talk Backend (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E138-the-swift-talk-backend-part-1">The Swift Talk Backend (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">25:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E116-building-a-custom-xml-decoder-part-2">Building a Custom XML Decoder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E115-building-a-custom-xml-decoder">Building a Custom XML Decoder</a></span><span class="flex-none pl- pv- color-gray-70">24:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E114-reflection-with-mirror-and-decodable">Reflection with Mirror and Decodable</a></span><span class="flex-none pl- pv- color-gray-70">23:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E50-interfacing-with-postgresql-part-2">Interfacing with PostgreSQL (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E48-interfacing-with-postgresql">Interfacing with PostgreSQL</a></span><span class="flex-none pl- pv- color-gray-70">28:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E45-routing">Routing</a></span><span class="flex-none pl- pv- color-gray-70">22:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E44-setting-up-a-server-side-swift-project">Setting Up a Server-Side Swift Project</a></span><span class="flex-none pl- pv- color-gray-70">24:33</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">March 10, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

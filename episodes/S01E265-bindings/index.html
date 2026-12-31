@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI State Explained: Bindings - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement the binding property wrapper and add a projected value on the observed object.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI State Explained"><meta data-pagefind-meta="date[content]" content="Jul 30, 2021"><meta data-pagefind-meta="duration[content]" content="22 min"><meta data-pagefind-meta="number[content]" content="265"><meta data-pagefind-meta="synopsis[content]" content="We implement the binding property wrapper and add a projected value on the observed object."><meta data-pagefind-filter="collection[content]" content="swiftui-state-explained"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1173181727-0f7cb1972648fc1de01f418db2e8b5dbedc9503c6ea35e6be2974f392487edaa-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E265-bindings">
+  <meta property="og:title" content="SwiftUI State Explained: Bindings"><meta property="og:description" content="We implement the binding property wrapper and add a projected value on the observed object.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E265-bindings">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1173181727-0f7cb1972648fc1de01f418db2e8b5dbedc9503c6ea35e6be2974f392487edaa-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 265</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI State Explained: Bindings</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/567417414?dnt=1" title="SwiftUI State Explained: Bindings — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">22:27</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="34" href="?t=34#video"><span class="hover-cascade__underline">Fixing the Issue</span><span class="ml-auto color-orange pl-">00:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="448" href="?t=448#video"><span class="hover-cascade__underline">Binding</span><span class="ml-auto color-orange pl-">07:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="652" href="?t=652#video"><span class="hover-cascade__underline">Implementing Binding</span><span class="ml-auto color-orange pl-">10:52</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="779" href="?t=779#video"><span class="hover-cascade__underline">Bindings from ObservedObject</span><span class="ml-auto color-orange pl-">12:59</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1123" href="?t=1123#video"><span class="hover-cascade__underline">Testing Binding</span><span class="ml-auto color-orange pl-">18:43</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1258" href="?t=1258#video"><span class="hover-cascade__underline">Conclusions</span><span class="ml-auto color-orange pl-">20:58</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement the binding property wrapper and add a projected value on the observed object.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll look at the <code>Binding</code> property wrapper and creating bindings from an <code>ObservedObject</code>. But first, we have to take care of a subtle issue from <a href="https://talk.objc.io/episodes/S01E264-comparing-views">last week</a>, when we started to compare view values to avoid unnecessary renders.</p>
+<h2>Fixing the Issue</h2>
+<p id="t-34"><a data-pagefind-ignore href="?t=34#t-34" title="Play at 00:34">00:34</a> We can demonstrate that issue in a normal SwiftUI project. Let's say we have a view with an <code>@ObservedObject</code> property that we assign a global model object to:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">SwiftUI</span>
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">Model</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span>: <span class="hljs-type">Int</span> = <span class="hljs-number">0</span>
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">nestedModel</span> = <span class="hljs-identifier">Model</span>()
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span> = <span class="hljs-identifier">nestedModel</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Nested body&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;TODO&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-100"><a data-pagefind-ignore href="?t=100#t-100" title="Play at 01:40">01:40</a> We nest this view in the main <code>ContentView</code>, where we use an <code>@State</code> property to trigger view updates. We also add print statements so we can see when a view gets rendered:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;ContentView body&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Increment&quot;</span>) { <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span> }
+            <span class="hljs-identifier">Nested</span>()
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-157"><a data-pagefind-ignore href="?t=157#t-157" title="Play at 02:37">02:37</a> When we press the button, the <code>body</code> of <code>ContentView</code> needs to be reexecuted because it depends on the <code>counter</code> state. But the button action doesn't change anything for the nested view, so that view's <code>body</code> isn't reexecuted:</p>
+<pre><code>ContentView body
+Nested body
+...
+ContentView body
+ContentView body
+ContentView body
+</code></pre>
+<p id="t-199"><a data-pagefind-ignore href="?t=199#t-199" title="Play at 03:19">03:19</a> Back in our implementation, we add a test that asserts we follow the same logic as SwiftUI — if the parameters of a nested view, which contains an <code>ObservedObject</code>, don't change, the view shouldn't get rerendered:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">nestedModel</span> = <span class="hljs-identifier">Model</span>()
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">NotSwiftUIStateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">setUp</span>() {
+        <span class="hljs-identifier">nestedBodyCount</span> = <span class="hljs-number">0</span>
+        <span class="hljs-identifier">contentViewBodyCount</span> = <span class="hljs-number">0</span>
+        <span class="hljs-identifier">nestedModel</span>.<span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testUnchangedNestedWithObservedObject</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span> = <span class="hljs-identifier">nestedModel</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">nestedBodyCount</span> += <span class="hljs-number">1</span>
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Nested Button&quot;</span>, <span class="hljs-identifier">action</span>: {})
+            }
+        }
+
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span> = <span class="hljs-identifier">Model</span>()
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">model</span>.<span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+                <span class="hljs-identifier">Nested</span>()
+                    .<span class="hljs-identifier">debug</span> {
+                        <span class="hljs-identifier">contentViewBodyCount</span> += <span class="hljs-number">1</span>
+                    }
+            }
+        }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">v</span> = <span class="hljs-identifier">ContentView</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>()
+        <span class="hljs-identifier">v</span>.<span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">contentViewBodyCount</span>, <span class="hljs-number">1</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedBodyCount</span>, <span class="hljs-number">1</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">button</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+        <span class="hljs-identifier">button</span>.<span class="hljs-identifier">action</span>()
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">contentViewBodyCount</span>, <span class="hljs-number">2</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedBodyCount</span>, <span class="hljs-number">1</span>)
+    }
+}
+</code></pre>
+<p id="t-310"><a data-pagefind-ignore href="?t=310#t-310" title="Play at 05:10">05:10</a> We run the test and we see that it fails; the nested view's <code>body</code> is executed not once but twice. This has to do with the way we compare old and new view values.</p>
+<p>When <code>ContentView</code> gets rerendered, a new value of <code>Nested</code> is constructed, and we compare this value to the previous iteration to determine whether we have to reexecute its <code>body</code>. This comparison is done by looping over the view's properties and checking if they're <code>Equatable</code> and equal. If we find a property that's not <code>Equatable</code>, we always rerender the view — and this is the case in our test setup, as the <code>ObservedObject</code> property wrapper is not <code>Equatable</code>.</p>
+<p id="t-357"><a data-pagefind-ignore href="?t=357#t-357" title="Play at 05:57">05:57</a> Since <code>ObservedObject</code> already keeps track of changes to the object it observes, we just need to check if the view holds the same object as before. Only if it holds a different object than the previous view value do we have to rerender the view.</p>
+<p id="t-385"><a data-pagefind-ignore href="?t=385#t-385" title="Play at 06:25">06:25</a> So we conform <code>ObservedObject</code> to <code>Equatable</code> and do a pointer comparison of the wrapped objects:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">ObservedObject</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> ==(<span class="hljs-identifier">l</span>: <span class="hljs-type">ObservedObject</span>, <span class="hljs-identifier">r</span>: <span class="hljs-type">ObservedObject</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">l</span>.<span class="hljs-identifier">wrappedValue</span> === <span class="hljs-identifier">r</span>.<span class="hljs-identifier">wrappedValue</span>
+    }
+}
+</code></pre>
+<p id="t-443"><a data-pagefind-ignore href="?t=443#t-443" title="Play at 07:23">07:23</a> With that in place, the test succeeds, and we can move on to <code>Binding</code>.</p>
+<h2>Binding</h2>
+<p id="t-448"><a data-pagefind-ignore href="?t=448#t-448" title="Play at 07:28">07:28</a> Let's first look at how a binding is treated by SwiftUI's state system. Say we have a view that takes a binding:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Nested body&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-478"><a data-pagefind-ignore href="?t=478#t-478" title="Play at 07:58">07:58</a> For this view, we can create a binding from an observed object by using the dollar-sign prefix:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span> = <span class="hljs-identifier">Model</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;ContentView body&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) { <span class="hljs-identifier">model</span>.<span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span> }
+            <span class="hljs-identifier">Nested</span>(<span class="hljs-identifier">counter</span>: <span class="hljs-identifier">$model</span>.<span class="hljs-identifier">counter</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-510"><a data-pagefind-ignore href="?t=510#t-510" title="Play at 08:30">08:30</a> When we click the button, the model observed by <code>ContentView</code> is changed, causing the view to be rerendered. This causes a new <code>Nested</code> value to be created, for which a new <code>Binding</code> is also created. This even happens if the nested view doesn't actually use the binding in its <code>body</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Nested body&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-578"><a data-pagefind-ignore href="?t=578#t-578" title="Play at 09:38">09:38</a> In short, if a view has an <code>@Binding</code> property, its <code>body</code> always gets reexecuted. SwiftUI must do so because a binding stores getter and setter functions, and functions can't be compared to each other.</p>
+<p id="t-611"><a data-pagefind-ignore href="?t=611#t-611" title="Play at 10:11">10:11</a> We can also demonstrate this if we call the model's <code>objectWillChange</code> instead of writing to the binding:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span> = <span class="hljs-identifier">Model</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;ContentView body&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) { <span class="hljs-identifier">model</span>.<span class="hljs-identifier">objectWillChange</span>.<span class="hljs-identifier">send</span>() }
+            <span class="hljs-identifier">Nested</span>(<span class="hljs-identifier">counter</span>: <span class="hljs-identifier">$model</span>.<span class="hljs-identifier">counter</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-633"><a data-pagefind-ignore href="?t=633#t-633" title="Play at 10:33">10:33</a> The binding simply always invalidates the nested view.</p>
+<h2>Implementing Binding</h2>
+<p id="t-652"><a data-pagefind-ignore href="?t=652#t-652" title="Play at 10:52">10:52</a> Let's see how we can recreate this. We begin by writing a test in which we assert that a nested view with a binding gets rerendered with every state change:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">NotSwiftUIStateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testBinding1</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span>: <span class="hljs-type">Int</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">nestedBodyCount</span> += <span class="hljs-number">1</span>
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Nested Button&quot;</span>, <span class="hljs-identifier">action</span>: {})
+            }
+        }
+
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span> = <span class="hljs-identifier">Model</span>()
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">model</span>.<span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+                <span class="hljs-identifier">Nested</span>(<span class="hljs-identifier">counter</span>: <span class="hljs-identifier">$model</span>.<span class="hljs-identifier">counter</span>)
+                    .<span class="hljs-identifier">debug</span> {
+                        <span class="hljs-identifier">contentViewBodyCount</span> += <span class="hljs-number">1</span>
+                    }
+            }
+        }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">v</span> = <span class="hljs-identifier">ContentView</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>()
+        <span class="hljs-identifier">v</span>.<span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">contentViewBodyCount</span>, <span class="hljs-number">1</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedBodyCount</span>, <span class="hljs-number">1</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">button</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+        <span class="hljs-identifier">button</span>.<span class="hljs-identifier">action</span>()
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">contentViewBodyCount</span>, <span class="hljs-number">2</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedBodyCount</span>, <span class="hljs-number">2</span>)
+    }
+}
+</code></pre>
+<p>To make this test compile, we have to implement both <code>Binding</code> and its <code>ObservedObject.projectedValue</code>.</p>
+<p id="t-718"><a data-pagefind-ignore href="?t=718#t-718" title="Play at 11:58">11:58</a> The <code>Binding</code> property wrapper stores a getter and a setter function. We implement its <code>wrappedValue</code> as a computed property that calls these two functions:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Binding</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">get</span>: () -&gt; <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">set</span>: (<span class="hljs-type">Value</span>) -&gt; ()
+    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">get</span>() }
+        <span class="hljs-keyword">set</span> { <span class="hljs-identifier">set</span>(<span class="hljs-identifier">newValue</span>) }
+    }
+}
+</code></pre>
+<h2>Bindings from ObservedObject</h2>
+<p id="t-779"><a data-pagefind-ignore href="?t=779#t-779" title="Play at 12:59">12:59</a> To make the dollar-sign syntax work, we need to implement <code>projectedValue</code> on the <code>ObservedObject</code> property wrapper. As the projected value, SwiftUI returns a wrapper around the observable object. This wrapper uses dynamic member lookup of the observed object's properties to construct the key path needed for the binding. This is how the wrapper type is declared in the headers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">/// A property wrapper type that subscribes to an observable object and
+</span><span class="hljs-comment">/// invalidates a view whenever the observable object changes.
+</span><span class="hljs-keyword">@available</span>(<span class="hljs-identifier">iOS</span> <span class="hljs-number">13.0</span>, <span class="hljs-identifier">macOS</span> <span class="hljs-number">10.15</span>, <span class="hljs-identifier">tvOS</span> <span class="hljs-number">13.0</span>, <span class="hljs-identifier">watchOS</span> <span class="hljs-number">6.0</span>, *)
+<span class="hljs-keyword">@propertyWrapper</span> <span class="hljs-keyword">@frozen</span> <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">ObservedObject</span>&lt;<span class="hljs-identifier">ObjectType</span>&gt; : <span class="hljs-type">DynamicProperty</span> <span class="hljs-keyword">where</span> <span class="hljs-type">ObjectType</span> : <span class="hljs-type">ObservableObject</span> {
+
+    <span class="hljs-comment">/// A wrapper of the underlying observable object that can create bindings to
+</span>    <span class="hljs-comment">/// its properties using dynamic member lookup.
+</span>    <span class="hljs-keyword">@dynamicMemberLookup</span> <span class="hljs-keyword">@frozen</span> <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Wrapper</span> {
+
+        <span class="hljs-comment">/// Returns a binding to the resulting value of a given key path.
+</span>        <span class="hljs-comment">///
+</span>        <span class="hljs-comment">/// - </span><span class="hljs-comment">Parameter</span><span class="hljs-comment"> keyPath  : A key path to a specific resulting value.
+</span>        <span class="hljs-comment">///
+</span>        <span class="hljs-comment">/// - </span><span class="hljs-comment">Returns</span><span class="hljs-comment">: A new binding.
+</span>        <span class="hljs-keyword">public</span> <span class="hljs-keyword">subscript</span>&lt;<span class="hljs-identifier">Subject</span>&gt;(<span class="hljs-identifier">dynamicMember</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">ReferenceWritableKeyPath</span>&lt;<span class="hljs-type">ObjectType</span>, <span class="hljs-type">Subject</span>&gt;) -&gt; <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">Subject</span>&gt; { <span class="hljs-keyword">get</span> }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-903"><a data-pagefind-ignore href="?t=903#t-903" title="Play at 15:03">15:03</a> We add a wrapper type to our implementation, and we return a value of this type from <code>projectedValue</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ObservedObject</span>&lt;<span class="hljs-identifier">ObjectType</span>: <span class="hljs-type">ObservableObject</span>&gt;: <span class="hljs-type">AnyObservedObject</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span>: <span class="hljs-type">ObservedObjectBox</span>&lt;<span class="hljs-type">ObjectType</span>&gt;
+    
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Wrapper</span> {
+        <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">observedObject</span>: <span class="hljs-type">ObservedObject</span>&lt;<span class="hljs-type">ObjectType</span>&gt;
+        <span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">o</span>: <span class="hljs-type">ObservedObject</span>&lt;<span class="hljs-type">ObjectType</span>&gt;) {
+            <span class="hljs-identifier">observedObject</span> = <span class="hljs-identifier">o</span>
+        }
+        
+    }
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">projectedValue</span>: <span class="hljs-type">Wrapper</span> {
+        <span class="hljs-identifier">Wrapper</span>(<span class="hljs-keyword">self</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-960"><a data-pagefind-ignore href="?t=960#t-960" title="Play at 16:00">16:00</a> We add the <code>@dynamicMemberLookup</code> attribute to the wrapper, which means we have to implement <code>subscript(dynamicMember:)</code>. When we access a property on the wrapper, Swift calls this subscript method after converting our dot syntax into a key path. In the subscript method, we create a binding using the given key path:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ObservedObject</span>&lt;<span class="hljs-identifier">ObjectType</span>: <span class="hljs-type">ObservableObject</span>&gt;: <span class="hljs-type">AnyObservedObject</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span>: <span class="hljs-type">ObservedObjectBox</span>&lt;<span class="hljs-type">ObjectType</span>&gt;
+    
+    <span class="hljs-keyword">@dynamicMemberLookup</span>
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Wrapper</span> {
+        <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">observedObject</span>: <span class="hljs-type">ObservedObject</span>&lt;<span class="hljs-type">ObjectType</span>&gt;
+        <span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">o</span>: <span class="hljs-type">ObservedObject</span>&lt;<span class="hljs-type">ObjectType</span>&gt;) {
+            <span class="hljs-identifier">observedObject</span> = <span class="hljs-identifier">o</span>
+        }
+        
+        <span class="hljs-keyword">subscript</span>&lt;<span class="hljs-identifier">Value</span>&gt;(<span class="hljs-identifier">dynamicMember</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">ReferenceWritableKeyPath</span>&lt;<span class="hljs-type">ObjectType</span>, <span class="hljs-type">Value</span>&gt;) -&gt; <span class="hljs-type">Binding</span>&lt;<span class="hljs-type">Value</span>&gt; {
+            <span class="hljs-identifier">Binding</span>(<span class="hljs-identifier">get</span>: {
+                <span class="hljs-identifier">observedObject</span>.<span class="hljs-identifier">wrappedValue</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>]
+            }, <span class="hljs-identifier">set</span>: {
+                <span class="hljs-identifier">observedObject</span>.<span class="hljs-identifier">wrappedValue</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>] = <span class="hljs-identifier">$0</span>
+            })
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">ObjectType</span> {
+        <span class="hljs-identifier">box</span>.<span class="hljs-identifier">object</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1051"><a data-pagefind-ignore href="?t=1051#t-1051" title="Play at 17:31">17:31</a> So what happens when we call <code>$model.counter</code>? The projected value accessed with <code>$model</code> returns a <code>Wrapper</code> struct. Because that struct implements dynamic member lookup, we can use normal dot syntax — <code>.counter</code> — to access a property on the observable object. This looks like we're directly accessing a property on the observable object, but we're actually creating a wrapper and passing in a key path, which returns a <code>Binding</code> to that property.</p>
+<h2>Testing Binding</h2>
+<p id="t-1123"><a data-pagefind-ignore href="?t=1123#t-1123" title="Play at 18:43">18:43</a> The test now passes, which means the views get invalidated correctly. But we should also test that <code>Binding</code> actually works in terms of getting and setting values.</p>
+<p id="t-1144"><a data-pagefind-ignore href="?t=1144#t-1144" title="Play at 19:04">19:04</a> When we try setting a value to the binding, we get a compiler error that the binding is immutable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">NotSwiftUIStateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testBinding2</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span>: <span class="hljs-type">Int</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">nestedBodyCount</span> += <span class="hljs-number">1</span>
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>, <span class="hljs-identifier">action</span>: { <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span> }) <span class="hljs-comment">// error
+</span>            }
+        }
+
+    }
+}
+</code></pre>
+<p id="t-1188"><a data-pagefind-ignore href="?t=1188#t-1188" title="Play at 19:48">19:48</a> If we assign to a property of a struct, we mutate the struct. But in this case, we aren't actually mutating the <code>Binding</code> itself; we're only calling the <code>set</code> function. So we can mark the wrapped value's setter as <code>nonmutating</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Binding</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">get</span>: () -&gt; <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">set</span>: (<span class="hljs-type">Value</span>) -&gt; ()
+    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">get</span>() }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">set</span>(<span class="hljs-identifier">newValue</span>) }
+    }
+}
+</code></pre>
+<p id="t-1223"><a data-pagefind-ignore href="?t=1223#t-1223" title="Play at 20:23">20:23</a> Now we can update the model's <code>counter</code> from the nested view. We remove the button from <code>ContentView</code>, and we add assertions about the button's title going from <code>&quot;0&quot;</code> to <code>&quot;1&quot;</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">NotSwiftUIStateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testBinding2</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span>: <span class="hljs-type">Int</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">nestedBodyCount</span> += <span class="hljs-number">1</span>
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>, <span class="hljs-identifier">action</span>: { <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span> })
+            }
+        }
+
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span> = <span class="hljs-identifier">Model</span>()
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Nested</span>(<span class="hljs-identifier">counter</span>: <span class="hljs-identifier">$model</span>.<span class="hljs-identifier">counter</span>)
+                    .<span class="hljs-identifier">debug</span> {
+                        <span class="hljs-identifier">contentViewBodyCount</span> += <span class="hljs-number">1</span>
+                    }
+            }
+        }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">v</span> = <span class="hljs-identifier">ContentView</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>()
+        <span class="hljs-identifier">v</span>.<span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">button</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">contentViewBodyCount</span>, <span class="hljs-number">1</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedBodyCount</span>, <span class="hljs-number">1</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+        <span class="hljs-identifier">button</span>.<span class="hljs-identifier">action</span>()
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">contentViewBodyCount</span>, <span class="hljs-number">2</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedBodyCount</span>, <span class="hljs-number">2</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;1&quot;</span>)
+    }
+}
+</code></pre>
+<h2>Conclusions</h2>
+<p id="t-1258"><a data-pagefind-ignore href="?t=1258#t-1258" title="Play at 20:58">20:58</a> This test passes, which means that tapping the button in the nested view mutates the model of <code>ContentView</code> through the binding. This state change causes the <code>ContentView</code> to be rerendered, creating a new value for the nested view. And since the nested view holds a binding, it's also rerendered.</p>
+<p id="t-1286"><a data-pagefind-ignore href="?t=1286#t-1286" title="Play at 21:26">21:26</a> As we've seen, if a view has an <code>@Binding</code> property, it always gets rerendered after a state change, even if the binding's underlying value doesn't change and if the view doesn't use the binding.</p>
+<p id="t-1322"><a data-pagefind-ignore href="?t=1322#t-1322" title="Play at 22:02">22:02</a> And it's nice to see how simple <code>Binding</code> itself is — a wrapper around a getter and a setter.</p>
+<p id="t-1339"><a data-pagefind-ignore href="?t=1339#t-1339" title="Play at 22:19">22:19</a> We're finally ready to look into <code>State</code> in the next episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode265.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E265-bindings" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E265-bindings">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.4</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swiftui-state-explained" aria-label="SwiftUI State Explained"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/SwiftUI%20State%20Explained.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swiftui-state-explained">SwiftUI State Explained</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>2h49min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E261-views-and-nodes">Views and Nodes</a></span><span class="flex-none pl- pv- color-gray-70">28:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E262-observed-objects">Observed Objects</a></span><span class="flex-none pl- pv- color-gray-70">14:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E263-tuple-views-and-view-builders">Tuple Views and View Builders</a></span><span class="flex-none pl- pv- color-gray-70">22:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E264-comparing-views">Comparing Views</a></span><span class="flex-none pl- pv- color-gray-70">18:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E265-bindings">Bindings</a></span><span class="flex-none pl- pv- color-gray-70">22:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E266-state-properties">State Properties</a></span><span class="flex-none pl- pv- color-gray-70">27:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E267-state-dependencies">State Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">14:53</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E268-state-and-bindings">State and Bindings</a></span><span class="flex-none pl- pv- color-gray-70">20:19</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 30, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

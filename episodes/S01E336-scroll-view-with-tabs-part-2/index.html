@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scroll View with Tabs (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We make sure to restore the scroll position when switching tabs while keeping the picker stationary.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Dec 23, 2022"><meta data-pagefind-meta="duration[content]" content="25 min"><meta data-pagefind-meta="number[content]" content="336"><meta data-pagefind-meta="synopsis[content]" content="We make sure to restore the scroll position when switching tabs while keeping the picker stationary."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1563843857-0391d0d17c4412e4296ec200598dbad6c942f4f625f1b1828b9988eec23ed3dd-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E336-scroll-view-with-tabs-part-2">
+  <meta property="og:title" content="Scroll View with Tabs (Part 2)"><meta property="og:description" content="We make sure to restore the scroll position when switching tabs while keeping the picker stationary.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E336-scroll-view-with-tabs-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1563843857-0391d0d17c4412e4296ec200598dbad6c942f4f625f1b1828b9988eec23ed3dd-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 336</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Scroll View with Tabs (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/779220056?dnt=1" title="Scroll View with Tabs (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">24:38</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="29" href="?t=29#video"><span class="hover-cascade__underline">Restoring Scroll Offset</span><span class="ml-auto color-orange pl-">00:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="290" href="?t=290#video"><span class="hover-cascade__underline">Correcting the Scroll Position for the Picker</span><span class="ml-auto color-orange pl-">04:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1058" href="?t=1058#video"><span class="hover-cascade__underline">Extracting TabbedScrollView</span><span class="ml-auto color-orange pl-">17:38</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We make sure to restore the scroll position when switching tabs while keeping the picker stationary.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we'll try to restore the scroll position when we switch between the tabs of our sticky picker. This should be as easy as updating the scroll view's scroll position using <code>onChange(of:perform:)</code>.</p>
+<h2>Restoring Scroll Offset</h2>
+<p id="t-29"><a data-pagefind-ignore href="?t=29#t-29" title="Play at 00:29">00:29</a> To set the scroll position, we need to wrap our scroll view in a <code>ScrollViewReader</code>. This name can be misleading because — unlike <code>GeometryReader</code> — this view doesn't provide us with any values about the scroll view. Instead, <code>ScrollViewReader</code>'s proxy gives us a method to scroll to a view with a certain ID.</p>
+<p id="t-61"><a data-pagefind-ignore href="?t=61#t-61" title="Play at 01:01">01:01</a> We pass the selected tab to <code>onChange(of:perform:)</code> and — inside the <code>perform</code> closure — we want to scroll to the previously stored offset of the new tab:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">truct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-identifier">View</span> {
+    @<span class="hljs-identifier">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedTab</span> = <span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">photos</span>
+    @<span class="hljs-identifier">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollOffset</span>: [<span class="hljs-identifier">Tab</span>: <span class="hljs-identifier">CGFloat</span>] = [:]
+
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items1</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>() }
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items2</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">saturation</span>: <span class="hljs-number">0.3</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-identifier">some</span> <span class="hljs-identifier">View</span> {
+        <span class="hljs-identifier">ScrollViewReader</span> { <span class="hljs-identifier">scrollViewProxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">ScrollView</span> {
+                <span class="hljs-identifier">contents</span>
+                    .<span class="hljs-identifier">measureTop</span>(<span class="hljs-keyword">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;OutsideScrollView&quot;</span>)) { <span class="hljs-identifier">top</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>] = <span class="hljs-identifier">top</span>
+                    }
+            }
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">selectedTab</span>) { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Scroll to&quot;</span>, <span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>])
+            }
+        }
+        .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;OutsideScrollView&quot;</span>)
+        .<span class="hljs-identifier">useStickyHeaders</span>()
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-127"><a data-pagefind-ignore href="?t=127#t-127" title="Play at 02:07">02:07</a> But the proxy's <code>scrollTo</code> method only accepts the ID of a view inside the scroll view. We want to scroll to a precise offset, rather than the nearest item, for example. So the only thing we can do is insert a view, position it at the desired offset, and scroll to that view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedTab</span> = <span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">photos</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollOffset</span>: [<span class="hljs-type">Tab</span>: <span class="hljs-type">CGFloat</span>] = [:]
+
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items1</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>() }
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items2</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">saturation</span>: <span class="hljs-number">0.3</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollViewReader</span> { <span class="hljs-identifier">scrollViewProxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">ScrollView</span> {
+                <span class="hljs-identifier">contents</span>
+                    .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;OutsideScrollView&quot;</span>)) { <span class="hljs-identifier">top</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>] = <span class="hljs-identifier">top</span>
+                    }
+                    .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>) {
+                        <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+                            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+                            .<span class="hljs-identifier">id</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>)
+                            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">y</span>: -(<span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>] ?? <span class="hljs-number">0</span>))
+                    }
+            }
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">selectedTab</span>) { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">scrollViewProxy</span>.<span class="hljs-identifier">scrollTo</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>, <span class="hljs-identifier">anchor</span>: .<span class="hljs-identifier">top</span>)
+            }
+        }
+        .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;OutsideScrollView&quot;</span>)
+        .<span class="hljs-identifier">useStickyHeaders</span>()
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-259"><a data-pagefind-ignore href="?t=259#t-259" title="Play at 04:19">04:19</a> Now, when we switch tabs, we scroll to the stored offset for the selected tab, or <code>0</code> — i.e. the top of the scroll view — if we haven't yet stored an offset for this tab. But this isn't quite what we want.</p>
+<h2>Correcting the Scroll Position for the Picker</h2>
+<p id="t-290"><a data-pagefind-ignore href="?t=290#t-290" title="Play at 04:50">04:50</a> It feels weird for the picker to move down from its sticky position when we switch to a new tab. In fact, we don't expect the picker to ever move when we switch between the tabs.</p>
+<p id="t-346"><a data-pagefind-ignore href="?t=346#t-346" title="Play at 05:46">05:46</a> Since the logic for updating the scroll position is getting more complicated, we'll move it into a method. First, we create a state property to store the scroll target offset:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedTab</span> = <span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">photos</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollOffset</span>: [<span class="hljs-type">Tab</span>: <span class="hljs-type">CGFloat</span>] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollTargetOffset</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-393"><a data-pagefind-ignore href="?t=393#t-393" title="Play at 06:33">06:33</a> We write a method, <code>restoreScrollPosition</code>, that takes the <code>ScrollViewProxy</code> we get from the <code>ScrollViewReader</code>. And we call this method when the selected tab changes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedTab</span> = <span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">photos</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollOffset</span>: [<span class="hljs-type">Tab</span>: <span class="hljs-type">CGFloat</span>] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollTargetOffset</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items1</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>() }
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items2</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">saturation</span>: <span class="hljs-number">0.3</span>) }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">restoreScrollPosition</span>(<span class="hljs-identifier">proxy</span>: <span class="hljs-type">ScrollViewProxy</span>) {
+        <span class="hljs-identifier">scrollTargetOffset</span> = -(<span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>] ?? <span class="hljs-number">0</span>)
+        <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">scrollTo</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>, <span class="hljs-identifier">anchor</span>: .<span class="hljs-identifier">top</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollViewReader</span> { <span class="hljs-identifier">scrollViewProxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">ScrollView</span> {
+                <span class="hljs-identifier">contents</span>
+                    .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;OutsideScrollView&quot;</span>)) { <span class="hljs-identifier">top</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>] = <span class="hljs-identifier">top</span>
+                    }
+                    .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>) {
+                        <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+                            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+                            .<span class="hljs-identifier">id</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>)
+                            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">y</span>: <span class="hljs-identifier">scrollTargetOffset</span>)
+                    }
+            }
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">selectedTab</span>) { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">restoreScrollPosition</span>(<span class="hljs-identifier">proxy</span>: <span class="hljs-identifier">scrollViewProxy</span>)
+            }
+        }
+        .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;OutsideScrollView&quot;</span>)
+        .<span class="hljs-identifier">useStickyHeaders</span>()
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-493"><a data-pagefind-ignore href="?t=493#t-493" title="Play at 08:13">08:13</a> Next, we need to know the position of the picker to determine whether or not it's sticking to the top. So, we need to measure the picker's position in the scroll view's outer frame and update a Boolean state property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedTab</span> = <span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">photos</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollOffset</span>: [<span class="hljs-type">Tab</span>: <span class="hljs-type">CGFloat</span>] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollTargetOffset</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">pickerIsSticking</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">Picker</span>(<span class="hljs-string">&quot;Tab&quot;</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedTab</span>) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">allCases</span>) { <span class="hljs-identifier">tab</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tab</span>.<span class="hljs-identifier">image</span>
+            }
+        }
+        .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;OutsideScrollView&quot;</span>)) {
+            <span class="hljs-identifier">pickerIsSticking</span> = <span class="hljs-identifier">$0</span> == <span class="hljs-number">0</span>
+        }
+        .<span class="hljs-identifier">background</span>(.<span class="hljs-identifier">background</span>)
+        .<span class="hljs-identifier">pickerStyle</span>(.<span class="hljs-identifier">segmented</span>)
+        .<span class="hljs-identifier">sticky</span>()
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-653"><a data-pagefind-ignore href="?t=653#t-653" title="Play at 10:53">10:53</a> We can quickly check if our logic is correct by drawing a red border around the picker if it's sticking to the top:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">Picker</span>(<span class="hljs-string">&quot;Tab&quot;</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedTab</span>) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">allCases</span>) { <span class="hljs-identifier">tab</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tab</span>.<span class="hljs-identifier">image</span>
+            }
+        }
+        .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;OutsideScrollView&quot;</span>)) {
+            <span class="hljs-identifier">pickerIsSticking</span> = <span class="hljs-identifier">$0</span> == <span class="hljs-number">0</span>
+        }
+        .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">pickerIsSticking</span> ? .<span class="hljs-identifier">red</span> : .<span class="hljs-identifier">green</span>)
+        .<span class="hljs-identifier">background</span>(.<span class="hljs-identifier">background</span>)
+        .<span class="hljs-identifier">pickerStyle</span>(.<span class="hljs-identifier">segmented</span>)
+        .<span class="hljs-identifier">sticky</span>()
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-748"><a data-pagefind-ignore href="?t=748#t-748" title="Play at 12:28">12:28</a> If the picker isn't sticking to the top before we switch tabs, we don't need to change the scroll position. But if it is, we need to make sure we don't scroll any further than the picker so that it stays at the top of the view. Let's start with the first case — we guard against changing the scroll position if the picker isn't sticking to the top:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">restoreScrollPosition</span>(<span class="hljs-identifier">proxy</span>: <span class="hljs-type">ScrollViewProxy</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">pickerIsSticking</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-identifier">scrollTargetOffset</span> = -(<span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>] ?? <span class="hljs-number">0</span>)
+        <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">scrollTo</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>, <span class="hljs-identifier">anchor</span>: .<span class="hljs-identifier">top</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-893"><a data-pagefind-ignore href="?t=893#t-893" title="Play at 14:53">14:53</a> If we make it past the guard statement, it means the picker is sticking to the top. In this case, we need to adjust the scroll position we're restoring so that the picker stays at the top. In other words, if the scroll offset is less than the picker's position, we scroll to the picker's position:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">restoreScrollPosition</span>(<span class="hljs-identifier">proxy</span>: <span class="hljs-type">ScrollViewProxy</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">pickerIsSticking</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-identifier">scrollTargetOffset</span> = -(<span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">selectedTab</span>] ?? <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">scrollTargetOffset</span> &lt; <span class="hljs-identifier">pickerTop</span> {
+            <span class="hljs-identifier">scrollTargetOffset</span> = <span class="hljs-identifier">pickerTop</span>
+        }
+        <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">scrollTo</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>, <span class="hljs-identifier">anchor</span>: .<span class="hljs-identifier">top</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-949"><a data-pagefind-ignore href="?t=949#t-949" title="Play at 15:49">15:49</a> We add the <code>pickerTop</code> state property, and we define a coordinate space to measure the picker's position in terms of the scroll view's contents. The call to <code>measureTop</code> should be placed outside the <code>sticky</code> modifier, because that's where we get the view's position before <code>sticky</code> applies an offset:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedTab</span> = <span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">photos</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollOffset</span>: [<span class="hljs-type">Tab</span>: <span class="hljs-type">CGFloat</span>] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollTargetOffset</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">pickerIsSticking</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">false</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">pickerTop</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span> <span class="hljs-comment">// in terms of the scroll view contents
+</span>
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollViewReader</span> { <span class="hljs-identifier">scrollViewProxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">ScrollView</span> {
+                <span class="hljs-identifier">contents</span>
+                    .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;ScrollView&quot;</span>)
+                    <span class="hljs-comment">// ...
+</span>            }
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">selectedTab</span>) { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">restoreScrollPosition</span>(<span class="hljs-identifier">proxy</span>: <span class="hljs-identifier">scrollViewProxy</span>)
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">Picker</span>(<span class="hljs-string">&quot;Tab&quot;</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedTab</span>) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">allCases</span>) { <span class="hljs-identifier">tab</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">tab</span>.<span class="hljs-identifier">image</span>
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>        .<span class="hljs-identifier">sticky</span>()
+        .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;ScrollView&quot;</span>)) {
+            <span class="hljs-identifier">pickerTop</span> = <span class="hljs-identifier">$0</span>
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Extracting TabbedScrollView</h2>
+<p id="t-1058"><a data-pagefind-ignore href="?t=1058#t-1058" title="Play at 17:38">17:38</a> We've now implemented the behavior we want for the scroll view. And it should be easy to extract a reusable <code>TabbedScrollView</code>. We create view builder properties for the header, picker, and content views:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TabbedScrollView</span>&lt;<span class="hljs-identifier">Header</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">Picker</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">Contents</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">header</span>: <span class="hljs-type">Header</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">picker</span>: <span class="hljs-type">Picker</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-type">Contents</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        
+    }
+}
+</code></pre>
+<p id="t-1127"><a data-pagefind-ignore href="?t=1127#t-1127" title="Play at 18:47">18:47</a> <code>TabbedScrollView</code> also needs to know which tab is selected. Any type may be used for the tab, as long as it's <code>Hashable</code>, because we need to use tabs as the keys of the <code>scrollOffset</code> dictionary:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TabbedScrollView</span>&lt;<span class="hljs-identifier">Header</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">Picker</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">Contents</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">T</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentTab</span>: <span class="hljs-type">T</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">header</span>: <span class="hljs-type">Header</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">picker</span>: <span class="hljs-type">Picker</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-type">Contents</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        
+    }
+}
+</code></pre>
+<p id="t-1190"><a data-pagefind-ignore href="?t=1190#t-1190" title="Play at 19:50">19:50</a> We also move over the other state properties, the <code>restoreScrollPosition</code> method, and most of the <code>body</code> view. In <code>body</code>, we wrap the passed-in <code>header</code>, <code>picker</code>, and <code>contents</code> in a <code>VStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TabbedScrollView</span>&lt;<span class="hljs-identifier">Header</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">Picker</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">Contents</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">T</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollOffset</span>: [<span class="hljs-type">T</span>: <span class="hljs-type">CGFloat</span>] = [:]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">scrollTargetOffset</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">pickerIsSticking</span> = <span class="hljs-keyword">false</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">pickerTop</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span> <span class="hljs-comment">// in terms of the scroll view contents
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentTab</span>: <span class="hljs-type">T</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">header</span>: <span class="hljs-type">Header</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">picker</span>: <span class="hljs-type">Picker</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-type">Contents</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollViewReader</span> { <span class="hljs-identifier">scrollViewProxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">ScrollView</span> {
+                <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+                    <span class="hljs-identifier">header</span>
+                    <span class="hljs-identifier">picker</span>
+                        .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;OutsideScrollView&quot;</span>)) {
+                            <span class="hljs-identifier">pickerIsSticking</span> = <span class="hljs-identifier">$0</span> == <span class="hljs-number">0</span>
+                        }
+                        .<span class="hljs-identifier">sticky</span>()
+                        .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;ScrollView&quot;</span>), <span class="hljs-identifier">perform</span>: {
+                            <span class="hljs-identifier">pickerTop</span> = <span class="hljs-identifier">$0</span>
+                        })
+                    <span class="hljs-identifier">contents</span>
+                }
+                .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;ScrollView&quot;</span>)
+                .<span class="hljs-identifier">measureTop</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">named</span>(<span class="hljs-string">&quot;OutsideScrollView&quot;</span>)) { <span class="hljs-identifier">top</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">currentTab</span>] = <span class="hljs-identifier">top</span>
+                }
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>) {
+                    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">0</span>)
+                        .<span class="hljs-identifier">id</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>)
+                        .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">y</span>: <span class="hljs-identifier">scrollTargetOffset</span>)
+                }
+            }
+            .<span class="hljs-identifier">onChange</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">currentTab</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">restoreScrollPosition</span>(<span class="hljs-identifier">proxy</span>: <span class="hljs-identifier">scrollViewProxy</span>)
+            })
+        }
+        .<span class="hljs-identifier">coordinateSpace</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;OutsideScrollView&quot;</span>)
+        .<span class="hljs-identifier">useStickyHeaders</span>()
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">restoreScrollPosition</span>(<span class="hljs-identifier">proxy</span>: <span class="hljs-type">ScrollViewProxy</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">pickerIsSticking</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-identifier">scrollTargetOffset</span> = -(<span class="hljs-identifier">scrollOffset</span>[<span class="hljs-identifier">currentTab</span>] ?? <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">scrollTargetOffset</span> &lt; <span class="hljs-identifier">pickerTop</span> {
+            <span class="hljs-identifier">scrollTargetOffset</span> = <span class="hljs-identifier">pickerTop</span>
+        }
+        <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">scrollTo</span>(<span class="hljs-string">&quot;scrollTarget&quot;</span>, <span class="hljs-identifier">anchor</span>: .<span class="hljs-identifier">top</span>)
+    }
+}
+</code></pre>
+<p id="t-1302"><a data-pagefind-ignore href="?t=1302#t-1302" title="Play at 21:42">21:42</a> Finally, we use <code>TabbedScrollView</code> in <code>ContentView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selectedTab</span> = <span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">photos</span>
+
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items1</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>() }
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">items2</span> = (<span class="hljs-number">0</span>...<span class="hljs-number">50</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">saturation</span>: <span class="hljs-number">0.3</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TabbedScrollView</span>(<span class="hljs-identifier">currentTab</span>: <span class="hljs-identifier">selectedTab</span>, <span class="hljs-identifier">header</span>: {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+                .<span class="hljs-identifier">padding</span>()
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, World!&quot;</span>)
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">title</span>)
+
+        }, <span class="hljs-identifier">picker</span>: {
+            <span class="hljs-identifier">Picker</span>(<span class="hljs-string">&quot;Tab&quot;</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selectedTab</span>) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Tab</span>.<span class="hljs-identifier">allCases</span>) { <span class="hljs-identifier">tab</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">tab</span>.<span class="hljs-identifier">image</span>
+                }
+            }
+            .<span class="hljs-identifier">pickerStyle</span>(.<span class="hljs-identifier">segmented</span>)
+            .<span class="hljs-identifier">background</span>(.<span class="hljs-identifier">background</span>)
+        }, <span class="hljs-identifier">contents</span>: {
+            <span class="hljs-identifier">contents</span>
+        })
+    }
+
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">LazyVGrid</span>(<span class="hljs-identifier">columns</span>: [.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">adaptive</span>(<span class="hljs-identifier">minimum</span>: <span class="hljs-number">100</span>))]) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">selectedTab</span> == .<span class="hljs-identifier">photos</span> ? <span class="hljs-identifier">items1</span> : <span class="hljs-identifier">items2</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">item</span>.<span class="hljs-identifier">color</span>
+                    .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1403"><a data-pagefind-ignore href="?t=1403#t-1403" title="Play at 23:23">23:23</a> We could still clean up the internals of <code>TabbedScrollView</code>, but the code fits on one screen, so that's not too bad.</p>
+<p>Another part of the challenge was to enable swiping between the tabs. That's unfortunately not so easy in SwiftUI, especially when there are multiple simultaneous gestures, e.g. dragging to scroll, swiping to switch tabs, and perhaps tapping on individual items to drill down. We'll give it a try and then determine if we'll come back to this.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode336.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E336-scroll-view-with-tabs-part-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E336-scroll-view-with-tabs-part-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">December 23, 2022</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

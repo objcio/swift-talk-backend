@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Mac App: Building Parser Combinators (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement some of the more challenging parts of parser combinators.">
+  <meta data-pagefind-meta="collection[content]" content="Ledger Mac App · Functional Programming"><meta data-pagefind-meta="date[content]" content="Sep 16, 2016"><meta data-pagefind-meta="duration[content]" content="22 min"><meta data-pagefind-meta="number[content]" content="16"><meta data-pagefind-meta="synopsis[content]" content="We implement some of the more challenging parts of parser combinators."><meta data-pagefind-filter="collection[content]" content="ledger-mac-app"><meta data-pagefind-filter="collection[content]" content="functional-programming"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731753306-adf8ce44fb67ded81bd0f179cdc4ad4bd1356127cd42e82e9699e65e1b010750-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E16-building-parser-combinators-part-2">
+  <meta property="og:title" content="Ledger Mac App: Building Parser Combinators (Part 2)"><meta property="og:description" content="We implement some of the more challenging parts of parser combinators.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E16-building-parser-combinators-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731753306-adf8ce44fb67ded81bd0f179cdc4ad4bd1356127cd42e82e9699e65e1b010750-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 16</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Ledger Mac App: Building Parser Combinators (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294544251?dnt=1" title="Ledger Mac App: Building Parser Combinators (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">21:30</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="47" href="?t=47#video"><span class="hover-cascade__underline">Combining Two Parsers</span><span class="ml-auto color-orange pl-">00:47</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="343" href="?t=343#video"><span class="hover-cascade__underline">Transforming the Result Using map</span><span class="ml-auto color-orange pl-">05:43</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="478" href="?t=478#video"><span class="hover-cascade__underline">Curried Functions</span><span class="ml-auto color-orange pl-">07:58</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="762" href="?t=762#video"><span class="hover-cascade__underline">Using a Curried Function to Calculate the Result</span><span class="ml-auto color-orange pl-">12:42</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="928" href="?t=928#video"><span class="hover-cascade__underline">Adding the Sequence Operator</span><span class="ml-auto color-orange pl-">15:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1105" href="?t=1105#video"><span class="hover-cascade__underline">Adding the map Operator</span><span class="ml-auto color-orange pl-">18:25</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement some of the more challenging parts of parser combinators.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 0:06">0:06</a> This episode builds on the <a href="https://talk.objc.io/episodes/S01E15-building-parser-combinators-part-1">last one</a>, in which we implemented an integer parser using the parser combinator approach. We'll extend this code to be able to parse a multiplication expression like this:</p>
+<pre><code>13 * 9
+</code></pre>
+<p id="t-20"><a data-pagefind-ignore href="?t=20#t-20" title="Play at 0:20">0:20</a> The result is a very dense line of code that combines an integer parser, a symbol parser, and another integer parser and computes the result. We'll build toward this step by step:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = <span class="hljs-identifier">curriedMultiply</span> &lt;^&gt; <span class="hljs-identifier">int</span> &lt;*&gt; <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> } &lt;*&gt; <span class="hljs-identifier">int</span>
+</code></pre>
+<p id="t-37"><a data-pagefind-ignore href="?t=37#t-37" title="Play at 0:37">0:37</a> The code we're going to write will be very foreign if you've lived in the object-oriented paradigm for a long time. It'll be challenging to follow along, but in a good way, as it'll push you out of your comfort zone!</p>
+<h2>Combining Two Parsers</h2>
+<p id="t-47"><a data-pagefind-ignore href="?t=47#t-47" title="Play at 0:47">0:47</a> We'll start by adding the ability to combine two parsers. We want to be able to write a combined parser using the <code>followed(by:)</code> combinator, like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = <span class="hljs-identifier">int</span>.<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> })
+</code></pre>
+<p id="t-86"><a data-pagefind-ignore href="?t=86#t-86" title="Play at 1:26">1:26</a> We'll implement <code>followed(by:)</code> in an extension on <code>Parser</code>. Its argument is another parser, which we don't know the result type of, so we use a generic parameter, <code>B</code>. The return type of <code>followed(by:)</code> is a bit trickier. We want to return the result of two parsers. The first one's result type is <code>A</code>, and the second one's is <code>B</code>. We'll combine the two results in a tuple, <code>(A, B)</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Parser</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">followed</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">by</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">B</span>&gt;) -&gt; <span class="hljs-type">Parser</span>&lt;(<span class="hljs-type">A</span>, <span class="hljs-type">B</span>)&gt; {
+		<span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-125"><a data-pagefind-ignore href="?t=125#t-125" title="Play at 2:05">2:05</a> Now that we know the return type, we know how to start implementing the method's body. We return a new parser of type <code>Parser&lt;(A, B)&gt;</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Parser</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">followed</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">by</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">B</span>&gt;) -&gt; <span class="hljs-type">Parser</span>&lt;(<span class="hljs-type">A</span>, <span class="hljs-type">B</span>)&gt; {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Parser</span>&lt;(<span class="hljs-type">A</span>, <span class="hljs-type">B</span>)&gt; { <span class="hljs-identifier">input</span> <span class="hljs-keyword">in</span>
+			<span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-138"><a data-pagefind-ignore href="?t=138#t-138" title="Play at 2:18">2:18</a> Within the parse function of the new parser, we try to use both parsers, <code>self</code> and <code>other</code>, sequentially using two guard statements. If any of them fails, we just return <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Parser</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">followed</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">by</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">B</span>&gt;) -&gt; <span class="hljs-type">Parser</span>&lt;(<span class="hljs-type">A</span>, <span class="hljs-type">B</span>)&gt; {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Parser</span>&lt;(<span class="hljs-type">A</span>, <span class="hljs-type">B</span>)&gt; { <span class="hljs-identifier">input</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">result1</span>, <span class="hljs-identifier">remainder1</span>) = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">parse</span>(<span class="hljs-identifier">input</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">result2</span>, <span class="hljs-identifier">remainder2</span>) = <span class="hljs-identifier">other</span>.<span class="hljs-identifier">parse</span>(<span class="hljs-identifier">remainder1</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+			<span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-190"><a data-pagefind-ignore href="?t=190#t-190" title="Play at 3:10">3:10</a> Now that we have the results of both parsers, we can return the combination of both:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Parser</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">followed</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">by</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">B</span>&gt;) -&gt; <span class="hljs-type">Parser</span>&lt;(<span class="hljs-type">A</span>, <span class="hljs-type">B</span>)&gt; {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Parser</span>&lt;(<span class="hljs-type">A</span>, <span class="hljs-type">B</span>)&gt; { <span class="hljs-identifier">input</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">result1</span>, <span class="hljs-identifier">remainder1</span>) = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">parse</span>(<span class="hljs-identifier">input</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">result2</span>, <span class="hljs-identifier">remainder2</span>) = <span class="hljs-identifier">other</span>.<span class="hljs-identifier">parse</span>(<span class="hljs-identifier">remainder1</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">return</span> ((<span class="hljs-identifier">result1</span>, <span class="hljs-identifier">result2</span>), <span class="hljs-identifier">remainder2</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-237"><a data-pagefind-ignore href="?t=237#t-237" title="Play at 3:57">3:57</a> Let's try using the <code>followed(by:)</code> combinator to parse an integer and an <code>*</code> symbol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = <span class="hljs-identifier">int</span>.<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> })
+<span class="hljs-identifier">multiplication</span>.<span class="hljs-identifier">run</span>(<span class="hljs-string">&quot;12*&quot;</span>) <span class="hljs-comment">// ((12, &quot;*&quot;), &quot;&quot;)
+</span></code></pre>
+<p id="t-250"><a data-pagefind-ignore href="?t=250#t-250" title="Play at 4:10">4:10</a> Adding another integer parser after the multiplication operator parser is easy — we just combine the existing parser with another integer parser using <code>followed(by:)</code> again:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = <span class="hljs-identifier">int</span>.<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> }).<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">int</span>)
+</code></pre>
+<p>Running this parser yields a result like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">multiplication</span>.<span class="hljs-identifier">run</span>(<span class="hljs-string">&quot;12*3&quot;</span>) <span class="hljs-comment">// (((12, &quot;*&quot;), 3), &quot;&quot;)
+</span></code></pre>
+<p id="t-276"><a data-pagefind-ignore href="?t=276#t-276" title="Play at 4:36">4:36</a> The result is now a nested tuple, since we're combining three parsers: combining the first two results in a tuple, and combining this tuple with the result of the third parser results in a nested tuple. The more parsers we combine with each other, the deeper the nesting will become. This isn't ideal, but we'll first work with it and then improve upon it later.</p>
+<h2>Transforming the Result Using <code>map</code></h2>
+<p id="t-343"><a data-pagefind-ignore href="?t=343#t-343" title="Play at 5:43">5:43</a> To calculate the result of the multiplication expression we parsed, we can use <code>map</code>, just as we did to convert an array of characters into an integer when writing the <code>int</code> parser in the <a href="https://talk.objc.io/episodes/S01E15-building-parser-combinators-part-1">previous episode</a>. We just have to use the correct elements of the nested tuple result:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> =
+    <span class="hljs-identifier">int</span>
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> })
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">int</span>)
+        .<span class="hljs-identifier">map</span> { <span class="hljs-identifier">lhs</span>, <span class="hljs-identifier">rhs</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-number">0</span> * <span class="hljs-identifier">rhs</span> }
+</code></pre>
+<p id="t-407"><a data-pagefind-ignore href="?t=407#t-407" title="Play at 6:47">6:47</a> Looking at the type of the <code>multiplication</code> parser now, we see that we've actually created a parser of type <code>Parser&lt;Int&gt;</code>. Without the call to <code>map</code>, the type of the parser was <code>Parser&lt;((Int, Character), Int)&gt;</code>, representing the nested tuple we transformed into an integer using <code>map</code>.</p>
+<p id="t-430"><a data-pagefind-ignore href="?t=430#t-430" title="Play at 7:10">7:10</a> At this point, the <code>multiplication</code> parser does exactly the same thing as the version we showed in the beginning of this episode. It's just written in a much more verbose way without custom operators:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// Without custom operators: 
+</span><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = 
+	<span class="hljs-identifier">int</span>
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> })
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">int</span>)
+        .<span class="hljs-identifier">map</span> { <span class="hljs-identifier">lhs</span>, <span class="hljs-identifier">rhs</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-number">0</span> * <span class="hljs-identifier">rhs</span> }
+		
+<span class="hljs-comment">// With custom operators:
+</span><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = <span class="hljs-identifier">curriedMultiply</span> &lt;^&gt; <span class="hljs-identifier">int</span> &lt;*&gt; <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> } &lt;*&gt; <span class="hljs-identifier">int</span>
+</code></pre>
+<p id="t-444"><a data-pagefind-ignore href="?t=444#t-444" title="Play at 7:24">7:24</a> The main problem with our current code, which also causes the result to be a nested tuple, is that we first combine the results of all the parsers, and then at the very end, use <code>map</code> to transform this result. If we could process the result of each parser individually before we go on with the next parser, we could avoid the nesting issue.</p>
+<h2>Curried Functions</h2>
+<p id="t-478"><a data-pagefind-ignore href="?t=478#t-478" title="Play at 7:58">7:58</a> Currently, the function we use to compute the result (which we wrote as a trailing closure behind <code>map</code>) takes three arguments: the first integer, the operator symbol, and the second integer (the first two arguments are just packed up in a tuple for the function we use with <code>map</code>):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">multiply</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">x</span>: <span class="hljs-type">Int</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">op</span>: <span class="hljs-type">Character</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">y</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Int</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">x</span> * <span class="hljs-identifier">y</span>
+}
+</code></pre>
+<p id="t-506"><a data-pagefind-ignore href="?t=506#t-506" title="Play at 8:26">8:26</a> If we could pass only the first argument to this function, then parse the operator character and pass it in, and lastly parse the second integer and pass it into the compute function, we could avoid working on these nested tuples.</p>
+<p id="t-520"><a data-pagefind-ignore href="?t=520#t-520" title="Play at 8:40">8:40</a> For this, we can use a technique called currying, which is a well-known concept in the world of functional programming. With currying, you take a function with multiple parameters and turn it into a function that takes each parameter one by one. This can be achieved by writing a function that only takes one parameter and returns a new function that takes the next parameter, which returns a new function... and so on. A curried version of <code>multiply</code> looks like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">multiply</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">x</span>: <span class="hljs-type">Int</span>) -&gt; ((<span class="hljs-type">Character</span>) -&gt; ((<span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Int</span>)) {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">op</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">return</span> { <span class="hljs-identifier">y</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">x</span> * <span class="hljs-identifier">y</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-596"><a data-pagefind-ignore href="?t=596#t-596" title="Play at 9:56">9:56</a> Let's take a look at how we would call both variants of the <code>multiply</code> function. The first non-curried version is called just like any other &quot;normal&quot; function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">multiply</span>(<span class="hljs-number">2</span>, <span class="hljs-string">&quot;*&quot;</span>, <span class="hljs-number">3</span>) <span class="hljs-comment">// 6
+</span></code></pre>
+<p id="t-625"><a data-pagefind-ignore href="?t=625#t-625" title="Play at 10:25">10:25</a> Calling the curried version works a bit differently, since it first only takes one parameter. If we call it with an integer value, it returns a function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">multiply</span>(<span class="hljs-number">2</span>) <span class="hljs-comment">// (Character) -&gt; (Int) -&gt; Int
+</span></code></pre>
+<p id="t-640"><a data-pagefind-ignore href="?t=640#t-640" title="Play at 10:40">10:40</a> The result of this call is a function that takes a character as its only parameter. Calling this resulting function results in another function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">multiply</span>(<span class="hljs-number">2</span>)(<span class="hljs-string">&quot;*&quot;</span>) <span class="hljs-comment">// (Int) -&gt; Int
+</span></code></pre>
+<p id="t-647"><a data-pagefind-ignore href="?t=647#t-647" title="Play at 10:47">10:47</a> The returned function expects a single integer parameter. Calling it then finally returns the result of the multiplication:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">multiply</span>(<span class="hljs-number">2</span>)(<span class="hljs-string">&quot;*&quot;</span>)(<span class="hljs-number">3</span>) <span class="hljs-comment">// 6
+</span></code></pre>
+<p id="t-655"><a data-pagefind-ignore href="?t=655#t-655" title="Play at 10:55">10:55</a> The curried version of <code>multiply</code> (or any other function for that matter) is not very nice to write. Luckily, we can write a function, <code>curry</code>, that takes any function with three parameters as its input and returns the curried variant of this function. The structure of the <code>curry</code> function is the same as the structure of the curried <code>multiply</code> function. We just write it in a generic way and replace the computation of the result <code>x * y</code> with a call to the function that got passed in:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">curry</span>&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">B</span>, <span class="hljs-identifier">C</span>, <span class="hljs-identifier">Result</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">f</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">A</span>, <span class="hljs-type">B</span>, <span class="hljs-type">C</span>) -&gt; <span class="hljs-type">R</span>) -&gt; (<span class="hljs-type">A</span>) -&gt; (<span class="hljs-type">B</span>) -&gt; (<span class="hljs-type">C</span>) -&gt; <span class="hljs-type">Result</span> {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">a</span> <span class="hljs-keyword">in</span> { <span class="hljs-identifier">b</span> <span class="hljs-keyword">in</span> { <span class="hljs-identifier">c</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">f</span>(<span class="hljs-identifier">a</span>, <span class="hljs-identifier">b</span>, <span class="hljs-identifier">c</span>) } } }
+}
+</code></pre>
+<p id="t-734"><a data-pagefind-ignore href="?t=734#t-734" title="Play at 12:14">12:14</a> Now we can create a curried version of the original <code>multiply</code> function, like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">curriedMultiply</span> = <span class="hljs-identifier">curry</span>(<span class="hljs-identifier">multiply</span>)
+</code></pre>
+<p id="t-754"><a data-pagefind-ignore href="?t=754#t-754" title="Play at 12:34">12:34</a> The type of <code>curriedMultiply</code> is exactly the same as our handwritten curried <code>multiply</code> function: <code>(Int) -&gt; (Character) -&gt; (Int) -&gt; Int</code>.</p>
+<h2>Using a Curried Function to Calculate the Result</h2>
+<p id="t-762"><a data-pagefind-ignore href="?t=762#t-762" title="Play at 12:42">12:42</a> Let's get back to our problem of nested tuples. We can now pass the result of each parser into the curried <code>multiply</code> function one by one. Starting with the first <code>int</code> parser, we can simply use <code>map</code> to pass the result of the <code>int</code> parser to <code>curriedMultiply</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> =
+    <span class="hljs-identifier">int</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">curriedMultiply</span>)
+</code></pre>
+<p id="t-810"><a data-pagefind-ignore href="?t=810#t-810" title="Play at 13:30">13:30</a> The result type of this parser is now a function, <code>(Character) -&gt; (Int) -&gt; Int</code>. So next, we can pass the result of the operator symbol parser into this function. To do that, we'll first use <code>followed(by:)</code> again to combine the current parser with the operator symbol parser:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> =
+    <span class="hljs-identifier">int</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">curriedMultiply</span>)
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> })
+</code></pre>
+<p id="t-832"><a data-pagefind-ignore href="?t=832#t-832" title="Play at 13:52">13:52</a> The type of our parser is getting a bit complicated now, but bear with us, as it's actually exactly what we want. Remember that the result type of <code>int.map(curriedMultiply)</code> was a function that takes a character? Combining this parser with the operator symbol parser results in a parser that returns a tuple — a tuple whose first element is the function that takes a character, and whose second element is a character:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span>: <span class="hljs-type">Parser</span>&lt;((<span class="hljs-type">Character</span>) -&gt; (<span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Int</span>, <span class="hljs-type">Character</span>)&gt; =
+    <span class="hljs-identifier">int</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">curriedMultiply</span>)
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> })
+</code></pre>
+<p id="t-851"><a data-pagefind-ignore href="?t=851#t-851" title="Play at 14:11">14:11</a> We can again use <code>map</code> to transform this result: we'll take the second element of the tuple — the character — and pass it into the first element of the tuple — the function that takes a character as parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> =
+    <span class="hljs-identifier">int</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">curriedMultiply</span>)
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> }).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">f</span>, <span class="hljs-identifier">op</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">f</span>(<span class="hljs-identifier">op</span>) }
+</code></pre>
+<p id="t-872"><a data-pagefind-ignore href="?t=872#t-872" title="Play at 14:32">14:32</a> Checking the type of our parser again shows that it's now a function, <code>(Int) -&gt; Int</code>. Almost there! So we repeat the same process with the last integer parser:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> =
+    <span class="hljs-identifier">int</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">curriedMultiply</span>)
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> }).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">f</span>, <span class="hljs-identifier">op</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">f</span>(<span class="hljs-identifier">op</span>) }
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">int</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">f</span>, <span class="hljs-identifier">y</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">f</span>(<span class="hljs-identifier">y</span>) }
+</code></pre>
+<p id="t-890"><a data-pagefind-ignore href="?t=890#t-890" title="Play at 14:50">14:50</a> Finally, our <code>multiplication</code> parser is of type <code>Parser&lt;Int&gt;</code>.</p>
+<p id="t-897"><a data-pagefind-ignore href="?t=897#t-897" title="Play at 14:57">14:57</a> Now we can simplify writing combined parsers like <code>multiplication</code> by introducing the custom operators we showed in the beginning. The first step is to realize that both calls to <code>map</code> have exactly the same structure. Renaming their parameters makes this clear:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> =
+    <span class="hljs-identifier">int</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">curriedMultiply</span>)
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> }).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">f</span>, <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">f</span>(<span class="hljs-identifier">x</span>) }
+        .<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">int</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">f</span>, <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">f</span>(<span class="hljs-identifier">x</span>) }
+</code></pre>
+<h2>Adding the Sequence Operator</h2>
+<p id="t-928"><a data-pagefind-ignore href="?t=928#t-928" title="Play at 15:28">15:28</a> We package up the calls to <code>followed(by:)</code> and to <code>map</code> in an operator called <code>&lt;*&gt;</code>. This name might seem random at first, but it's actually used in many other languages as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">precedencegroup</span> <span class="hljs-identifier">SequencePrecedence</span> {
+    <span class="hljs-keyword">associativity</span>: <span class="hljs-keyword">left</span>
+    <span class="hljs-keyword">higherThan</span>: <span class="hljs-identifier">AdditionPrecedence</span>
+}
+
+<span class="hljs-keyword">infix</span> <span class="hljs-keyword">operator</span> &lt;*&gt;: <span class="hljs-identifier">SequencePrecedence</span>
+</code></pre>
+<p id="t-952"><a data-pagefind-ignore href="?t=952#t-952" title="Play at 15:52">15:52</a> Specifying an associativity of <code>left</code> means that the operator will bind to the left. Writing some extra parentheses makes this clear:</p>
+<pre><code>(a &lt;*&gt; b) &lt;*&gt; c
+</code></pre>
+<p id="t-974"><a data-pagefind-ignore href="?t=974#t-974" title="Play at 16:14">16:14</a> If we would've specified <code>right</code>, then the operator would've behaved as if we'd placed parentheses, like this:</p>
+<pre><code>a &lt;*&gt; (b &lt;*&gt; c)
+</code></pre>
+<p id="t-985"><a data-pagefind-ignore href="?t=985#t-985" title="Play at 16:25">16:25</a> The most difficult part of implementing the <code>&lt;*&gt;</code> operator is figuring out the types of the parameters. We have two parameters that are of type <code>Parser</code>, but we also have to specify the generic parameter of each <code>Parser</code> argument. We know that on the left-hand side, we have a function that takes a single argument (e.g. <code>(Character) -&gt; (Int) -&gt; Int</code>, as we saw above). So we can write the type of the first argument as <code>Parser&lt;(A) -&gt; B&gt;</code>. In our concrete example, <code>A</code> would be <code>Character</code> and <code>B</code> would be <code>(Int) -&gt; Int</code>. Since we can only pass a single value of type <code>A</code> into this function, the second argument has to be of type <code>Parser&lt;A&gt;</code>. Finally, the return type is <code>Parser&lt;B&gt;</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> &lt;*&gt;&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Parser</span>&lt;(<span class="hljs-type">A</span>) -&gt; <span class="hljs-type">B</span>&gt;, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">B</span>&gt; {
+	<span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1044"><a data-pagefind-ignore href="?t=1044#t-1044" title="Play at 17:24">17:24</a> We can copy the implementation from our <code>multiplication</code> parser, since that's what we're trying to abstract away:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> &lt;*&gt;&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Parser</span>&lt;(<span class="hljs-type">A</span>) -&gt; <span class="hljs-type">B</span>&gt;, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">B</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">followed</span>(<span class="hljs-identifier">by</span>: <span class="hljs-identifier">rhs</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">f</span>, <span class="hljs-identifier">x</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">f</span>(<span class="hljs-identifier">x</span>) }
+}
+</code></pre>
+<p id="t-1078"><a data-pagefind-ignore href="?t=1078#t-1078" title="Play at 17:58">17:58</a> Using this operator cleans up our code a lot:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = <span class="hljs-identifier">int</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">curriedMultiply</span>) &lt;*&gt; <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> } &lt;*&gt; <span class="hljs-identifier">int</span>
+</code></pre>
+<h2>Adding the <code>map</code> Operator</h2>
+<p id="t-1105"><a data-pagefind-ignore href="?t=1105#t-1105" title="Play at 18:25">18:25</a> The only thing left to do is to fix the order in which we write the elements of the <code>multiplication</code> parser. Currently, we start with the <code>int</code> parser. Then we write <code>map</code>, and after that we use the <code>&lt;*&gt;</code> operator to append the symbol parser and another <code>int</code> parser. It would be nicer if we could turn the first two elements around so that all three parsers are written next to each other.</p>
+<p id="t-1135"><a data-pagefind-ignore href="?t=1135#t-1135" title="Play at 18:55">18:55</a> For this, we introduce another operator, <code>&lt;^&gt;</code>. The only difference from the <code>&lt;*&gt;</code> operator is that the first argument isn't <code>Parser&lt;(A) -&gt; B&gt;</code>, but just <code>(A) -&gt; B</code>. The implementation is a call to <code>map</code>, only the other way around:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">infix</span> <span class="hljs-keyword">operator</span> &lt;^&gt;: <span class="hljs-identifier">SequencePrecedence</span>
+<span class="hljs-keyword">func</span> &lt;^&gt;&lt;<span class="hljs-identifier">A</span>, <span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">lhs</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">A</span>) -&gt; <span class="hljs-type">B</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">Parser</span>&lt;<span class="hljs-type">B</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">lhs</span>)
+}
+</code></pre>
+<p id="t-1182"><a data-pagefind-ignore href="?t=1182#t-1182" title="Play at 19:42">19:42</a> This allows us to write our parser like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">multiplication</span> = <span class="hljs-identifier">curriedMultiply</span> &lt;^&gt; <span class="hljs-identifier">int</span> &lt;*&gt; <span class="hljs-identifier">character</span> { <span class="hljs-identifier">$0</span> == <span class="hljs-string">&quot;*&quot;</span> } &lt;*&gt; <span class="hljs-identifier">int</span>
+</code></pre>
+<p id="t-1195"><a data-pagefind-ignore href="?t=1195#t-1195" title="Play at 19:55">19:55</a> You can read the whole line as a function call to <code>multipliedCurry</code>, with the three parsers behind providing the parameters. When you start to work more with parser combinator code, you almost forget that everything is wrapped in a <code>Parser</code> struct and that you're actually building up a big parse function. You simply read the types of the parsers and the functions that transform their results, just as you would read the grammar for a parser.</p>
+<p id="t-1233"><a data-pagefind-ignore href="?t=1233#t-1233" title="Play at 20:33">20:33</a> The nice thing about the parser combinator approach is that you start by writing very small parsers that do very little, but combining them in various ways allows you to do very powerful things. It takes some time to get used to this approach — especially the syntax with the custom operators — but after a while, it becomes quite intuitive.</p>
+<p id="t-1251"><a data-pagefind-ignore href="?t=1251#t-1251" title="Play at 20:51">20:51</a> To reiterate: the point of this episode is not that you should write your own parser combinator library. But once you understand how parser combinators work, you can easily take an existing library and build a parser very quickly. Furthermore, it's also just a good mental gym session to expand your object-oriented comfort zone!</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode16.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E16-building-parser-combinators-part-2" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E16-building-parser-combinators-part-2">Playground</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/ledger-mac-app" aria-label="Ledger Mac App"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Ledger%20Mac%20App.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/ledger-mac-app">Ledger Mac App</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">9 Episodes<span class="ph---">·</span>3h09min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E10-introduction">Introduction</a></span><span class="flex-none pl- pv- color-gray-70">07:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E11-evaluating-expressions">Evaluating Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:36</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E12-evaluating-transactions">Evaluating Transactions</a></span><span class="flex-none pl- pv- color-gray-70">25:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E13-parsing-techniques">Parsing Techniques</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E14-growing-trees-with-classes-and-structs">Growing Trees with Classes and Structs</a></span><span class="flex-none pl- pv- color-gray-70">28:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E15-building-parser-combinators-part-1">Building Parser Combinators (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:22</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E16-building-parser-combinators-part-2">Building Parser Combinators (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E17-architecture">Architecture</a></span><span class="flex-none pl- pv- color-gray-70">18:31</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E18-adding-search">Adding Search</a></span><span class="flex-none pl- pv- color-gray-70">16:00</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">September 16, 2016</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Shooting</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/rickminnich">Rick Minnich</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture - Swift Talk - objc.io</title>
+  <meta name="description" content="App architecture is a hot topic, with new patterns emerging constantly. In this collection, there are tips and experiments related to architectural decisions, ranging from small refactorings to global architecture patterns.">
+  
+  <link rel="canonical" href="https://talk.objc.io/collections/architecture">
+  <meta property="og:title" content="Architecture"><meta property="og:description" content="App architecture is a hot topic, with new patterns emerging constantly. In this collection, there are tips and experiments related to architectural decisions, ranging from small refactorings to global architecture patterns.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://talk.objc.io/collections/architecture">
+  
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-collection">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="pattern-illustration overflow-hidden" style="background-image:url('/assets/images/collections/Architecture@4x.png')"><div class="wrapper"><header class="offset-content offset-header pv++ bgcolor-white">
+  <p class="ms1 color-gray-70 links clearfix"><a class="bold" href="/">Swift Talk</a>&#8202; <a href="/collections">Collection</a></p>
+  <h1 class="ms5 bold color-black mt--- lh-110 mb-">Architecture</h1><p class="ms1 color-gray-40 text-wrapper lh-135">App architecture is a hot topic, with new patterns emerging constantly. In this collection, there are tips and experiments related to architectural decisions, ranging from small refactorings to global architecture patterns.</p>
+  <p class="color-gray-65 lh-125 mt">20 Episodes<span class="ph---">·</span>7h25min</p>
+</header></div></div>
+<div class="wrapper pt++"><ul class="offset-content"><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E108-extracting-view-code" aria-label="Watch Refactoring Large View Controllers: Extracting View Code">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731747199-2a8216338db9d6f984dd9a8924e0db6df9cde71e529e668b4748f8ebcabeb99e-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">27 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E108-extracting-view-code">Extracting View Code</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">In the last episode of this series, we factor out view code from the large view controller into a custom view class.</p>
+    <p class="color-gray-65 ">Episode 108<span class="ph---">·</span><time datetime="2018-07-06">Jul 06 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E107-child-view-controllers-2" aria-label="Watch Refactoring Large View Controllers: Child View Controllers (2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731747263-09509cd5d1f0f5ab2f2969bf9485066dea534427ea5efeeb7f17b9384c60ce2f-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">30 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E107-child-view-controllers-2">Child View Controllers (2)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We use the child view controller we created last time to factor out more code from the large view controller.</p>
+    <p class="color-gray-65 ">Episode 107<span class="ph---">·</span><time datetime="2018-06-29">Jun 29 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E106-child-view-controllers" aria-label="Watch Refactoring Large View Controllers: Child View Controllers">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731747336-eabc20695df9c2a61fe6793317ce4acc4661be80b32542b5e6491770f715d66e-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">26 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E106-child-view-controllers">Child View Controllers</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We extract a child view controller to further slim down our large view controller, making sure the code keeps compiling throughout the process.</p>
+    <p class="color-gray-65 ">Episode 106<span class="ph---">·</span><time datetime="2018-06-22">Jun 22 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E105-extracting-networking-code" aria-label="Watch Refactoring Large View Controllers: Extracting Networking Code">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731747358-85b30edf8d242704ca97aed923a61df415e1f0320c76ea8a836132c248849692-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">28 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E105-extracting-networking-code">Extracting Networking Code</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We refactor networking-related code out of the view controller, separating networking and data transformation logic from UI code in the process.</p>
+    <p class="color-gray-65 ">Episode 105<span class="ph---">·</span><time datetime="2018-06-15">Jun 15 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E104-extracting-model-code" aria-label="Watch Refactoring Large View Controllers: Extracting Model Code">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731747452-1134350dcb60eda5e4bbbb9b2ee35614f74f40b9f9633324e405ba80bf204a9d-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">19 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E104-extracting-model-code">Extracting Model Code</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We extract Core Data-related code from the large view controller and move it into the model layer.</p>
+    <p class="color-gray-65 ">Episode 104<span class="ph---">·</span><time datetime="2018-06-08">Jun 08 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E103-extracting-pure-functions" aria-label="Watch Refactoring Large View Controllers: Extracting Pure Functions">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731747474-972df1fdcecfc6f63989dc67eac6d4b29b9baab7dca51f430c088be1af52187f-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">26 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E103-extracting-pure-functions">Extracting Pure Functions</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We begin refactoring a large view controller from the Wikipedia iOS app by pulling pieces of helper code out as pure functions.</p>
+    <p class="color-gray-65 ">Episode 103<span class="ph---">·</span><time datetime="2018-06-01">Jun 01 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E87-sharing-state-between-view-controllers-in-mvc-part-2" aria-label="Watch Sharing State between View Controllers in MVC (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731748249-afb42bf5009a13efd64bea37a7289d53cc89ff0226167780cc3336819a2823bd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E87-sharing-state-between-view-controllers-in-mvc-part-2">Sharing State between View Controllers in MVC (Part 2)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We continue implementing a mini player in the MVC variant of the sample app found in our App Architecture book.</p>
+    <p class="color-gray-65 ">Episode 87<span class="ph---">·</span><time datetime="2018-02-09">Feb 09 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E86-sharing-state-between-view-controllers-in-mvc-part-1" aria-label="Watch Sharing State between View Controllers in MVC (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731748288-4ef0dc19834ed4719f6039279264686796e42c29ef39404ca5a04eb0d0708603-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">19 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E86-sharing-state-between-view-controllers-in-mvc-part-1">Sharing State between View Controllers in MVC (Part 1)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We add a mini player to the MVC variant of the sample app found in our App Architecture book. We adjust our storyboard and discuss how to adapt the architecture.</p>
+    <p class="color-gray-65 ">Episode 86<span class="ph---">·</span><time datetime="2018-02-02">Feb 02 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E84-introducing-our-new-book-app-architecture" aria-label="Watch Introducing Our New Book: App Architecture">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731748371-0dd433012cf5d81d1714d0e3b41630fffca09f8b2706d1e1f3a20c3b9521039b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">5 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E84-introducing-our-new-book-app-architecture">Introducing Our New Book: App Architecture</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">Today we&#39;re releasing the early access edition of our new App Architecture book. We explain how it came about, what&#39;s in it, and how early access works.</p>
+    <p class="color-gray-65 ">Episode 84<span class="ph---">·</span><time datetime="2018-01-19">Jan 19 2018</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2" aria-label="Watch View Bindings in Pure Swift (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731749702-333af94853fc050d9767848370580e8e9cb58fc9d905f5eb0d91bbe7d87c192b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">21 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">View Bindings in Pure Swift (Part 2)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We continue to expand our experimental view binding mechanism to implement dark mode in our app.</p>
+    <p class="color-gray-65 ">Episode 74<span class="ph---">·</span><time datetime="2017-11-03">Nov 03 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E73-view-bindings-in-pure-swift" aria-label="Watch View Bindings in Pure Swift">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731749723-87738aadfa667f3a060f2058dfab7db71a880af95befd0e7d1da7823133366c5-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">22 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E73-view-bindings-in-pure-swift">View Bindings in Pure Swift</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We experiment with reactive view bindings that don&#39;t rely on runtime programming.</p>
+    <p class="color-gray-65 ">Episode 73<span class="ph---">·</span><time datetime="2017-10-27">Oct 27 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E72-adding-a-custom-view-to-a-view-state-driven-app" aria-label="Watch Adding a Custom View to a View-State Driven App">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731749781-35dd76bb7a0c70ebda3006d5da8c1050a6c9916a404095504f134ac57c0e0dea-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E72-adding-a-custom-view-to-a-view-state-driven-app">Adding a Custom View to a View-State Driven App</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We introduce a project we&#39;re going to work on over a few episodes. To get familiar with the code, we build a new feature using the app&#39;s view-state driven approach.</p>
+    <p class="color-gray-65 ">Episode 72<span class="ph---">·</span><time datetime="2017-10-20">Oct 20 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E68-the-elm-architecture-part-2" aria-label="Watch The Elm Architecture (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731750218-f2f896133e73f76f11b414c8dcad56018ce38dea54333d6ac456b7323e0dea40-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">25 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E68-the-elm-architecture-part-2">The Elm Architecture (Part 2)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We extend our Elm-style app with a more dynamic view hierarchy by adding a navigation controller and a table view.</p>
+    <p class="color-gray-65 ">Episode 68<span class="ph---">·</span><time datetime="2017-09-22">Sep 22 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E66-the-elm-architecture-part-1" aria-label="Watch The Elm Architecture (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731750389-8737b6b529796fbc2d7ee6a2ac994d693c8e81e5f68d85ec18e0e90f0cd0248f-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">17 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E66-the-elm-architecture-part-1">The Elm Architecture (Part 1)</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We refactor our reducer-based project from episode #62 to use The Elm Architecture. Instead of interacting with UIKit directly, we build a virtual view hierarchy and let our Elm framework do the rest.</p>
+    <p class="color-gray-65 ">Episode 66<span class="ph---">·</span><time datetime="2017-09-08">Sep 08 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E62-testable-view-controllers-with-reducers" aria-label="Watch Testable View Controllers with Reducers">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731750588-74d688009bba5e77a633f7e2f64eb8958783081e2522dc4c96e714f538896185-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">31 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E62-testable-view-controllers-with-reducers">Testable View Controllers with Reducers</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We show the reducer pattern to simplify state management and to make typical view controller code more testable.</p>
+    <p class="color-gray-65 ">Episode 62<span class="ph---">·</span><time datetime="2017-08-11">Aug 11 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E54-ui-elements-with-callbacks" aria-label="Watch UI Elements with Callbacks">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731750982-5eee427d0a867a3c99d73177a0b65a561a4fa3ae9b9941e709ee780dcbf546bd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E54-ui-elements-with-callbacks">UI Elements with Callbacks</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We write a dedicated target-action to make it easier to augment existing UI controls with callbacks.</p>
+    <p class="color-gray-65 ">Episode 54<span class="ph---">·</span><time datetime="2017-06-16">Jun 16 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E43-view-controller-refactoring" aria-label="Watch View Controller Refactoring">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731751522-0560572c92b14e48b2a12342a0e5283d94cb92b27ee7e6b8d971755b5ff6fb96-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">17 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E43-view-controller-refactoring">View Controller Refactoring</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">Instead of letting multiple view controllers manage the navigation bar&#39;s state individually, we pull this code out and unify the logic in one place.</p>
+    <p class="color-gray-65 ">Episode 43<span class="ph---">·</span><time datetime="2017-03-31">Mar 31 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E24-delegates-callbacks" aria-label="Watch Delegates &amp; Callbacks">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731752951-96cc2c23cb7344cb6d71268a15ce33c0f785d3cd6cf438084260a514d4285a55-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">15 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E24-delegates-callbacks">Delegates &amp; Callbacks</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We discuss the pros and cons of delegates versus callback functions and why delegate protocols are always class only.</p>
+    <p class="color-gray-65 ">Episode 24<span class="ph---">·</span><time datetime="2016-11-11">Nov 11 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E7-stack-views-with-enums" aria-label="Watch Stack Views with Enums">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731745691-a40d5ef0308b96b944f16443d7a18cda6ece086e8084e2a4aa7ad3a3fa5f7b4d-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">22 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E7-stack-views-with-enums">Stack Views with Enums</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We create an abstraction around stack views using enums to specify UI elements in a declarative style.</p>
+    <p class="color-gray-65 ">Episode 7<span class="ph---">·</span><time datetime="2016-07-22">Jul 22 2016</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E5-connecting-view-controllers" aria-label="Watch Connecting View Controllers">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731746253-df2eb1c8c29207816a6c2afba5449629dd0bc010d8868c49f2b74b88aade8d3b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">20 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E5-connecting-view-controllers">Connecting View Controllers</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We refactor our code by moving the app&#39;s flow from the storyboard into a separate coordinator class. This avoids view controllers having implicit knowledge of their context.</p>
+    <p class="color-gray-65 ">Episode 5<span class="ph---">·</span><time datetime="2016-07-08">Jul 08 2016</time></p>
+  </div>
+</article></li></ul></div></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

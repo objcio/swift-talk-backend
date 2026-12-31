@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Form Library: Showing &amp; Hiding Sections - Swift Talk - objc.io</title>
+  <meta name="description" content="Using a simple key path API, we add the ability to control the visibility of sections by any condition.">
+  <meta data-pagefind-meta="collection[content]" content="Building a Form Library"><meta data-pagefind-meta="date[content]" content="Sep 7, 2018"><meta data-pagefind-meta="duration[content]" content="15 min"><meta data-pagefind-meta="number[content]" content="117"><meta data-pagefind-meta="synopsis[content]" content="Using a simple key path API, we add the ability to control the visibility of sections by any condition."><meta data-pagefind-filter="collection[content]" content="building-a-form-library"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731746779-28f40e942c6ab3cf98f1ee897b0ad7667b76163ef8ffcec66b7aaaafdf474458-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E117-showing-hiding-sections">
+  <meta property="og:title" content="Building a Form Library: Showing &amp; Hiding Sections"><meta property="og:description" content="Using a simple key path API, we add the ability to control the visibility of sections by any condition.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E117-showing-hiding-sections">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731746779-28f40e942c6ab3cf98f1ee897b0ad7667b76163ef8ffcec66b7aaaafdf474458-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 117</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Form Library: Showing &amp; Hiding Sections</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294628590?dnt=1" title="Building a Form Library: Showing &amp; Hiding Sections — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">14:55</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="25" href="?t=25#video"><span class="hover-cascade__underline">Validation</span><span class="ml-auto color-orange pl-">00:25</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="105" href="?t=105#video"><span class="hover-cascade__underline">Hiding and Showing Sections</span><span class="ml-auto color-orange pl-">01:45</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="334" href="?t=334#video"><span class="hover-cascade__underline">Updating the Table View</span><span class="ml-auto color-orange pl-">05:34</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>Using a simple key path API, we add the ability to control the visibility of sections by any condition.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll continue working on our forms library after receiving some feature requests from users on Twitter. The two most interesting requests were form validation and the conditional visibility of sections.</p>
+<h2>Validation</h2>
+<p id="t-25"><a data-pagefind-ignore href="?t=25#t-25" title="Play at 00:25">00:25</a> As a matter of fact, the library already gives us some opportunities to incorporate validation. We can dynamically show or hide a section's footer based on a key path, which can be used to show validation feedback.</p>
+<p id="t-49"><a data-pagefind-ignore href="?t=49#t-49" title="Play at 00:49">00:49</a> Another way to present validation results is to turn the text color of a specific field's label red if the input is invalid. This can be done by assigning a key path to set the color of the label. This key path should then point to a property that returns a color based on the specific validation rules.</p>
+<p id="t-90"><a data-pagefind-ignore href="?t=90#t-90" title="Play at 01:30">01:30</a> In the end, the code that performs the validation itself doesn't come from the library but is specific to the app. Showing the validation results is a matter of setting properties in the UI that communicate errors or messages — how feedback should be presented depends on the specific design of the app.</p>
+<h2>Hiding and Showing Sections</h2>
+<p id="t-105"><a data-pagefind-ignore href="?t=105#t-105" title="Play at 01:45">01:45</a> Let's focus on the other popular feature: hiding and showing sections based on the state. In our example app, it would make sense that, if the hotspot is disabled in the first section, the other two sections with more detailed settings disappear.</p>
+<p id="t-119"><a data-pagefind-ignore href="?t=119#t-119" title="Play at 01:59">01:59</a> Looking at the call site, we'd like to express this behavior with a new <code>isVisible</code> parameter, for which we supply a key path to a Boolean on the state. This should be the only change on the user's side of our library:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">hotspotForm</span>: <span class="hljs-type">Form</span>&lt;<span class="hljs-type">Hotspot</span>&gt; =
+    <span class="hljs-identifier">sections</span>([
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">controlCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Personal Hotspot&quot;</span>, <span class="hljs-identifier">control</span>: <span class="hljs-identifier">uiSwitch</span>(<span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">isEnabled</span>))
+        ], <span class="hljs-identifier">footer</span>: \.<span class="hljs-identifier">enabledSectionTitle</span>),
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">detailTextCell</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Notification&quot;</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">showPreview</span>.<span class="hljs-identifier">text</span>, <span class="hljs-identifier">form</span>: <span class="hljs-identifier">showPreviewForm</span>)
+        ], <span class="hljs-identifier">isVisible</span>: \.<span class="hljs-identifier">isEnabled</span>),
+        <span class="hljs-identifier">section</span>([
+            <span class="hljs-identifier">nestedTextField</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Password&quot;</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">password</span>),
+            <span class="hljs-identifier">nestedTextField</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Network Name&quot;</span>, <span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">networkName</span>)
+        ], <span class="hljs-identifier">isVisible</span>: \.<span class="hljs-identifier">isEnabled</span>)
+    ])
+</code></pre>
+<p id="t-157"><a data-pagefind-ignore href="?t=157#t-157" title="Play at 02:37">02:37</a> Let's see what we have to change in the library by working backward from the proposed API. The first thing to do is to add the <code>isVisible</code> parameter to the section function. We don't want to force the user to always supply the <code>isVisible</code> parameter, so we make it optional and we let it default to <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">section</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">cells</span>: [<span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt;], <span class="hljs-identifier">footer</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">String</span>?&gt;? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">isVisible</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">Bool</span>&gt;? = <span class="hljs-keyword">nil</span>) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">Section</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-201"><a data-pagefind-ignore href="?t=201#t-201" title="Play at 03:21">03:21</a> The <code>section</code> function creates a <code>Section</code> instance, and this class needs a property that specifies whether or not it's visible:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Section</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">cells</span>: [<span class="hljs-type">FormCell</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">footerTitle</span>: <span class="hljs-type">String</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isVisible</span>: <span class="hljs-type">Bool</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">cells</span>: [<span class="hljs-type">FormCell</span>], <span class="hljs-identifier">footerTitle</span>: <span class="hljs-type">String</span>?, <span class="hljs-identifier">isVisible</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cells</span> = <span class="hljs-identifier">cells</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">footerTitle</span> = <span class="hljs-identifier">footerTitle</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">isVisible</span> = <span class="hljs-identifier">isVisible</span>
+    }
+}
+</code></pre>
+<p id="t-235"><a data-pagefind-ignore href="?t=235#t-235" title="Play at 03:55">03:55</a> Now we can first set the visibility to <code>true</code> when we instantiate the <code>Section</code>. If no <code>isVisible</code> key path is passed into the function, the property is never updated, so the section remains visible by default:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">section</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">cells</span>: [<span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt;], <span class="hljs-identifier">footer</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">String</span>?&gt;? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">isVisible</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">Bool</span>&gt;? = <span class="hljs-keyword">nil</span>) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">Section</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">section</span> = <span class="hljs-identifier">Section</span>(<span class="hljs-identifier">cells</span>: <span class="hljs-identifier">renderedCells</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">element</span> }, <span class="hljs-identifier">footerTitle</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">isVisible</span>: <span class="hljs-keyword">true</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-248"><a data-pagefind-ignore href="?t=248#t-248" title="Play at 04:08">04:08</a> In the update closure defined by the <code>section</code> function, we update the <code>isVisible</code> property if a key path is provided:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">section</span>&lt;<span class="hljs-identifier">State</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">cells</span>: [<span class="hljs-type">Element</span>&lt;<span class="hljs-type">FormCell</span>, <span class="hljs-type">State</span>&gt;], <span class="hljs-identifier">footer</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">String</span>?&gt;? = <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">isVisible</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">State</span>, <span class="hljs-type">Bool</span>&gt;? = <span class="hljs-keyword">nil</span>) -&gt; <span class="hljs-type">Element</span>&lt;<span class="hljs-type">Section</span>, <span class="hljs-type">State</span>&gt; {
+    <span class="hljs-keyword">return</span> { <span class="hljs-identifier">context</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">section</span> = <span class="hljs-identifier">Section</span>(<span class="hljs-identifier">cells</span>: <span class="hljs-identifier">renderedCells</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">element</span> }, <span class="hljs-identifier">footerTitle</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">isVisible</span>: <span class="hljs-keyword">true</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">update</span>: (<span class="hljs-type">State</span>) -&gt; () = { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">c</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">renderedCells</span> {
+                <span class="hljs-identifier">c</span>.<span class="hljs-identifier">update</span>(<span class="hljs-identifier">state</span>)
+            }
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">kp</span> = <span class="hljs-identifier">keyPath</span> {
+                <span class="hljs-identifier">section</span>.<span class="hljs-identifier">footerTitle</span> = <span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">kp</span>]
+            }
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">iv</span> = <span class="hljs-identifier">isVisible</span> {
+                <span class="hljs-identifier">section</span>.<span class="hljs-identifier">isVisible</span> = <span class="hljs-identifier">state</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">iv</span>]
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RenderedElement</span>(<span class="hljs-identifier">element</span>: <span class="hljs-identifier">section</span>, <span class="hljs-identifier">strongReferences</span>: <span class="hljs-identifier">strongReferences</span>, <span class="hljs-identifier">update</span>: <span class="hljs-identifier">update</span>)
+    }
+}
+</code></pre>
+<p id="t-297"><a data-pagefind-ignore href="?t=297#t-297" title="Play at 04:57">04:57</a> Now, anytime the state changes, we update the visibility property of the <code>Section</code> instance. But we still have to use this property and actually show or hide the section in the table view.</p>
+<h2>Updating the Table View</h2>
+<p id="t-334"><a data-pagefind-ignore href="?t=334#t-334" title="Play at 05:34">05:34</a> We add a computed property to the table view controller that returns just the visible sections:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">FormViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sections</span>: [<span class="hljs-type">Section</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">visibleSections</span>: [<span class="hljs-type">Section</span>] {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">isVisible</span> }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-362"><a data-pagefind-ignore href="?t=362#t-362" title="Play at 06:02">06:02</a> Now we can use the array of visible sections in the data source methods of the table view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">FormViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">numberOfSections</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">tableView</span>: <span class="hljs-type">UITableView</span>) -&gt; <span class="hljs-type">Int</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">visibleSections</span>.<span class="hljs-identifier">count</span>
+    }
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tableView</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">tableView</span>: <span class="hljs-type">UITableView</span>, <span class="hljs-identifier">numberOfRowsInSection</span> <span class="hljs-identifier">section</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Int</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">visibleSections</span>[<span class="hljs-identifier">section</span>].<span class="hljs-identifier">cells</span>.<span class="hljs-identifier">count</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">cell</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">indexPath</span>: <span class="hljs-type">IndexPath</span>) -&gt; <span class="hljs-type">FormCell</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">visibleSections</span>[<span class="hljs-identifier">indexPath</span>.<span class="hljs-identifier">section</span>].<span class="hljs-identifier">cells</span>[<span class="hljs-identifier">indexPath</span>.<span class="hljs-identifier">row</span>]
+    }
+    
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tableView</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">tableView</span>: <span class="hljs-type">UITableView</span>, <span class="hljs-identifier">titleForFooterInSection</span> <span class="hljs-identifier">section</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">String</span>? {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">visibleSections</span>[<span class="hljs-identifier">section</span>].<span class="hljs-identifier">footerTitle</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-392"><a data-pagefind-ignore href="?t=392#t-392" title="Play at 06:32">06:32</a> When we run the app, the form is presented correctly at first, but we get a crash when we toggle the hotspot switch. The crash is caused by the table view and the underlying model getting out of sync because we're not updating the table view along with our changes to the sections model. In other words, we need to delete and insert the actual table view sections along with our changes to the <code>isVisible</code> properties of the <code>Section</code> instances.</p>
+<p id="t-444"><a data-pagefind-ignore href="?t=444#t-444" title="Play at 07:24">07:24</a> We can repurpose the <code>reloadSectionFooters</code> method — which is already called any time the state updates — to perform all changes to the table sections, so we give it a more general name, <code>reloadSections</code>. For each section in our model, we have to figure out whether the table view should insert or delete it.</p>
+<p>We look up the section's index in the <code>visibleSections</code> array to know which table section we're dealing with. For this lookup, <code>Section</code> needs to be <code>Equatable</code>, which we establish with an identity check:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Section</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> ==(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Section</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Section</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">lhs</span> === <span class="hljs-identifier">rhs</span>
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">FormViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">reloadSections</span>() {
+        <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">false</span>)
+        <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">beginUpdates</span>()
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">indices</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">section</span> = <span class="hljs-identifier">sections</span>[<span class="hljs-identifier">index</span>]
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">newIndex</span> = <span class="hljs-identifier">visibleSections</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">section</span>)
+            <span class="hljs-comment">// ...
+</span>
+        }
+        <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">endUpdates</span>()
+        <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">true</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-550"><a data-pagefind-ignore href="?t=550#t-550" title="Play at 09:10">09:10</a> We also need to know whether or not the section was visible before we process the updates we're currently processing. So we need to store the previous state of the visible sections array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">FormViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sections</span>: [<span class="hljs-type">Section</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">previouslyVisibleSections</span>: [<span class="hljs-type">Section</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">visibleSections</span>: [<span class="hljs-type">Section</span>] {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">isVisible</span> }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-612"><a data-pagefind-ignore href="?t=612#t-612" title="Play at 10:12">10:12</a> In the initializer of the form view controller, we assign the visible sections as the initial value of <code>previouslyVisibleSections</code>. Then, each time we're done reloading our sections, we update the value so that it's ready to be used for the next reload:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">FormViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">sections</span>: [<span class="hljs-type">Section</span>], <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">firstResponder</span>: <span class="hljs-type">UIResponder</span>? = <span class="hljs-keyword">nil</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">firstResponder</span> = <span class="hljs-identifier">firstResponder</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">sections</span> = <span class="hljs-identifier">sections</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">style</span>: .<span class="hljs-identifier">grouped</span>)
+        <span class="hljs-identifier">previouslyVisibleSections</span> = <span class="hljs-identifier">visibleSections</span>
+        <span class="hljs-identifier">navigationItem</span>.<span class="hljs-identifier">title</span> = <span class="hljs-identifier">title</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">reloadSections</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">previouslyVisibleSections</span> = <span class="hljs-identifier">visibleSections</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-652"><a data-pagefind-ignore href="?t=652#t-652" title="Play at 10:52">10:52</a> Now we can try to find each section in the array of previously visible sections, as well as in the array of currently visible sections:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">reloadSections</span>() {
+    <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">false</span>)
+    <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">beginUpdates</span>()
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">indices</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">section</span> = <span class="hljs-identifier">sections</span>[<span class="hljs-identifier">index</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">newIndex</span> = <span class="hljs-identifier">visibleSections</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">section</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">oldIndex</span> = <span class="hljs-identifier">previouslyVisibleSections</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">section</span>)
+        
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">endUpdates</span>()
+    <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">true</span>)
+    <span class="hljs-identifier">previouslyVisibleSections</span> = <span class="hljs-identifier">visibleSections</span>
+}
+</code></pre>
+<p id="t-673"><a data-pagefind-ignore href="?t=673#t-673" title="Play at 11:13">11:13</a> By switching over the new and old index, we can go through all possible scenarios: if both indices are <code>nil</code>, it means the section was previously invisible and it stays invisible; if both indices are not <code>nil</code>, the section was and remains visible. In both cases, we don't have to do anything:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">reloadSections</span>() {
+    <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">false</span>)
+    <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">beginUpdates</span>()
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">indices</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">section</span> = <span class="hljs-identifier">sections</span>[<span class="hljs-identifier">index</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">newIndex</span> = <span class="hljs-identifier">visibleSections</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">section</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">oldIndex</span> = <span class="hljs-identifier">previouslyVisibleSections</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">section</span>)
+        <span class="hljs-keyword">switch</span> (<span class="hljs-identifier">newIndex</span>, <span class="hljs-identifier">oldIndex</span>) {
+        <span class="hljs-keyword">case</span> (<span class="hljs-keyword">nil</span>, <span class="hljs-keyword">nil</span>), (.<span class="hljs-identifier">some</span>, .<span class="hljs-identifier">some</span>): <span class="hljs-keyword">break</span>
+        <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">endUpdates</span>()
+    <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">true</span>)
+    <span class="hljs-identifier">previouslyVisibleSections</span> = <span class="hljs-identifier">visibleSections</span>
+}
+</code></pre>
+<p id="t-737"><a data-pagefind-ignore href="?t=737#t-737" title="Play at 12:17">12:17</a> In the other two cases, we have either an old or a new index. If we have a new index but no old index, we have to tell the table view to insert the section. If it's the other way around, the table view has to delete the section:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">reloadSections</span>() {
+    <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">false</span>)
+    <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">beginUpdates</span>()
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">sections</span>.<span class="hljs-identifier">indices</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">section</span> = <span class="hljs-identifier">sections</span>[<span class="hljs-identifier">index</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">newIndex</span> = <span class="hljs-identifier">visibleSections</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">section</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">oldIndex</span> = <span class="hljs-identifier">previouslyVisibleSections</span>.<span class="hljs-identifier">index</span>(<span class="hljs-identifier">of</span>: <span class="hljs-identifier">section</span>)
+        <span class="hljs-keyword">switch</span> (<span class="hljs-identifier">newIndex</span>, <span class="hljs-identifier">oldIndex</span>) {
+        <span class="hljs-keyword">case</span> (<span class="hljs-keyword">nil</span>, <span class="hljs-keyword">nil</span>), (.<span class="hljs-identifier">some</span>, .<span class="hljs-identifier">some</span>): <span class="hljs-keyword">break</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">newIndex</span>?, <span class="hljs-keyword">nil</span>):
+            <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">insertSections</span>([<span class="hljs-identifier">newIndex</span>], <span class="hljs-identifier">with</span>: .<span class="hljs-identifier">automatic</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> (<span class="hljs-keyword">nil</span>, <span class="hljs-identifier">oldIndex</span>?):
+            <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">deleteSections</span>([<span class="hljs-identifier">oldIndex</span>], <span class="hljs-identifier">with</span>: .<span class="hljs-identifier">automatic</span>)
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-identifier">tableView</span>.<span class="hljs-identifier">endUpdates</span>()
+    <span class="hljs-identifier">UIView</span>.<span class="hljs-identifier">setAnimationsEnabled</span>(<span class="hljs-keyword">true</span>)
+    <span class="hljs-identifier">previouslyVisibleSections</span> = <span class="hljs-identifier">visibleSections</span>
+}
+</code></pre>
+<p id="t-830"><a data-pagefind-ignore href="?t=830#t-830" title="Play at 13:50">13:50</a> Running the app, we encounter a crash because we forgot to update one data source method to use the <code>visibleSections</code> array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">FormViewController</span>: <span class="hljs-type">UITableViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">numberOfSections</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">tableView</span>: <span class="hljs-type">UITableView</span>) -&gt; <span class="hljs-type">Int</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">visibleSections</span>.<span class="hljs-identifier">count</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-857"><a data-pagefind-ignore href="?t=857#t-857" title="Play at 14:17">14:17</a> Now it works: the second and third sections of the form hide when we switch off the personal hotspot, and they reappear when we switch it on.</p>
+<p id="t-862"><a data-pagefind-ignore href="?t=862#t-862" title="Play at 14:22">14:22</a> We like how simple the API is for the library user. By setting a single parameter, we can dynamically show/hide a section. And by using a key path, we can implement any logic we need to update the section's visibility.</p>
+<p id="t-881"><a data-pagefind-ignore href="?t=881#t-881" title="Play at 14:41">14:41</a> It would be cool if we could update the visibility of individual cells as well. Perhaps this is a nice homework challenge!</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode117.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E117-showing-hiding-sections" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E117-showing-hiding-sections">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.1</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/building-a-form-library" aria-label="Building a Form Library"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Building%20a%20Form%20Library.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/building-a-form-library">Building a Form Library</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">10 Episodes<span class="ph---">·</span>4h02min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E94-introduction">Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:56</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E95-simplifying-indexpath-logic">Simplifying IndexPath Logic</a></span><span class="flex-none pl- pv- color-gray-70">21:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E96-extracting-a-reusable-form-view-controller">Extracting a Reusable Form View Controller</a></span><span class="flex-none pl- pv- color-gray-70">20:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E97-creating-a-reusable-form-driver">Creating a Reusable Form Driver</a></span><span class="flex-none pl- pv- color-gray-70">30:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E98-cleaning-up-the-code">Cleaning Up the Code</a></span><span class="flex-none pl- pv- color-gray-70">21:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E99-creating-reusable-components">Creating Reusable Components</a></span><span class="flex-none pl- pv- color-gray-70">29:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E101-cell-and-section-helpers">Cell and Section Helpers</a></span><span class="flex-none pl- pv- color-gray-70">27:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E102-declarative-syntax">Declarative Syntax</a></span><span class="flex-none pl- pv- color-gray-70">24:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E113-text-fields-multi-select-and-nested-forms">Text Fields, Multi-Select, and Nested Forms</a></span><span class="flex-none pl- pv- color-gray-70">27:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E117-showing-hiding-sections">Showing &amp; Hiding Sections</a></span><span class="flex-none pl- pv- color-gray-70">14:55</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">September 7, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

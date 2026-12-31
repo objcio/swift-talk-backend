@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A First Look at SwiftUI - Swift Talk - objc.io</title>
+  <meta name="description" content="We build a simple currency converter to experiment with SwiftUI&#39;s state-driven view updates.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jun 14, 2019"><meta data-pagefind-meta="duration[content]" content="18 min"><meta data-pagefind-meta="number[content]" content="156"><meta data-pagefind-meta="synopsis[content]" content="We build a simple currency converter to experiment with SwiftUI&#39;s state-driven view updates."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/790988822-f1e6a0a56516f701122d83d4e7e5b231ef6bb20cbbce6a2211352c3625a00a70-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E156-a-first-look-at-swiftui">
+  <meta property="og:title" content="A First Look at SwiftUI"><meta property="og:description" content="We build a simple currency converter to experiment with SwiftUI&#39;s state-driven view updates.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E156-a-first-look-at-swiftui">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/790988822-f1e6a0a56516f701122d83d4e7e5b231ef6bb20cbbce6a2211352c3625a00a70-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 156</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">A First Look at SwiftUI</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/341987451?dnt=1" title="A First Look at SwiftUI — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">17:32</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="275" href="?t=275#video"><span class="hover-cascade__underline">Computing the Output</span><span class="ml-auto color-orange pl-">04:35</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="474" href="?t=474#video"><span class="hover-cascade__underline">Selecting a Currency</span><span class="ml-auto color-orange pl-">07:54</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="994" href="?t=994#video"><span class="hover-cascade__underline">Results and Next Steps</span><span class="ml-auto color-orange pl-">16:34</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We build a simple currency converter to experiment with SwiftUI's state-driven view updates.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll start building our first little project that uses SwiftUI. Xcode 11 is currently still in its first beta version, so there are a few things that don't work yet, and we're also still figuring out how SwiftUI works, so sometimes this leads to confusion about whether we're doing something wrong or the framework is.</p>
+<p id="t-22"><a data-pagefind-ignore href="?t=22#t-22" title="Play at 00:22">00:22</a> But we do understand the thing we'll build today, and we know that the SwiftUI components we'll use work correctly. What we're building is a small currency converter. We've used this example before because it lets us play and get comfortable with <em>reactive</em> views: views with multiple inputs and outputs that affect each other.</p>
+<p id="t-43"><a data-pagefind-ignore href="?t=43#t-43" title="Play at 00:43">00:43</a> The currency converter has a text field for the input amount and a picker view to select a currency rate, and if either of their values change, we need to parse the input text as an amount and use the selected rate to update the output. But we won't have to write much code for performing these updates, because the state-driven views of SwiftUI will auto-update when the app's state changes.</p>
+<p id="t-75"><a data-pagefind-ignore href="?t=75#t-75" title="Play at 01:15">01:15</a> We created a new Xcode project for a macOS app, and we selected the SwiftUI option. When we run the app, a window opens up with a label saying &quot;Hello World,&quot; so everything seems to work so far. We replace the default <code>ContentView</code> with our own <code>Converter</code> view containing a horizontal stack that will lay out various subviews:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">SwiftUI</span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-126"><a data-pagefind-ignore href="?t=126#t-126" title="Play at 02:06">02:06</a> The first subview in the horizontal stack is a <code>TextField</code> view, and this view takes a <code>Binding</code> in its initializer. In order to turn a string variable into a binding, we prefix it with a dollar sign when we pass it to the text field, and we turn the variable itself into a state by labeling it with <code>@State</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;100&quot;</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">TextField</span>(<span class="hljs-identifier">$text</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-190"><a data-pagefind-ignore href="?t=190#t-190" title="Play at 03:10">03:10</a> Once the view gets rendered, the system manages the state for us. And by prefixing the state variable with a dollar sign, we turn it into a <code>Binding</code>, which is a two-way communication channel: whenever the <code>text</code> property changes, the text field gets updated, and vice versa.</p>
+<p id="t-222"><a data-pagefind-ignore href="?t=222#t-222" title="Play at 03:42">03:42</a> We add some more views in the <code>HStack</code>, and we set a width for the text field so that it doesn't stretch out to fill the window, and then we run the app:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;100&quot;</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">TextField</span>(<span class="hljs-identifier">$text</span>).<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;EUR&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;=&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;TODO&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;USD&quot;</span>)
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/156-1@2x.png" alt="" /></p>
+<h2>Computing the Output</h2>
+<p id="t-275"><a data-pagefind-ignore href="?t=275#t-275" title="Play at 04:35">04:35</a> Now let's start adding in some functionality. We add a computed property for the output, which tries to parse a <code>Double</code> from the input text. If parsing succeeds, we multiply the value with a hardcoded rate, and we return the result wrapped in a string. If the input can't be parsed, we return an error message:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;100&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">parsed</span> = <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">text</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">parsed</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">String</span>(<span class="hljs-identifier">$0</span> * <span class="hljs-number">1.13</span>) } ?? <span class="hljs-string">&quot;parse error&quot;</span>
+    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">TextField</span>(<span class="hljs-identifier">$text</span>).<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;EUR&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;=&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">output</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;USD&quot;</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-331"><a data-pagefind-ignore href="?t=331#t-331" title="Play at 05:31">05:31</a> Now, when we type in the text field, the <code>text</code> variable is updated. This change to the state causes a rerender of the view. And because we're using a computed property for the output, we immediately see the newly calculated output value.</p>
+<p id="t-376"><a data-pagefind-ignore href="?t=376#t-376" title="Play at 06:16">06:16</a> To improve the formatting of the output number, we use a number formatter with its number style set to <code>.currency</code>. We set the formatter's currency symbol to an empty string, because we're already showing the currency in another label:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;100&quot;</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">formatter</span>: <span class="hljs-type">NumberFormatter</span> = {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">f</span> = <span class="hljs-identifier">NumberFormatter</span>()
+        <span class="hljs-identifier">f</span>.<span class="hljs-identifier">numberStyle</span> = .<span class="hljs-identifier">currency</span>
+        <span class="hljs-identifier">f</span>.<span class="hljs-identifier">currencySymbol</span> = <span class="hljs-string">&quot;&quot;</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">f</span>
+    }()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">parsed</span> = <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">text</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">parsed</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">NSNumber</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$0</span> * <span class="hljs-number">1.13</span>)) } ?? <span class="hljs-string">&quot;parse error&quot;</span>
+    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">TextField</span>(<span class="hljs-identifier">$text</span>).<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;EUR&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;=&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">output</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;USD&quot;</span>)
+        }
+    }
+}
+</code></pre>
+<h2>Selecting a Currency</h2>
+<p id="t-474"><a data-pagefind-ignore href="?t=474#t-474" title="Play at 07:54">07:54</a> Next we can try including a list of currencies. We define a simple dictionary of currency names and rates. Later on, we can load these rates over the network, but for now, we start out with some hardcoded values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rates</span>: [<span class="hljs-type">String</span>: <span class="hljs-type">Double</span>] = [<span class="hljs-string">&quot;USD&quot;</span>: <span class="hljs-number">1.13</span>, <span class="hljs-string">&quot;GBP&quot;</span>: <span class="hljs-number">0.89</span>]
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-552"><a data-pagefind-ignore href="?t=552#t-552" title="Play at 09:12">09:12</a> We wrap the existing horizontal stack in a vertical stack, and below it, we add a <code>List</code> view that contains a row for each currency.</p>
+<p>To construct a list of currencies, we take the keys from the <code>rates</code> dictionary, and we explicitly sort them to make sure they don't jump around when the state updates. Then we have to specify how to identify the array's elements by calling <code>identified(by:)</code> with a key path pointing to a <code>Hashable</code> property. Since we're working with an array of unique strings, we can simply pass in the key path <code>\.self</code>.</p>
+<p>Within each row, we set up a horizontal stack consisting of the currency symbol, a spacer, and a label showing the currency's rate. We look up the rate in the <code>rates</code> dictionary and we force-unwrap the result because we're using a valid key:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-comment">// ...
+</span>            }
+            <span class="hljs-identifier">List</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>().<span class="hljs-identifier">identified</span>(<span class="hljs-identifier">by</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">key</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">HStack</span> {
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">key</span>)
+                        <span class="hljs-identifier">Spacer</span>()
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>[<span class="hljs-identifier">key</span>]!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-690"><a data-pagefind-ignore href="?t=690#t-690" title="Play at 11:30">11:30</a> The list now shows up in the app, but it somehow covers up the other views. This seems to be a bug in SwiftUI that we — for the sake of brevity — work around by giving the list a fixed height:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">List</span> {
+                <span class="hljs-comment">// ...
+</span>            }.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/156-2@2x.png" alt="" /></p>
+<p id="t-710"><a data-pagefind-ignore href="?t=710#t-710" title="Play at 11:50">11:50</a> Now we are displaying the currency rates in a list, but we're not yet doing anything with them. To prepare for showing the converted output amount for each rate, we pull the parsing of the input amount out to a computed property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;100&quot;</span>
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">parsedInput</span>: <span class="hljs-type">Double</span>? {
+        <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">text</span>)
+    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-identifier">parsedInput</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">NSNumber</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$0</span> * <span class="hljs-number">1.13</span>)) } ?? <span class="hljs-string">&quot;parse error&quot;</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p>On a side note: Swift 5.1 allows us to leave off the <code>return</code> keyword for single-line return statements inside computed properties — which we already knew well from single-statement closures.</p>
+<p id="t-779"><a data-pagefind-ignore href="?t=779#t-779" title="Play at 12:59">12:59</a> Ideally, we want to write something like the following to add a converted amount to each of the currency list rows if the input parsing works:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">key</span>)
+    <span class="hljs-identifier">Spacer</span>()
+    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>[<span class="hljs-identifier">key</span>]!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">parsedInput</span> {
+        <span class="hljs-identifier">Spacer</span>()
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">input</span> * <span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>[<span class="hljs-identifier">key</span>]!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-800"><a data-pagefind-ignore href="?t=800#t-800" title="Play at 13:20">13:20</a> But <code>if let</code> isn't supported inside the view builder function. Instead, we first check if the variable is not <code>nil</code>, and if it's not, we force-unwrap it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">key</span>)
+    <span class="hljs-identifier">Spacer</span>()
+    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>[<span class="hljs-identifier">key</span>]!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">parsedInput</span> != <span class="hljs-keyword">nil</span> {
+        <span class="hljs-identifier">Spacer</span>()
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span>.<span class="hljs-identifier">parsedInput</span>! * <span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>[<span class="hljs-identifier">key</span>]!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-823"><a data-pagefind-ignore href="?t=823#t-823" title="Play at 13:43">13:43</a> Now the app runs, and we can see the list of currencies updating with conversion results.</p>
+<p id="t-836"><a data-pagefind-ignore href="?t=836#t-836" title="Play at 13:56">13:56</a> But now that we see it, we realize a list is not the best interface for this app. It would be nicer to select a currency using a picker view and just update the output in the original, horizontal stack.</p>
+<p id="t-856"><a data-pagefind-ignore href="?t=856#t-856" title="Play at 14:16">14:16</a> We replace the <code>List</code> with a <code>Picker</code>. The initializer of <code>Picker</code> takes both a binding for the selection and a label, the latter of which we set to an empty text. We also add a state for the picker's selection:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;USD&quot;</span>
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">Picker</span>(<span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selection</span>, <span class="hljs-identifier">label</span>: <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;&quot;</span>)) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>().<span class="hljs-identifier">identified</span>(<span class="hljs-identifier">by</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">key</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-comment">// ...
+</span>                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-907"><a data-pagefind-ignore href="?t=907#t-907" title="Play at 15:07">15:07</a> Through binding, the picker automatically updates the <code>selection</code> property when we choose a value in the user interface. Now we can use this selected currency to provide the currently selected rate from a computed property. In it, we force-unwrap the looked-up rate because we know that the selection is set to a value from the picker, which only contains valid keys of the <code>rates</code> dictionary:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">selection</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;USD&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rate</span>: <span class="hljs-type">Double</span> {
+        <span class="hljs-identifier">rates</span>[<span class="hljs-identifier">selection</span>]!
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-944"><a data-pagefind-ignore href="?t=944#t-944" title="Play at 15:44">15:44</a> Now by reading the <code>rate</code> property in our calculation of the <code>output</code> string, we are converting into the currency that's selected in the picker:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-identifier">parsedInput</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">NSNumber</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$0</span> * <span class="hljs-keyword">self</span>.<span class="hljs-identifier">rate</span>)) } ?? <span class="hljs-string">&quot;parse error&quot;</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-960"><a data-pagefind-ignore href="?t=960#t-960" title="Play at 16:00">16:00</a> To reflect this, we show the selection in the currency symbol label:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">TextField</span>(<span class="hljs-identifier">$text</span>).<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>)
+    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;EUR&quot;</span>)
+    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;=&quot;</span>)
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">output</span>)
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">selection</span>)
+}
+</code></pre>
+<p id="t-970"><a data-pagefind-ignore href="?t=970#t-970" title="Play at 16:10">16:10</a> And finally, we remove the extraneous views from the picker's rows so that they only contain a <code>Text</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">Picker</span>(<span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$selection</span>, <span class="hljs-identifier">label</span>: <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;&quot;</span>)) {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>().<span class="hljs-identifier">identified</span>(<span class="hljs-identifier">by</span>: \.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">key</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">key</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/156-3@2x.png" alt="" /></p>
+<h2>Results and Next Steps</h2>
+<p id="t-994"><a data-pagefind-ignore href="?t=994#t-994" title="Play at 16:34">16:34</a> When we run the app, we see that everything works the way we expect. We can change the input amount and the currency selection, and the output shows the converted amount and the selected currency symbol. And if we enter an invalid input amount (e.g. one containing alphanumerics), the output label reads &quot;parse error.&quot;</p>
+<p id="t-1018"><a data-pagefind-ignore href="?t=1018#t-1018" title="Play at 16:58">16:58</a> There are a few logical next steps to take. For one, we can load the conversion rates over the network. Secondly, it would be nice if we could flip the conversion so that we can enter an amount in the foreign currency and convert this back into euros. And finally, it would be good to show the invalid state in a more user-friendly way. Let's pick this up next week.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode156.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E156-a-first-look-at-swiftui" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E156-a-first-look-at-swiftui">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 14, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

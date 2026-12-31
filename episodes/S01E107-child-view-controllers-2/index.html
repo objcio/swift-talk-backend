@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refactoring Large View Controllers: Child View Controllers (2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We use the child view controller we created last time to factor out more code from the large view controller.">
+  <meta data-pagefind-meta="collection[content]" content="Refactoring Large View Controllers · Architecture"><meta data-pagefind-meta="date[content]" content="Jun 29, 2018"><meta data-pagefind-meta="duration[content]" content="30 min"><meta data-pagefind-meta="number[content]" content="107"><meta data-pagefind-meta="synopsis[content]" content="We use the child view controller we created last time to factor out more code from the large view controller."><meta data-pagefind-filter="collection[content]" content="refactoring-large-view-controllers"><meta data-pagefind-filter="collection[content]" content="architecture"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731747263-09509cd5d1f0f5ab2f2969bf9485066dea534427ea5efeeb7f17b9384c60ce2f-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E107-child-view-controllers-2">
+  <meta property="og:title" content="Refactoring Large View Controllers: Child View Controllers (2)"><meta property="og:description" content="We use the child view controller we created last time to factor out more code from the large view controller.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E107-child-view-controllers-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731747263-09509cd5d1f0f5ab2f2969bf9485066dea534427ea5efeeb7f17b9384c60ce2f-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 107</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Refactoring Large View Controllers: Child View Controllers (2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294617994?dnt=1" title="Refactoring Large View Controllers: Child View Controllers (2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">29:51</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="51" href="?t=51#video"><span class="hover-cascade__underline">Moving a Property</span><span class="ml-auto color-orange pl-">00:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="226" href="?t=226#video"><span class="hover-cascade__underline">Configuring View Controllers</span><span class="ml-auto color-orange pl-">03:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="339" href="?t=339#video"><span class="hover-cascade__underline">Migrating More Code</span><span class="ml-auto color-orange pl-">05:39</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1240" href="?t=1240#video"><span class="hover-cascade__underline">Fixing the Empty Overlay View</span><span class="ml-auto color-orange pl-">20:40</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1667" href="?t=1667#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">27:47</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We use the child view controller we created last time to factor out more code from the large view controller.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> <a href="https://talk.objc.io/episodes/S01E106-refactoring-large-view-controllers-child-view-controllers">Last week</a> we pulled the contents of the search overlay out into a child view controller. More precisely, we moved the outlets and the theming into the child view controller, but the configuration and control of the views is still done by the old, large view controller. Today we want to move over more logic that belongs to the child view controller.</p>
+<h2>Moving a Property</h2>
+<p id="t-51"><a data-pagefind-ignore href="?t=51#t-51" title="Play at 00:51">00:51</a> The collection view with search results is backed by another view controller. This view controller really belongs to the child view controller, and moving it there is an easy first step for today's refactoring.</p>
+<p>We move over the list view controller property, along with its setup code in <code>viewDidLoad</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">weak</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">delegate</span>: <span class="hljs-type">PlacesSearchViewControllerDelegate</span>!
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">dataStore</span>: <span class="hljs-type">MWKDataStore</span>!
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">listViewController</span>: <span class="hljs-type">ArticleLocationCollectionViewController</span>!
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+        
+        <span class="hljs-identifier">listViewController</span> = <span class="hljs-identifier">ArticleLocationCollectionViewController</span>(<span class="hljs-identifier">articleURLs</span>: [], <span class="hljs-identifier">dataStore</span>: <span class="hljs-identifier">dataStore</span>)
+        <span class="hljs-identifier">addChildViewController</span>(<span class="hljs-identifier">listViewController</span>)
+        <span class="hljs-identifier">listViewController</span>.<span class="hljs-identifier">view</span>.<span class="hljs-identifier">frame</span> = <span class="hljs-identifier">listContainerView</span>.<span class="hljs-identifier">bounds</span>
+        <span class="hljs-identifier">listViewController</span>.<span class="hljs-identifier">view</span>.<span class="hljs-identifier">autoresizingMask</span> = [.<span class="hljs-identifier">flexibleWidth</span>, .<span class="hljs-identifier">flexibleHeight</span>]
+        <span class="hljs-identifier">listContainerView</span>.<span class="hljs-identifier">addSubview</span>(<span class="hljs-identifier">listViewController</span>.<span class="hljs-identifier">view</span>)
+        <span class="hljs-identifier">listViewController</span>.<span class="hljs-identifier">didMove</span>(<span class="hljs-identifier">toParentViewController</span>: <span class="hljs-keyword">self</span>)
+        <span class="hljs-identifier">listViewController</span>.<span class="hljs-identifier">automaticallyAdjustsScrollViewInsets</span> = <span class="hljs-keyword">true</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">#available</span>(<span class="hljs-identifier">iOS</span> <span class="hljs-number">11.0</span>, *) {
+            <span class="hljs-identifier">listViewController</span>.<span class="hljs-identifier">collectionView</span>.<span class="hljs-identifier">contentInsetAdjustmentBehavior</span> = .<span class="hljs-identifier">automatic</span>
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-141"><a data-pagefind-ignore href="?t=141#t-141" title="Play at 02:21">02:21</a> The list view controller is initialized with a reference to the data store, so we have to pass on the <code>dataStore</code> property from the <code>PlacesViewController</code> when we embed the child view controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">dataStore</span>: <span class="hljs-type">MWKDataStore</span>!
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesViewController</span> <span class="hljs-comment">/*...*/</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">prepare</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">segue</span>: <span class="hljs-type">UIStoryboardSegue</span>, <span class="hljs-identifier">sender</span>: <span class="hljs-keyword">Any</span>?) {
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">segue</span>.<span class="hljs-identifier">identifier</span> ?? <span class="hljs-string">&quot;&quot;</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;embedSearchViewController&quot;</span>:
+            <span class="hljs-identifier">searchViewController</span> = <span class="hljs-identifier">segue</span>.<span class="hljs-identifier">destination</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">PlacesSearchViewController</span>
+            <span class="hljs-identifier">searchViewController</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+            <span class="hljs-identifier">searchViewController</span>.<span class="hljs-identifier">dataStore</span> = <span class="hljs-identifier">dataStore</span>
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-186"><a data-pagefind-ignore href="?t=186#t-186" title="Play at 03:06">03:06</a> Back in the <code>PlacesViewController</code>, we turn the old <code>listViewController</code> property into a computed one that forwards to the child view controller, and we mark it as deprecated — just like we did with the outlets we moved over in the <a href="https://talk.objc.io/episodes/S01E106-refactoring-large-view-controllers-child-view-controllers">previous episode</a>. Doing so has two advantages. First, the code we haven't yet migrated doesn't break while we're in the middle of refactoring, and second, we get deprecation warnings about the lines of code we still might want to clean up:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesViewController</span> <span class="hljs-comment">/*...*/</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">@available</span>(*, <span class="hljs-identifier">deprecated</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">listViewController</span>: <span class="hljs-type">ArticleLocationCollectionViewController</span>! {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">searchViewController</span>.<span class="hljs-identifier">listViewController</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Configuring View Controllers</h2>
+<p id="t-226"><a data-pagefind-ignore href="?t=226#t-226" title="Play at 03:46">03:46</a> We can improve the code we wrote in <code>prepare(for:sender:)</code>. Right now, we're assigning the delegate and the data store of the child view controller. It's important that we set both these properties, because the app would crash if we forgot to do so. We can make this required configuration more explicit by using a <code>configure</code> method. And as a bonus, by exposing the <code>configure</code> method, we can make the properties private to the child view controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">weak</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">delegate</span>: <span class="hljs-type">PlacesSearchViewControllerDelegate</span>!
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">dataStore</span>: <span class="hljs-type">MWKDataStore</span>!
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">configure</span>(<span class="hljs-identifier">delegate</span>: <span class="hljs-type">PlacesSearchViewControllerDelegate</span>, <span class="hljs-identifier">dataStore</span>: <span class="hljs-type">MWKDataStore</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-identifier">delegate</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dataStore</span> = <span class="hljs-identifier">dataStore</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-304"><a data-pagefind-ignore href="?t=304#t-304" title="Play at 05:04">05:04</a> In <code>prepare(for:sender:)</code>, we now call the <code>configure</code> method instead of separately setting each property. If we later decide to add other properties that need to be set from the outside, we can add them as parameters to this method, and the compiler will force us to update the configuration:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesViewController</span> <span class="hljs-comment">/*...*/</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">prepare</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">segue</span>: <span class="hljs-type">UIStoryboardSegue</span>, <span class="hljs-identifier">sender</span>: <span class="hljs-keyword">Any</span>?) {
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">segue</span>.<span class="hljs-identifier">identifier</span> ?? <span class="hljs-string">&quot;&quot;</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;embedSearchViewController&quot;</span>:
+            <span class="hljs-identifier">searchViewController</span> = <span class="hljs-identifier">segue</span>.<span class="hljs-identifier">destination</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">PlacesSearchViewController</span>
+            <span class="hljs-identifier">searchViewController</span>.<span class="hljs-identifier">configure</span>(<span class="hljs-identifier">delegate</span>: <span class="hljs-keyword">self</span>, <span class="hljs-identifier">dataStore</span>: <span class="hljs-identifier">dataStore</span>)
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Migrating More Code</h2>
+<p id="t-339"><a data-pagefind-ignore href="?t=339#t-339" title="Play at 05:39">05:39</a> It was relatively easy to pull out the <code>listViewController</code> reference, because it's almost independent of everything else in the view controller. Let's try making a bigger change now.</p>
+<p>The <code>PlacesViewController</code> has a method to populate the search suggestions: <code>updateSearchSuggestions(withCompletions:)</code>. We cut it out and paste it into the <code>PlacesSearchViewController</code>, and we go through the method to see what else it needs to work.</p>
+<p id="t-410"><a data-pagefind-ignore href="?t=410#t-410" title="Play at 06:50">06:50</a> Already, at the top of the method, we need access to the <code>currentSearchString</code> property. We can't simply move this property into the child view controller, because it in turn depends on a second search bar in the parent navigation bar, which is used in case the app is running in a compact size.</p>
+<p>We also don't want to duplicate the search string property in the <code>PlacesSearchViewController</code>, because then we'd introduce the risk that these two properties get out of sync at some point.</p>
+<p>Instead, we choose to add a property to the delegate:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">PlacesSearchViewControllerDelegate</span>: <span class="hljs-type">AnyObject</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placesSearchViewControllerDidCancelSearch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">vc</span>: <span class="hljs-type">PlacesSearchViewController</span>)
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentSearchString</span>: <span class="hljs-type">String</span> { <span class="hljs-keyword">get</span> }
+}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>   <span class="hljs-keyword">func</span> <span class="hljs-identifier">updateSearchSuggestions</span>(<span class="hljs-identifier">withCompletions</span> <span class="hljs-identifier">completions</span>: [<span class="hljs-type">PlaceSearch</span>], <span class="hljs-identifier">isSearchDone</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">delegate</span>.<span class="hljs-identifier">currentSearchString</span> != <span class="hljs-string">&quot;&quot;</span> || <span class="hljs-identifier">completions</span>.<span class="hljs-identifier">count</span> &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-525"><a data-pagefind-ignore href="?t=525#t-525" title="Play at 08:45">08:45</a> This might feel like we're tightly coupling the parent and child view controllers, which is arguably a bad pattern. However, these two view controllers will always be linked together; they need each other to do their jobs. By using the delegate pattern, we're still able to pull them apart and have a well-defined interface between the two.</p>
+<p id="t-570"><a data-pagefind-ignore href="?t=570#t-570" title="Play at 09:30">09:30</a> We could also split the protocol up into a delegate and a view state, which more clearly divides the responsibilities. The <code>PlacesViewController</code> would then still implement both protocols, but that would no longer be a requirement of the child view controller.</p>
+<p id="t-590"><a data-pagefind-ignore href="?t=590#t-590" title="Play at 09:50">09:50</a> The next compiler error tells us we're missing the current search filter, which is exactly the same issue as with the current search string. We add it as a property to the delegate protocol as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">PlacesSearchViewControllerDelegate</span>: <span class="hljs-type">AnyObject</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placesSearchViewControllerDidCancelSearch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">vc</span>: <span class="hljs-type">PlacesSearchViewController</span>)
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentSearchString</span>: <span class="hljs-type">String</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentSearchFilter</span>: <span class="hljs-type">PlaceFilterType</span> { <span class="hljs-keyword">get</span> }
+}
+</code></pre>
+<p id="t-618"><a data-pagefind-ignore href="?t=618#t-618" title="Play at 10:18">10:18</a> The <code>updateSearchSuggestions</code> method also has a lot of code related to the <code>emptySearchOverlayView</code> property, which we'll move into the view controller later, so we comment these lines out for now.</p>
+<p id="t-665"><a data-pagefind-ignore href="?t=665#t-665" title="Play at 11:05">11:05</a> We get a couple of errors about the missing <code>searchSuggestionController</code>, which is the data source for the table view with recent searches and search suggestions. This controller really belongs in the <code>PlacesSearchViewController</code>, so we move it over as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-comment">/*fileprivate*/</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">searchSuggestionController</span>: <span class="hljs-type">PlaceSearchSuggestionController</span>!
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-713"><a data-pagefind-ignore href="?t=713#t-713" title="Play at 11:53">11:53</a> We make it visible to the outside in order to forward to it from the <code>PlacesViewController</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesViewController</span> <span class="hljs-comment">/*...*/</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">@available</span>(*, <span class="hljs-identifier">deprecated</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">searchSuggestionController</span>: <span class="hljs-type">PlaceSearchSuggestionController</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">searchViewController</span>.<span class="hljs-identifier">searchSuggestionController</span> }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-747"><a data-pagefind-ignore href="?t=747#t-747" title="Play at 12:27">12:27</a> We then move the <code>searchSuggestionController</code> setup code into <code>viewDidLoad</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-comment">/*fileprivate*/</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">searchSuggestionController</span>: <span class="hljs-type">PlaceSearchSuggestionController</span>!
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+        
+        <span class="hljs-comment">// ...
+</span>        
+        <span class="hljs-comment">// Setup search suggestions
+</span>        <span class="hljs-identifier">searchSuggestionController</span> = <span class="hljs-identifier">PlaceSearchSuggestionController</span>()
+        <span class="hljs-identifier">searchSuggestionController</span>.<span class="hljs-identifier">tableView</span> = <span class="hljs-identifier">searchSuggestionView</span>
+        <span class="hljs-identifier">searchSuggestionController</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-788"><a data-pagefind-ignore href="?t=788#t-788" title="Play at 13:08">13:08</a> We're assigning <code>self</code> as the delegate of the <code>searchSuggestionController</code>, so we need to pull the conformance in to that delegate protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">PlacesSearchViewController</span>: <span class="hljs-type">PlaceSearchSuggestionControllerDelegate</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSearchSuggestionController</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">controller</span>: <span class="hljs-type">PlaceSearchSuggestionController</span>, <span class="hljs-identifier">didSelectSearch</span> <span class="hljs-identifier">search</span>: <span class="hljs-type">PlaceSearch</span>) {
+        <span class="hljs-identifier">searchBar</span>?.<span class="hljs-identifier">endEditing</span>(<span class="hljs-keyword">true</span>)
+        <span class="hljs-identifier">currentSearch</span> = <span class="hljs-identifier">search</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSearchSuggestionControllerClearButtonPressed</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">controller</span>: <span class="hljs-type">PlaceSearchSuggestionController</span>) {
+        <span class="hljs-identifier">clearSearchHistory</span>()
+        <span class="hljs-identifier">updateSearchSuggestions</span>(<span class="hljs-identifier">withCompletions</span>: [], <span class="hljs-identifier">isSearchDone</span>: <span class="hljs-keyword">false</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSearchSuggestionController</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">controller</span>: <span class="hljs-type">PlaceSearchSuggestionController</span>, <span class="hljs-identifier">didDeleteSearch</span> <span class="hljs-identifier">search</span>: <span class="hljs-type">PlaceSearch</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">moc</span> = <span class="hljs-identifier">dataStore</span>.<span class="hljs-identifier">viewContext</span>
+        <span class="hljs-identifier">moc</span>.<span class="hljs-identifier">delete</span>(<span class="hljs-identifier">search</span>)
+        <span class="hljs-identifier">updateSearchSuggestions</span>(<span class="hljs-identifier">withCompletions</span>: [], <span class="hljs-identifier">isSearchDone</span>: <span class="hljs-keyword">false</span>)
+    }
+}
+</code></pre>
+<p id="t-843"><a data-pagefind-ignore href="?t=843#t-843" title="Play at 14:03">14:03</a> The delegate methods still require a few other things from the old view controller. The second one calls <code>clearSearchHistory</code>, which we actually already pulled out into the model layer in a <a href="https://talk.objc.io/episodes/S01E104-refactoring-large-view-controllers-extracting-model-code">previous episode</a> in this series. Back then, we moved the functionality of <code>clearSearchHistory</code> into an extension of the managed object context, and in order to not break any code, we kept the view controller's method that's being called here. However, all this method does is call the managed object context, so we can use the data store's context directly to clear the search history:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">PlacesSearchViewController</span>: <span class="hljs-type">PlaceSearchSuggestionControllerDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSearchSuggestionControllerClearButtonPressed</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">controller</span>: <span class="hljs-type">PlaceSearchSuggestionController</span>) {
+        <span class="hljs-identifier">dataStore</span>.<span class="hljs-identifier">viewContext</span>.<span class="hljs-identifier">clearSearchHistory</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">delegate</span>.<span class="hljs-identifier">currentSearchFilter</span>)
+        <span class="hljs-identifier">updateSearchSuggestions</span>(<span class="hljs-identifier">withCompletions</span>: [], <span class="hljs-identifier">isSearchDone</span>: <span class="hljs-keyword">false</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-940"><a data-pagefind-ignore href="?t=940#t-940" title="Play at 15:40">15:40</a> The first delegate method tries to access <code>searchBar</code> and <code>currentSearch</code>. It's called when a search suggestion is selected, which is something that should actually be handled by the <code>PlacesViewController</code>. As such, we add a method to our own delegate:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">PlacesSearchViewControllerDelegate</span>: <span class="hljs-type">AnyObject</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placesSearchViewControllerDidCancelSearch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">vc</span>: <span class="hljs-type">PlacesSearchViewController</span>)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placesSearchViewController</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">vc</span>: <span class="hljs-type">PlacesSearchViewController</span>, <span class="hljs-identifier">didSelect</span> <span class="hljs-identifier">search</span>: <span class="hljs-type">PlaceSearch</span>)
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentSearchString</span>: <span class="hljs-type">String</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentSearchFilter</span>: <span class="hljs-type">PlaceFilterType</span> { <span class="hljs-keyword">get</span> }
+}
+</code></pre>
+<p id="t-994"><a data-pagefind-ignore href="?t=994#t-994" title="Play at 16:34">16:34</a> Then we call the new delegate method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">PlacesSearchViewController</span>: <span class="hljs-type">PlaceSearchSuggestionControllerDelegate</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSearchSuggestionController</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">controller</span>: <span class="hljs-type">PlaceSearchSuggestionController</span>, <span class="hljs-identifier">didSelectSearch</span> <span class="hljs-identifier">search</span>: <span class="hljs-type">PlaceSearch</span>) {
+        <span class="hljs-identifier">delegate</span>.<span class="hljs-identifier">placesSearchViewController</span>(<span class="hljs-keyword">self</span>, <span class="hljs-identifier">didSelect</span>: <span class="hljs-identifier">search</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1003"><a data-pagefind-ignore href="?t=1003#t-1003" title="Play at 16:43">16:43</a> We move the two original lines back to the delegate implementation of the <code>PlacesViewController</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">PlacesViewController</span>: <span class="hljs-type">PlacesSearchViewControllerDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placesSearchViewController</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">vc</span>: <span class="hljs-type">PlacesSearchViewController</span>, <span class="hljs-identifier">didSelect</span> <span class="hljs-identifier">search</span>: <span class="hljs-type">PlaceSearch</span>) {
+        <span class="hljs-identifier">searchBar</span>?.<span class="hljs-identifier">endEditing</span>(<span class="hljs-keyword">true</span>)
+        <span class="hljs-identifier">currentSearch</span> = <span class="hljs-identifier">search</span>
+    }
+}
+</code></pre>
+<p id="t-1134"><a data-pagefind-ignore href="?t=1134#t-1134" title="Play at 18:54">18:54</a> There are a few compiler errors left. We're still calling the <code>updateSearchSuggestions</code> method in some places, but that's moved to the <code>PlacesSearchViewController</code>, so we update these calls to <code>searchViewController.updateSearchSuggestions</code>.</p>
+<p id="t-1187"><a data-pagefind-ignore href="?t=1187#t-1187" title="Play at 19:47">19:47</a> The code builds again, and we do a manual test to see if everything still works. The only thing missing is the empty search overlay view, which should show up when we tap into the search bar without typing anything.</p>
+<h2>Fixing the Empty Overlay View</h2>
+<p id="t-1240"><a data-pagefind-ignore href="?t=1240#t-1240" title="Play at 20:40">20:40</a> The empty placeholder view is defined in the storyboard. We move it to the <code>PlacesSearchViewController</code> scene, and we hook it up to the outlet we move over as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">@IBOutlet</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">emptySearchOverlayView</span>: <span class="hljs-type">PlaceSearchEmptySearchOverlayView</span>!
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1326"><a data-pagefind-ignore href="?t=1326#t-1326" title="Play at 22:06">22:06</a> We reenable the code related to the empty overlay view, which we commented out before, in the <code>updateSearchSuggestions</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">updateSearchSuggestions</span>(<span class="hljs-identifier">withCompletions</span> <span class="hljs-identifier">completions</span>: [<span class="hljs-type">PlaceSearch</span>], <span class="hljs-identifier">isSearchDone</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">delegate</span>.<span class="hljs-identifier">currentSearchString</span> != <span class="hljs-string">&quot;&quot;</span> || <span class="hljs-identifier">completions</span>.<span class="hljs-identifier">count</span> &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// ...
+</span>            
+            <span class="hljs-keyword">if</span> (<span class="hljs-identifier">recentSearches</span>.<span class="hljs-identifier">count</span> == <span class="hljs-number">0</span>) {
+                <span class="hljs-identifier">setupEmptySearchOverlayView</span>()
+                <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">frame</span> = <span class="hljs-identifier">searchSuggestionView</span>.<span class="hljs-identifier">frame</span>
+                <span class="hljs-identifier">searchSuggestionView</span>.<span class="hljs-identifier">superview</span>?.<span class="hljs-identifier">addSubview</span>(<span class="hljs-identifier">emptySearchOverlayView</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">removeFromSuperview</span>()
+            }
+            
+            <span class="hljs-keyword">return</span>
+        }
+        
+        <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">removeFromSuperview</span>()
+        
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1336"><a data-pagefind-ignore href="?t=1336#t-1336" title="Play at 22:16">22:16</a> We also need to pull in a method that sets up the empty overlay view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">setupEmptySearchOverlayView</span>() {
+        <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">mainLabel</span>.<span class="hljs-identifier">text</span> = <span class="hljs-identifier">WMFLocalizedString</span>(<span class="hljs-string">&quot;places-empty-search-title&quot;</span>, <span class="hljs-identifier">value</span>:<span class="hljs-string">&quot;Search for Wikipedia articles with geographic locations&quot;</span>, <span class="hljs-identifier">comment</span>:<span class="hljs-string">&quot;Title text shown on an overlay when there are no recent Places searches. Describes that you can search Wikipedia for articles with geographic locations.&quot;</span>)
+        <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">detailLabel</span>.<span class="hljs-identifier">text</span> = <span class="hljs-identifier">WMFLocalizedString</span>(<span class="hljs-string">&quot;places-empty-search-description&quot;</span>, <span class="hljs-identifier">value</span>:<span class="hljs-string">&quot;Explore cities, countries, continents, natural landmarks, historical events, buildings and more.&quot;</span>, <span class="hljs-identifier">comment</span>:<span class="hljs-string">&quot;Detail text shown on an overlay when there are no recent Places searches. Describes the kind of articles you can search for.&quot;</span>)
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1367"><a data-pagefind-ignore href="?t=1367#t-1367" title="Play at 22:47">22:47</a> The <code>PlacesViewController</code> still uses the empty overlay view in a method called when the keyboard changes. Whether the keyboard opens or closes is relevant only to the search overlay, so we can move the entire observer method into the child view controller, along with the setup and teardown of the observation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewWillAppear</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">animated</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewWillAppear</span>(<span class="hljs-identifier">animated</span>)
+        <span class="hljs-identifier">NotificationCenter</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">self</span>, <span class="hljs-identifier">selector</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">keyboardChanged</span>), <span class="hljs-identifier">name</span>: <span class="hljs-identifier">NSNotification</span>.<span class="hljs-identifier">Name</span>.<span class="hljs-identifier">UIKeyboardWillShow</span>, <span class="hljs-identifier">object</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-identifier">NotificationCenter</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">self</span>, <span class="hljs-identifier">selector</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">keyboardChanged</span>), <span class="hljs-identifier">name</span>: <span class="hljs-identifier">NSNotification</span>.<span class="hljs-identifier">Name</span>.<span class="hljs-identifier">UIKeyboardWillHide</span>, <span class="hljs-identifier">object</span>: <span class="hljs-keyword">nil</span>)
+    }
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewWillDisappear</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">animated</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewWillDisappear</span>(<span class="hljs-identifier">animated</span>)
+        <span class="hljs-identifier">NotificationCenter</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">removeObserver</span>(<span class="hljs-keyword">self</span>, <span class="hljs-identifier">name</span>: <span class="hljs-identifier">NSNotification</span>.<span class="hljs-identifier">Name</span>.<span class="hljs-identifier">UIKeyboardWillShow</span>, <span class="hljs-identifier">object</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-identifier">NotificationCenter</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">removeObserver</span>(<span class="hljs-keyword">self</span>, <span class="hljs-identifier">name</span>: <span class="hljs-identifier">NSNotification</span>.<span class="hljs-identifier">Name</span>.<span class="hljs-identifier">UIKeyboardWillHide</span>, <span class="hljs-identifier">object</span>: <span class="hljs-keyword">nil</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">@objc</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">keyboardChanged</span>(<span class="hljs-identifier">notification</span>: <span class="hljs-type">NSNotification</span>) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">userInfo</span> = <span class="hljs-identifier">notification</span>.<span class="hljs-identifier">userInfo</span>,
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">frameValue</span> = <span class="hljs-identifier">userInfo</span>[<span class="hljs-identifier">UIKeyboardFrameEndUserInfoKey</span>] <span class="hljs-keyword">as</span>? <span class="hljs-type">NSValue</span> <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">return</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">keyboardScreenFrame</span> = <span class="hljs-identifier">frameValue</span>.<span class="hljs-identifier">cgRectValue</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">inset</span> = <span class="hljs-identifier">searchSuggestionView</span>.<span class="hljs-identifier">contentInset</span>
+        <span class="hljs-identifier">inset</span>.<span class="hljs-identifier">bottom</span> = <span class="hljs-identifier">keyboardScreenFrame</span>.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>
+        <span class="hljs-identifier">searchSuggestionView</span>.<span class="hljs-identifier">contentInset</span> = <span class="hljs-identifier">inset</span>
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">keyboardViewFrame</span> = <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">convert</span>(<span class="hljs-identifier">keyboardScreenFrame</span>, <span class="hljs-identifier">from</span>: (<span class="hljs-identifier">UIApplication</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">delegate</span>?.<span class="hljs-identifier">window</span>)!)
+        
+        <span class="hljs-keyword">switch</span> (<span class="hljs-identifier">notification</span>.<span class="hljs-identifier">name</span>) {
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">NSNotification</span>.<span class="hljs-identifier">Name</span>.<span class="hljs-identifier">UIKeyboardWillShow</span>:
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">overlap</span> = <span class="hljs-identifier">keyboardViewFrame</span>.<span class="hljs-identifier">intersection</span>(<span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">frame</span>)
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">newFrame</span> = <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">frame</span>
+            <span class="hljs-identifier">newFrame</span>.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span> -= <span class="hljs-identifier">overlap</span>.<span class="hljs-identifier">height</span>
+            <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">frame</span> = <span class="hljs-identifier">newFrame</span>
+            
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">NSNotification</span>.<span class="hljs-identifier">Name</span>.<span class="hljs-identifier">UIKeyboardWillHide</span>:
+            <span class="hljs-comment">// reset the frame
+</span>            <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">frame</span> = <span class="hljs-identifier">searchSuggestionView</span>.<span class="hljs-identifier">frame</span>
+            
+        <span class="hljs-keyword">default</span>:
+            <span class="hljs-identifier">DDLogWarn</span>(<span class="hljs-string">&quot;unexpected notification </span>\<span class="hljs-string">(</span><span class="hljs-identifier">notification</span>.<span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        }
+        
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">view</span>.<span class="hljs-identifier">setNeedsLayout</span>()
+    }
+}
+</code></pre>
+<p id="t-1479"><a data-pagefind-ignore href="?t=1479#t-1479" title="Play at 24:39">24:39</a> We also move over some lines that apply a theme to the empty search overlay:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">PlacesSearchViewController</span>: <span class="hljs-type">Themeable</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">apply</span>(<span class="hljs-identifier">theme</span>: <span class="hljs-type">Theme</span>) {
+        <span class="hljs-comment">// ...
+</span>        
+        <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">backgroundColor</span> = <span class="hljs-identifier">theme</span>.<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">midBackground</span>
+        <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">mainLabel</span>.<span class="hljs-identifier">textColor</span> = <span class="hljs-identifier">theme</span>.<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">primaryText</span>
+        <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">detailLabel</span>.<span class="hljs-identifier">textColor</span> = <span class="hljs-identifier">theme</span>.<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">secondaryText</span>
+    }
+}
+</code></pre>
+<p id="t-1514"><a data-pagefind-ignore href="?t=1514#t-1514" title="Play at 25:14">25:14</a> There's one last compiler error caused by the missing <code>emptySearchOverlay</code> property where the <code>PlacesViewController</code> updates the UI based on the current view mode. The view controller supports being used in various display modes, like list mode, map mode, and search mode. The layout and visibility of some UI elements depends on this view mode.</p>
+<p>We could do another refactoring to move some of this logic into the <code>PlacesSearchViewController</code> so that it can respond to mode changes on its own, but for now, we'll simply expose a way for the <code>PlacesViewController</code> to hide the empty overlay specifically:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PlacesSearchViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">hideEmptySearchOverlay</span>() {
+        <span class="hljs-identifier">emptySearchOverlayView</span>.<span class="hljs-identifier">removeFromSuperview</span>()
+    }
+}
+</code></pre>
+<p id="t-1609"><a data-pagefind-ignore href="?t=1609#t-1609" title="Play at 26:49">26:49</a> This shouldn't be the final solution, but sometimes it can be better to use a quick workaround if it helps you to focus on finishing the refactoring you're currently doing.</p>
+<h2>Conclusion</h2>
+<p id="t-1667"><a data-pagefind-ignore href="?t=1667#t-1667" title="Play at 27:47">27:47</a> We've moved around 200 lines from the <code>PlacesViewController</code> into a child view controller. More can be done to clean up the large view controller by repeating the same steps we've now seen.</p>
+<p id="t-1704"><a data-pagefind-ignore href="?t=1704#t-1704" title="Play at 28:24">28:24</a> There's a rather tight coupling between the <code>PlacesViewController</code> and the child view controller. Even though we connect the two view controllers through a protocol, the <code>PlacesViewController</code> is really the only candidate to implement that protocol. Nevertheless, it makes a lot of sense to separate off everything that deals with search.</p>
+<p id="t-1726"><a data-pagefind-ignore href="?t=1726#t-1726" title="Play at 28:46">28:46</a> What we like about our usage of a protocol is that we're not duplicating any memory. For example, we use the delegate to access the current search filter instead of duplicating the logic and having to make sure everything stays in sync, which can be really tricky.</p>
+<p id="t-1743"><a data-pagefind-ignore href="?t=1743#t-1743" title="Play at 29:03">29:03</a> We don't want to conclude by saying we've separated the code in the best way possible. The search overlay still has a container view into which the filter selection dropdown is installed from the outside. And there are other instances like this, where the main view controller accesses views of the child view controller. But we departed in a direction that made the most sense from the starting point. And now that some separation of responsibilities has been established, we've made it really easy to figure out what else can be done to refactor the large view controller.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode107.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/wikipedia-ios/tree/swift-talk-107" aria-label="Wikipedia for iOS"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/wikipedia-ios/tree/swift-talk-107">Wikipedia for iOS</a></h3><p class="color-gray-50">Written in Swift 4</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/refactoring-large-view-controllers" aria-label="Refactoring Large View Controllers"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Refactoring%20Large%20View%20Controllers.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/refactoring-large-view-controllers">Refactoring Large View Controllers</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>2h36min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E103-extracting-pure-functions">Extracting Pure Functions</a></span><span class="flex-none pl- pv- color-gray-70">26:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E104-extracting-model-code">Extracting Model Code</a></span><span class="flex-none pl- pv- color-gray-70">18:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E105-extracting-networking-code">Extracting Networking Code</a></span><span class="flex-none pl- pv- color-gray-70">27:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E106-child-view-controllers">Child View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">26:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E107-child-view-controllers-2">Child View Controllers (2)</a></span><span class="flex-none pl- pv- color-gray-70">29:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E108-extracting-view-code">Extracting View Code</a></span><span class="flex-none pl- pv- color-gray-70">27:26</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 29, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

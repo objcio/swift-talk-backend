@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thread Safety - Swift Talk - objc.io</title>
+  <meta name="description" content="We make our Signal implementation thread-safe by safeguarding the access to shared resources.">
+  <meta data-pagefind-meta="collection[content]" content="Reactive Programming"><meta data-pagefind-meta="date[content]" content="Mar 24, 2017"><meta data-pagefind-meta="duration[content]" content="24 min"><meta data-pagefind-meta="number[content]" content="42"><meta data-pagefind-meta="synopsis[content]" content="We make our Signal implementation thread-safe by safeguarding the access to shared resources."><meta data-pagefind-filter="collection[content]" content="reactive-programming"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731751552-c80f735d2dab30fddcadd410e774c448943b928da19ae546aab8aa4f084cba7a-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E42-thread-safety">
+  <meta property="og:title" content="Thread Safety"><meta property="og:description" content="We make our Signal implementation thread-safe by safeguarding the access to shared resources.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E42-thread-safety">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731751552-c80f735d2dab30fddcadd410e774c448943b928da19ae546aab8aa4f084cba7a-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 42</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Thread Safety</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294557416?dnt=1" title="Thread Safety — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">23:36</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="138" href="?t=138#video"><span class="hover-cascade__underline">Demonstrating the Crash</span><span class="ml-auto color-orange pl-">02:18</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="530" href="?t=530#video"><span class="hover-cascade__underline">Making Signal Thread-Safe</span><span class="ml-auto color-orange pl-">08:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="863" href="?t=863#video"><span class="hover-cascade__underline">Refactoring for Simplicity</span><span class="ml-auto color-orange pl-">14:23</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1269" href="?t=1269#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">21:09</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We make our Signal implementation thread-safe by safeguarding the access to shared resources.</p>
+</div></div><aside class="border border-1 border-color-subtle-blue bgcolor-pale-blue pa radius-5 mb+"><h2 class="smallcaps color-blue-darker mb-">Update · March 28, 2017</h2><div class="c-text ms-1"><p>When we prepared the episode, our <code>Atomic</code> class had a <code>mutate</code> method on it and no setter for <code>value</code>. In a last-minute decision before recording, we decided to go with a setter instead. As <a href="https://twitter.com/sharplet">Adam Sharp</a> and <a href="https://twitter.com/tobi088">Tobias Haeberle</a> pointed out, the code contains a subtle thread safety bug. ReactiveSwift contains the same bug, and Adam <a href="https://github.com/ReactiveCocoa/ReactiveSwift/issues/269">opened an issue</a>.</p>
+</div></aside>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we're returning to our reactive implementation. In this episode, we'll make the <code>Signal</code> type thread-safe. We've been promising to make the code production ready, and making our code thread-safe is the first and biggest step toward doing so.</p>
+<p id="t-47"><a data-pagefind-ignore href="?t=47#t-47" title="Play at 00:47">00:47</a> We could also consider not worrying about thread safety. Many frameworks, like UIKit, don't provide thread safety in order to force the user to use the framework on the main thread only, thus solving the problem on a different level. If you do decide to make a class thread-safe, it means adding a lot of overhead. In our case it's necessary, and implementing thread safety will teach us about generic solutions that can be used in a lot of other code as well.</p>
+<h2>Demonstrating the Crash</h2>
+<p id="t-138"><a data-pagefind-ignore href="?t=138#t-138" title="Play at 02:18">02:18</a> First, we'll show the problem with our current code. We copy all of the code from our Playground into a new command line project, because this makes it easy to show the crash at runtime. We can remove all the dummy view controller code, as we don't need it for this part.</p>
+<p id="t-162"><a data-pagefind-ignore href="?t=162#t-162" title="Play at 02:42">02:42</a> To demonstrate the crash, we create a <code>Signal</code>, along with a lot of subscriptions in two loops on different queues. The compiler gives us some warnings about unused return values of the <code>subscribe</code> calls; we can ignore these. The subscription callback doesn't need to do anything, because we're just listening for new values right now:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> (<span class="hljs-identifier">sink</span>, <span class="hljs-identifier">signal</span>) = <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-type">String</span>&gt;.<span class="hljs-identifier">pipe</span>()
+
+<span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">global</span>(<span class="hljs-identifier">qos</span>: .<span class="hljs-identifier">userInitiated</span>).<span class="hljs-identifier">async</span> {
+    <span class="hljs-keyword">for</span> <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-number">300</span> {
+        <span class="hljs-identifier">signal</span>.<span class="hljs-identifier">subscribe</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> }
+    }
+}
+
+<span class="hljs-keyword">for</span> <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-number">300</span> {
+    <span class="hljs-identifier">signal</span>.<span class="hljs-identifier">subscribe</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> }
+}
+</code></pre>
+<p id="t-238"><a data-pagefind-ignore href="?t=238#t-238" title="Play at 03:58">03:58</a> The crash we're looking for doesn't always occur, which is one of the main problems with asynchronous programming; the bug only presents itself sometimes, and rather unreliably at that. But by running the code a couple of times, we should see a crash occurring.</p>
+<p id="t-265"><a data-pagefind-ignore href="?t=265#t-265" title="Play at 04:25">04:25</a> What we're doing here is assigning into the dictionary from two different threads at the same time. You might think value types in Swift are safe, but that's only true in single-threaded programs. These mutating operations aren't atomic, so if two mutations take place at the same time, very bad things could occur. For example, one operation could be trying to use a dictionary index that's invalidated by another operation on the other thread, and then everything just breaks.</p>
+<p id="t-326"><a data-pagefind-ignore href="?t=326#t-326" title="Play at 05:26">05:26</a> It's hard to tell exactly what goes wrong, but we need to safeguard any resources that can be accessed from different threads. So whenever you have a piece of memory like a property, or a file descriptor, or any other kind of resource, you should make sure only one operation can access it at a time. In other words, execute the operations serially instead of simultaneously.</p>
+<p id="t-370"><a data-pagefind-ignore href="?t=370#t-370" title="Play at 06:10">06:10</a> One could argue that our specific example is unrealistic, but let's see what happens when we read on one queue and write on the other. It's harder to get this to crash unless we increase the iteration count:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> (<span class="hljs-identifier">sink</span>, <span class="hljs-identifier">signal</span>) = <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-type">String</span>&gt;.<span class="hljs-identifier">pipe</span>()
+
+<span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">global</span>(<span class="hljs-identifier">qos</span>: .<span class="hljs-identifier">userInitiated</span>).<span class="hljs-identifier">async</span> {
+    <span class="hljs-keyword">for</span> <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-number">30000</span> {
+        <span class="hljs-identifier">signal</span>.<span class="hljs-identifier">subscribe</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> }
+    }
+}
+
+<span class="hljs-keyword">for</span> <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-number">30000</span> {
+    <span class="hljs-identifier">sink</span>(.<span class="hljs-identifier">success</span>(<span class="hljs-string">&quot;&quot;</span>))
+}
+</code></pre>
+<p id="t-410"><a data-pagefind-ignore href="?t=410#t-410" title="Play at 06:50">06:50</a> The problem occurs in the <code>send</code> method, where we iterate over the values of the callbacks dictionary. This iterator probably uses indices, while on the other queue, the dictionary is being modified, thereby invalidating those same indices. This causes a crash if the iterator tries to use an index that has become invalid.</p>
+<p id="t-442"><a data-pagefind-ignore href="?t=442#t-442" title="Play at 07:22">07:22</a> In a real project — one where you don't set it up to crash as we're doing now — this bug might be harder to find. Xcode offers a helpful utility called Thread Sanitizer, which we can use to diagnose these issues preventively. It can be enabled in the Diagnostics tab of the scheme editor. Xcode will then report about risks found in our code. One useful thing to keep in mind is that the utility works dynamically at runtime, so it will only check the code that actually runs. There's a <a href="https://developer.apple.com/videos/play/wwdc2016/412/">WWDC talk</a> that covers more details of the Thread Sanitizer.</p>
+<h2>Making Signal Thread-Safe</h2>
+<p id="t-530"><a data-pagefind-ignore href="?t=530#t-530" title="Play at 08:50">08:50</a> We switch back to the Playground, where we'll try to fix the thread issue. We should make sure that every time the callbacks dictionary is accessed, it takes place in order: one operation after the other. We can do this with a serial queue, onto which we'll push code blocks, either synchronously or asynchronously. A <code>DispatchQueue</code> is serial by default. Let's use it to create a queue, which will be private to the <code>Signal</code> class. Then, in <code>send</code>, we can wrap everything in an asynchronous call:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">queue</span> = <span class="hljs-identifier">DispatchQueue</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;serial queue&quot;</span>)
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) {
+        <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">async</span> {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">callback</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">callbacks</span>.<span class="hljs-identifier">values</span> {
+                <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">value</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-631"><a data-pagefind-ignore href="?t=631#t-631" title="Play at 10:31">10:31</a> If you now send a value, the receiver gets this value on a different queue, and possibly on a different thread. That's not very nice; it would be better if the message arrives on the same queue. And it's still quite dangerous, because we call out to a callback on a different queue, which in turn could call out synchronously to the original queue, creating a deadlock. It would be better if we can avoid this.</p>
+<p id="t-672"><a data-pagefind-ignore href="?t=672#t-672" title="Play at 11:12">11:12</a> To improve upon the above, we can synchronously make a copy of the callbacks dictionary and iterate over that copy. This safeguards the <code>send</code> method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">private</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">cb</span> = <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sync</span> { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">callbacks</span> }
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">callback</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">cb</span>.<span class="hljs-identifier">values</span> {
+        <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">value</span>)
+    }
+}
+</code></pre>
+<p id="t-712"><a data-pagefind-ignore href="?t=712#t-712" title="Play at 11:52">11:52</a> To apply the same principal to the <code>subscribe</code> method, we could wrap the whole method body in a <code>sync</code> as well, but then the callback in the Disposable wouldn't be executed synchronously. Instead, we have to wrap the two individual lines that use the callbacks dictionary in a sync block:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">subscribe</span>(<span class="hljs-identifier">callback</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) -&gt; <span class="hljs-type">Disposable</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">token</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sync</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">callbacks</span>[<span class="hljs-identifier">token</span>] = <span class="hljs-identifier">callback</span>
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">Disposable</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sync</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">callbacks</span>[<span class="hljs-identifier">token</span>] = <span class="hljs-keyword">nil</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-762"><a data-pagefind-ignore href="?t=762#t-762" title="Play at 12:42">12:42</a> How should we decide between using <code>sync</code> and <code>async</code>? For one, <code>async</code> doesn't work with return values, which, in this case, isn't a problem because we don't need to return anything. The problem is, however, that depending on what we do, it could be more expensive to use <code>async</code>. That's because GCD might be able to optimize the code to be run on the same thread when using <code>sync</code>, whereas it might need to expensively switch to a different thread or context when using <code>async</code>.</p>
+<p id="t-811"><a data-pagefind-ignore href="?t=811#t-811" title="Play at 13:31">13:31</a> In other cases, <code>async</code> might be better if we expect to have a lot of contention in a piece of code — in other words, when we find that we often have to wait for code blocks to be executed. If we use <code>async</code> in that case, we're not blocking the queue with our call. Because we're controlling what happens in our <code>sync</code> blocks, we can be sure there's no deadlock, since we're only doing assignments to the dictionary and not calling out to callbacks.</p>
+<h2>Refactoring for Simplicity</h2>
+<p id="t-863"><a data-pagefind-ignore href="?t=863#t-863" title="Play at 14:23">14:23</a> Our code has become quite complex: it was hard to write and will be hard to refactor. We have to keep in mind that we should always use our queue in the correct way if we want to do something new with the callbacks dictionary. All the overhead we get from accessing the callbacks is polluting our <code>Signal</code> class, but pulling the queue functionality out into an abstraction will simplify our code.</p>
+<p id="t-911"><a data-pagefind-ignore href="?t=911#t-911" title="Play at 15:11">15:11</a> We'll wrap the callbacks dictionary in a new generic <code>Atomic</code> class, which encapsulates all the serialization code. We move the <code>queue</code> property from <code>Signal</code> inside this class, and we simply use a getter and setter to safely access the generic <code>value</code> we store in the class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Atomic</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">queue</span> = <span class="hljs-identifier">DispatchQueue</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;serial queue&quot;</span>)
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">_value</span>: <span class="hljs-type">A</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">A</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_value</span> = <span class="hljs-identifier">value</span>
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">A</span> {
+        <span class="hljs-keyword">get</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sync</span> { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_value</span> }
+        }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sync</span> { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_value</span> = <span class="hljs-identifier">newValue</span> }
+        }
+    }
+}
+</code></pre>
+<p id="t-1051"><a data-pagefind-ignore href="?t=1051#t-1051" title="Play at 17:31">17:31</a> Then, in the <code>Signal</code> class, we update the <code>callbacks</code> property's type into <code>Atomic&lt;Callbacks&gt;</code>, initialized with an instance of <code>Atomic</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Callbacks</span> = [<span class="hljs-type">Token</span>:(<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()]
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">callbacks</span>: <span class="hljs-type">Atomic</span>&lt;<span class="hljs-type">Callbacks</span>&gt; = <span class="hljs-identifier">Atomic</span>([:])
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1064"><a data-pagefind-ignore href="?t=1064#t-1064" title="Play at 17:44">17:44</a> Now the compiler will help us update the rest of our code by pointing out where we're still trying to access <code>callbacks</code> as a dictionary. After reverting our last changes, we should update our calls from <code>callbacks</code> to <code>callbacks.value</code>. This simplifies our code again:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">callback</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">callbacks</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">values</span> {
+            <span class="hljs-identifier">callback</span>(<span class="hljs-identifier">value</span>)
+        }
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">subscribe</span>(<span class="hljs-identifier">callback</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) -&gt; <span class="hljs-type">Disposable</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">token</span> = <span class="hljs-identifier">UUID</span>()
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">callbacks</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">token</span>] = <span class="hljs-identifier">callback</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Disposable</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">callbacks</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">token</span>] = <span class="hljs-keyword">nil</span>
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1140"><a data-pagefind-ignore href="?t=1140#t-1140" title="Play at 19:00">19:00</a> We're almost done. We only need to take care of the <code>objects</code> array, which we use to keep certain objects alive. The naming of this API was only temporary, so we need to improve it. We'll make the array into an <code>Atomic</code> as well, so we'll have both <code>callbacks</code> and <code>objects</code> as independently atomic properties. If it were necessary to have these two combined and synchronized, we would write a wrapper around the two and put that wrapper in an <code>Atomic</code>, but there's no need for this right now.</p>
+<p id="t-1215"><a data-pagefind-ignore href="?t=1215#t-1215" title="Play at 20:15">20:15</a> We'll make the <code>objects</code> property private. The only thing we're doing with this array is appending to it, so we just need one piece of API: a method, <code>keepAlive</code>, that adds elements to the array. This method is called from <code>Signal</code>'s <code>map</code> to keep a <code>Disposable</code> alive and in <code>NSTextField</code>'s <code>Signal</code> to keep the observer alive:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">keepAlive</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">object</span>: <span class="hljs-keyword">Any</span>) {
+        <span class="hljs-identifier">objects</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">object</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">map</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">transform</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">A</span>) -&gt; <span class="hljs-type">B</span>) -&gt; <span class="hljs-type">Signal</span>&lt;<span class="hljs-type">B</span>&gt; {
+        <span class="hljs-keyword">let</span> (<span class="hljs-identifier">sink</span>, <span class="hljs-identifier">result</span>) = <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-type">B</span>&gt;.<span class="hljs-identifier">pipe</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">disposable</span> = <span class="hljs-identifier">subscribe</span> { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">sink</span>(<span class="hljs-identifier">value</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">transform</span>))
+        }
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">keepAlive</span>(<span class="hljs-identifier">disposable</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+<span class="hljs-comment">// ...
+</span><span class="hljs-keyword">extension</span> <span class="hljs-type">NSTextField</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">signal</span>() -&gt; <span class="hljs-type">Signal</span>&lt;<span class="hljs-type">String</span>&gt; {
+        <span class="hljs-keyword">let</span> (<span class="hljs-identifier">sink</span>, <span class="hljs-identifier">result</span>) = <span class="hljs-identifier">Signal</span>&lt;<span class="hljs-type">String</span>&gt;.<span class="hljs-identifier">pipe</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">observer</span> = <span class="hljs-identifier">KeyValueObserver</span>(<span class="hljs-identifier">object</span>: <span class="hljs-keyword">self</span>, <span class="hljs-identifier">keyPath</span>: <span class="hljs-keyword">#keyPath</span>(<span class="hljs-identifier">stringValue</span>)) { <span class="hljs-identifier">str</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">sink</span>(.<span class="hljs-identifier">success</span>(<span class="hljs-identifier">str</span>))
+        }
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">keepAlive</span>(<span class="hljs-identifier">observer</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<h2>Discussion</h2>
+<p id="t-1269"><a data-pagefind-ignore href="?t=1269#t-1269" title="Play at 21:09">21:09</a> Now <code>Signal</code> is thread-safe. In the end, thread safety is a complex topic. We don't have time to go into the many different options here, nor do we feel qualified to do so. Our solution, using <code>DispatchQueue</code>, is probably the safest thing to do in many cases — and this is also Apple's recommendation. But there are many other locking APIs with different tradeoffs and properties regarding performance, safety, and quality of service. It's easier to run into deadlocks with some APIs than it is with others. You may also have issues like race conditions and priority inversions. If you — understandably — don't feel confident about all of these notions, using <code>DispatchQueue</code> is a good go-to solution.</p>
+<p><em>Update</em>: it turns out there's a bug in our code; it's not thread-safe. See the episode's <a href="https://talk.objc.io/episodes/S01E42-thread-safety-reactive-programming-5#update-f9769fb7-e9d0-48a0-ab11-ab67472ff9b3">update</a> for the details.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode42.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E42-thread-safety-reactive-programming-5" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E42-thread-safety-reactive-programming-5">Playground</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/reactive-programming" aria-label="Reactive Programming"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Reactive%20Programming.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/reactive-programming">Reactive Programming</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">12 Episodes<span class="ph---">·</span>4h57min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E81-reference-cycles-and-ownership">Incremental Programming: Reference Cycles and Ownership</a></span><span class="flex-none pl- pv- color-gray-70">35:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E77-a-technique-to-avoid-reactive-glitches">Incremental Programming: A Technique to Avoid Reactive Glitches</a></span><span class="flex-none pl- pv- color-gray-70">24:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E76-understanding-reactive-glitches">Incremental Programming: Understanding Reactive Glitches</a></span><span class="flex-none pl- pv- color-gray-70">18:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E70-table-view-animations-with-reactive-arrays">Table Views: Table View Animations with Reactive Arrays</a></span><span class="flex-none pl- pv- color-gray-70">15:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Experiments: Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Experiments: Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E53-test-driven-reactive-programming">iOS at Kickstarter: Test-Driven Reactive Programming</a></span><span class="flex-none pl- pv- color-gray-70">38:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E42-thread-safety">Thread Safety</a></span><span class="flex-none pl- pv- color-gray-70">23:36</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E40-signal-ownership-and-subscriptions">Signal Ownership and Subscriptions</a></span><span class="flex-none pl- pv- color-gray-70">16:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E39-from-futures-to-signals">From Futures to Signals</a></span><span class="flex-none pl- pv- color-gray-70">23:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E36-futures">Futures</a></span><span class="flex-none pl- pv- color-gray-70">17:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E34-reactive-programming">Reactive Programming</a></span><span class="flex-none pl- pv- color-gray-70">26:12</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">March 24, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

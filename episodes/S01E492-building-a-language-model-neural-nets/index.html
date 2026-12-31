@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Language Model: Neural Nets - Swift Talk - objc.io</title>
+  <meta name="description" content="We investigate neural nets, which form the foundation for modern machine learning algorithms.">
+  <meta data-pagefind-meta="collection[content]" content="Experiments"><meta data-pagefind-meta="date[content]" content="May 15, 2026"><meta data-pagefind-meta="duration[content]" content="30 min"><meta data-pagefind-meta="number[content]" content="492"><meta data-pagefind-meta="synopsis[content]" content="We investigate neural nets, which form the foundation for modern machine learning algorithms."><meta data-pagefind-filter="collection[content]" content="experiments"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/2157602806-a4706372563a6a82e50d1e7db4324464676d14736065ca2e1fbed6bd103f84ec-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E492-building-a-language-model-neural-nets">
+  <meta property="og:title" content="Building a Language Model: Neural Nets"><meta property="og:description" content="We investigate neural nets, which form the foundation for modern machine learning algorithms.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E492-building-a-language-model-neural-nets">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/2157602806-a4706372563a6a82e50d1e7db4324464676d14736065ca2e1fbed6bd103f84ec-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 492</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Language Model: Neural Nets</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1192365254?dnt=1" title="Building a Language Model: Neural Nets — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">30:27</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="191" href="?t=191#video"><span class="hover-cascade__underline">Representing a Neuron</span><span class="ml-auto color-orange pl-">03:11</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="423" href="?t=423#video"><span class="hover-cascade__underline">Building the Expression Tree</span><span class="ml-auto color-orange pl-">07:03</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="744" href="?t=744#video"><span class="hover-cascade__underline">Adding Gradients</span><span class="ml-auto color-orange pl-">12:24</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1040" href="?t=1040#video"><span class="hover-cascade__underline">The Chain Rule</span><span class="ml-auto color-orange pl-">17:20</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1465" href="?t=1465#video"><span class="hover-cascade__underline">Implementing Backpropagation</span><span class="ml-auto color-orange pl-">24:25</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We investigate neural nets, which form the foundation for modern machine learning algorithms.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we continue our exploration of machine learning. And perhaps it's good to reiterate we don't have a lot of experience with this, even though one of us studied it for a year, a long time ago.</p>
+<p id="t-33"><a data-pagefind-ignore href="?t=33#t-33" title="Play at 00:33">00:33</a> Two episodes before this one, we built a small n-gram implementation that predicts words. That version just counts occurrences in a corpus of text, and while that approach used to be common, almost everything we now call machine learning or an LLM sits on top of neural networks instead. That's what we want to start looking at today. A neural net is old technology too, but it underlies all of this, so it's the right place to begin.</p>
+<p id="t-80"><a data-pagefind-ignore href="?t=80#t-80" title="Play at 01:20">01:20</a> In a way, a neural net is simple once we understand it. The hard part, at least for us, is the learning step that uses backpropagation. Andrej Karpathy explains it well in his <a href="https://www.youtube.com/watch?v=VMj-3S1tku0">videos</a>: at heart, a neural net is just a mathematical function that takes inputs and produces outputs — for example, probabilities over possible words — and we pick the highest one.</p>
+<p id="t-135"><a data-pagefind-ignore href="?t=135#t-135" title="Play at 02:15">02:15</a> The function can be huge, but it's still made out of simple pieces. It only feels complicated because we're operating in a very high-dimensional space.</p>
+<p id="t-149"><a data-pagefind-ignore href="?t=149#t-149" title="Play at 02:29">02:29</a> The output of the function is even deterministic; randomness only enters when we sample the next word from a distribution of probabilities. But before we can use it for anything meaningful, let's familiarize ourselves with how the function actually works.</p>
+<h2>Representing a Neuron</h2>
+<p id="t-191"><a data-pagefind-ignore href="?t=191#t-191" title="Play at 03:11">03:11</a> A neural net typically has layers, each layer has neurons, and each neuron has a set of weights. If a neuron takes two inputs, we multiply each input by its corresponding weight, add them up, and then add a bias:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// w0*i0 + w1*i1 + b
+</span></code></pre>
+<p id="t-251"><a data-pagefind-ignore href="?t=251#t-251" title="Play at 04:11">04:11</a> We then pass the result through an activation function, which gives the network a more useful shape. <code>ReLU</code> is one example — it takes the maximum of zero and the output — and <code>tanh</code> is another. These functions massage the output into a different range or domain.</p>
+<p id="t-287"><a data-pagefind-ignore href="?t=287#t-287" title="Play at 04:47">04:47</a> With each node added to the network, the equation becomes bigger and bigger, but it's still just computing an output value for the given input values. The learning part is where it gets interesting, because to implement it, we need to differentiate the equation to get a gradient landscape of the high-dimensional space. This is then used to tweak the weights and biases of the nodes with the goal of minimizing the network's deviation from the ideal outcome.</p>
+<p id="t-345"><a data-pagefind-ignore href="?t=345#t-345" title="Play at 05:45">05:45</a> We can think of this like taking our network, feeding in our inputs, and computing how far off the result is. This score tells us how wrong the network is; the higher the loss, the worse the network is. To improve the network, we have to change the weights and biases, and the gradient tells us how to nudge those values so the next iteration gets closer to the target. In practice, we multiply the gradient by a learning rate — usually a small number like <code>0.1</code> or <code>0.01</code> — and check the results. If they don't improve, we step in the opposite direction. We repeat that across many training inputs and try to minimize the total loss over time.</p>
+<h2>Building the Expression Tree</h2>
+<p id="t-423"><a data-pagefind-ignore href="?t=423#t-423" title="Play at 07:03">07:03</a> To get back to basics, this feels a lot like the other computation trees we've built before — incremental libraries, attribute graphs, and even reactive programming. We build up a tree of operators, run data through it, and then, in the neural-net case, also propagate something back up.</p>
+<p id="t-483"><a data-pagefind-ignore href="?t=483#t-483" title="Play at 08:03">08:03</a> To start, we need a way to represent values with reference objects. At minimum, we need values, addition, and multiplication. The shortest path is to use subclassing for now, even though it isn't the prettiest design. We start with a base <code>Value</code> class, which we can subclass for constants and operators:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Value</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>
+    }
+}
+</code></pre>
+<p id="t-537"><a data-pagefind-ignore href="?t=537#t-537" title="Play at 08:57">08:57</a> A constant is just a value, while multiplication and addition combine two values into a new expression:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Constant</span>: <span class="hljs-type">Value</span> {
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">Mul</span>: <span class="hljs-type">Value</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">left</span> = <span class="hljs-identifier">left</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">right</span> = <span class="hljs-identifier">right</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span> * <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>)
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">Add</span>: <span class="hljs-type">Value</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">left</span> = <span class="hljs-identifier">left</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">right</span> = <span class="hljs-identifier">right</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span> + <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>)
+    }
+}
+</code></pre>
+<p id="t-599"><a data-pagefind-ignore href="?t=599#t-599" title="Play at 09:59">09:59</a> We can make <code>Constant</code> be expressible by integer literals and float literals so that they're easy to write:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Constant</span>: <span class="hljs-type">Value</span>, <span class="hljs-type">ExpressibleByIntegerLiteral</span>, <span class="hljs-type">ExpressibleByFloatLiteral</span> {
+    <span class="hljs-keyword">required</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">floatLiteral</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">value</span>)
+    }
+
+    <span class="hljs-keyword">required</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">integerLiteral</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">value</span>)
+    }
+}
+</code></pre>
+<p id="t-644"><a data-pagefind-ignore href="?t=644#t-644" title="Play at 10:44">10:44</a> Writing <code>+</code> and <code>*</code> operators help us build the tree with simpler syntax:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> +(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Value</span> {
+    <span class="hljs-identifier">Add</span>(<span class="hljs-identifier">left</span>: <span class="hljs-identifier">lhs</span>, <span class="hljs-identifier">right</span>: <span class="hljs-identifier">rhs</span>)
+}
+
+<span class="hljs-keyword">func</span> *(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Value</span> {
+    <span class="hljs-identifier">Mul</span>(<span class="hljs-identifier">left</span>: <span class="hljs-identifier">lhs</span>, <span class="hljs-identifier">right</span>: <span class="hljs-identifier">rhs</span>)
+}
+</code></pre>
+<p id="t-681"><a data-pagefind-ignore href="?t=681#t-681" title="Play at 11:21">11:21</a> In a test, we can now define an expression that multiplies a weight value with an input value and then adds a bias:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">Test</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">example</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">w0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">-2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">i0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">3</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">exp</span> = <span class="hljs-identifier">w0</span> * <span class="hljs-identifier">i0</span> + <span class="hljs-identifier">b</span>
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">exp</span>.<span class="hljs-identifier">value</span> == <span class="hljs-number">-4</span>)
+}
+</code></pre>
+<h2>Adding Gradients</h2>
+<p id="t-744"><a data-pagefind-ignore href="?t=744#t-744" title="Play at 12:24">12:24</a> Now that we can represent an expression, the next step is the backward pass. That's basically differentiating the equation to compute gradients for every node in the tree.</p>
+<p id="t-783"><a data-pagefind-ignore href="?t=783#t-783" title="Play at 13:03">13:03</a> We store a gradient in each node, as well as the value. The gradient is the derivative of the entire expression with respect to the node we're currently looking at. Put another way, it tells us how much this node contributes to the final result. In our example, <code>w0</code> is multiplied by <code>3</code>, so the gradient for <code>w0</code> should be steeper than the gradient for <code>b</code>.</p>
+<p id="t-859"><a data-pagefind-ignore href="?t=859#t-859" title="Play at 14:19">14:19</a> We add a <code>gradient</code> property to the base class, <code>Value</code>, and we give it a default value of zero:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Value</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">gradient</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>
+    }
+}
+</code></pre>
+<p id="t-893"><a data-pagefind-ignore href="?t=893#t-893" title="Play at 14:53">14:53</a> Now we need to think about how we'll compute the gradients for all nodes. In the end, we're most interested in the weights and biases of all neurons in our network, because those are the parameters we can actually move to get closer to our target.</p>
+<p id="t-946"><a data-pagefind-ignore href="?t=946#t-946" title="Play at 15:46">15:46</a> For this tiny expression, the derivatives are easy to work out by hand. If we differentiate it with respect to <code>w0</code>, the result is <code>i0</code>. If we differentiate with respect to <code>i0</code>, the result is <code>w0</code>:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">Test</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">example</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">w0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">-2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">i0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">3</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">exp</span> = <span class="hljs-identifier">w0</span> * <span class="hljs-identifier">i0</span> + <span class="hljs-identifier">b</span>
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">exp</span>.<span class="hljs-identifier">value</span> == <span class="hljs-number">-4</span>)
+
+    <span class="hljs-comment">// d_exp wrt w0 = i0
+</span>    <span class="hljs-comment">// d_exp wrt i0 = w0
+</span>}
+</code></pre>
+<p id="t-994"><a data-pagefind-ignore href="?t=994#t-994" title="Play at 16:34">16:34</a> The derivative with respect to <code>b</code>, where the <code>w0 * i0</code> part falls out, is <code>1</code>:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">Test</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">example</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-comment">// d_exp wrt b = 1
+</span>}
+</code></pre>
+<p id="t-1018"><a data-pagefind-ignore href="?t=1018#t-1018" title="Play at 16:58">16:58</a> So the interesting part is not the algebra itself, but rather how we compute it for any expression. We don't want to differentiate the entire expression manually every time; we want each node to know how to pass gradients to its children.</p>
+<h2>The Chain Rule</h2>
+<p id="t-1040"><a data-pagefind-ignore href="?t=1040#t-1040" title="Play at 17:20">17:20</a> That suggests the big idea behind automatic differentiation: when we build the expression, we also build the rules for how to differentiate it. In other words, the operations themselves know how to backpropagate. That's why the top-down approach works so well. We start at the output and walk down the tree, rather than trying to reconstruct everything from the bottom up.</p>
+<p id="t-1127"><a data-pagefind-ignore href="?t=1127#t-1127" title="Play at 18:47">18:47</a> It helps to first split the multiplication out into its own expression, named <code>w0i0</code>:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">Test</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">example</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">w0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">-2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">i0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">3</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">w0i0</span> = <span class="hljs-identifier">w0</span> * <span class="hljs-identifier">i0</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">exp</span> = <span class="hljs-identifier">w0i0</span> + <span class="hljs-identifier">b</span>
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">exp</span>.<span class="hljs-identifier">value</span> == <span class="hljs-number">-4</span>)
+
+    <span class="hljs-comment">// d_exp wrt w0 = i0
+</span>
+    <span class="hljs-comment">// d_exp wrt w0 =
+</span>
+}
+</code></pre>
+<p id="t-1151"><a data-pagefind-ignore href="?t=1151#t-1151" title="Play at 19:11">19:11</a> We can describe the derivative of <code>exp</code> with respect to <code>w0</code> as the derivative with respect to <code>w0i0</code> multiplied by the derivative of <code>w0i0</code> with respect to <code>w0</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// d_exp wrt w0 = d_exp wrt w0i0 * d_w0i0 wrt w0
+</span></code></pre>
+<p id="t-1182"><a data-pagefind-ignore href="?t=1182#t-1182" title="Play at 19:42">19:42</a> The first term of this multiplication is the gradient stored on <code>w0i0</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// d_exp wrt w0 = w0i0.gradient * d_w0i0 wrt w0
+</span></code></pre>
+<p id="t-1238"><a data-pagefind-ignore href="?t=1238#t-1238" title="Play at 20:38">20:38</a> The second term, the derivative of <code>w0i0</code> with respect to <code>w0</code>, is <code>i0</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// d_exp wrt w0 = w0i0.gradient * i0
+</span></code></pre>
+<p id="t-1254"><a data-pagefind-ignore href="?t=1254#t-1254" title="Play at 20:54">20:54</a> The other way around, the same logic applies when we differentiate with respect to <code>i0</code>. This time, the other factor of the multiplication is <code>w0.value</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// d_exp wrt i0 = w0io.gradient * w0
+</span></code></pre>
+<p id="t-1298"><a data-pagefind-ignore href="?t=1298#t-1298" title="Play at 21:38">21:38</a> This tells us how we should compute the gradient for a multiplication. Let's also look at addition, which is the simpler operation. If we differentiate the full expression with respect to <code>b</code>, the <code>+</code> node passes the incoming gradient to both children, so the gradient from an addition node is distributed equally to both sides:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// d_exp wrt b = d_exp wrt d_exp * d_exp wrt b
+</span><span class="hljs-comment">//             = exp.gradient * 1
+</span></code></pre>
+<p id="t-1445"><a data-pagefind-ignore href="?t=1445#t-1445" title="Play at 24:05">24:05</a> Whether the <code>+</code> node is the root of the expression or buried deeper inside the tree, the same rule applies: the children receive the gradient from the parent node.</p>
+<h2>Implementing Backpropagation</h2>
+<p id="t-1465"><a data-pagefind-ignore href="?t=1465#t-1465" title="Play at 24:25">24:25</a> We can now write down the expected outputs in a test. If we start the backward pass with <code>1</code>, then <code>b.gradient</code> should be <code>1</code>, and the same should be true for <code>w0i0.gradient</code>. From there, <code>w0.gradient</code> should be <code>1 * i0.value</code>, and <code>i0.gradient</code> should be <code>1 * w0.value</code>, which gives us a simple way to check whether the traversal is behaving correctly:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">Test</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">example</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">w0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">-2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">i0</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">3</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span>: <span class="hljs-type">Constant</span> = <span class="hljs-number">2</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">w0i0</span> = <span class="hljs-identifier">w0</span> * <span class="hljs-identifier">i0</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">exp</span> = <span class="hljs-identifier">w0i0</span> + <span class="hljs-identifier">b</span>
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">exp</span>.<span class="hljs-identifier">value</span> == <span class="hljs-number">-4</span>)
+
+    <span class="hljs-comment">// d_exp wrt w0 = i0
+</span>
+    <span class="hljs-comment">// d_exp wrt w0 = d_exp wrt w0i0 * d_w0i0 wrt w0
+</span>    <span class="hljs-comment">//              = w0i0.gradient * d_w0i0 wrt w0
+</span>    <span class="hljs-comment">//              = w0io.gradient * i0
+</span>
+    <span class="hljs-comment">// d_exp wrt i0 = w0io.gradient * w0
+</span>
+    <span class="hljs-comment">// d_exp wrt b = d_exp wrt d_exp * d_exp wrt b
+</span>    <span class="hljs-comment">//             = exp.gradient * 1
+</span>
+    <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-number">1</span>
+    <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">backprop</span>()
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">b</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">gradient</span>)
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">w0i0</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">gradient</span>)
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">w0</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">w0i0</span>.<span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">i0</span>.<span class="hljs-identifier">value</span>)
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">i0</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">w0i0</span>.<span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">w0</span>.<span class="hljs-identifier">value</span>)
+}
+</code></pre>
+<p id="t-1596"><a data-pagefind-ignore href="?t=1596#t-1596" title="Play at 26:36">26:36</a> This obviously fails, because we aren't setting any gradients yet. To fix this, we call a recursive function to backpropagate the gradients, and we call it <code>backprop</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Value</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">gradient</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">backprop</span>() { }
+}
+</code></pre>
+<p id="t-1624"><a data-pagefind-ignore href="?t=1624#t-1624" title="Play at 27:04">27:04</a> The <code>Add</code> operator passes the gradient of the parent node to both of its terms, so we have to adjust the <code>backprop</code> function to accept a <code>gradient</code> parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Value</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-type">Double</span>) { }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">Add</span>: <span class="hljs-type">Value</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">left</span> = <span class="hljs-identifier">left</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">right</span> = <span class="hljs-identifier">right</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span> + <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>)
+    }
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-identifier">left</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span>
+        <span class="hljs-identifier">right</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span>
+    }
+}
+</code></pre>
+<p id="t-1659"><a data-pagefind-ignore href="?t=1659#t-1659" title="Play at 27:39">27:39</a> The <code>Mul</code> operator multiplies the gradient by the other input:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Mul</span>: <span class="hljs-type">Value</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">left</span> = <span class="hljs-identifier">left</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">right</span> = <span class="hljs-identifier">right</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span> * <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>)
+    }
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-identifier">left</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-identifier">right</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span>
+    }
+}
+</code></pre>
+<p id="t-1679"><a data-pagefind-ignore href="?t=1679#t-1679" title="Play at 27:59">27:59</a> Constants ignore the backpropagation because they're leaf nodes. When we run the test, the first two checks pass. The remaining issue is that we weren't yet recursively calling <code>backprop</code>, so the gradients don't reach every node. After we actually propagate, the tests pass:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">Mul</span>: <span class="hljs-type">Value</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">left</span> = <span class="hljs-identifier">left</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">right</span> = <span class="hljs-identifier">right</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span> * <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>)
+    }
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-identifier">left</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-identifier">right</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-identifier">left</span>.<span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-identifier">left</span>.<span class="hljs-identifier">gradient</span>)
+        <span class="hljs-identifier">right</span>.<span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-identifier">right</span>.<span class="hljs-identifier">gradient</span>)
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">Add</span>: <span class="hljs-type">Value</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">left</span>: <span class="hljs-type">Value</span>, <span class="hljs-identifier">right</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">left</span> = <span class="hljs-identifier">left</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">right</span> = <span class="hljs-identifier">right</span>
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">left</span>.<span class="hljs-identifier">value</span> + <span class="hljs-identifier">right</span>.<span class="hljs-identifier">value</span>)
+    }
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-type">Double</span>) {
+        <span class="hljs-identifier">left</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span>
+        <span class="hljs-identifier">right</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-identifier">gradient</span>
+        <span class="hljs-identifier">left</span>.<span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-identifier">left</span>.<span class="hljs-identifier">gradient</span>)
+        <span class="hljs-identifier">right</span>.<span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-identifier">right</span>.<span class="hljs-identifier">gradient</span>)
+    }
+}
+</code></pre>
+<p id="t-1748"><a data-pagefind-ignore href="?t=1748#t-1748" title="Play at 29:08">29:08</a> It's also worth checking that the implementation doesn't just hardcode <code>1</code>; if we start with <code>0.8</code>, the propagation should still work correctly:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">Test</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">example</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">gradient</span> = <span class="hljs-number">0.8</span>
+    <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">backprop</span>(<span class="hljs-identifier">gradient</span>: <span class="hljs-number">0.8</span>)
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">b</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">gradient</span>)
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">w0i0</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">exp</span>.<span class="hljs-identifier">gradient</span>)
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">w0</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">w0i0</span>.<span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">i0</span>.<span class="hljs-identifier">value</span>)
+    #<span class="hljs-identifier">expect</span>(<span class="hljs-identifier">i0</span>.<span class="hljs-identifier">gradient</span> == <span class="hljs-identifier">w0i0</span>.<span class="hljs-identifier">gradient</span> * <span class="hljs-identifier">w0</span>.<span class="hljs-identifier">value</span>)
+}
+</code></pre>
+<p id="t-1761"><a data-pagefind-ignore href="?t=1761#t-1761" title="Play at 29:21">29:21</a> If we revert the root node's gradient back to <code>1</code> and print <code>w0.gradient</code> at the end of the test function, we get <code>3</code>, which matches the intuition that <code>w0</code> has a large effect on the output. This is where we leave the code for now, even with a few bugs hiding in it, and the next step is to build something more useful on top of this foundation.</p>
+<h2>References</h2>
+<ul>
+<li>
+<p>Video: <a href="https://www.youtube.com/watch?v=VMj-3S1tku0">Neural Networks: Zero to Hero</a> by Andrej Karpathy</p>
+</li>
+<li>
+<p><a href="https://github.com/karpathy/micrograd">micrograd</a> on Github</p>
+</li>
+</ul>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode492.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/492-building-a-language-model-neural-nets" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/492-building-a-language-model-neural-nets">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.2</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/experiments" aria-label="Experiments"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Experiments.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/experiments">Experiments</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">51 Episodes<span class="ph---">·</span>20h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></span><span class="flex-none pl- pv- color-gray-70">34:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></span><span class="flex-none pl- pv- color-gray-70">15:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">38:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E492-building-a-language-model-neural-nets">Building a Language Model: Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">30:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E491-building-a-language-model-tokenization">Building a Language Model: Tokenization</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E490-building-a-language-model-n-grams">Building a Language Model: N-grams</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E489-rewriting-recursive-expressions">Rewriting Recursive Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E480-building-a-coding-agent-part-2">Building a Coding Agent (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E479-building-a-coding-agent-part-1">Building a Coding Agent (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">29:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E396-pretty-printing-annotations">Pretty Printing: Annotations</a></span><span class="flex-none pl- pv- color-gray-70">16:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E395-pretty-printing-indentation">Pretty Printing: Indentation</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E394-pretty-printing-choices">Pretty Printing: Choices</a></span><span class="flex-none pl- pv- color-gray-70">16:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E393-pretty-printing-data-structure">Pretty Printing: Data Structure</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Swift, the Language: Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Swift, the Language: Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Swift, the Language: Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Swift, the Language: Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Swift, the Language: Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Swift, the Language: Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Swift, the Language: Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E361-git-under-the-hood-writing-trees-commits">Git Under the Hood: Writing Trees &amp; Commits</a></span><span class="flex-none pl- pv- color-gray-70">16:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E360-git-under-the-hood-writing-blobs">Git Under the Hood: Writing Blobs</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E359-git-under-the-hood-commits">Git Under the Hood: Commits</a></span><span class="flex-none pl- pv- color-gray-70">24:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E358-git-under-the-hood-trees">Git Under the Hood: Trees</a></span><span class="flex-none pl- pv- color-gray-70">21:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E357-git-under-the-hood-blobs">Git Under the Hood: Blobs</a></span><span class="flex-none pl- pv- color-gray-70">26:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E301-crdts-collection-conformance">CRDTs – Collection Conformance</a></span><span class="flex-none pl- pv- color-gray-70">30:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E300-crdts-deletion-in-sequences">CRDTs – Deletion in Sequences</a></span><span class="flex-none pl- pv- color-gray-70">15:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E299-crdts-array-based-sequences">CRDTs – Array-Based Sequences</a></span><span class="flex-none pl- pv- color-gray-70">32:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E298-crdts-merging-sequences">CRDTs – Merging Sequences</a></span><span class="flex-none pl- pv- color-gray-70">20:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E297-crdts-sequences">CRDTs – Sequences</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E296-crdts-testing-integration">CRDTs – Testing &amp; Integration</a></span><span class="flex-none pl- pv- color-gray-70">20:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E295-crdts-grow-only-counter">CRDTs – Grow-Only Counter</a></span><span class="flex-none pl- pv- color-gray-70">24:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E294-crdts-introduction">CRDTs – Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E277-static-site-generator-environment-property-wrapper">Static Site Generator: Environment Property Wrapper</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E276-static-site-generator-foreach-and-templates">Static Site Generator: ForEach and Templates</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E275-static-site-generator-result-builders">Static Site Generator: Result Builders</a></span><span class="flex-none pl- pv- color-gray-70">13:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E274-static-site-generator-the-environment">Static Site Generator: The Environment</a></span><span class="flex-none pl- pv- color-gray-70">21:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E273-static-site-generator-defining-rules">Static Site Generator: Defining Rules</a></span><span class="flex-none pl- pv- color-gray-70">12:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E224-drawing-trees-part-2">Drawing Trees (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E223-drawing-trees-part-1">Drawing Trees (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">21:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E172-a-parser-using-simd-and-bitwise-operations-part-2">A Parser Using SIMD and Bitwise Operations (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">33:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">A Parser Using SIMD and Bitwise Operations (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">40:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E100-100th-episode-live-q-a">100th Episode Live Q&amp;A</a></span><span class="flex-none pl- pv- color-gray-70">48:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">Architecture: View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">Architecture: View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E63-mutable-shared-structs-part-2">Mutable Shared Structs (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E61-mutable-shared-structs-part-1">Mutable Shared Structs (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">30:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">May 15, 2026</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

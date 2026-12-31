@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Parser Using SIMD and Bitwise Operations (Part 1) - Swift Talk - objc.io</title>
+  <meta name="description" content="We experiment with porting the low-level approach of a super-fast JSON parsing library to Swift.">
+  <meta data-pagefind-meta="collection[content]" content="Experiments"><meta data-pagefind-meta="date[content]" content="Sep 27, 2019"><meta data-pagefind-meta="duration[content]" content="41 min"><meta data-pagefind-meta="number[content]" content="171"><meta data-pagefind-meta="synopsis[content]" content="We experiment with porting the low-level approach of a super-fast JSON parsing library to Swift."><meta data-pagefind-filter="collection[content]" content="experiments"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/808351987-5f945f083ec1e076934df27400401fa07ae61d2861aac746ab9cd018f8aaf3bc-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">
+  <meta property="og:title" content="A Parser Using SIMD and Bitwise Operations (Part 1)"><meta property="og:description" content="We experiment with porting the low-level approach of a super-fast JSON parsing library to Swift.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/808351987-5f945f083ec1e076934df27400401fa07ae61d2861aac746ab9cd018f8aaf3bc-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 171</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">A Parser Using SIMD and Bitwise Operations (Part 1)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/355538471?dnt=1" title="A Parser Using SIMD and Bitwise Operations (Part 1) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">40:57</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="157" href="?t=157#video"><span class="hover-cascade__underline">Getting Started</span><span class="ml-auto color-orange pl-">02:37</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="310" href="?t=310#video"><span class="hover-cascade__underline">Algorithm</span><span class="ml-auto color-orange pl-">05:10</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="2333" href="?t=2333#video"><span class="hover-cascade__underline">Control Commas</span><span class="ml-auto color-orange pl-">38:53</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We experiment with porting the low-level approach of a super-fast JSON parsing library to Swift.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We found a <a href="https://arxiv.org/abs/1902.08318">paper</a> that discusses a very fast method of parsing JSON using SIMD and branchless code, and we want to see how we can apply this method to parse CSV.</p>
+<p id="t-29"><a data-pagefind-ignore href="?t=29#t-29" title="Play at 00:29">00:29</a> SIMD — Single Instruction, Multiple Data — is a way to execute the same vector computation on multiple chunks of data. This is comparable to <code>Array.map</code>, which is optimized to execute a task for every element of an array.</p>
+<p id="t-61"><a data-pagefind-ignore href="?t=61#t-61" title="Play at 01:01">01:01</a> The paper's authors first use SIMD instructions to efficiently find special characters, and then they use a series of bitwise operations to pick out the control characters. When we parse CSV, for example, that means we first find all commas, and then we use various bitwise operations to filter out the non-control characters, i.e. escaped commas and commas within quoted fields.</p>
+<p id="t-122"><a data-pagefind-ignore href="?t=122#t-122" title="Play at 02:02">02:02</a> We stumbled upon this approach while recording the previous episode about CSV parsing, and we thought it would be interesting to recreate it for our use case. The same algorithm in Swift won't be as efficient as it is in C or C++, but it's still a really fun experiment.</p>
+<h2>Getting Started</h2>
+<p id="t-157"><a data-pagefind-ignore href="?t=157#t-157" title="Play at 02:37">02:37</a> We'll start out with a sample CSV string that we encoded into a <code>Data</code> value. We've also prepared a helper that prints out a string with extra padding in order to align multiple print statements:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">key</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">padding</span>(<span class="hljs-identifier">toLength</span>: <span class="hljs-number">20</span>, <span class="hljs-identifier">withPad</span>: <span class="hljs-string">&quot; &quot;</span>, <span class="hljs-identifier">startingAt</span>: <span class="hljs-number">0</span>)
+    }
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">sample</span> = <span class="hljs-string">#&quot;&quot;&quot;
+&quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;Another field&quot;,without quotes
+&quot;&quot;&quot;#</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">sample</span>.<span class="hljs-identifier">data</span>(<span class="hljs-identifier">using</span>: .<span class="hljs-identifier">utf8</span>)!
+<span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;CSV&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">sample</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-number">64</span>))
+
+<span class="hljs-comment">/*
+CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+*/</span>
+</code></pre>
+<p id="t-187"><a data-pagefind-ignore href="?t=187#t-187" title="Play at 03:07">03:07</a> The first thing we can do is write an extension on <code>Data</code> for a <code>parseCSV</code> method that parses the data in chunks of 64 bytes. We will operate on the raw bytes, so we call <code>withUnsafeBytes</code> to get access to the buffer pointer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Data</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSV</span>() {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">count</span> &gt;= <span class="hljs-number">64</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">chunk</span> = <span class="hljs-keyword">self</span>[<span class="hljs-number">0</span>..&lt;<span class="hljs-number">64</span>]
+        <span class="hljs-identifier">chunk</span>.<span class="hljs-identifier">withUnsafeBytes</span> { <span class="hljs-identifier">buf</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">buf</span>.<span class="hljs-identifier">parseCSVChunk</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-283"><a data-pagefind-ignore href="?t=283#t-283" title="Play at 04:43">04:43</a> The parsing method on the buffer pointer again asserts that there are 64 bytes before proceeding to parse those bytes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">count</span> == <span class="hljs-number">64</span>)
+        <span class="hljs-comment">// todo
+</span>    }
+}
+</code></pre>
+<h2>Algorithm</h2>
+<p id="t-310"><a data-pagefind-ignore href="?t=310#t-310" title="Play at 05:10">05:10</a> Before we start writing bitwise operations, let's first look at an abstraction of what we'll be doing. Again: we didn't come up with any of this. We're simply following the instructions and trying to understand what this paper lays out.</p>
+<p id="t-345"><a data-pagefind-ignore href="?t=345#t-345" title="Play at 05:45">05:45</a> This is a chunk of our example string:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-1@2x.png" alt="" /></p>
+<p>This CSV string has three fields that are all delimited by quotes. The second field contains a comma, at position 20, and this comma is not a control character, but a character in the field's string. And the third field contains some double quote characters, which are considered escaped quotes.</p>
+<p id="t-386"><a data-pagefind-ignore href="?t=386#t-386" title="Play at 06:26">06:26</a> Our algorithm will first extract all control commas to determine where the fields are. Whether or not those fields are valid strings can be determined later.</p>
+<p id="t-408"><a data-pagefind-ignore href="?t=408#t-408" title="Play at 06:48">06:48</a> In order to find the control commas, we have to first find all the quotes that delimit fields:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-2@2x.png" alt="" /></p>
+<p>These are the quotes that appear in odd-length sequences. Sequences of quotes of an even length are considered escaped quotes.</p>
+<p id="t-450"><a data-pagefind-ignore href="?t=450#t-450" title="Play at 07:30">07:30</a> If we encounter a sequence of three quotes, for example, it means that the first one is a control quote that opens a field, and the other two quotes are within the field. Or, if this sequence occurs at the end of a field, it means that the first two quote characters are inside the field, and the last quote closes the field.</p>
+<p id="t-480"><a data-pagefind-ignore href="?t=480#t-480" title="Play at 08:00">08:00</a> Once we have the odd sequences, we know where the quoted fields are, and all comma characters outside of these quoted fields are control commas:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-3@2x.png" alt="" /></p>
+<p id="t-520"><a data-pagefind-ignore href="?t=520#t-520" title="Play at 08:40">08:40</a> Before we start implementing the bitwise operations, we first have to use SIMD to turn our sample data into a bitmask that contains all the quotes. You can access the <code>simd</code> module in Swift, but we won't be using that. Instead, we've wrapped up everything we need into a few lines of C code, and we'll import that.</p>
+<p id="t-581"><a data-pagefind-ignore href="?t=581#t-581" title="Play at 09:41">09:41</a> One of the C functions we wrote is <code>cmp_mask_against_input</code>, which takes both a chunk of input, which will be our 64-byte chunk, and a <code>UInt8</code> mask, for which we'll use a quote character in order to find all the quotes in the input.</p>
+<p id="t-610"><a data-pagefind-ignore href="?t=610#t-610" title="Play at 10:10">10:10</a> For our convenience, we write a small extension on <code>UInt8</code>. This extension has static properties that provide the <code>UInt8</code> character representations of a quote, a comma, and a newline, all of which we can use as masks:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UInt8</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">quote</span>: <span class="hljs-type">UInt8</span> = <span class="hljs-string">&quot;\&quot;&quot;</span>.<span class="hljs-identifier">utf8</span>.<span class="hljs-identifier">first</span>!
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">comma</span>: <span class="hljs-type">UInt8</span> = <span class="hljs-string">&quot;,&quot;</span>.<span class="hljs-identifier">utf8</span>.<span class="hljs-identifier">first</span>!
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">newline</span>: <span class="hljs-type">UInt8</span> = <span class="hljs-string">&quot;\n&quot;</span>.<span class="hljs-identifier">utf8</span>.<span class="hljs-identifier">first</span>!
+}
+</code></pre>
+<p id="t-655"><a data-pagefind-ignore href="?t=655#t-655" title="Play at 10:55">10:55</a> Our input chunk is of type <code>UnsafeRawBufferPointer</code>. We take the base address — of type <code>UnsafeRawPointer</code> — from it, and we cast that to a pointer of <code>UInt8</code>s by calling <code>assumingMemoryBound(to:)</code> on it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">count</span> == <span class="hljs-number">64</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">baseAddress</span>!.<span class="hljs-identifier">assumingMemoryBound</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">UInt8</span>.<span class="hljs-keyword">self</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">quotes</span> = <span class="hljs-identifier">cmp_mask_against_input</span>(<span class="hljs-identifier">input</span>, .<span class="hljs-identifier">quote</span>)
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">quotes</span>)
+    }
+}
+
+<span class="hljs-comment">// ...
+</span>
+<span class="hljs-identifier">data</span>.<span class="hljs-identifier">parseCSV</span>()
+
+<span class="hljs-comment">/*
+2885689718312292353
+*/</span>
+</code></pre>
+<p id="t-713"><a data-pagefind-ignore href="?t=713#t-713" title="Play at 11:53">11:53</a> When we print the result, we get a large number consisting of 64 bits, where each bit at a position of a quote is set to <code>1</code>, and everything else is set to <code>0</code>.</p>
+<p id="t-761"><a data-pagefind-ignore href="?t=761#t-761" title="Play at 12:41">12:41</a> In other words, the <code>cmp_mask_against_input</code> compares the 64 bytes of the input data to the mask byte, and it creates a bitmask of 64 bits, where the positions that matched are marked with <code>1</code>, and positions that didn't match are marked with <code>0</code>. And it does this very efficiently using SIMD. We could easily write the same operation in Swift without SIMD, but it would be much slower.</p>
+<p id="t-795"><a data-pagefind-ignore href="?t=795#t-795" title="Play at 13:15">13:15</a> For debugging, it would be helpful if we could read these bits as ones and zeros, so we conform <code>UInt64</code> to <code>Collection</code>, and we make the subscript return a <code>Bool</code> that is <code>true</code> for every bit that's set to <code>1</code> and <code>false</code> for every <code>0</code>.</p>
+<p>To find the <code>Bool</code> value, we shift <code>1</code> to the left by <code>index</code>, and we use the bitwise AND operator (<code>&amp;</code>) to check if <code>self</code> has a <code>1</code> at the <code>index</code> position:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UInt64</span>: <span class="hljs-type">Collection</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">startIndex</span>: <span class="hljs-type">Int</span> { <span class="hljs-number">0</span> }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">endIndex</span>: <span class="hljs-type">Int</span> { <span class="hljs-number">64</span> }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">index</span>(<span class="hljs-identifier">after</span> <span class="hljs-identifier">i</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Int</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">i</span> + <span class="hljs-number">1</span>
+    }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">return</span> (<span class="hljs-keyword">self</span> &amp; (<span class="hljs-number">1</span> &lt;&lt; <span class="hljs-identifier">index</span>)) &gt; <span class="hljs-number">0</span>
+    }
+}
+</code></pre>
+<p id="t-895"><a data-pagefind-ignore href="?t=895#t-895" title="Play at 14:55">14:55</a> Then we add a helper that turns the collection of <code>Bool</code>s into a string of ones and zeros:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UInt64</span>: <span class="hljs-type">Collection</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">bits</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> ? <span class="hljs-string">&quot;1&quot;</span> : <span class="hljs-string">&quot;0&quot;</span> }.<span class="hljs-identifier">joined</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-923"><a data-pagefind-ignore href="?t=923#t-923" title="Play at 15:23">15:23</a> Now we can print out the <code>quotes</code> bitmask in a way that makes it easy to verify its correctness, and we use the helper that pads the label strings in order to align the printed values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">count</span> == <span class="hljs-number">64</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">baseAddress</span>!.<span class="hljs-identifier">assumingMemoryBound</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">UInt8</span>.<span class="hljs-keyword">self</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">quotes</span> = <span class="hljs-identifier">cmp_mask_against_input</span>(<span class="hljs-identifier">input</span>, .<span class="hljs-identifier">quote</span>)
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;quotes&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">quotes</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+
+<span class="hljs-comment">/*
+CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+quotes               1000000000001010000000000000000101000001111000000011000000010100
+*/</span>
+</code></pre>
+<p id="t-957"><a data-pagefind-ignore href="?t=957#t-957" title="Play at 15:57">15:57</a> We've tried to do the same thing using the Swift wrappers that expose SIMD functionality, but they aren't yet complete, and we were missing the piece that lets us convert the mask into a bitmask, so that's why we included the C code that does this for us. This code is just a few lines in length, and it can be found in the sample code.</p>
+<p id="t-997"><a data-pagefind-ignore href="?t=997#t-997" title="Play at 16:37">16:37</a> Now that we have a bitmask containing the positions of quotes, we can begin to figure out which of those quotes are control characters, i.e. the ones that appear in a sequence of odd length. Our first step now is to find all the starts of quote sequences.</p>
+<p id="t-1043"><a data-pagefind-ignore href="?t=1043#t-1043" title="Play at 17:23">17:23</a> To do so, we first shift the bits one position to the left. In our visualization, this looks like shifting to the right, but that's because of how we build up the output string: with the least significant bit on the left. And then we invert the result and perform a bitwise AND with the bitmask itself:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-4@2x.png" alt="" /></p>
+<p id="t-1085"><a data-pagefind-ignore href="?t=1085#t-1085" title="Play at 18:05">18:05</a> This results in a bitmask that only has ones where a quote sequence starts. For example, there are only single <code>1</code>s around the word &quot;escaped,&quot; marking only the first quote characters of each sequence.</p>
+<p id="t-1117"><a data-pagefind-ignore href="?t=1117#t-1117" title="Play at 18:37">18:37</a> This is what that looks like in code:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">count</span> == <span class="hljs-number">64</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">baseAddress</span>!.<span class="hljs-identifier">assumingMemoryBound</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">UInt8</span>.<span class="hljs-keyword">self</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">quotes</span> = <span class="hljs-identifier">cmp_mask_against_input</span>(<span class="hljs-identifier">input</span>, .<span class="hljs-identifier">quote</span>)
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;quotes&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">quotes</span>.<span class="hljs-identifier">bits</span>)
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">quoteStarts</span> = ~(<span class="hljs-identifier">quotes</span> &lt;&lt; <span class="hljs-number">1</span>) &amp; <span class="hljs-identifier">quotes</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;quoteStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">quoteStarts</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+
+<span class="hljs-comment">/*
+CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+quotes               1000000000001010000000000000000101000001111000000011000000010100
+quoteStarts          1000000000001010000000000000000101000001000000000010000000010100
+*/</span>
+</code></pre>
+<p id="t-1201"><a data-pagefind-ignore href="?t=1201#t-1201" title="Play at 20:01">20:01</a> The next step is to filter out the sequences of even length, because those sequences don't delimit a field. Without using any conditions, we can find even-length sequences by looking for sequences that start at an even position and end at an odd position, or that start at an odd position and end at an even position. Let's first look for sequences that start at an even position.</p>
+<p id="t-1292"><a data-pagefind-ignore href="?t=1292#t-1292" title="Play at 21:32">21:32</a> We take a bitmask whose even positions are all on, and we perform a bitwise AND to get all even starting positions of the quote sequences:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-5@2x.png" alt="" /></p>
+<p id="t-1336"><a data-pagefind-ignore href="?t=1336#t-1336" title="Play at 22:16">22:16</a> We create the bitmask of even positions as a constant on <code>UInt64</code> by reducing a range of 64-bit indices. Inside the reducer, we check whether the bit at the given index is even. If it is, we perform a bitwise OR to set the bit at that index to <code>1</code>. Otherwise, we return the result unchanged:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UInt64</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">evens</span>: <span class="hljs-type">UInt64</span> = (<span class="hljs-number">0</span>..&lt;<span class="hljs-number">64</span>).<span class="hljs-identifier">reduce</span>(<span class="hljs-number">0</span>, { <span class="hljs-identifier">result</span>, <span class="hljs-identifier">bit</span> <span class="hljs-keyword">in</span>
+        (<span class="hljs-identifier">bit</span> % <span class="hljs-number">2</span> == <span class="hljs-number">0</span>) ? <span class="hljs-identifier">result</span> | (<span class="hljs-number">1</span> &lt;&lt; <span class="hljs-identifier">bit</span>) : <span class="hljs-identifier">result</span>
+    })
+}
+</code></pre>
+<p id="t-1422"><a data-pagefind-ignore href="?t=1422#t-1422" title="Play at 23:42">23:42</a> And we can immediately define an <code>odds</code> constant by negating <code>evens</code>. This simply flips each <code>0</code> to <code>1</code> and each <code>1</code> to <code>0</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UInt64</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">odds</span> = ~<span class="hljs-identifier">evens</span>
+}
+</code></pre>
+<p id="t-1431"><a data-pagefind-ignore href="?t=1431#t-1431" title="Play at 23:51">23:51</a> Then we get the even starting positions of the quote sequences by bitmasking with <code>evens</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-comment">// ...
+</span>        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">quoteStarts</span> = ~(<span class="hljs-identifier">quotes</span> &lt;&lt; <span class="hljs-number">1</span>) &amp; <span class="hljs-identifier">quotes</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;quoteStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">quoteStarts</span>.<span class="hljs-identifier">bits</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evenStarts</span> = <span class="hljs-identifier">quoteStarts</span> &amp; .<span class="hljs-identifier">evens</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;evenStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">evenStarts</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+</code></pre>
+<p id="t-1467"><a data-pagefind-ignore href="?t=1467#t-1467" title="Play at 24:27">24:27</a> We now have all the even starting positions of the quote sequences, and we need to find the ending positions of these sequences in order to determine whether or not they have an even length.</p>
+<p id="t-1505"><a data-pagefind-ignore href="?t=1505#t-1505" title="Play at 25:05">25:05</a> To do that, we first take the original <code>quotes</code> bitmask and perform an addition with the <code>evenStarts</code> bitmask. By adding <code>1</code> to a sequence of <code>1</code>s, all the <code>1</code>s are carried over to the bit directly after the sequence:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-6@2x.png" alt="" /></p>
+<p id="t-1580"><a data-pagefind-ignore href="?t=1580#t-1580" title="Play at 26:20">26:20</a> But the result is polluted with the <code>1</code>s that we had already filtered out because they're not at an even position. We clean it up by inverting the original <code>quotes</code> bitmask, and we use that to perform an AND operation:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-7@2x.png" alt="" /></p>
+<p id="t-1614"><a data-pagefind-ignore href="?t=1614#t-1614" title="Play at 26:54">26:54</a> This clears the bits that are set in the <code>quotes</code> bitmask. We now only have a <code>1</code> at each ending position of a quote sequence that starts at an even position.</p>
+<p id="t-1653"><a data-pagefind-ignore href="?t=1653#t-1653" title="Play at 27:33">27:33</a> Let's see how we make this work in code. We left off with <code>evenStarts</code>, and we add the <code>quotes</code> bitmask to it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">endsOfEvenStarts</span> = <span class="hljs-identifier">evenStarts</span> + <span class="hljs-identifier">quotes</span>
+</code></pre>
+<p id="t-1696"><a data-pagefind-ignore href="?t=1696#t-1696" title="Play at 28:16">28:16</a> The problem with adding two <code>UInt64</code>s is that it's possible to create an overflow, which traps in Swift. So instead, we should use the non-trapping addition operator:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">endsOfEvenStarts</span> = <span class="hljs-identifier">evenStarts</span> &amp;+ <span class="hljs-identifier">quotes</span>
+</code></pre>
+<p id="t-1720"><a data-pagefind-ignore href="?t=1720#t-1720" title="Play at 28:40">28:40</a> And for the cleanup step, we perform AND with the negated <code>quotes</code> bitmask:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evenStarts</span> = <span class="hljs-identifier">quoteStarts</span> &amp; .<span class="hljs-identifier">evens</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;evenStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">evenStarts</span>.<span class="hljs-identifier">bits</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">endsOfEvenStarts</span> = <span class="hljs-identifier">evenStarts</span> &amp;+ <span class="hljs-identifier">quotes</span>
+        <span class="hljs-identifier">endsOfEvenStarts</span> &amp;= ~<span class="hljs-identifier">quotes</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;endsOfEvenStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">endsOfEvenStarts</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+
+<span class="hljs-comment">/*
+CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+quotes               1000000000001010000000000000000101000001111000000011000000010100
+quoteStarts          1000000000001010000000000000000101000001000000000010000000010100
+evenStarts           1000000000001010000000000000000000000000000000000010000000000000
+endsOfEvenStarts     0100000000000101000000000000000000000000000000000000100000000000
+*/</span>
+</code></pre>
+<p id="t-1757"><a data-pagefind-ignore href="?t=1757#t-1757" title="Play at 29:17">29:17</a> Next, we only want to keep the ends of sequences with odd lengths. Since our end positions point to the bit <em>after</em> each sequence, we are only interested in the ends that occur at an odd position. So we have to do a bitwise AND with the <code>odds</code> bitmask:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-8@2x.png" alt="" /></p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evenStarts</span> = <span class="hljs-identifier">quoteStarts</span> &amp; .<span class="hljs-identifier">evens</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;evenStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">evenStarts</span>.<span class="hljs-identifier">bits</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">endsOfEvenStarts</span> = <span class="hljs-identifier">evenStarts</span> &amp;+ <span class="hljs-identifier">quotes</span>
+        <span class="hljs-identifier">endsOfEvenStarts</span> &amp;= ~<span class="hljs-identifier">quotes</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;endsOfEvenStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">endsOfEvenStarts</span>.<span class="hljs-identifier">bits</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">oddEndsOfEvenStarts</span> = <span class="hljs-identifier">endsOfEvenStarts</span> &amp; .<span class="hljs-identifier">odds</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;oddEndsOfEvenStarts&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">oddEndsOfEvenStarts</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+
+<span class="hljs-comment">/*
+CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+quotes               1000000000001010000000000000000101000001111000000011000000010100
+quoteStarts          1000000000001010000000000000000101000001000000000010000000010100
+evenStarts           1000000000001010000000000000000000000000000000000010000000000000
+endsOfEvenStarts     0100000000000101000000000000000000000000000000000000100000000000
+oddEndsOfEvenStarts  0100000000000101000000000000000000000000000000000000000000000000
+*/</span>
+</code></pre>
+<p id="t-1926"><a data-pagefind-ignore href="?t=1926#t-1926" title="Play at 32:06">32:06</a> We've now found the starts and ends of odd-length quote sequences that start at an even index. We follow the same steps to find the odd-length sequences that start at an odd index:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">oddStarts</span> = <span class="hljs-identifier">quoteStarts</span> &amp; .<span class="hljs-identifier">odds</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">endsOfOddStarts</span> = <span class="hljs-identifier">oddStarts</span> &amp;+ <span class="hljs-identifier">quotes</span>
+        <span class="hljs-identifier">endsOfOddStarts</span> &amp;= ~<span class="hljs-identifier">quotes</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">evenEndsOfOddStarts</span> = <span class="hljs-identifier">endsOfOddStarts</span> &amp; .<span class="hljs-identifier">evens</span>
+    }
+}
+</code></pre>
+<p id="t-2036"><a data-pagefind-ignore href="?t=2036#t-2036" title="Play at 33:56">33:56</a> And we combine the two into a bitmask that contains all end positions of odd-length sequences:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">endsOfOddLength</span> = <span class="hljs-identifier">oddEndsOfEvenStarts</span> | <span class="hljs-identifier">evenEndsOfOddStarts</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;endsOfOddLength&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">endsOfOddLength</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+</code></pre>
+<p id="t-2079"><a data-pagefind-ignore href="?t=2079#t-2079" title="Play at 34:39">34:39</a> The escaped quotes are now gone from the bit sequence:</p>
+<pre><code>CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+quotes               1000000000001010000000000000000101000001111000000011000000010100
+endsOfOddLength      0100000000000101000000000000000010100000000000000000000000001010
+</code></pre>
+<p>It's kind of amazing that we can find these positions without using any counters or conditions, but only by performing a series of bitwise operations. We are certainly not used to this.</p>
+<p id="t-2142"><a data-pagefind-ignore href="?t=2142#t-2142" title="Play at 35:42">35:42</a> The last step for today is creating a mask of all the bits between the <code>1</code>s in the last bitmask; these are positions of characters that are inside fields. By combining that mask with a bitmask of all commas, we can decide which of the commas are part of a string and which commas are control commas.</p>
+<p id="t-2189"><a data-pagefind-ignore href="?t=2189#t-2189" title="Play at 36:29">36:29</a> We create the mask of characters inside fields by doing something kind of magical. There's an operation called carryless multiplication, and it's available on most modern architectures. The effect of performing this operation with a mask of all <code>1</code>s is that we start walking from the least significant bit, and when we encounter a <code>1</code>, we start writing <code>1</code>s until the next <code>1</code>:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/171-9@2x.png" alt="" /></p>
+<p id="t-2252"><a data-pagefind-ignore href="?t=2252#t-2252" title="Play at 37:32">37:32</a> We go back to our code and use another C function that performs the instruction:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-comment">// ...
+</span>        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">stringMask</span> = <span class="hljs-identifier">carryless_multiply</span>(<span class="hljs-identifier">endsOfOddLength</span>, ~<span class="hljs-number">0</span>)
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;stringMask&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">stringMask</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+</code></pre>
+<p id="t-2315"><a data-pagefind-ignore href="?t=2315#t-2315" title="Play at 38:35">38:35</a> The first <code>1</code> in a sequence is the first character of a string, and the last <code>1</code> is the closing quote:</p>
+<pre><code>CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+quotes               1000000000001010000000000000000101000001111000000011000000010100
+endsOfOddLength      0100000000000101000000000000000010100000000000000000000000001010
+stringMask           0111111111111001111111111111111100111111111111111111111111110011
+</code></pre>
+<h2>Control Commas</h2>
+<p id="t-2333"><a data-pagefind-ignore href="?t=2333#t-2333" title="Play at 38:53">38:53</a> We invert the last bitmask to get zeros where string characters appear, and we perform an AND with the <code>commas</code> bitmask to find the control commas:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">UnsafeRawBufferPointer</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseCSVChunk</span>() {
+        <span class="hljs-comment">// ...
+</span>        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">commas</span> = <span class="hljs-identifier">cmp_mask_against_input</span>(<span class="hljs-identifier">input</span>, .<span class="hljs-identifier">comma</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">controlCommas</span> = <span class="hljs-identifier">commas</span> &amp; ~<span class="hljs-identifier">stringMask</span>
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;controlCommas&quot;</span>.<span class="hljs-identifier">key</span>, <span class="hljs-identifier">controlCommas</span>.<span class="hljs-identifier">bits</span>)
+    }
+}
+</code></pre>
+<p id="t-2399"><a data-pagefind-ignore href="?t=2399#t-2399" title="Play at 39:59">39:59</a> We now only see the three commas that separate fields and not the comma that's part of the second field:</p>
+<pre><code>CSV                  &quot;Plain Field&quot;,&quot;Field,with comma&quot;,&quot;With &quot;&quot;&quot;&quot;escaped&quot;&quot; quotes&quot;,&quot;An
+quotes               1000000000001010000000000000000101000001111000000011000000010100
+endsOfOddLength      0100000000000101000000000000000010100000000000000000000000001010
+stringMask           0111111111111001111111111111111100111111111111111111111111110011
+controlCommas        0000000000000100000000000000000010000000000000000000000000001000
+</code></pre>
+<p id="t-2431"><a data-pagefind-ignore href="?t=2431#t-2431" title="Play at 40:31">40:31</a> That's a lot of work to find a few commas, but the resulting code runs very efficiently.</p>
+<p>Later, we'll have to run this operation for all chunks of the input data and then combine the results with some carry-over logic to determine whether a chunk ends inside or outside a field. After that, we can know the ranges of fields within the CSV file. Let's continue next time.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode171.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E171-a-parser-using-simd-and-bitwise-operations-part-1" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/experiments" aria-label="Experiments"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Experiments.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/experiments">Experiments</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">51 Episodes<span class="ph---">·</span>20h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></span><span class="flex-none pl- pv- color-gray-70">34:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></span><span class="flex-none pl- pv- color-gray-70">15:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">38:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E492-building-a-language-model-neural-nets">Building a Language Model: Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">30:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E491-building-a-language-model-tokenization">Building a Language Model: Tokenization</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E490-building-a-language-model-n-grams">Building a Language Model: N-grams</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E489-rewriting-recursive-expressions">Rewriting Recursive Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E480-building-a-coding-agent-part-2">Building a Coding Agent (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E479-building-a-coding-agent-part-1">Building a Coding Agent (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">29:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E396-pretty-printing-annotations">Pretty Printing: Annotations</a></span><span class="flex-none pl- pv- color-gray-70">16:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E395-pretty-printing-indentation">Pretty Printing: Indentation</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E394-pretty-printing-choices">Pretty Printing: Choices</a></span><span class="flex-none pl- pv- color-gray-70">16:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E393-pretty-printing-data-structure">Pretty Printing: Data Structure</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Swift, the Language: Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Swift, the Language: Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Swift, the Language: Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Swift, the Language: Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Swift, the Language: Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Swift, the Language: Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Swift, the Language: Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E361-git-under-the-hood-writing-trees-commits">Git Under the Hood: Writing Trees &amp; Commits</a></span><span class="flex-none pl- pv- color-gray-70">16:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E360-git-under-the-hood-writing-blobs">Git Under the Hood: Writing Blobs</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E359-git-under-the-hood-commits">Git Under the Hood: Commits</a></span><span class="flex-none pl- pv- color-gray-70">24:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E358-git-under-the-hood-trees">Git Under the Hood: Trees</a></span><span class="flex-none pl- pv- color-gray-70">21:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E357-git-under-the-hood-blobs">Git Under the Hood: Blobs</a></span><span class="flex-none pl- pv- color-gray-70">26:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E301-crdts-collection-conformance">CRDTs – Collection Conformance</a></span><span class="flex-none pl- pv- color-gray-70">30:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E300-crdts-deletion-in-sequences">CRDTs – Deletion in Sequences</a></span><span class="flex-none pl- pv- color-gray-70">15:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E299-crdts-array-based-sequences">CRDTs – Array-Based Sequences</a></span><span class="flex-none pl- pv- color-gray-70">32:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E298-crdts-merging-sequences">CRDTs – Merging Sequences</a></span><span class="flex-none pl- pv- color-gray-70">20:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E297-crdts-sequences">CRDTs – Sequences</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E296-crdts-testing-integration">CRDTs – Testing &amp; Integration</a></span><span class="flex-none pl- pv- color-gray-70">20:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E295-crdts-grow-only-counter">CRDTs – Grow-Only Counter</a></span><span class="flex-none pl- pv- color-gray-70">24:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E294-crdts-introduction">CRDTs – Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E277-static-site-generator-environment-property-wrapper">Static Site Generator: Environment Property Wrapper</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E276-static-site-generator-foreach-and-templates">Static Site Generator: ForEach and Templates</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E275-static-site-generator-result-builders">Static Site Generator: Result Builders</a></span><span class="flex-none pl- pv- color-gray-70">13:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E274-static-site-generator-the-environment">Static Site Generator: The Environment</a></span><span class="flex-none pl- pv- color-gray-70">21:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E273-static-site-generator-defining-rules">Static Site Generator: Defining Rules</a></span><span class="flex-none pl- pv- color-gray-70">12:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E224-drawing-trees-part-2">Drawing Trees (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E223-drawing-trees-part-1">Drawing Trees (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">21:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E172-a-parser-using-simd-and-bitwise-operations-part-2">A Parser Using SIMD and Bitwise Operations (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">33:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">A Parser Using SIMD and Bitwise Operations (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">40:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E100-100th-episode-live-q-a">100th Episode Live Q&amp;A</a></span><span class="flex-none pl- pv- color-gray-70">48:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">Architecture: View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">Architecture: View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E63-mutable-shared-structs-part-2">Mutable Shared Structs (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E61-mutable-shared-structs-part-1">Mutable Shared Structs (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">30:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">September 27, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

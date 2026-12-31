@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Open: Simple Fuzzy Matching - Swift Talk - objc.io</title>
+  <meta name="description" content="We start building a Quick Open feature by implementing a simple fuzzy matching algorithm.">
+  <meta data-pagefind-meta="collection[content]" content="Quick Open"><meta data-pagefind-meta="date[content]" content="Jul 10, 2020"><meta data-pagefind-meta="duration[content]" content="19 min"><meta data-pagefind-meta="number[content]" content="211"><meta data-pagefind-meta="synopsis[content]" content="We start building a Quick Open feature by implementing a simple fuzzy matching algorithm."><meta data-pagefind-filter="collection[content]" content="quick-open"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/918637378-d8b69454ccd57228cd46680200b72e4fce36df5d702cc026b2bcf9a46238ca37-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E211-simple-fuzzy-matching">
+  <meta property="og:title" content="Quick Open: Simple Fuzzy Matching"><meta property="og:description" content="We start building a Quick Open feature by implementing a simple fuzzy matching algorithm.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E211-simple-fuzzy-matching">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/918637378-d8b69454ccd57228cd46680200b72e4fce36df5d702cc026b2bcf9a46238ca37-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 211</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Quick Open: Simple Fuzzy Matching</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/434991926?dnt=1" title="Quick Open: Simple Fuzzy Matching — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">19:00</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="82" href="?t=82#video"><span class="hover-cascade__underline">Basic Setup</span><span class="ml-auto color-orange pl-">01:22</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="263" href="?t=263#video"><span class="hover-cascade__underline">Fuzzy Match</span><span class="ml-auto color-orange pl-">04:23</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="456" href="?t=456#video"><span class="hover-cascade__underline">Benchmarking</span><span class="ml-auto color-orange pl-">07:36</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="637" href="?t=637#video"><span class="hover-cascade__underline">Highlighting</span><span class="ml-auto color-orange pl-">10:37</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1007" href="?t=1007#video"><span class="hover-cascade__underline">A Small Optimization</span><span class="ml-auto color-orange pl-">16:47</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We start building a Quick Open feature by implementing a simple fuzzy matching algorithm.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll start building a Quick Open dialog like the one in Xcode. We need this for an app we're working on, in which we want to easily search through a huge list of files.</p>
+<p id="t-32"><a data-pagefind-ignore href="?t=32#t-32" title="Play at 00:32">00:32</a> The search algorithm needs to be fast, responsive, and correct. And the correctness actually depends on the use case, so the solution we'll build might not be suitable for every app. But we'll come up with a scoring system that works well for our use case.</p>
+<p id="t-62"><a data-pagefind-ignore href="?t=62#t-62" title="Play at 01:02">01:02</a> We won't worry much about the UI so that we can focus primarily on the search algorithm itself.</p>
+<h2>Basic Setup</h2>
+<p id="t-82"><a data-pagefind-ignore href="?t=82#t-82" title="Play at 01:22">01:22</a> We set up a simple SwiftUI app with a search field, and we display the first 30 search results in a list below the search field. We'll be using a list of file paths from the Swift repository to search through:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">nsImage</span>: <span class="hljs-identifier">search</span>)
+                    .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">leading</span>, <span class="hljs-number">10</span>)
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$needle</span>)
+                    .<span class="hljs-identifier">textFieldStyle</span>(<span class="hljs-identifier">PlainTextFieldStyle</span>())
+                    .<span class="hljs-identifier">padding</span>(<span class="hljs-number">10</span>)
+                    .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">subheadline</span>)
+                <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">needle</span> = <span class="hljs-string">&quot;&quot;</span>
+                }, <span class="hljs-identifier">label</span>: {
+                    <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">nsImage</span>: <span class="hljs-identifier">close</span>)
+                        .<span class="hljs-identifier">padding</span>()
+                })
+                    .<span class="hljs-identifier">disabled</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span>)
+                    .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">BorderlessButtonStyle</span>())
+            }
+            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">files</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-number">30</span>), <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">$0</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-118"><a data-pagefind-ignore href="?t=118#t-118" title="Play at 01:58">01:58</a> The naivest thing to do is filter the list of files by the search string — or needle. We create a computed property that returns only the files that contain the needle, and we now display the filtered-down list:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">filtered</span>: [<span class="hljs-type">String</span>] {
+        <span class="hljs-identifier">files</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">needle</span>) }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">filtered</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-number">30</span>), <span class="hljs-identifier">id</span>: \.<span class="hljs-keyword">self</span>) {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">$0</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-173"><a data-pagefind-ignore href="?t=173#t-173" title="Play at 02:53">02:53</a> In a real app, it would be better to cache the results instead of performing the filtering every time we read the <code>filtered</code> property. But as long as we only read the property once per render cycle, our current setup will be fine.</p>
+<p id="t-187"><a data-pagefind-ignore href="?t=187#t-187" title="Play at 03:07">03:07</a> Searching for the word &quot;string&quot; now gives us the file names that contain that word:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/211-1.png" alt="" /></p>
+<p id="t-200"><a data-pagefind-ignore href="?t=200#t-200" title="Play at 03:20">03:20</a> But this isn't exactly the result we want. In the end, we don't just want to find the files that contain the needle in one piece, but also the ones that contain each of the needle's characters, in order.</p>
+<p>That's how a Quick Open dialog typically works: for example, in order to find the first hit we saw above — <code>./benchmark/single-source/Substring.swift</code> — we want to be able to search for <code>bsS</code>, e.g. where the letters in the needle form a pattern that matches up with the first letters of the result's path components.</p>
+<h2>Fuzzy Match</h2>
+<p id="t-263"><a data-pagefind-ignore href="?t=263#t-263" title="Play at 04:23">04:23</a> So let's start implementing this fuzzy matching. As a first step, we check whether or not the needle is empty. If it is, this means any string is a match and we return <code>true</code>. Otherwise, we continue.</p>
+<p>We then construct a substring from the needle to efficiently remove characters from the beginning. Iterating over the characters of the string, we look for a character that's equal to the first character in the needle, and we remove it from the needle. The string is a match if we end up with an empty needle:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainder</span> = <span class="hljs-identifier">needle</span>[...]
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">char</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">char</span> == <span class="hljs-identifier">remainder</span>[<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">startIndex</span>] {
+                <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">removeFirst</span>()
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">isEmpty</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span> }
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>
+    }
+}
+</code></pre>
+<p id="t-374"><a data-pagefind-ignore href="?t=374#t-374" title="Play at 06:14">06:14</a> This algorithm is a naive version of fuzzy matching because it only determines whether all characters of the search string are contained in the results without scoring the results based on how the characters are positioned.</p>
+<p id="t-418"><a data-pagefind-ignore href="?t=418#t-418" title="Play at 06:58">06:58</a> It's a little difficult to see why a result is included, e.g. when we search for the word &quot;test.&quot; Instead, it would be nice to highlight the characters that were used for matching:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/211-2.png" alt="" /></p>
+<h2>Benchmarking</h2>
+<p id="t-456"><a data-pagefind-ignore href="?t=456#t-456" title="Play at 07:36">07:36</a> But before we improve our code, let's do some benchmarking to see how this simple version performs. We'll use signposts before and after filtering to record the performance of searching for a string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">OSLog</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">log</span> = <span class="hljs-identifier">OSLog</span>(<span class="hljs-identifier">subsystem</span>: <span class="hljs-string">&quot;objc.io&quot;</span>, <span class="hljs-identifier">category</span>: <span class="hljs-string">&quot;FuzzyMatch&quot;</span>)
+
+<span class="hljs-comment">// ...
+</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">filtered</span>: [<span class="hljs-type">String</span>] {
+        <span class="hljs-identifier">os_signpost</span>(.<span class="hljs-identifier">begin</span>, <span class="hljs-identifier">log</span>: <span class="hljs-identifier">log</span>, <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Search&quot;</span>, <span class="hljs-string">&quot;%@&quot;</span>, <span class="hljs-identifier">needle</span>)
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">os_signpost</span>(.<span class="hljs-identifier">end</span>, <span class="hljs-identifier">log</span>: <span class="hljs-identifier">log</span>, <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Search&quot;</span>, <span class="hljs-string">&quot;%@&quot;</span>, <span class="hljs-identifier">needle</span>) }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">files</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fuzzyMatch</span>(<span class="hljs-identifier">needle</span>) }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-547"><a data-pagefind-ignore href="?t=547#t-547" title="Play at 09:07">09:07</a> By putting the ending signpost in a <code>defer</code> block, we can be certain it gets executed before the function returns, even as our function gets more complicated.</p>
+<p id="t-556"><a data-pagefind-ignore href="?t=556#t-556" title="Play at 09:16">09:16</a> Now we can run the app with the <code>os_signpost</code> instrument in Xcode's Instruments app. After typing &quot;test&quot; in the search field, we can find logged measurements of filtering the results in the signpost track:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/211-3.png" alt="" /></p>
+<p id="t-600"><a data-pagefind-ignore href="?t=600#t-600" title="Play at 10:00">10:00</a> It took around 20–40 ms to perform the search. We'll keep these numbers in mind as a baseline. Later, when we're happy with our algorithm, we can see what we have to do to get comparable results.</p>
+<h2>Highlighting</h2>
+<p id="t-637"><a data-pagefind-ignore href="?t=637#t-637" title="Play at 10:37">10:37</a> Let's return to our code and add the highlighting. Instead of returning a Boolean value, we let <code>fuzzyMatch</code> return an optional array of indices. That way, we can return <code>nil</code> if there's no match, or an empty array if there's a match without highlighted characters.</p>
+<p id="t-671"><a data-pagefind-ignore href="?t=671#t-671" title="Play at 11:11">11:11</a> Instead of looping over the string's characters, we now loop over the indices. For each matching character, we add its index to the result array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [<span class="hljs-type">String</span>.<span class="hljs-type">Index</span>]? {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">ixs</span>: [<span class="hljs-type">Index</span>] = []
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> { <span class="hljs-keyword">return</span> [] }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainder</span> = <span class="hljs-identifier">needle</span>[...]
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">idx</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">indices</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">char</span> = <span class="hljs-keyword">self</span>[<span class="hljs-identifier">idx</span>]
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">char</span> == <span class="hljs-identifier">remainder</span>[<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">startIndex</span>] {
+                <span class="hljs-identifier">ixs</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">idx</span>)
+                <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">removeFirst</span>()
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">isEmpty</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">ixs</span> }
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+    }
+}
+</code></pre>
+<p id="t-719"><a data-pagefind-ignore href="?t=719#t-719" title="Play at 11:59">11:59</a> We change the <code>filtered</code> property to pass on the found indices and to use <code>compactMap</code> to filter out the non-matching strings:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">filtered</span>: [(<span class="hljs-identifier">string</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">indices</span>: [<span class="hljs-type">String</span>.<span class="hljs-type">Index</span>])] {
+        <span class="hljs-identifier">os_signpost</span>(.<span class="hljs-identifier">begin</span>, <span class="hljs-identifier">log</span>: <span class="hljs-identifier">log</span>, <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Search&quot;</span>, <span class="hljs-string">&quot;%@&quot;</span>, <span class="hljs-identifier">needle</span>)
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">os_signpost</span>(.<span class="hljs-identifier">end</span>, <span class="hljs-identifier">log</span>: <span class="hljs-identifier">log</span>, <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Search&quot;</span>, <span class="hljs-string">&quot;%@&quot;</span>, <span class="hljs-identifier">needle</span>) }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">files</span>.<span class="hljs-identifier">compactMap</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">match</span> = <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fuzzyMatch</span>(<span class="hljs-identifier">needle</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">match</span>)
+        }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-802"><a data-pagefind-ignore href="?t=802#t-802" title="Play at 13:22">13:22</a> And we fix the view code so that it works with the new version of <code>filtered</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">filtered</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-number">30</span>), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">string</span>) { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">result</span>.<span class="hljs-identifier">string</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-832"><a data-pagefind-ignore href="?t=832#t-832" title="Play at 13:52">13:52</a> For each result, we can now highlight the matched characters to show how the needle is contained inside the string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">filtered</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-number">30</span>), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">string</span>) { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">highlight</span>(<span class="hljs-identifier">string</span>: <span class="hljs-identifier">result</span>.<span class="hljs-identifier">string</span>, <span class="hljs-identifier">indices</span>: <span class="hljs-identifier">result</span>.<span class="hljs-identifier">indices</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-878"><a data-pagefind-ignore href="?t=878#t-878" title="Play at 14:38">14:38</a> We write a free function that wraps each character of a string in a SwiftUI <code>Text</code> view, applying different modifiers depending on whether or not the character's index is included in the indices parameter. Here, we're appending multiple <code>Text</code> views with the <code>+</code> operator, which results in a single <code>Text</code> view with concatenated strings, almost like a lightweight version of <code>NSAttributedString</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">highlight</span>(<span class="hljs-identifier">string</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">indices</span>: [<span class="hljs-type">String</span>.<span class="hljs-type">Index</span>]) -&gt; <span class="hljs-type">Text</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;&quot;</span>)
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">i</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">string</span>.<span class="hljs-identifier">indices</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">char</span> = <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">String</span>(<span class="hljs-identifier">string</span>[<span class="hljs-identifier">i</span>]))
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">indices</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">i</span>) {
+            <span class="hljs-identifier">result</span> = <span class="hljs-identifier">result</span> + <span class="hljs-identifier">char</span>.<span class="hljs-identifier">bold</span>()
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">result</span> = <span class="hljs-identifier">result</span> + <span class="hljs-identifier">char</span>.<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">secondary</span>)
+        }
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-999"><a data-pagefind-ignore href="?t=999#t-999" title="Play at 16:39">16:39</a> If we now perform a search, we see the needle's characters highlighted in each result:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/211-4.png" alt="" /></p>
+<h2>A Small Optimization</h2>
+<p id="t-1007"><a data-pagefind-ignore href="?t=1007#t-1007" title="Play at 16:47">16:47</a> Searching feels a little slower now, so we check the signpost measurements again: performance has decreased only slightly, to around 48 ms. In the end, we'll have to be faster, but it's not a bad starting point, considering we're searching through 20,000 files.</p>
+<p id="t-1040"><a data-pagefind-ignore href="?t=1040#t-1040" title="Play at 17:20">17:20</a> A simple way to improve performance is to operate on the UTF-8 views of the needle and the search strings:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [<span class="hljs-type">String</span>.<span class="hljs-type">Index</span>]? {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">ixs</span>: [<span class="hljs-type">Index</span>] = []
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> { <span class="hljs-keyword">return</span> [] }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainder</span> = <span class="hljs-identifier">needle</span>[...].<span class="hljs-identifier">utf8</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">idx</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">utf8</span>.<span class="hljs-identifier">indices</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">char</span> = <span class="hljs-identifier">utf8</span>[<span class="hljs-identifier">idx</span>]
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">char</span> == <span class="hljs-identifier">remainder</span>[<span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">startIndex</span>] {
+                <span class="hljs-identifier">ixs</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">idx</span>)
+                <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">removeFirst</span>()
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">isEmpty</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">ixs</span> }
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+    }
+}
+</code></pre>
+<p id="t-1094"><a data-pagefind-ignore href="?t=1094#t-1094" title="Play at 18:14">18:14</a> That slightly lowers the time it takes to search — down to around 20 ms — but we'll need to do better still. And our search algorithm also needs to become much more capable than it is now.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode211.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E211-quick-open-simple-fuzzy-matching" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E211-quick-open-simple-fuzzy-matching">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/quick-open" aria-label="Quick Open"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Quick%20Open.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/quick-open">Quick Open</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>2h21min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E211-simple-fuzzy-matching">Simple Fuzzy Matching</a></span><span class="flex-none pl- pv- color-gray-70">19:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E212-scoring-results">Scoring Results</a></span><span class="flex-none pl- pv- color-gray-70">17:53</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E213-complete-matching">Complete Matching</a></span><span class="flex-none pl- pv- color-gray-70">21:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E214-from-recursion-to-loops">From Recursion to Loops</a></span><span class="flex-none pl- pv- color-gray-70">32:19</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E215-optimizing-performance">Optimizing Performance</a></span><span class="flex-none pl- pv- color-gray-70">32:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E216-optimizing-performance-part-2">Optimizing Performance (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">17:51</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 10, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

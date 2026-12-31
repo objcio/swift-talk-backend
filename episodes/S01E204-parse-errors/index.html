@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Template Language: Parse Errors - Swift Talk - objc.io</title>
+  <meta name="description" content="We add proper parse errors with source positions, making it much easier to diagnose problems.">
+  <meta data-pagefind-meta="collection[content]" content="Building a Template Language"><meta data-pagefind-meta="date[content]" content="May 22, 2020"><meta data-pagefind-meta="duration[content]" content="20 min"><meta data-pagefind-meta="number[content]" content="204"><meta data-pagefind-meta="synopsis[content]" content="We add proper parse errors with source positions, making it much easier to diagnose problems."><meta data-pagefind-filter="collection[content]" content="template-language"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/892902774-f0c87d4761806b9d50d141750de12dccc6bbc392da1a22dd8a67ba1f3ca2d93d-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E204-parse-errors">
+  <meta property="og:title" content="Building a Template Language: Parse Errors"><meta property="og:description" content="We add proper parse errors with source positions, making it much easier to diagnose problems.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E204-parse-errors">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/892902774-f0c87d4761806b9d50d141750de12dccc6bbc392da1a22dd8a67ba1f3ca2d93d-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 204</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Template Language: Parse Errors</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/418356149?dnt=1" title="Building a Template Language: Parse Errors — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:05</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="41" href="?t=41#video"><span class="hover-cascade__underline">Missing Closing Tag Error</span><span class="ml-auto color-orange pl-">00:41</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="446" href="?t=446#video"><span class="hover-cascade__underline">Testing More Errors</span><span class="ml-auto color-orange pl-">07:26</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="710" href="?t=710#video"><span class="hover-cascade__underline">Refactor</span><span class="ml-auto color-orange pl-">11:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="800" href="?t=800#video"><span class="hover-cascade__underline">Pretty-Printing</span><span class="ml-auto color-orange pl-">13:20</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add proper parse errors with source positions, making it much easier to diagnose problems.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we'll improve the errors thrown by our template language parser. If the user makes a syntax mistake, we want to show the correct error message and the position in the input string that causes the error.</p>
+<h2>Missing Closing Tag Error</h2>
+<p id="t-41"><a data-pagefind-ignore href="?t=41#t-41" title="Play at 00:41">00:41</a> We start by writing a test case in which we verify that the correct error (which we still have to write) is thrown if a closing tag is missing:</p>
+<pre><code>final class ParserTests: XCTestCase {
+    // ...
+
+    // MARK: Error Tests
+
+    func testOpenTag() {
+        let input = &quot;&lt;p&gt;&quot;
+        XCTAssertThrowsError(try input.parse()) { err in
+            let parseError = err as! ParseError
+            // todo parseError.reason == .expectedClosingTag(&quot;p&quot;)
+            // todo check position
+        }
+    }
+
+    // ...
+}
+</code></pre>
+<p id="t-127"><a data-pagefind-ignore href="?t=127#t-127" title="Play at 02:07">02:07</a> Ultimately, we also want to check the error's reported position: the error type should communicate the string index where the parsing fails.</p>
+<p id="t-147"><a data-pagefind-ignore href="?t=147#t-147" title="Play at 02:27">02:27</a> We write our error type, <code>ParseError</code>, which consists of a <code>reason</code> and an <code>offset</code>. And by conforming the error type to <code>Hashable</code>, we can compare errors in our tests:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">ParseError</span>: <span class="hljs-type">Error</span>, <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Reason</span>: <span class="hljs-type">Hashable</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">expectedClosingTag</span>(<span class="hljs-type">String</span>)
+    }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">reason</span>: <span class="hljs-type">Reason</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">String</span>.<span class="hljs-type">Index</span>
+}
+</code></pre>
+<p id="t-212"><a data-pagefind-ignore href="?t=212#t-212" title="Play at 03:32">03:32</a> In the following snippet, we try parsing an element's body in a <code>while</code> loop until we see the closing tag:</p>
+<pre><code>extension Substring {
+    // ...
+    mutating func parse() throws -&gt; Expression {
+        if remove(prefix: &quot;{&quot;) {
+            // ...
+        } else if remove(prefix: &quot;&lt;&quot;) {
+            let name = try parseTagName()
+            guard remove(prefix: &quot;&gt;&quot;) else { fatalError() }
+            let closingTag = &quot;&lt;/\(name)&gt;&quot;
+            var body: [Expression] = []
+            while !remove(prefix: closingTag) {
+                body.append(try parse())
+            }
+            return .tag(name: name, body: body)
+        } else {
+            fatalError(&quot;Unexpected token&quot;)
+        }
+    }
+    // ...
+}
+</code></pre>
+<p id="t-291"><a data-pagefind-ignore href="?t=291#t-291" title="Play at 04:51">04:51</a> But if the string is empty within this <code>while</code> loop — in other words, if we hit the end of the string — it means there is no closing tag, so then we throw an error:</p>
+<pre><code>// ...
+let closingTag = &quot;&lt;/\(name)&gt;&quot;
+var body: [Expression] = []
+while !remove(prefix: closingTag) {
+    guard !isEmpty else {
+	      throw ParseError(reason: .expectedClosingTag(name), offset: startIndex)
+    }
+    body.append(try parse())
+}
+// ...
+</code></pre>
+<p id="t-402"><a data-pagefind-ignore href="?t=402#t-402" title="Play at 06:42">06:42</a> Now we can finish the test case by asserting that the error's reason is the missing closing tag, and that the reported <code>offset</code> position is at the end of the string:</p>
+<pre><code>final class ParserTests: XCTestCase {
+    // ...
+
+    func testOpenTag() {
+        let input = &quot;&lt;p&gt;&quot;
+        XCTAssertThrowsError(try input.parse()) { err in
+            let parseError = err as! ParseError
+            XCTAssertEqual(parseError.reason, .expectedClosingTag(&quot;p&quot;))
+            XCTAssertEqual(parseError.offset, input.endIndex)
+        }
+    }
+
+    // ...
+}
+</code></pre>
+<h2>Testing More Errors</h2>
+<p id="t-446"><a data-pagefind-ignore href="?t=446#t-446" title="Play at 07:26">07:26</a> Let's move on to the next test case: an error should also be thrown if a closing curly brace is missing from a variable expression. We add a second, more generic <code>Reason</code> case for any expected string that's missing:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">ParseError</span>: <span class="hljs-type">Error</span>, <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Reason</span>: <span class="hljs-type">Hashable</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">expected</span>(<span class="hljs-type">String</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">expectedClosingTag</span>(<span class="hljs-type">String</span>)
+    }
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">reason</span>: <span class="hljs-type">Reason</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">String</span>.<span class="hljs-type">Index</span>
+}
+</code></pre>
+<p id="t-500"><a data-pagefind-ignore href="?t=500#t-500" title="Play at 08:20">08:20</a> Instead of having to type out the parse error in many places, we write a little helper method that wraps the given reason in an error, automatically using the current start index for the error's offset:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">err</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">reason</span>: <span class="hljs-type">ParseError</span>.<span class="hljs-type">Reason</span>) -&gt; <span class="hljs-type">ParseError</span> {
+        <span class="hljs-identifier">ParseError</span>(<span class="hljs-identifier">reason</span>: <span class="hljs-identifier">reason</span>, <span class="hljs-identifier">offset</span>: <span class="hljs-identifier">startIndex</span>)
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-555"><a data-pagefind-ignore href="?t=555#t-555" title="Play at 09:15">09:15</a> Now we can throw an error by only specifying the reason:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;{&quot;</span>) {
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseIdentifier</span>()
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;}&quot;</span>) <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">throw</span> <span class="hljs-identifier">err</span>(.<span class="hljs-identifier">expected</span>(<span class="hljs-string">&quot;}&quot;</span>))
+            }
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">name</span>)
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&lt;&quot;</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-571"><a data-pagefind-ignore href="?t=571#t-571" title="Play at 09:31">09:31</a> We add a test that checks the error thrown because of a missing curly brace:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testOpenVariable</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;{ foo &quot;</span>
+        <span class="hljs-identifier">XCTAssertThrowsError</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">input</span>.<span class="hljs-identifier">parse</span>()) { <span class="hljs-identifier">err</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">parseError</span> = <span class="hljs-identifier">err</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">ParseError</span>
+            <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">parseError</span>.<span class="hljs-identifier">reason</span>, .<span class="hljs-identifier">expected</span>(<span class="hljs-string">&quot;}&quot;</span>))
+            <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">parseError</span>.<span class="hljs-identifier">offset</span>, <span class="hljs-identifier">input</span>.<span class="hljs-identifier">endIndex</span>)
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-608"><a data-pagefind-ignore href="?t=608#t-608" title="Play at 10:08">10:08</a> And then we add another test with a tag expression that doesn't have its closing angle bracket:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testMissingClosingAngleBracket</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;&lt;p&lt;/p&gt;&quot;</span>
+        <span class="hljs-identifier">XCTAssertThrowsError</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">input</span>.<span class="hljs-identifier">parse</span>()) { <span class="hljs-identifier">err</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">parseError</span> = <span class="hljs-identifier">err</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">ParseError</span>
+            <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">parseError</span>.<span class="hljs-identifier">reason</span>, .<span class="hljs-identifier">expected</span>(<span class="hljs-string">&quot;&gt;&quot;</span>))
+            <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">parseError</span>.<span class="hljs-identifier">offset</span>, <span class="hljs-identifier">input</span>.<span class="hljs-identifier">range</span>(<span class="hljs-identifier">of</span>: <span class="hljs-string">&quot;&lt;/p&gt;&quot;</span>)!.<span class="hljs-identifier">lowerBound</span>)
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-654"><a data-pagefind-ignore href="?t=654#t-654" title="Play at 10:54">10:54</a> The above test succeeds after we replace the fatal error in question with the correct <code>ParseError</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;{&quot;</span>) {
+            <span class="hljs-comment">// ...
+</span>        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&lt;&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseTagName</span>()
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&gt;&quot;</span>) <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">throw</span> <span class="hljs-identifier">err</span>(.<span class="hljs-identifier">expected</span>(<span class="hljs-string">&quot;&gt;&quot;</span>))
+            }
+            <span class="hljs-comment">// ...
+</span>        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-668"><a data-pagefind-ignore href="?t=668#t-668" title="Play at 11:08">11:08</a> It might feel a bit like busy work to write all these detailed tests, but they're especially important now that we're building a language. If, in the future, we change any aspect of the implementation or add features, we want to be sure we aren't breaking the parser. By writing tests, we don't have to manually check that the parser is working as expected.</p>
+<h2>Refactor</h2>
+<p id="t-710"><a data-pagefind-ignore href="?t=710#t-710" title="Play at 11:50">11:50</a> We're seeing a pattern of checking for the existence of a string and removing it if it's there, or else throwing an error, so it would be nice to pull this pattern out into a helper method. Doing so would clean up the call site nicely:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;{&quot;</span>) {
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseIdentifier</span>()
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">expecting</span>: <span class="hljs-string">&quot;}&quot;</span>)
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">name</span>)
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&lt;&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseTagName</span>()
+            <span class="hljs-keyword">try</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">expecting</span>: <span class="hljs-string">&quot;&gt;&quot;</span>)
+            <span class="hljs-comment">// ...
+</span>        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-744"><a data-pagefind-ignore href="?t=744#t-744" title="Play at 12:24">12:24</a> This is how we implement the above helper method, <code>remove(expecting:)</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">expecting</span>: <span class="hljs-type">String</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-identifier">expecting</span>) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">throw</span> <span class="hljs-identifier">err</span>(.<span class="hljs-identifier">expected</span>(<span class="hljs-identifier">expecting</span>))
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-791"><a data-pagefind-ignore href="?t=791#t-791" title="Play at 13:11">13:11</a> There are more fatal errors to be replaced by <code>ParseError</code>s, but we'll finish that job off camera.</p>
+<h2>Pretty-Printing</h2>
+<p id="t-800"><a data-pagefind-ignore href="?t=800#t-800" title="Play at 13:20">13:20</a> What's more interesting to look at now is to print out error messages in a helpful way. If we make a mistake in an input string of one of the parser tests, it would be useful if the console prints out the original string and the position at which the error is caused.</p>
+<p id="t-893"><a data-pagefind-ignore href="?t=893#t-893" title="Play at 14:53">14:53</a> Matt Diephouse <a href="https://twitter.com/mdiep/status/1258856849706754049">shared a nice trick</a> that allows us to implement the parsing behavior in a computed property on the test case. Instead of calling <code>parse</code> on a local variable in the test method, we assign our input string to a property, and we also read the parsed result from a property:</p>
+<pre><code>final class ParserTests: XCTestCase {
+    var input: String! = nil
+    var parsed: Expression {
+        // todo
+    }
+
+    // ...
+
+    func testTagBody() throws {
+        input = &quot;&lt;p&gt;&lt;span&gt;{ foo }&lt;/span&gt;&lt;div&gt;&lt;/div&gt;&lt;/p&gt;&quot;
+        XCTAssertEqual(parsed, .tag(name: &quot;p&quot;, body: [
+            .tag(name: &quot;span&quot;, body: [
+                .variable(name: &quot;foo&quot;)
+            ]),
+            .tag(name: &quot;div&quot;)
+        ]))
+    }
+    // ...
+}
+</code></pre>
+<p id="t-908"><a data-pagefind-ignore href="?t=908#t-908" title="Play at 15:08">15:08</a> The <code>parsed</code> property will catch errors and print out the error message:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">String</span>! = <span class="hljs-keyword">nil</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">parsed</span>: <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">do</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-identifier">input</span>.<span class="hljs-identifier">parse</span>()
+        } <span class="hljs-keyword">catch</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">error</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">ParseError</span>
+            <span class="hljs-identifier">dump</span>(<span class="hljs-identifier">p</span>)
+            <span class="hljs-identifier">fatalError</span>()
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-963"><a data-pagefind-ignore href="?t=963#t-963" title="Play at 16:03">16:03</a> It's important that we don't forget resetting the input value, and we can make sure it's set back to <code>nil</code> in a teardown method. This way, the test crashes if we forget to set an input, and we won't accidentally be using the input of a previous test:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">String</span>! = <span class="hljs-keyword">nil</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">parsed</span>: <span class="hljs-type">Expression</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tearDown</span>() {
+        <span class="hljs-identifier">input</span> = <span class="hljs-keyword">nil</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-982"><a data-pagefind-ignore href="?t=982#t-982" title="Play at 16:22">16:22</a> Now we can compose the message that we want to print in case of an error. First, we print out the line on which the error occurred:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">String</span>! = <span class="hljs-keyword">nil</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">parsed</span>: <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">do</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-identifier">input</span>.<span class="hljs-identifier">parse</span>()
+        } <span class="hljs-keyword">catch</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">error</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">ParseError</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lineRange</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">lineRange</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">offset</span>..&lt;<span class="hljs-identifier">p</span>.<span class="hljs-identifier">offset</span>)
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">input</span>[<span class="hljs-identifier">lineRange</span>])
+            
+            <span class="hljs-identifier">fatalError</span>()
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1049"><a data-pagefind-ignore href="?t=1049#t-1049" title="Play at 17:29">17:29</a> On the next line, we print a caret character at the error's offset so that it points to the position where the error is caused:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">String</span>! = <span class="hljs-keyword">nil</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">parsed</span>: <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">do</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-identifier">input</span>.<span class="hljs-identifier">parse</span>()
+        } <span class="hljs-keyword">catch</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">error</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">ParseError</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">lineRange</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">lineRange</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">offset</span>..&lt;<span class="hljs-identifier">p</span>.<span class="hljs-identifier">offset</span>)
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">input</span>[<span class="hljs-identifier">lineRange</span>])
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">dist</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">distance</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">lineRange</span>.<span class="hljs-identifier">lowerBound</span>, <span class="hljs-identifier">to</span>: <span class="hljs-identifier">p</span>.<span class="hljs-identifier">offset</span>)
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">String</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-string">&quot; &quot;</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">dist</span>) + <span class="hljs-string">&quot;^&quot;</span>)
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">p</span>.<span class="hljs-identifier">reason</span>)
+            <span class="hljs-identifier">fatalError</span>()
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1099"><a data-pagefind-ignore href="?t=1099#t-1099" title="Play at 18:19">18:19</a> And finally, we also print the error's <code>reason</code> value. If we now were to make a mistake in our input string, we would receive the following helpful output in the console:</p>
+<pre><code class="language-text">...
+&lt;p&lt;span&gt;{ foo }&lt;/span&gt;&lt;div&gt;&lt;/div&gt;&lt;/p&gt;
+  ^
+expected(&quot;&gt;&quot;)
+...
+</code></pre>
+<p id="t-1167"><a data-pagefind-ignore href="?t=1167#t-1167" title="Play at 19:27">19:27</a> There are some more things to consider about the <code>lineRange</code> API — e.g. it could return multiple lines, in which case we should use the first range it returns. But we'll finetune this later when we continue to work on pretty-printing.</p>
+<p id="t-1187"><a data-pagefind-ignore href="?t=1187#t-1187" title="Play at 19:47">19:47</a> In the next episode, we'll finish updating the rest of the error cases to throw <code>ParseErrors</code> instead of fatal errors so that we can start evaluating our parsed expressions.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode204.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E204-building-a-template-language-parse-errors" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E204-building-a-template-language-parse-errors">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/template-language" aria-label="Building a Template Language"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Building%20a%20Template%20Language.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/template-language">Building a Template Language</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>3h02min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E203-parsing">Parsing</a></span><span class="flex-none pl- pv- color-gray-70">31:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E204-parse-errors">Parse Errors</a></span><span class="flex-none pl- pv- color-gray-70">20:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E205-evaluation">Evaluation</a></span><span class="flex-none pl- pv- color-gray-70">23:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E206-evaluation-errors">Evaluation Errors</a></span><span class="flex-none pl- pv- color-gray-70">22:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E207-attribute-escaping">Attribute Escaping</a></span><span class="flex-none pl- pv- color-gray-70">22:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E208-parsing-for-loops">Parsing For Loops</a></span><span class="flex-none pl- pv- color-gray-70">21:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E209-evaluating-for-loops">Evaluating For Loops</a></span><span class="flex-none pl- pv- color-gray-70">16:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E210-member-expressions">Member Expressions</a></span><span class="flex-none pl- pv- color-gray-70">24:58</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">May 22, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

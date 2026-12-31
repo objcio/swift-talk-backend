@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI Stopwatch App: Adding the Data Model - Swift Talk - objc.io</title>
+  <meta name="description" content="We add the data model for the stopwatch to make it functional.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI Stopwatch App · SwiftUI"><meta data-pagefind-meta="date[content]" content="Dec 13, 2019"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="182"><meta data-pagefind-meta="synopsis[content]" content="We add the data model for the stopwatch to make it functional."><meta data-pagefind-filter="collection[content]" content="stopwatch"><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/838282558-18190153ac5922002b78256c7ce7e6e449ea31524f76eada753eae11ea83a579-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E182-adding-the-data-model">
+  <meta property="og:title" content="SwiftUI Stopwatch App: Adding the Data Model"><meta property="og:description" content="We add the data model for the stopwatch to make it functional.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E182-adding-the-data-model">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/838282558-18190153ac5922002b78256c7ce7e6e449ea31524f76eada753eae11ea83a579-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 182</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI Stopwatch App: Adding the Data Model</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/378503242?dnt=1" title="SwiftUI Stopwatch App: Adding the Data Model — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:27</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="77" href="?t=77#video"><span class="hover-cascade__underline">Preparing the UI</span><span class="ml-auto color-orange pl-">01:17</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="183" href="?t=183#video"><span class="hover-cascade__underline">The Model</span><span class="ml-auto color-orange pl-">03:03</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="864" href="?t=864#video"><span class="hover-cascade__underline">Resuming the Stopwatch</span><span class="ml-auto color-orange pl-">14:24</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1050" href="?t=1050#video"><span class="hover-cascade__underline">Resetting</span><span class="ml-auto color-orange pl-">17:30</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1153" href="?t=1153#video"><span class="hover-cascade__underline">Formatting</span><span class="ml-auto color-orange pl-">19:13</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1339" href="?t=1339#video"><span class="hover-cascade__underline">Showing Milliseconds</span><span class="ml-auto color-orange pl-">22:19</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add the data model for the stopwatch to make it functional.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, the third of the stopwatch series, we'll add some actual functionality to the buttons we've already built.</p>
+<p id="t-24"><a data-pagefind-ignore href="?t=24#t-24" title="Play at 00:24">00:24</a> One of our challenges is triggering view updates to show the running time, even though the user doesn't do anything after pressing the start button. We'll need another way to trigger a rerender every millisecond — or rather with every screen update, which is only 60 times a second.</p>
+<p id="t-58"><a data-pagefind-ignore href="?t=58#t-58" title="Play at 00:58">00:58</a> So, after working on the UI for quite some time, we can now focus on some good old data model code again.</p>
+<h2>Preparing the UI</h2>
+<p id="t-77"><a data-pagefind-ignore href="?t=77#t-77" title="Play at 01:17">01:17</a> Before we dive into the stopwatch logic, let's prepare a few things in our UI first. We add a spacer between the start and stop buttons, and we add some padding so that the buttons don't touch against the edge of the screen:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {}) {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Reset&quot;</span>)
+            }
+            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">red</span>)
+            <span class="hljs-identifier">Spacer</span>()
+            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {}) {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Start&quot;</span>)
+            }
+            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">green</span>)
+        }
+        .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">horizontal</span>)
+        .<span class="hljs-identifier">equalSizes</span>()
+        .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">CircleStyle</span>())
+    }
+}
+</code></pre>
+<p id="t-121"><a data-pagefind-ignore href="?t=121#t-121" title="Play at 02:01">02:01</a> We also wrap the buttons in a <code>VStack</code>, and we add a label to show the running time above the buttons:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Time&quot;</span>)
+                .<span class="hljs-identifier">font</span>(<span class="hljs-identifier">Font</span>.<span class="hljs-identifier">system</span>(<span class="hljs-identifier">size</span>: <span class="hljs-number">64</span>, <span class="hljs-identifier">weight</span>: .<span class="hljs-identifier">thin</span>).<span class="hljs-identifier">monospacedDigit</span>())
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {}) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Reset&quot;</span>)
+                }
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">gray</span>)
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {}) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Start&quot;</span>)
+                }
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">green</span>)
+            }
+            .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">horizontal</span>)
+            .<span class="hljs-identifier">equalSizes</span>()
+            .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">CircleStyle</span>())
+        }
+    }
+}
+</code></pre>
+<p id="t-172"><a data-pagefind-ignore href="?t=172#t-172" title="Play at 02:52">02:52</a> The time label uses a monospaced font — whose characters have equal widths — so that the digits don't move around when the time updates.</p>
+<h2>The Model</h2>
+<p id="t-183"><a data-pagefind-ignore href="?t=183#t-183" title="Play at 03:03">03:03</a> Eventually we'll need an observable object that holds the model, but we start out by writing a struct, and we try to put as much of the model logic as possible in this struct, because this is easier to test.</p>
+<p id="t-223"><a data-pagefind-ignore href="?t=223#t-223" title="Play at 03:43">03:43</a> The first piece of information we need to store is the absolute time at which the user starts the stopwatch. We store this as an optional <code>TimeInterval?</code>, which will be <code>nil</code> if the stopwatch hasn't been started, and non-<code>nil</code> if it is running. As a second property, we store the current time:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StopwatchData</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">absoluteStartTime</span>: <span class="hljs-type">TimeInterval</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentTime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+}
+</code></pre>
+<p id="t-270"><a data-pagefind-ignore href="?t=270#t-270" title="Play at 04:30">04:30</a> We add a computed property that returns the total time that the stopwatch has run. If the stopwatch hasn't been started — meaning the start time is <code>nil</code> — this property simply returns zero time:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StopwatchData</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">absoluteStartTime</span>: <span class="hljs-type">TimeInterval</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentTime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">additionalTime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">totalTime</span>: <span class="hljs-type">TimeInterval</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">start</span> = <span class="hljs-identifier">absoluteStartTime</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">0</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">currentTime</span> - <span class="hljs-identifier">start</span>
+    }
+}
+</code></pre>
+<p id="t-298"><a data-pagefind-ignore href="?t=298#t-298" title="Play at 04:58">04:58</a> The start and current time properties hold absolute times, while the total time represents the relative time between the start time and the current time.</p>
+<p id="t-325"><a data-pagefind-ignore href="?t=325#t-325" title="Play at 05:25">05:25</a> Next, we create a class that drives the <code>StopwatchData</code> struct. We make this class observable for SwiftUI by publishing the <code>data</code> property, meaning view updates can be triggered whenever the struct changes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+}
+</code></pre>
+<p id="t-369"><a data-pagefind-ignore href="?t=369#t-369" title="Play at 06:09">06:09</a> We also add a <code>Timer</code>, along with <code>start</code> and <code>stop</code> methods that control the timer. We keep a reference to the timer in <code>Stopwatch</code>, so to prevent introducing a reference cycle, we make sure to pass <code>unowned self</code> to the timer's block:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">timer</span>: <span class="hljs-type">Timer</span>?
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() {
+        <span class="hljs-identifier">timer</span> = <span class="hljs-identifier">Timer</span>.<span class="hljs-identifier">scheduledTimer</span>(<span class="hljs-identifier">withTimeInterval</span>: <span class="hljs-number">0.01</span>, <span class="hljs-identifier">repeats</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">block</span>: { [<span class="hljs-keyword">unowned</span> <span class="hljs-keyword">self</span>] <span class="hljs-identifier">timer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// todo
+</span>        })
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stop</span>() {
+        
+    }
+    
+    <span class="hljs-keyword">deinit</span> {
+        <span class="hljs-identifier">stop</span>()
+    }
+}
+</code></pre>
+<p id="t-443"><a data-pagefind-ignore href="?t=443#t-443" title="Play at 07:23">07:23</a> In the <code>stop</code> function, we invalidate and remove the timer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">timer</span>: <span class="hljs-type">Timer</span>?
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() {
+        <span class="hljs-identifier">timer</span> = <span class="hljs-identifier">Timer</span>.<span class="hljs-identifier">scheduledTimer</span>(<span class="hljs-identifier">withTimeInterval</span>: <span class="hljs-number">0.01</span>, <span class="hljs-identifier">repeats</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">block</span>: { [<span class="hljs-keyword">unowned</span> <span class="hljs-keyword">self</span>] <span class="hljs-identifier">timer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-comment">// todo
+</span>        })
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stop</span>() {
+        <span class="hljs-identifier">timer</span>?.<span class="hljs-identifier">invalidate</span>()
+        <span class="hljs-identifier">timer</span> = <span class="hljs-keyword">nil</span>
+    }
+    
+    <span class="hljs-keyword">deinit</span> {
+        <span class="hljs-identifier">stop</span>()
+    }
+}
+</code></pre>
+<p id="t-459"><a data-pagefind-ignore href="?t=459#t-459" title="Play at 07:39">07:39</a> The moment the stopwatch gets started, we set the start time and current time on the data struct. Then, with each call from the timer, we update the current time stored in the data struct:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">timer</span>: <span class="hljs-type">Timer</span>?
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() {
+        <span class="hljs-identifier">timer</span> = <span class="hljs-identifier">Timer</span>.<span class="hljs-identifier">scheduledTimer</span>(<span class="hljs-identifier">withTimeInterval</span>: <span class="hljs-number">0.01</span>, <span class="hljs-identifier">repeats</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">block</span>: { [<span class="hljs-keyword">unowned</span> <span class="hljs-keyword">self</span>] <span class="hljs-identifier">timer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">currentTime</span> = <span class="hljs-identifier">Date</span>().<span class="hljs-identifier">timeIntervalSinceReferenceDate</span>
+        })
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">currentTime</span> = <span class="hljs-identifier">Date</span>().<span class="hljs-identifier">timeIntervalSinceReferenceDate</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">absoluteStartTime</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">currentTime</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stop</span>() {
+        <span class="hljs-identifier">timer</span>?.<span class="hljs-identifier">invalidate</span>()
+        <span class="hljs-identifier">timer</span> = <span class="hljs-keyword">nil</span>
+    }
+    
+    <span class="hljs-keyword">deinit</span> {
+        <span class="hljs-identifier">stop</span>()
+    }
+}
+</code></pre>
+<p id="t-577"><a data-pagefind-ignore href="?t=577#t-577" title="Play at 09:37">09:37</a> With all that in place, we should be able to start the stopwatch and receive updates that can be used to render the running time. We add an instance of <code>Stopwatch</code> to our view, and we call <code>start</code> on the stopwatch from the start button's action:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">stopwatch</span> = <span class="hljs-identifier">Stopwatch</span>()
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Time&quot;</span>)
+                .<span class="hljs-identifier">font</span>(<span class="hljs-identifier">Font</span>.<span class="hljs-identifier">system</span>(<span class="hljs-identifier">size</span>: <span class="hljs-number">64</span>, <span class="hljs-identifier">weight</span>: .<span class="hljs-identifier">thin</span>).<span class="hljs-identifier">monospacedDigit</span>())
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {}) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Reset&quot;</span>)
+                }
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">red</span>)
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">start</span>() }) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Start&quot;</span>)
+                }
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">green</span>)
+            }
+            .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">horizontal</span>)
+            .<span class="hljs-identifier">equalSizes</span>()
+            .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">CircleStyle</span>())
+        }
+    }
+}
+</code></pre>
+<p id="t-631"><a data-pagefind-ignore href="?t=631#t-631" title="Play at 10:31">10:31</a> Before we can see any results, we need to display the total time of the stopwatch. The data property of the <code>Stopwatch</code> class is private, so we need to expose the total time as a new property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">timer</span>: <span class="hljs-type">Timer</span>?
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">total</span>: <span class="hljs-type">TimeInterval</span> {
+        <span class="hljs-identifier">data</span>.<span class="hljs-identifier">totalTime</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-654"><a data-pagefind-ignore href="?t=654#t-654" title="Play at 10:54">10:54</a> Now we can output the total time, and we just put the raw number in the label without yet worrying about the formatting:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">stopwatch</span> = <span class="hljs-identifier">Stopwatch</span>()
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">total</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                .<span class="hljs-identifier">font</span>(<span class="hljs-identifier">Font</span>.<span class="hljs-identifier">system</span>(<span class="hljs-identifier">size</span>: <span class="hljs-number">64</span>, <span class="hljs-identifier">weight</span>: .<span class="hljs-identifier">thin</span>).<span class="hljs-identifier">monospacedDigit</span>())
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-677"><a data-pagefind-ignore href="?t=677#t-677" title="Play at 11:17">11:17</a> We run the app, we start the stopwatch, and we see the running time. In order to make it possible to stop the stopwatch, we replace the start button with a stop button if the stopwatch is running:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">stopwatch</span> = <span class="hljs-identifier">Stopwatch</span>()
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">total</span>.<span class="hljs-identifier">formatted</span>)
+                .<span class="hljs-identifier">font</span>(<span class="hljs-identifier">Font</span>.<span class="hljs-identifier">system</span>(<span class="hljs-identifier">size</span>: <span class="hljs-number">64</span>, <span class="hljs-identifier">weight</span>: .<span class="hljs-identifier">thin</span>).<span class="hljs-identifier">monospacedDigit</span>())
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {}) {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Reset&quot;</span>)
+                }
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">gray</span>)
+                <span class="hljs-identifier">Spacer</span>()
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">isRunning</span> {
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">stop</span>() }) {
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Stop&quot;</span>)
+                    }
+                    .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">red</span>)
+                } <span class="hljs-keyword">else</span> {
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">start</span>() }) {
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Start&quot;</span>)
+                    }
+                    .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">green</span>)
+                }
+            }
+            .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">horizontal</span>)
+            .<span class="hljs-identifier">equalSizes</span>()
+            .<span class="hljs-identifier">buttonStyle</span>(<span class="hljs-identifier">CircleStyle</span>())
+        }
+    }
+}
+</code></pre>
+<p id="t-735"><a data-pagefind-ignore href="?t=735#t-735" title="Play at 12:15">12:15</a> This means we need to determine if the stopwatch is currently running, so we add a property that checks if the timer has been set:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">timer</span>: <span class="hljs-type">Timer</span>?
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isRunning</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">timer</span> != <span class="hljs-keyword">nil</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() {
+        <span class="hljs-identifier">timer</span> = <span class="hljs-identifier">Timer</span>.<span class="hljs-identifier">scheduledTimer</span>(<span class="hljs-identifier">withTimeInterval</span>: <span class="hljs-number">0.01</span>, <span class="hljs-identifier">repeats</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">block</span>: { <span class="hljs-comment">/*...*/</span> })
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stop</span>() {
+        <span class="hljs-identifier">timer</span>?.<span class="hljs-identifier">invalidate</span>()
+        <span class="hljs-identifier">timer</span> = <span class="hljs-keyword">nil</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-775"><a data-pagefind-ignore href="?t=775#t-775" title="Play at 12:55">12:55</a> When we tap the stop button, the stopwatch stops, but the start button doesn't reappear because the timer is not an observable property of <code>Stopwatch</code>. Instead of checking the presence of a timer, we had better check whether or not the stopwatch's start time has been set. That means we should also clear the <code>absoluteStartTime</code> property back to <code>nil</code> when the stopwatch is stopped:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">timer</span>: <span class="hljs-type">Timer</span>?
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isRunning</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">data</span>.<span class="hljs-identifier">absoluteStartTime</span> != <span class="hljs-keyword">nil</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stop</span>() {
+        <span class="hljs-identifier">timer</span>?.<span class="hljs-identifier">invalidate</span>()
+        <span class="hljs-identifier">timer</span> = <span class="hljs-keyword">nil</span>
+        <span class="hljs-identifier">data</span>.<span class="hljs-identifier">absoluteStartTime</span> = <span class="hljs-keyword">nil</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-846"><a data-pagefind-ignore href="?t=846#t-846" title="Play at 14:06">14:06</a> This still isn't ideal because now the total time also gets reset to zero when we stop the stopwatch. It would be better if we could see how much time has already run after stopping and if the stopwatch will resume with that amount of time when we tell it to start again.</p>
+<h2>Resuming the Stopwatch</h2>
+<p id="t-864"><a data-pagefind-ignore href="?t=864#t-864" title="Play at 14:24">14:24</a> <code>StopwatchData</code> should memorize the amount of time that has already passed at the point when we press stop. And when the stopwatch is later restarted, it needs to add this additional time to the running time. We add a property to the struct to store the additional time, and we also add <code>start</code> and <code>stop</code> methods, which implement the described logic:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">StopwatchData</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">absoluteStartTime</span>: <span class="hljs-type">TimeInterval</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentTime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">additionalTime</span>: <span class="hljs-type">TimeInterval</span> = <span class="hljs-number">0</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">totalTime</span>: <span class="hljs-type">TimeInterval</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">start</span> = <span class="hljs-identifier">absoluteStartTime</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">additionalTime</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">additionalTime</span> + <span class="hljs-identifier">currentTime</span> - <span class="hljs-identifier">start</span>
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>(<span class="hljs-identifier">at</span> <span class="hljs-identifier">time</span>: <span class="hljs-type">TimeInterval</span>) {
+        <span class="hljs-identifier">currentTime</span> = <span class="hljs-identifier">time</span>
+        <span class="hljs-identifier">absoluteStartTime</span> = <span class="hljs-identifier">time</span>
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">stop</span>() {
+        <span class="hljs-identifier">additionalTime</span> = <span class="hljs-identifier">totalTime</span>
+        <span class="hljs-identifier">absoluteStartTime</span> = <span class="hljs-keyword">nil</span>
+    }
+}
+
+</code></pre>
+<p id="t-982"><a data-pagefind-ignore href="?t=982#t-982" title="Play at 16:22">16:22</a> From the <code>Stopwatch</code> class, we now call <code>start</code> and <code>stop</code> on the data struct, passing in the current time:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() {
+        <span class="hljs-identifier">timer</span> = <span class="hljs-identifier">Timer</span>.<span class="hljs-identifier">scheduledTimer</span>(<span class="hljs-identifier">withTimeInterval</span>: <span class="hljs-number">0.01</span>, <span class="hljs-identifier">repeats</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">block</span>: { [<span class="hljs-keyword">unowned</span> <span class="hljs-keyword">self</span>] <span class="hljs-identifier">timer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">currentTime</span> = <span class="hljs-identifier">Date</span>().<span class="hljs-identifier">timeIntervalSinceReferenceDate</span>
+        })
+        <span class="hljs-identifier">data</span>.<span class="hljs-identifier">start</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">Date</span>().<span class="hljs-identifier">timeIntervalSinceReferenceDate</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">stop</span>() {
+        <span class="hljs-identifier">timer</span>?.<span class="hljs-identifier">invalidate</span>()
+        <span class="hljs-identifier">timer</span> = <span class="hljs-keyword">nil</span>
+        <span class="hljs-identifier">data</span>.<span class="hljs-identifier">stop</span>()
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1041"><a data-pagefind-ignore href="?t=1041#t-1041" title="Play at 17:21">17:21</a> Now when we press start and then press stop, the total time stays visible. And we can resume the stopwatch by pressing the start button again.</p>
+<h2>Resetting</h2>
+<p id="t-1050"><a data-pagefind-ignore href="?t=1050#t-1050" title="Play at 17:30">17:30</a> Next, let's make the reset button work. We can make use of the fact that we have a separate data struct to reset the entire app, because we can simply stop the timer and remove the current <code>StopwatchData</code> value and start from scratch with a new one:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Stopwatch</span>: <span class="hljs-type">ObservableObject</span> {
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">reset</span>() {
+        <span class="hljs-identifier">stop</span>()
+        <span class="hljs-identifier">data</span> = <span class="hljs-identifier">StopwatchData</span>()
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1124"><a data-pagefind-ignore href="?t=1124#t-1124" title="Play at 18:44">18:44</a> We call <code>reset</code> in the reset button's action:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">reset</span>() }) {
+    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Reset&quot;</span>)
+}
+.<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">gray</span>)
+</code></pre>
+<h2>Formatting</h2>
+<p id="t-1153"><a data-pagefind-ignore href="?t=1153#t-1153" title="Play at 19:13">19:13</a> There is more logic to implement, such as keeping track of laps, but we should first think about properly formatting the displayed time.</p>
+<p id="t-1165"><a data-pagefind-ignore href="?t=1165#t-1165" title="Play at 19:25">19:25</a> And this is not at all straightforward. Time and numbers are represented differently around the world, so we shouldn't come up with a format ourselves. Instead, we should rely on the formatters provided by Apple.</p>
+<p id="t-1218"><a data-pagefind-ignore href="?t=1218#t-1218" title="Play at 20:18">20:18</a> The built-in stopwatch app on iOS shows hours, minutes, and seconds if needed. If the running time is less than one hour, it only shows minutes and seconds. For now, we only show minutes and seconds, and we use a <code>DateComponentsFormatter</code> to turn the total time into a string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">TimeInterval</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">formatted</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">formatter</span> = <span class="hljs-identifier">DateComponentsFormatter</span>()
+        <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">allowedUnits</span> = [.<span class="hljs-identifier">minute</span>, .<span class="hljs-identifier">second</span>]
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-keyword">self</span>)!
+    }
+}
+</code></pre>
+<p>We force-unwrap the returned string, because we know that the formatting will work with the given input.</p>
+<p id="t-1290"><a data-pagefind-ignore href="?t=1290#t-1290" title="Play at 21:30">21:30</a> And we put this string in the view's time label:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">Text</span>(<span class="hljs-identifier">stopwatch</span>.<span class="hljs-identifier">total</span>.<span class="hljs-identifier">formatted</span>)
+    .<span class="hljs-identifier">font</span>(<span class="hljs-identifier">Font</span>.<span class="hljs-identifier">system</span>(<span class="hljs-identifier">size</span>: <span class="hljs-number">64</span>, <span class="hljs-identifier">weight</span>: .<span class="hljs-identifier">thin</span>).<span class="hljs-identifier">monospacedDigit</span>())
+</code></pre>
+<p id="t-1306"><a data-pagefind-ignore href="?t=1306#t-1306" title="Play at 21:46">21:46</a> It works, but we're only seeing whole seconds as an integer. By telling the formatter to pad the time with zeros, we get a more recognizable time format, e.g. &quot;00:05&quot; instead of &quot;5&quot;:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">TimeInterval</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">formatted</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">formatter</span> = <span class="hljs-identifier">DateComponentsFormatter</span>()
+        <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">allowedUnits</span> = [.<span class="hljs-identifier">minute</span>, .<span class="hljs-identifier">second</span>]
+        <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">zeroFormattingBehavior</span> = .<span class="hljs-identifier">pad</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-keyword">self</span>)!
+    }
+}
+</code></pre>
+<h2>Showing Milliseconds</h2>
+<p id="t-1339"><a data-pagefind-ignore href="?t=1339#t-1339" title="Play at 22:19">22:19</a> We also want to show milliseconds, but <code>DateComponentsFormatter</code> doesn't support this. Again, because of variations based on a user's locale, we don't want to manually append a decimal separator and some digits.</p>
+<p>So we use a <code>NumberFormatter</code> — which we set up to output two fraction digits and no integer digits — to format the decimal separator and the milliseconds as a string that we can append to the above time string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">numberFormatter</span> = <span class="hljs-identifier">NumberFormatter</span>()
+<span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">minimumFractionDigits</span> = <span class="hljs-number">2</span>
+<span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">maximumFractionDigits</span> = <span class="hljs-number">2</span>
+<span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">maximumIntegerDigits</span> = <span class="hljs-number">0</span>
+<span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">alwaysShowsDecimalSeparator</span> = <span class="hljs-keyword">true</span>
+</code></pre>
+<p id="t-1499"><a data-pagefind-ignore href="?t=1499#t-1499" title="Play at 24:59">24:59</a> We get the milliseconds of the time interval by taking the remainder after dividing by one, and we convert this fraction into an <code>NSNumber</code> in order to pass it to the number formatter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">TimeInterval</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">formatted</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">formatter</span> = <span class="hljs-identifier">DateComponentsFormatter</span>()
+        <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">allowedUnits</span> = [.<span class="hljs-identifier">minute</span>, .<span class="hljs-identifier">second</span>]
+        <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">zeroFormattingBehavior</span> = .<span class="hljs-identifier">pad</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">numberFormatter</span> = <span class="hljs-identifier">NumberFormatter</span>()
+        <span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">minimumFractionDigits</span> = <span class="hljs-number">2</span>
+        <span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">maximumFractionDigits</span> = <span class="hljs-number">2</span>
+        <span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">maximumIntegerDigits</span> = <span class="hljs-number">0</span>
+        <span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">alwaysShowsDecimalSeparator</span> = <span class="hljs-keyword">true</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">ms</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">truncatingRemainder</span>(<span class="hljs-identifier">dividingBy</span>: <span class="hljs-number">1</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-keyword">self</span>)! + <span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">NSNumber</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">ms</span>))!
+    }
+}
+</code></pre>
+<p id="t-1522"><a data-pagefind-ignore href="?t=1522#t-1522" title="Play at 25:22">25:22</a> The displayed time now looks like it does in the built-in stopwatch app. One thing we can improve is pulling out the formatters so that we're reusing the same instances instead of creating new formatters for each update:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">formatter</span>: <span class="hljs-type">DateComponentsFormatter</span> = {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">f</span> = <span class="hljs-identifier">DateComponentsFormatter</span>()
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">allowedUnits</span> = [.<span class="hljs-identifier">minute</span>, .<span class="hljs-identifier">second</span>]
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">zeroFormattingBehavior</span> = .<span class="hljs-identifier">pad</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">f</span>
+}()
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">numberFormatter</span>: <span class="hljs-type">NumberFormatter</span> = {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">f</span> = <span class="hljs-identifier">NumberFormatter</span>()
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">minimumFractionDigits</span> = <span class="hljs-number">2</span>
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">maximumFractionDigits</span> = <span class="hljs-number">2</span>
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">maximumIntegerDigits</span>  = <span class="hljs-number">0</span>
+    <span class="hljs-identifier">f</span>.<span class="hljs-identifier">alwaysShowsDecimalSeparator</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">f</span>
+}()
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">TimeInterval</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">formatted</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">ms</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">truncatingRemainder</span>(<span class="hljs-identifier">dividingBy</span>: <span class="hljs-number">1</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">formatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-keyword">self</span>)! + <span class="hljs-identifier">numberFormatter</span>.<span class="hljs-identifier">string</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">NSNumber</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">ms</span>))!
+    }
+}
+</code></pre>
+<p id="t-1625"><a data-pagefind-ignore href="?t=1625#t-1625" title="Play at 27:05">27:05</a> Next week we'll continue with this, which includes working on adding the ability to count lap times.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode182.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E182-adding-the-data-model" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E182-adding-the-data-model">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">December 13, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

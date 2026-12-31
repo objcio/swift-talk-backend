@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Static Site Generator: The Environment - Swift Talk - objc.io</title>
+  <meta name="description" content="We mimic SwiftUI&#39;s environment design to pass values down the site rule hierarchy.">
+  <meta data-pagefind-meta="collection[content]" content="Experiments"><meta data-pagefind-meta="date[content]" content="Oct 1, 2021"><meta data-pagefind-meta="duration[content]" content="22 min"><meta data-pagefind-meta="number[content]" content="274"><meta data-pagefind-meta="synopsis[content]" content="We mimic SwiftUI&#39;s environment design to pass values down the site rule hierarchy."><meta data-pagefind-filter="collection[content]" content="experiments"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1243951242-ce783869bafc8b7232db3fdeacb981e55d8c0e521bbcb8502ccfb6c948cdb952-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E274-static-site-generator-the-environment">
+  <meta property="og:title" content="Static Site Generator: The Environment"><meta property="og:description" content="We mimic SwiftUI&#39;s environment design to pass values down the site rule hierarchy.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E274-static-site-generator-the-environment">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1243951242-ce783869bafc8b7232db3fdeacb981e55d8c0e521bbcb8502ccfb6c948cdb952-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 274</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Static Site Generator: The Environment</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/607289864?dnt=1" title="Static Site Generator: The Environment — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">21:38</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="200" href="?t=200#video"><span class="hover-cascade__underline">Environment</span><span class="ml-auto color-orange pl-">03:20</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="502" href="?t=502#video"><span class="hover-cascade__underline">Custom Keys</span><span class="ml-auto color-orange pl-">08:22</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="823" href="?t=823#video"><span class="hover-cascade__underline">Writing to the Environment</span><span class="ml-auto color-orange pl-">13:43</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1127" href="?t=1127#video"><span class="hover-cascade__underline">Reading from the Environment</span><span class="ml-auto color-orange pl-">18:47</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We mimic SwiftUI's environment design to pass values down the site rule hierarchy.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll continue building our Swift website generator. Last time, we set up the basic skeleton of the <code>Rule</code> protocol, but we haven't gotten to writing files yet.</p>
+<p id="t-24"><a data-pagefind-ignore href="?t=24#t-24" title="Play at 00:24">00:24</a> For outputting files, we need to know the base directory to work in. For the file generation to work reliably, it's best to first remove the directory if it already exists, and to always create a clean directory when generating the website:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">Cocoa</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">Foundation</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">outputDirectory</span> = <span class="hljs-identifier">URL</span>(<span class="hljs-identifier">fileURLWithPath</span>: <span class="hljs-string">&quot;/Users/chris/Downloads/out&quot;</span>)
+
+<span class="hljs-keyword">try</span>? <span class="hljs-identifier">FileManager</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">removeItem</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">outputDirectory</span>)
+<span class="hljs-keyword">try</span>? <span class="hljs-identifier">FileManager</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">createDirectory</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">outputDirectory</span>, <span class="hljs-identifier">withIntermediateDirectories</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-keyword">nil</span>)
+
+<span class="hljs-keyword">try</span> <span class="hljs-identifier">MySite</span>().<span class="hljs-identifier">execute</span>(<span class="hljs-identifier">outputDirectory</span>: <span class="hljs-identifier">outputDirectory</span>)
+</code></pre>
+<p id="t-107"><a data-pagefind-ignore href="?t=107#t-107" title="Play at 01:47">01:47</a> After execution of the rules, we ask the workspace to open the output URL, which opens a Finder window with the generated output:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">NSWorkspace</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">open</span>(<span class="hljs-identifier">outputDirectory</span>)
+</code></pre>
+<p id="t-152"><a data-pagefind-ignore href="?t=152#t-152" title="Play at 02:32">02:32</a> Now we need a way to pass the <code>outputDirectory</code> path down the rule tree so that we can use it in the <code>Write</code> rule. There might be more things we want to have access to — such as the website's title, a breadcrumb, and a color scheme. By implementing an environment, we can avoid having to pass these things down individually, and we'll learn how SwiftUI's environment works.</p>
+<h2>Environment</h2>
+<p id="t-200"><a data-pagefind-ignore href="?t=200#t-200" title="Play at 03:20">03:20</a> The <code>execute</code> function receives the output directory path. Instead of passing the path on to the rule tree, we want to add it to an environment. We create a simple struct, <code>EnvironmentValues</code>, and we store the output directory path as a property of that struct:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">execute</span>(<span class="hljs-identifier">outputDirectory</span>: <span class="hljs-type">URL</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">env</span> = <span class="hljs-identifier">EnvironmentValues</span>(<span class="hljs-identifier">outputDirectory</span>: <span class="hljs-identifier">outputDirectory</span>)
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">AnyBuiltinRule</span>(<span class="hljs-keyword">self</span>).<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">env</span>)
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentValues</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">outputDirectory</span>: <span class="hljs-type">URL</span>
+}
+</code></pre>
+<p id="t-276"><a data-pagefind-ignore href="?t=276#t-276" title="Play at 04:36">04:36</a> Writing a file can fail, so we make both the <code>execute</code> function and the <code>run</code> method of <code>BuiltinRule</code> throwing. This way, we can throw an error during any execution step:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">BuiltinRule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">AnyBuiltinRule</span>: <span class="hljs-type">BuiltinRule</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">_run</span>: (<span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span> -&gt; ()
+    <span class="hljs-keyword">init</span>&lt;<span class="hljs-identifier">R</span>: <span class="hljs-type">Rule</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">rule</span>: <span class="hljs-type">R</span>) {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">builtin</span> = <span class="hljs-identifier">rule</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">BuiltinRule</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_run</span> = <span class="hljs-identifier">builtin</span>.<span class="hljs-identifier">run</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_run</span> = <span class="hljs-identifier">AnyBuiltinRule</span>(<span class="hljs-identifier">rule</span>.<span class="hljs-identifier">body</span>).<span class="hljs-identifier">run</span>
+        }
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">_run</span>(<span class="hljs-identifier">environment</span>)
+    }
+}
+</code></pre>
+<p id="t-412"><a data-pagefind-ignore href="?t=412#t-412" title="Play at 06:52">06:52</a> In the <code>Write</code> rule, we print the output directory value to see if we've received a full path:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Write</span>: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-type">Node</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">String</span> <span class="hljs-comment">// relative path
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">contents</span><span class="hljs-string">)</span><span class="hljs-string"> - filename: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">environment</span>.<span class="hljs-identifier">outputDirectory</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-identifier">to</span>)<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-444"><a data-pagefind-ignore href="?t=444#t-444" title="Play at 07:24">07:24</a> That looks good. Now, let's actually write some contents to the given path:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Write</span>: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-type">Node</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">String</span> <span class="hljs-comment">// relative path
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span> = <span class="hljs-string">&quot;&quot;</span>
+        <span class="hljs-identifier">contents</span>.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">to</span>: &amp;<span class="hljs-identifier">result</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">dest</span> = <span class="hljs-identifier">environment</span>.<span class="hljs-identifier">outputDirectory</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-identifier">to</span>)
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">result</span>.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">dest</span>, <span class="hljs-identifier">atomically</span>: <span class="hljs-keyword">false</span>, <span class="hljs-identifier">encoding</span>: .<span class="hljs-identifier">utf8</span>)
+    }
+}
+</code></pre>
+<h2>Custom Keys</h2>
+<p id="t-502"><a data-pagefind-ignore href="?t=502#t-502" title="Play at 08:22">08:22</a> Our environment has a single, hardcoded property. It'd be cool if we could also define custom variables on the environment, e.g. a title:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Index</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Write</span>(<span class="hljs-identifier">contents</span>: <span class="hljs-identifier">html</span> {
+            <span class="hljs-identifier">HTML</span>.<span class="hljs-identifier">body</span> {
+                <span class="hljs-identifier">h1</span> { <span class="hljs-string">&quot;Hello, World!&quot;</span> }
+            }
+        }, <span class="hljs-identifier">to</span>: <span class="hljs-string">&quot;index.html&quot;</span>)
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">MySite</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">Index</span>()
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;objc.io&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-592"><a data-pagefind-ignore href="?t=592#t-592" title="Play at 09:52">09:52</a> The first thing we need for that is the ability to define custom <code>EnvironmentKey</code>s. This protocol defines the type of value we want to add to the environment, and it provides a default value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">EnvironmentKey</span> {
+    <span class="hljs-keyword">associatedtype</span> <span class="hljs-identifier">Value</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">Value</span> { <span class="hljs-keyword">get</span> }
+}
+</code></pre>
+<p id="t-616"><a data-pagefind-ignore href="?t=616#t-616" title="Play at 10:16">10:16</a> Next, we need to store keys and values in the environment. SwiftUI uses a public subscript on <code>EnvironmentValues</code> to read and write values in a private dictionary. The dictionary stores each key wrapped in an <code>ObjectIdentifier</code>, and it stores each value as <code>Any</code>. In the subscript, we try to cast the value to the expected type. We fall back to the key's default value if the cast fails:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentValues</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">outputDirectory</span>: <span class="hljs-type">URL</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">customValues</span>: [<span class="hljs-type">ObjectIdentifier</span>:<span class="hljs-keyword">Any</span>] = [:]
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">outputDirectory</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">outputDirectory</span> = <span class="hljs-identifier">outputDirectory</span>
+    }
+    
+    <span class="hljs-keyword">subscript</span>&lt;<span class="hljs-identifier">Key</span>: <span class="hljs-type">EnvironmentKey</span>&gt;(<span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>) -&gt; <span class="hljs-type">Key</span>.<span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> {
+            (<span class="hljs-identifier">customValues</span>[<span class="hljs-identifier">ObjectIdentifier</span>(<span class="hljs-identifier">key</span>)] <span class="hljs-keyword">as</span>? <span class="hljs-type">Key</span>.<span class="hljs-type">Value</span>) ?? <span class="hljs-identifier">Key</span>.<span class="hljs-identifier">defaultValue</span>
+        }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-identifier">customValues</span>[<span class="hljs-identifier">ObjectIdentifier</span>(<span class="hljs-identifier">key</span>)] = <span class="hljs-identifier">newValue</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-772"><a data-pagefind-ignore href="?t=772#t-772" title="Play at 12:52">12:52</a> We create a custom key for storing a title in the environment. We also define a computed property using the subscript. The latter gives us a key path from <code>EnvironmentValues</code> to the title:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">TitleKey</span>: <span class="hljs-type">EnvironmentKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;My Site&quot;</span>
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">EnvironmentValues</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-keyword">self</span>[<span class="hljs-identifier">TitleKey</span>.<span class="hljs-keyword">self</span>] }
+        <span class="hljs-keyword">set</span> { <span class="hljs-keyword">self</span>[<span class="hljs-identifier">TitleKey</span>.<span class="hljs-keyword">self</span>] = <span class="hljs-identifier">newValue</span> }
+    }
+}
+</code></pre>
+<h2>Writing to the Environment</h2>
+<p id="t-823"><a data-pagefind-ignore href="?t=823#t-823" title="Play at 13:43">13:43</a> Next, we write a modifier that sets a value on the environment. This modifier is a built-in rule whose <code>run</code> method first updates the environment and then passes the modified environment to the <code>Rule</code> it wraps:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentWritingModifier</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">Rule</span>, <span class="hljs-type">BuiltinRule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">modify</span>: (<span class="hljs-keyword">inout</span> <span class="hljs-type">EnvironmentValues</span>) -&gt; ()
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">environment</span>
+        <span class="hljs-identifier">modify</span>(&amp;<span class="hljs-identifier">copy</span>)
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">AnyBuiltinRule</span>(<span class="hljs-identifier">content</span>).<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">copy</span>)
+    }
+}
+</code></pre>
+<p id="t-1001"><a data-pagefind-ignore href="?t=1001#t-1001" title="Play at 16:41">16:41</a> To apply this modifier, we extend <code>Rule</code> with a method that takes a key path to an environment value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">environment</span>&lt;<span class="hljs-identifier">Value</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">EnvironmentValues</span>, <span class="hljs-type">Value</span>&gt;, <span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">EnvironmentWritingModifier</span>(<span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>) { <span class="hljs-identifier">env</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">env</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>] = <span class="hljs-identifier">value</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-1096"><a data-pagefind-ignore href="?t=1096#t-1096" title="Play at 18:16">18:16</a> When we try printing out the environment in the <code>Write</code> rule, we see the custom value stored:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Write</span>: <span class="hljs-type">BuiltinRule</span>, <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">contents</span>: <span class="hljs-type">Node</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">to</span>: <span class="hljs-type">String</span> <span class="hljs-comment">// relative path
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">environment</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+}
+
+<span class="hljs-comment">/*
+EnvironmentValues(outputDirectory: </span><span class="hljs-comment">file:///Users/chris/Downloads/out/,</span><span class="hljs-comment"> 
+    customValues: [ObjectIdentifier(0x0000001000e4430): &quot;objc.io&quot;])
+*/</span>
+</code></pre>
+<h2>Reading from the Environment</h2>
+<p id="t-1127"><a data-pagefind-ignore href="?t=1127#t-1127" title="Play at 18:47">18:47</a> To use the title, we need to add a rule that can read a specific value from the environment.</p>
+<p id="t-1158"><a data-pagefind-ignore href="?t=1158#t-1158" title="Play at 19:18">19:18</a> Taking inspiration from <code>GeometryReader</code>, an <code>EnvironmentReader</code> rule passes a value for a given key path into a closure. This closure uses the environment value to produce another rule:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">EnvironmentReader</span>&lt;<span class="hljs-identifier">Value</span>, <span class="hljs-identifier">Content</span>: <span class="hljs-type">Rule</span>&gt;: <span class="hljs-type">Rule</span>, <span class="hljs-type">BuiltinRule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">keyPath</span>: <span class="hljs-type">KeyPath</span>&lt;<span class="hljs-type">EnvironmentValues</span>, <span class="hljs-type">Value</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">Value</span>) -&gt; <span class="hljs-type">Content</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">EnvironmentValues</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">environment</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>]
+        <span class="hljs-keyword">try</span> <span class="hljs-identifier">AnyBuiltinRule</span>(<span class="hljs-identifier">content</span>(<span class="hljs-identifier">value</span>)).<span class="hljs-identifier">run</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-identifier">environment</span>)
+    }
+}
+</code></pre>
+<p id="t-1220"><a data-pagefind-ignore href="?t=1220#t-1220" title="Play at 20:20">20:20</a> In the <code>Index</code> rule, we can now read the title from the environment and include it in the output:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Index</span>: <span class="hljs-type">Rule</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">Rule</span> {
+        <span class="hljs-identifier">EnvironmentReader</span>(<span class="hljs-identifier">keyPath</span>: \.<span class="hljs-identifier">title</span>) { <span class="hljs-identifier">title</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">Write</span>(<span class="hljs-identifier">contents</span>: <span class="hljs-identifier">html</span> {
+                <span class="hljs-identifier">HTML</span>.<span class="hljs-identifier">body</span> {
+                    <span class="hljs-identifier">h1</span> { <span class="hljs-identifier">title</span> }
+                }
+            }, <span class="hljs-identifier">to</span>: <span class="hljs-string">&quot;index.html&quot;</span>)
+
+        }
+    }
+}
+</code></pre>
+<p id="t-1255"><a data-pagefind-ignore href="?t=1255#t-1255" title="Play at 20:55">20:55</a> We're able to pass values down to every rule using the environment. And each rule could override or modify a value — for example, the blog section of our site could append a post title to the website title.</p>
+<p id="t-1283"><a data-pagefind-ignore href="?t=1283#t-1283" title="Play at 21:23">21:23</a> Coming up in this series, we'll look into templates, and we'll work on the composition of rules by implementing rule builders.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode274.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E274-static-site-generator-the-environment" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E274-static-site-generator-the-environment">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/experiments" aria-label="Experiments"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Experiments.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/experiments">Experiments</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">51 Episodes<span class="ph---">·</span>20h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></span><span class="flex-none pl- pv- color-gray-70">34:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></span><span class="flex-none pl- pv- color-gray-70">15:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">38:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E492-building-a-language-model-neural-nets">Building a Language Model: Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">30:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E491-building-a-language-model-tokenization">Building a Language Model: Tokenization</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E490-building-a-language-model-n-grams">Building a Language Model: N-grams</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E489-rewriting-recursive-expressions">Rewriting Recursive Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E480-building-a-coding-agent-part-2">Building a Coding Agent (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E479-building-a-coding-agent-part-1">Building a Coding Agent (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">29:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E396-pretty-printing-annotations">Pretty Printing: Annotations</a></span><span class="flex-none pl- pv- color-gray-70">16:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E395-pretty-printing-indentation">Pretty Printing: Indentation</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E394-pretty-printing-choices">Pretty Printing: Choices</a></span><span class="flex-none pl- pv- color-gray-70">16:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E393-pretty-printing-data-structure">Pretty Printing: Data Structure</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Swift, the Language: Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Swift, the Language: Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Swift, the Language: Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Swift, the Language: Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Swift, the Language: Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Swift, the Language: Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Swift, the Language: Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E361-git-under-the-hood-writing-trees-commits">Git Under the Hood: Writing Trees &amp; Commits</a></span><span class="flex-none pl- pv- color-gray-70">16:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E360-git-under-the-hood-writing-blobs">Git Under the Hood: Writing Blobs</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E359-git-under-the-hood-commits">Git Under the Hood: Commits</a></span><span class="flex-none pl- pv- color-gray-70">24:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E358-git-under-the-hood-trees">Git Under the Hood: Trees</a></span><span class="flex-none pl- pv- color-gray-70">21:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E357-git-under-the-hood-blobs">Git Under the Hood: Blobs</a></span><span class="flex-none pl- pv- color-gray-70">26:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E301-crdts-collection-conformance">CRDTs – Collection Conformance</a></span><span class="flex-none pl- pv- color-gray-70">30:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E300-crdts-deletion-in-sequences">CRDTs – Deletion in Sequences</a></span><span class="flex-none pl- pv- color-gray-70">15:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E299-crdts-array-based-sequences">CRDTs – Array-Based Sequences</a></span><span class="flex-none pl- pv- color-gray-70">32:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E298-crdts-merging-sequences">CRDTs – Merging Sequences</a></span><span class="flex-none pl- pv- color-gray-70">20:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E297-crdts-sequences">CRDTs – Sequences</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E296-crdts-testing-integration">CRDTs – Testing &amp; Integration</a></span><span class="flex-none pl- pv- color-gray-70">20:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E295-crdts-grow-only-counter">CRDTs – Grow-Only Counter</a></span><span class="flex-none pl- pv- color-gray-70">24:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E294-crdts-introduction">CRDTs – Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E277-static-site-generator-environment-property-wrapper">Static Site Generator: Environment Property Wrapper</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E276-static-site-generator-foreach-and-templates">Static Site Generator: ForEach and Templates</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E275-static-site-generator-result-builders">Static Site Generator: Result Builders</a></span><span class="flex-none pl- pv- color-gray-70">13:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E274-static-site-generator-the-environment">Static Site Generator: The Environment</a></span><span class="flex-none pl- pv- color-gray-70">21:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E273-static-site-generator-defining-rules">Static Site Generator: Defining Rules</a></span><span class="flex-none pl- pv- color-gray-70">12:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E224-drawing-trees-part-2">Drawing Trees (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E223-drawing-trees-part-1">Drawing Trees (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">21:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E172-a-parser-using-simd-and-bitwise-operations-part-2">A Parser Using SIMD and Bitwise Operations (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">33:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">A Parser Using SIMD and Bitwise Operations (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">40:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E100-100th-episode-live-q-a">100th Episode Live Q&amp;A</a></span><span class="flex-none pl- pv- color-gray-70">48:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">Architecture: View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">Architecture: View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E63-mutable-shared-structs-part-2">Mutable Shared Structs (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E61-mutable-shared-structs-part-1">Mutable Shared Structs (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">30:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">October 1, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matched Geometry Effect (Part 3) - Swift Talk - objc.io</title>
+  <meta name="description" content="We finish our reimplementation of the matched geometry effect and discuss the discrepancies between SwiftUI&#39;s variant and ours.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jun 25, 2021"><meta data-pagefind-meta="duration[content]" content="17 min"><meta data-pagefind-meta="number[content]" content="260"><meta data-pagefind-meta="synopsis[content]" content="We finish our reimplementation of the matched geometry effect and discuss the discrepancies between SwiftUI&#39;s variant and ours."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1151636682-6c004abea59b434bafffc246f35924934a8801e83a61a915fdad087669efe6b3-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E260-matched-geometry-effect-part-3">
+  <meta property="og:title" content="Matched Geometry Effect (Part 3)"><meta property="og:description" content="We finish our reimplementation of the matched geometry effect and discuss the discrepancies between SwiftUI&#39;s variant and ours.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E260-matched-geometry-effect-part-3">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1151636682-6c004abea59b434bafffc246f35924934a8801e83a61a915fdad087669efe6b3-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 260</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Matched Geometry Effect (Part 3)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/557193875?dnt=1" title="Matched Geometry Effect (Part 3) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">17:12</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="464" href="?t=464#video"><span class="hover-cascade__underline">Anchors</span><span class="ml-auto color-orange pl-">07:44</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="825" href="?t=825#video"><span class="hover-cascade__underline">Flexible Frames</span><span class="ml-auto color-orange pl-">13:45</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="968" href="?t=968#video"><span class="hover-cascade__underline">Exercise</span><span class="ml-auto color-orange pl-">16:08</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We finish our reimplementation of the matched geometry effect and discuss the discrepancies between SwiftUI's variant and ours.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll finish our reimplementation of SwiftUI's matched geometry effect. We've come a long way already, but one aspect that needs more work is the effect's matched properties parameter, which allows us to match only the sizes or only the positions of views.</p>
+<p id="t-24"><a data-pagefind-ignore href="?t=24#t-24" title="Play at 00:24">00:24</a> Where we compute the offset needed to align a view to the source view, we should check if the matched properties parameter contains <code>.position</code>. If it doesn't, we return <code>.zero</code> for the offset:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MatchedGeometryEffect</span>&lt;<span class="hljs-identifier">ID</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">properties</span>: <span class="hljs-type">MatchedGeometryProperties</span>
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">target</span> = <span class="hljs-identifier">frame</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">original</span> = <span class="hljs-identifier">originalFrame</span>, <span class="hljs-identifier">properties</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">position</span>) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">zero</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">target</span>.<span class="hljs-identifier">minX</span> - <span class="hljs-identifier">original</span>.<span class="hljs-identifier">minX</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">target</span>.<span class="hljs-identifier">minY</span> - <span class="hljs-identifier">original</span>.<span class="hljs-identifier">minY</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">isSource</span> {
+                <span class="hljs-comment">// ...
+</span>            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">onFrameChange</span> {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">originalFrame</span> = <span class="hljs-identifier">$0</span>
+                    }
+                    .<span class="hljs-identifier">hidden</span>()
+                    .<span class="hljs-identifier">overlay</span>(
+                        <span class="hljs-identifier">content</span>
+                            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">offset</span>)
+                            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>?.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>?.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)
+                        , <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>
+                    )
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-51"><a data-pagefind-ignore href="?t=51#t-51" title="Play at 00:51">00:51</a> When we set the matched properties parameter to <code>.size</code>, we see that the views are correctly matched in size, but we're still positioning the views differently than SwiftUI. This is fixed by changing the alignment of the modified view's frame to top-leading:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MatchedGeometryEffect</span>&lt;<span class="hljs-identifier">ID</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">isSource</span> {
+                <span class="hljs-comment">// ...
+</span>            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">onFrameChange</span> {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">originalFrame</span> = <span class="hljs-identifier">$0</span>
+                    }
+                    .<span class="hljs-identifier">hidden</span>()
+                    .<span class="hljs-identifier">overlay</span>(
+                        <span class="hljs-identifier">content</span>
+                            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">offset</span>)
+                            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>?.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>?.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>)
+                        , <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>
+                    )
+            }
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-1.png" alt="" /></p>
+<p id="t-111"><a data-pagefind-ignore href="?t=111#t-111" title="Play at 01:51">01:51</a> Next, let's try selecting <code>.position</code> for the matched properties parameter. In this setting, we shouldn't be modifying the sizes of views. So, rather than unconditionally applying the source frame's size, we first check if the <code>properties</code> value contains <code>.size</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MatchedGeometryEffect</span>&lt;<span class="hljs-identifier">ID</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">frame</span>: <span class="hljs-type">CGRect</span>? { <span class="hljs-identifier">database</span>[<span class="hljs-identifier">key</span>] }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">properties</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">size</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">frame</span>?.<span class="hljs-identifier">size</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">isSource</span> {
+                <span class="hljs-comment">// ...
+</span>            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">onFrameChange</span> {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">originalFrame</span> = <span class="hljs-identifier">$0</span>
+                    }
+                    .<span class="hljs-identifier">hidden</span>()
+                    .<span class="hljs-identifier">overlay</span>(
+                        <span class="hljs-identifier">content</span>
+                            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">offset</span>)
+                            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">size</span>?.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">size</span>?.<span class="hljs-identifier">height</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>)
+                        , <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>
+                    )
+            }
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-2.png" alt="" /></p>
+<p id="t-173"><a data-pagefind-ignore href="?t=173#t-173" title="Play at 02:53">02:53</a> That brings us closer, but there are still some differences between our implementation and the built-in effect. Most prominently, our views are top-leading aligned, whereas SwiftUI centers the views.</p>
+<p id="t-201"><a data-pagefind-ignore href="?t=201#t-201" title="Play at 03:21">03:21</a> Also, we can't see the green circle in the SwiftUI layout because it's covered by the blue circle. We replace the green circle with a rounded rectangle so that we can better see where it is at all times:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">builtin</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">properties</span>: <span class="hljs-type">MatchedGeometryProperties</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">ns</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">Rectangle</span>()
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">10</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">green</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>)
+            <span class="hljs-identifier">Circle</span>()
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">25</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">25</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+
+        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">150</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-3.png" alt="" /></p>
+<p id="t-210"><a data-pagefind-ignore href="?t=210#t-210" title="Play at 03:30">03:30</a> Now that we can see all three views, it's obvious that we need to change our alignment to centering the modified views. As a quick fix, we could change the way we compute the offset. By subtracting the <code>midX</code> values of the views — instead of their <code>minX</code> values — we get the same layout as SwiftUI:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MatchedGeometryEffect</span>&lt;<span class="hljs-identifier">ID</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">target</span> = <span class="hljs-identifier">frame</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">original</span> = <span class="hljs-identifier">originalFrame</span>, <span class="hljs-identifier">properties</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">position</span>) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">zero</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">target</span>.<span class="hljs-identifier">midX</span> - <span class="hljs-identifier">original</span>.<span class="hljs-identifier">midX</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">target</span>.<span class="hljs-identifier">midY</span> - <span class="hljs-identifier">original</span>.<span class="hljs-identifier">midY</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-4.png" alt="" /></p>
+<p id="t-263"><a data-pagefind-ignore href="?t=263#t-263" title="Play at 04:23">04:23</a> But then we see some issues when we select <code>.frame</code> for the matched properties parameter. The first problem has to do with the fact that we're using a view's center as its anchor point, and this center is computed from the view's unmodified size:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-5.png" alt="" /></p>
+<p id="t-339"><a data-pagefind-ignore href="?t=339#t-339" title="Play at 05:39">05:39</a> Instead of measuring just the view's original frame, we should take the origin from that frame, but take the size from the modified version of the view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MatchedGeometryEffect</span>&lt;<span class="hljs-identifier">ID</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">originalFrame</span>: <span class="hljs-type">CGRect</span> = .<span class="hljs-identifier">zero</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">target</span> = <span class="hljs-identifier">frame</span>, <span class="hljs-identifier">properties</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">position</span>) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">zero</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">target</span>.<span class="hljs-identifier">midX</span> - <span class="hljs-identifier">originalFrame</span>.<span class="hljs-identifier">midX</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">target</span>.<span class="hljs-identifier">midY</span> - <span class="hljs-identifier">originalFrame</span>.<span class="hljs-identifier">midY</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">isSource</span> {
+                <span class="hljs-comment">// ...
+</span>            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">content</span>
+                    .<span class="hljs-identifier">onFrameChange</span> {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">originalFrame</span>.<span class="hljs-identifier">origin</span> = <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">origin</span>
+                    }
+                    .<span class="hljs-identifier">hidden</span>()
+                    .<span class="hljs-identifier">overlay</span>(
+                        <span class="hljs-identifier">content</span>
+                            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">offset</span>)
+                            .<span class="hljs-identifier">onFrameChange</span> {
+                                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">originalFrame</span>.<span class="hljs-identifier">size</span> = <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">size</span>
+                            }
+                            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">size</span>?.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">size</span>?.<span class="hljs-identifier">height</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>)
+                        , <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>
+                    )
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-428"><a data-pagefind-ignore href="?t=428#t-428" title="Play at 07:08">07:08</a> Now the flexible views match up correctly, but the fixed-sized blue circle has a different position in our layout than it does in SwiftUI's version:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-6.png" alt="" /></p>
+<p id="t-456"><a data-pagefind-ignore href="?t=456#t-456" title="Play at 07:36">07:36</a> So we still see some unexpected results when using <code>.frame</code> for the matched properties parameter, but everything looks correct for the <code>.position</code> and <code>.size</code> properties.</p>
+<h2>Anchors</h2>
+<p id="t-464"><a data-pagefind-ignore href="?t=464#t-464" title="Play at 07:44">07:44</a> Before we try to improve our handling of the <code>.frame</code> properties, let's add the missing anchor parameter to our API. This allows us to specify an alignment for the matched geometry effect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">myMatchedGeometryEffect</span>&lt;<span class="hljs-identifier">ID</span>: <span class="hljs-type">Hashable</span>&gt;(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">true</span>, <span class="hljs-identifier">id</span>: <span class="hljs-type">ID</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">ns</span>: <span class="hljs-type">Namespace</span>.<span class="hljs-type">ID</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-type">MatchedGeometryProperties</span> = .<span class="hljs-identifier">frame</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">UnitPoint</span> = .<span class="hljs-identifier">center</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">true</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">useBuiltin</span> {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">matchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-identifier">isSource</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">MatchedGeometryEffect</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">id</span>, <span class="hljs-identifier">namespace</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-identifier">isSource</span>))
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-506"><a data-pagefind-ignore href="?t=506#t-506" title="Play at 08:26">08:26</a> Instead of using the hardcoded center anchor, we have to now use the <code>anchor</code> parameter to compute the alignment point in both the target rect and the original rect. Then we have to subtract those two points to get the offset:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">CGRect</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">UnitPoint</span>) -&gt; <span class="hljs-type">CGPoint</span> {
+        <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">minX</span> + <span class="hljs-identifier">anchor</span>.<span class="hljs-identifier">x</span> * <span class="hljs-identifier">width</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">minY</span> + <span class="hljs-identifier">anchor</span>.<span class="hljs-identifier">y</span> * <span class="hljs-identifier">height</span>)
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">MatchedGeometryEffect</span>&lt;<span class="hljs-identifier">ID</span>: <span class="hljs-type">Hashable</span>&gt;: <span class="hljs-type">ViewModifier</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">UnitPoint</span>
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">offset</span>: <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">target</span> = <span class="hljs-identifier">frame</span>, <span class="hljs-identifier">properties</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">position</span>) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">zero</span>
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">targetP</span> = <span class="hljs-identifier">target</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">anchor</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">originalP</span> = <span class="hljs-identifier">originalFrame</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">anchor</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">targetP</span>.<span class="hljs-identifier">x</span> - <span class="hljs-identifier">originalP</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">targetP</span>.<span class="hljs-identifier">y</span> - <span class="hljs-identifier">originalP</span>.<span class="hljs-identifier">y</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-598"><a data-pagefind-ignore href="?t=598#t-598" title="Play at 09:58">09:58</a> Everything still behaves the same way, since the <code>anchor</code> parameter defaults to the center. By adding sliders to <code>ContentView</code>, we can play with the anchor's X and Y values to see how the matched geometry effect deals with other anchor points:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">properties</span>: <span class="hljs-type">MatchedGeometryProperties</span> = .<span class="hljs-identifier">frame</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">UnitPoint</span> = .<span class="hljs-identifier">center</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Picker</span>(<span class="hljs-string">&quot;Properties&quot;</span>, <span class="hljs-identifier">selection</span>: <span class="hljs-identifier">$properties</span>) {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Position&quot;</span>).<span class="hljs-identifier">tag</span>(<span class="hljs-identifier">MatchedGeometryProperties</span>.<span class="hljs-identifier">position</span>)
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Size&quot;</span>).<span class="hljs-identifier">tag</span>(<span class="hljs-identifier">MatchedGeometryProperties</span>.<span class="hljs-identifier">size</span>)
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Frame&quot;</span>).<span class="hljs-identifier">tag</span>(<span class="hljs-identifier">MatchedGeometryProperties</span>.<span class="hljs-identifier">frame</span>)
+            }
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$anchor</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">1</span>, <span class="hljs-identifier">label</span>: { <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Anchor X&quot;</span>)})
+            <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$anchor</span>.<span class="hljs-identifier">y</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">1</span>, <span class="hljs-identifier">label</span>: { <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Anchor Y&quot;</span>)})
+            <span class="hljs-identifier">Sample</span>(<span class="hljs-identifier">builtin</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>)
+            <span class="hljs-identifier">Sample</span>(<span class="hljs-identifier">builtin</span>: <span class="hljs-keyword">false</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>)
+        }
+        .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">ApplyGeometryEffects</span>())
+        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">100</span>)
+    }
+}
+</code></pre>
+<p id="t-660"><a data-pagefind-ignore href="?t=660#t-660" title="Play at 11:00">11:00</a> We add an <code>anchor</code> property to the <code>Sample</code> view, and we pass its value on to each instance of <code>myMatchedGeometryEffect</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">builtin</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">properties</span>: <span class="hljs-type">MatchedGeometryProperties</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">UnitPoint</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">ns</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">Rectangle</span>()
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">10</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">green</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>)
+            <span class="hljs-identifier">Circle</span>()
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">25</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">25</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+
+        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">150</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+    }
+}
+</code></pre>
+<p id="t-685"><a data-pagefind-ignore href="?t=685#t-685" title="Play at 11:25">11:25</a> For both the <code>.position</code> and <code>.size</code> properties, our implementation produces the same results from any anchor value as SwiftUI does.</p>
+<p id="t-711"><a data-pagefind-ignore href="?t=711#t-711" title="Play at 11:51">11:51</a> But when matching the views' <code>.frame</code> properties, we see some differences again. Contrary to our implementation, the anchor's Y position doesn't seem to have any effect on the layout produced by the built-in effect. Changing the anchor's X position, however, does affect the alignment of views in SwiftUI, but not in the way we'd expect — if we move the slider to <code>0.5</code>, the blue circle reaches the trailing edge of the source view, and if we move the slider to <code>1</code>, the blue circle travels to twice the width of the source view:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-7.png" alt="" /></p>
+<p id="t-751"><a data-pagefind-ignore href="?t=751#t-751" title="Play at 12:31">12:31</a> We can also run our code on iOS to see how it behaves there. Interestingly, where views are top-aligned on macOS, they're bottom-aligned on iOS, which is probably tied to the difference in the coordinate systems of the two platforms. On iOS, we see the same behavior of SwiftUI moving views twice as far when <code>.frame</code> is used for the matched properties setting:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/260-8.png" alt="" /></p>
+<p id="t-815"><a data-pagefind-ignore href="?t=815#t-815" title="Play at 13:35">13:35</a> When matching either the <code>.size</code> or the <code>.position</code> properties, our implementation and SwiftUI treat different anchor points in exactly the same way.</p>
+<h2>Flexible Frames</h2>
+<p id="t-825"><a data-pagefind-ignore href="?t=825#t-825" title="Play at 13:45">13:45</a> We should also see how flexible views are matched. We add a text view, and we give it a red border to see its original frame. We also remove the fixed width from the outer frame so that we can resize the app's window:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">builtin</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">properties</span>: <span class="hljs-type">MatchedGeometryProperties</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">UnitPoint</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">ns</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello world&quot;</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+
+        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+    }
+}
+</code></pre>
+<p id="t-859"><a data-pagefind-ignore href="?t=859#t-859" title="Play at 14:19">14:19</a> Aside from the different alignment of views when matching the <code>.frame</code> properties, our implementation does exactly the same things as SwiftUI. This includes the adding of line breaks to reflow text when the window becomes too narrow for the text view to fit its text on a single line.</p>
+<p id="t-902"><a data-pagefind-ignore href="?t=902#t-902" title="Play at 15:02">15:02</a> We could try to replicate SwiftUI's alignment behavior, but we don't know if we should. Perhaps it's a bug. It's unclear to us why views get positioned the way they are, and we feel that the layouts produced by our implementation actually make more sense — i.e. when passing a center anchor to the matched geometry effect, views should get centered.</p>
+<p id="t-943"><a data-pagefind-ignore href="?t=943#t-943" title="Play at 15:43">15:43</a> Apparently, the matched geometry effect can only be applied to flexible views. This needs to be made more explicit in the documentation or the strange alignment behavior should be fixed.</p>
+<h2>Exercise</h2>
+<p id="t-968"><a data-pagefind-ignore href="?t=968#t-968" title="Play at 16:08">16:08</a> One more thing to try is giving some views a different anchor. This should also work because we aren't required to use the same anchor on all views. We pass the <code>.center</code> anchor to the source view's matched geometry effect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">builtin</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">properties</span>: <span class="hljs-type">MatchedGeometryProperties</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">UnitPoint</span>
+    @<span class="hljs-type">Namespace</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">ns</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span>(<span class="hljs-identifier">spacing</span>: <span class="hljs-number">0</span>) {
+            <span class="hljs-identifier">Rectangle</span>()
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: .<span class="hljs-identifier">center</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">10</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">green</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>)
+            <span class="hljs-identifier">Circle</span>()
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">25</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">25</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello world&quot;</span>)
+                .<span class="hljs-identifier">myMatchedGeometryEffect</span>(<span class="hljs-identifier">useBuiltin</span>: <span class="hljs-identifier">builtin</span>, <span class="hljs-identifier">id</span>: <span class="hljs-string">&quot;ID&quot;</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">ns</span>, <span class="hljs-identifier">properties</span>: <span class="hljs-identifier">properties</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>, <span class="hljs-identifier">isSource</span>: <span class="hljs-keyword">false</span>)
+                .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+
+        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+    }
+}
+</code></pre>
+<p id="t-988"><a data-pagefind-ignore href="?t=988#t-988" title="Play at 16:28">16:28</a> We set the X slider to <code>0</code> to place the anchor on the leading edge of each matched view. In our implementation, this results in the matched views being aligned to the leading edge of the source view, because we ignore the source view's anchor. But SwiftUI handles the different anchors correctly by aligning the leading edge of the matched views to the center of the source view.</p>
+<p id="t-1007"><a data-pagefind-ignore href="?t=1007#t-1007" title="Play at 16:47">16:47</a> To fix this, we should propagate both the source view's frame and the anchor up. Then we can use that anchor to compute the correct offsets. We'll leave this as an exercise for the viewer.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode260.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E260-matched-geometry-effect-part-3" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E260-matched-geometry-effect-part-3">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.3</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 25, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

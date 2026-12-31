@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Processing CommonMark using Folds - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement fold on the CommonMark syntax tree and use it to extract links and text from a document.">
+  <meta data-pagefind-meta="collection[content]" content="Functional Programming"><meta data-pagefind-meta="date[content]" content="May 17, 2019"><meta data-pagefind-meta="duration[content]" content="28 min"><meta data-pagefind-meta="number[content]" content="152"><meta data-pagefind-meta="synopsis[content]" content="We implement fold on the CommonMark syntax tree and use it to extract links and text from a document."><meta data-pagefind-filter="collection[content]" content="functional-programming"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/779225094-50beefb36be9c744888fd454fae1fe89f041ffd352c3548e7981bdbed746c414-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E152-processing-commonmark-using-folds">
+  <meta property="og:title" content="Processing CommonMark using Folds"><meta property="og:description" content="We implement fold on the CommonMark syntax tree and use it to extract links and text from a document.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E152-processing-commonmark-using-folds">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/779225094-50beefb36be9c744888fd454fae1fe89f041ffd352c3548e7981bdbed746c414-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 152</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Processing CommonMark using Folds</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/333283837?dnt=1" title="Processing CommonMark using Folds — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:39</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="21" href="?t=21#video"><span class="hover-cascade__underline">Folding a Markdown Tree</span><span class="ml-auto color-orange pl-">00:21</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="137" href="?t=137#video"><span class="hover-cascade__underline">Folding Block and Inline Nodes</span><span class="ml-auto color-orange pl-">02:17</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="846" href="?t=846#video"><span class="hover-cascade__underline">Monoid</span><span class="ml-auto color-orange pl-">14:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1470" href="?t=1470#video"><span class="hover-cascade__underline">Actual Implementation</span><span class="ml-auto color-orange pl-">24:30</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1553" href="?t=1553#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">25:53</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement fold on the CommonMark syntax tree and use it to extract links and text from a document.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Let's look at a more practical application of folds. In particular, we want to see how they can help us out in our Markdown project.</p>
+<h2>Folding a Markdown Tree</h2>
+<p id="t-21"><a data-pagefind-ignore href="?t=21#t-21" title="Play at 00:21">00:21</a> The CommonMark library provides an enum that models the Markdown syntax tree. If we let CommonMark parse a Markdown sample, it returns a syntax tree that describes a document:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">CommonMark</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">sample</span> =
+  <span class="hljs-string">&quot;&quot;&quot;
+  Hello
+  
+  This is a [link](https://www.objc.io)
+  
+  # Heading 1
+  
+  Test
+  
+  ## Another heading
+  &quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>(<span class="hljs-identifier">markdown</span>: <span class="hljs-identifier">sample</span>)!
+<span class="hljs-identifier">print</span>(<span class="hljs-identifier">node</span>.<span class="hljs-identifier">block</span>)
+
+<span class="hljs-comment">/*
+document(children: [
+    CommonMark.Block.paragraph(children: [CommonMark.Inline.text(text: &quot;Hello&quot;)]),
+    CommonMark.Block.paragraph(children: [CommonMark.Inline.text(text: &quot;This is a &quot;), CommonMark.Inline.link(children: [CommonMark.Inline.text(text: &quot;link&quot;)], title: Optional(&quot;&quot;), url: Optional(&quot;</span><span class="hljs-comment">https://www.objc.io</span><span class="hljs-comment">&quot;))]),
+    ...
+])
+*/</span>
+</code></pre>
+<p id="t-47"><a data-pagefind-ignore href="?t=47#t-47" title="Play at 00:47">00:47</a> Since the syntax tree is defined as an enum, we can implement <code>fold</code> on it. And one reason for doing so is that we want to write a link checker, which needs to extract all the links from a Markdown document.</p>
+<p id="t-68"><a data-pagefind-ignore href="?t=68#t-68" title="Play at 01:08">01:08</a> A naive way of collecting links is to recursively visit each node in the tree and look for URLs in the link nodes. This operation is simple to write — perhaps even boring — but it requires a lot of lines of code. And at some later point, we might also need to collect strings from all text nodes. Then we'd have to copy the same logic we wrote for collecting URLs but change the enum case we're interested in.</p>
+<p id="t-118"><a data-pagefind-ignore href="?t=118#t-118" title="Play at 01:58">01:58</a> The plan is to come up with a more flexible way of extracting information from a Markdown tree, which would prevent us from writing nearly duplicate code. By implementing and leveraging <code>fold</code>, we can avoid having to write multiple recursive operations.</p>
+<h2>Folding Block and Inline Nodes</h2>
+<p id="t-137"><a data-pagefind-ignore href="?t=137#t-137" title="Play at 02:17">02:17</a> We begin by writing <code>fold</code> on <code>Block</code>, which is the top-level enum of a Markdown document. First we switch on <code>self</code>, and we let the compiler stub in the cases:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Block</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fold</span>&lt;<span class="hljs-identifier">R</span>&gt;() -&gt; <span class="hljs-type">R</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">paragraph</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>):
+            <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">heading</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">level</span>):
+            <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">document</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>):
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-166"><a data-pagefind-ignore href="?t=166#t-166" title="Play at 02:46">02:46</a> During this demo, we're using a simplified version of the CommonMark syntax tree. It has just three block-level elements: paragraphs, headings, and the document node. For each case, we need to provide a function that transforms the case's associated values into a result. If one of those associated values is an array of child nodes, the transforming function should combine the results from those child nodes into a single result:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Block</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fold</span>&lt;<span class="hljs-identifier">R</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">paragraphCase</span>: ([<span class="hljs-type">R</span>]) -&gt; <span class="hljs-type">R</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">headingCase</span>: ([<span class="hljs-type">R</span>], <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">R</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">documentCase</span>: ([<span class="hljs-type">R</span>]) -&gt; <span class="hljs-type">R</span>) -&gt; <span class="hljs-type">R</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">paragraph</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">paragraphCase</span>(<span class="hljs-identifier">children</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fold</span>() })
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">heading</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">level</span>):
+            <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">document</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>):
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-263"><a data-pagefind-ignore href="?t=263#t-263" title="Play at 04:23">04:23</a> The children of the <code>.paragraph</code> case are of type <code>Inline</code>, so in order to propagate the folding operation to these children, we need to implement <code>fold</code> on that type as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Inline</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fold</span>&lt;<span class="hljs-identifier">R</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">textCase</span>: (<span class="hljs-type">String</span>) -&gt; <span class="hljs-type">R</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">linkCase</span>: ([<span class="hljs-type">R</span>], <span class="hljs-type">String</span>?, <span class="hljs-type">String</span>?) -&gt; <span class="hljs-type">R</span>) -&gt; <span class="hljs-type">R</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">text</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">text</span>):
+            <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">link</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">title</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span>):
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-296"><a data-pagefind-ignore href="?t=296#t-296" title="Play at 04:56">04:56</a> We can already see that we're going to need many arguments to cover all the cases, and we're only dealing with a simplified version of the syntax tree — in reality, this approach has to scale to ten or twenty cases. It may be smart to factor out a struct that holds the functions for all cases:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">BlockCases</span>&lt;<span class="hljs-identifier">R</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">paragraphCase</span>: ([<span class="hljs-type">R</span>]) -&gt; <span class="hljs-type">R</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">headingCase</span>: ([<span class="hljs-type">R</span>], <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">R</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">documentCase</span>: ([<span class="hljs-type">R</span>]) -&gt; <span class="hljs-type">R</span>
+}
+</code></pre>
+<p id="t-373"><a data-pagefind-ignore href="?t=373#t-373" title="Play at 06:13">06:13</a> We also need a struct that holds the functions for the <code>Inline</code> cases:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">InlineCases</span>&lt;<span class="hljs-identifier">R</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">textCase</span>: (<span class="hljs-type">String</span>) -&gt; <span class="hljs-type">R</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">linkCase</span>: ([<span class="hljs-type">R</span>], <span class="hljs-keyword">_</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>?, <span class="hljs-keyword">_</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">String</span>?) -&gt; <span class="hljs-type">R</span>
+}
+</code></pre>
+<p id="t-414"><a data-pagefind-ignore href="?t=414#t-414" title="Play at 06:54">06:54</a> Now we can pass a struct to <code>fold</code> as a single argument, and for each case, we call the corresponding function on that struct:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Inline</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fold</span>&lt;<span class="hljs-identifier">R</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">cases</span>: <span class="hljs-type">InlineCases</span>&lt;<span class="hljs-type">R</span>&gt;) -&gt; <span class="hljs-type">R</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">text</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">text</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">cases</span>.<span class="hljs-identifier">textCase</span>(<span class="hljs-identifier">text</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">link</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">title</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">cases</span>.<span class="hljs-identifier">linkCase</span>(<span class="hljs-identifier">children</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">cases</span>) }, <span class="hljs-identifier">title</span>, <span class="hljs-identifier">url</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-465"><a data-pagefind-ignore href="?t=465#t-465" title="Play at 07:45">07:45</a> In the <code>.link</code> case, we recursively fold over its children, passing on the same <code>InlineCases</code> struct.</p>
+<p id="t-483"><a data-pagefind-ignore href="?t=483#t-483" title="Play at 08:03">08:03</a> We give <code>Block.fold</code> the same treatment: we pass in a <code>BlockCases</code> struct and call its functions for the various enum cases. In order to map over the children of block-level elements, we need a value of <code>InlineCases</code> as well, which we add as a property to the <code>BlockCases</code> struct:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">BlockCases</span>&lt;<span class="hljs-identifier">R</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">inlineCases</span>: <span class="hljs-type">InlineCases</span>&lt;<span class="hljs-type">R</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">paragraphCase</span>: ([<span class="hljs-type">R</span>]) -&gt; <span class="hljs-type">R</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">headingCase</span>: ([<span class="hljs-type">R</span>], <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">R</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">documentCase</span>: ([<span class="hljs-type">R</span>]) -&gt; <span class="hljs-type">R</span>
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Block</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fold</span>&lt;<span class="hljs-identifier">R</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">cases</span>: <span class="hljs-type">BlockCases</span>&lt;<span class="hljs-type">R</span>&gt;) -&gt; <span class="hljs-type">R</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">paragraph</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">cases</span>.<span class="hljs-identifier">paragraphCase</span>(<span class="hljs-identifier">children</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">cases</span>.<span class="hljs-identifier">inlineCases</span>) })
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">heading</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">level</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">cases</span>.<span class="hljs-identifier">headingCase</span>(<span class="hljs-identifier">children</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">cases</span>.<span class="hljs-identifier">inlineCases</span>) }, <span class="hljs-identifier">level</span>)
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">document</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">children</span>):
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">cases</span>.<span class="hljs-identifier">documentCase</span>(<span class="hljs-identifier">children</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">cases</span>) })
+        }
+    }
+}
+</code></pre>
+<p id="t-619"><a data-pagefind-ignore href="?t=619#t-619" title="Play at 10:19">10:19</a> So far, this has all been pretty abstract, so now let's look at an example of how to use <code>fold</code>. We first define a <code>BlockCases</code> value that collects the URLs from a Markdown document.</p>
+<p id="t-678"><a data-pagefind-ignore href="?t=678#t-678" title="Play at 11:18">11:18</a> The <code>linkCase</code> function inside the <code>InlineCases</code> struct processes <code>.link</code> nodes, so this is the most important function for this example. The other functions return either empty arrays, like <code>textCase</code> does, or arrays of combined results from child nodes. To make flattening arrays easier, we write the <code>flatten</code> helper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">flatten</span>&lt;<span class="hljs-identifier">El</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">array</span>: [[<span class="hljs-type">El</span>]]) -&gt; [<span class="hljs-type">El</span>] {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">array</span>.<span class="hljs-identifier">flatMap</span> { <span class="hljs-identifier">$0</span> }
+}
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">urlCollector</span>: <span class="hljs-type">BlockCases</span>&lt;[<span class="hljs-type">String</span>]&gt; = <span class="hljs-identifier">BlockCases</span>(
+    <span class="hljs-identifier">inlineCases</span>: <span class="hljs-identifier">InlineCases</span>(
+        <span class="hljs-identifier">textCase</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> [] },
+        <span class="hljs-identifier">linkCase</span>: { <span class="hljs-identifier">children</span>, <span class="hljs-identifier">title</span>, <span class="hljs-identifier">url</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">url</span>.<span class="hljs-identifier">map</span> { [<span class="hljs-identifier">$0</span>] } ?? [] }
+    ),
+    <span class="hljs-identifier">paragraphCase</span>: { <span class="hljs-identifier">urls</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">flatten</span>(<span class="hljs-identifier">urls</span>) },
+    <span class="hljs-identifier">headingCase</span>: { <span class="hljs-identifier">urls</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">flatten</span>(<span class="hljs-identifier">urls</span>) },
+    <span class="hljs-identifier">documentCase</span>: { <span class="hljs-identifier">urls</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">flatten</span>(<span class="hljs-identifier">urls</span>) }
+)
+</code></pre>
+<p id="t-817"><a data-pagefind-ignore href="?t=817#t-817" title="Play at 13:37">13:37</a> Now that we've defined a URL collector, we can use it to fold over the Markdown tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">print</span>(<span class="hljs-identifier">node</span>.<span class="hljs-identifier">block</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">urlCollector</span>)) <span class="hljs-comment">// [&quot;</span><span class="hljs-comment">https://www.objc.io</span><span class="hljs-comment">&quot;]
+</span></code></pre>
+<h2>Monoid</h2>
+<p id="t-846"><a data-pagefind-ignore href="?t=846#t-846" title="Play at 14:06">14:06</a> What if we now want to collect all the text from the document instead of the URLs? We could create another <code>BlockCases</code> struct and another <code>InlineCases</code> struct, but we'd be repeating a whole lot of code from the link collection operation, and the only difference is that we're interested in another node.</p>
+<p id="t-886"><a data-pagefind-ignore href="?t=886#t-886" title="Play at 14:46">14:46</a> The main difference between a function that collects URLs in an array and one that collects text in a string is the return type. This return type can give us a clue about both the behavior of the combining operation and a default value. For an array of strings, the default value is an empty array. If we're building up a string, then the default value is an empty string. And both types have a way of combining: arrays can be concatenated and strings can be joined together.</p>
+<p id="t-939"><a data-pagefind-ignore href="?t=939#t-939" title="Play at 15:39">15:39</a> If we can define a protocol that provides a default value for a given type and an operation that combines values of that type, then all we have to do is conform a result type to this protocol and we can get a lot of functionality for free.</p>
+<p id="t-953"><a data-pagefind-ignore href="?t=953#t-953" title="Play at 15:53">15:53</a> That protocol is called <code>Monoid</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Monoid</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">zero</span>: <span class="hljs-type">Self</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> +(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Self</span>
+}
+</code></pre>
+<p id="t-1004"><a data-pagefind-ignore href="?t=1004#t-1004" title="Play at 16:44">16:44</a> The monoidal structure of a combining operation together with a default value — or: identity value — is a very useful abstraction, because it shows up everywhere. A few examples of monoids are:</p>
+<ul>
+<li>
+<p>zero and addition</p>
+</li>
+<li>
+<p>one and multiplication</p>
+</li>
+<li>
+<p>the empty array and array concatenation</p>
+</li>
+<li>
+<p>the empty string and string concatenation</p>
+</li>
+<li>
+<p>the identity function and function composition</p>
+</li>
+</ul>
+<p id="t-1026"><a data-pagefind-ignore href="?t=1026#t-1026" title="Play at 17:06">17:06</a> <code>Array</code> can conform to <code>Monoid</code> just by defining the empty array as its <code>zero</code> value, because the <code>+</code> function is already defined:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span>: <span class="hljs-type">Monoid</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">zero</span>: [<span class="hljs-type">Element</span>] { <span class="hljs-keyword">return</span> [] }
+}
+</code></pre>
+<p id="t-1078"><a data-pagefind-ignore href="?t=1078#t-1078" title="Play at 17:58">17:58</a> Now we can use <code>reduce</code> to implement the <code>flatten</code> function for any array whose element type is monoidal:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">flatten</span>&lt;<span class="hljs-identifier">El</span>: <span class="hljs-type">Monoid</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">array</span>: [<span class="hljs-type">El</span>]) -&gt; <span class="hljs-type">El</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">array</span>.<span class="hljs-identifier">reduce</span>(.<span class="hljs-identifier">zero</span>, +)
+}
+</code></pre>
+<p id="t-1130"><a data-pagefind-ignore href="?t=1130#t-1130" title="Play at 18:50">18:50</a> This is a very universal function. If we have an array of monoidal elements, we can flatten it into a single element by starting with the element's <code>zero</code> value and then <code>+</code>-ing all array elements into it.</p>
+<p>If the <code>Monoid</code> in the array provides the integer <code>0</code> and <code>+</code>, then we add up all elements from the array. Or, if the <code>Monoid</code> provides <code>1</code> and a multiplication operation as its <code>+</code> function, then we calculate the product of all elements.</p>
+<p id="t-1161"><a data-pagefind-ignore href="?t=1161#t-1161" title="Play at 19:21">19:21</a> Or, in our case, where the <code>Monoid</code> itself is an array of <code>String</code>, meaning the array contains arrays of strings, then <code>flatten</code> collects all strings in a flat array.</p>
+<p id="t-1173"><a data-pagefind-ignore href="?t=1173#t-1173" title="Play at 19:33">19:33</a> Now we're able to generalize our URL collector. We define a generic function called <code>crush</code> that returns a <code>BlockCases</code> value that's generic over any type conforming to <code>Monoid</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">crush</span>&lt;<span class="hljs-identifier">M</span>: <span class="hljs-type">Monoid</span>&gt;() -&gt; <span class="hljs-type">BlockCases</span>&lt;<span class="hljs-type">M</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1201"><a data-pagefind-ignore href="?t=1201#t-1201" title="Play at 20:01">20:01</a> We move most of the code from <code>urlCollector</code> into this function, but we replace the explicit zero array returned from the <code>textCase</code> with the generic result type's <code>zero</code> value. We also update the <code>linkCase</code> function using the generic <code>flatten</code> helper to just return the combination of results from its children:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">crush</span>&lt;<span class="hljs-identifier">M</span>: <span class="hljs-type">Monoid</span>&gt;() -&gt; <span class="hljs-type">BlockCases</span>&lt;<span class="hljs-type">M</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">BlockCases</span>&lt;<span class="hljs-type">M</span>&gt;(
+        <span class="hljs-identifier">inlineCases</span>: <span class="hljs-identifier">InlineCases</span>(
+            <span class="hljs-identifier">textCase</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">zero</span> },
+            <span class="hljs-identifier">linkCase</span>: { <span class="hljs-identifier">children</span>, <span class="hljs-identifier">title</span>, <span class="hljs-identifier">url</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">flatten</span>(<span class="hljs-identifier">children</span>) }
+        ),
+        <span class="hljs-identifier">paragraphCase</span>: { <span class="hljs-identifier">urls</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">flatten</span>(<span class="hljs-identifier">urls</span>) },
+        <span class="hljs-identifier">headingCase</span>: { <span class="hljs-identifier">urls</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">flatten</span>(<span class="hljs-identifier">urls</span>) },
+        <span class="hljs-identifier">documentCase</span>: { <span class="hljs-identifier">urls</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">flatten</span>(<span class="hljs-identifier">urls</span>) }
+    )
+}
+</code></pre>
+<p id="t-1249"><a data-pagefind-ignore href="?t=1249#t-1249" title="Play at 20:49">20:49</a> This <code>crush</code> function is a little weird, because it doesn't really return anything more than <code>zero</code> values. We can try it out to construct a <code>BlockCases&lt;[String]&gt;</code> and then use that to fold over the Markdown tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">collectLinks</span>: <span class="hljs-type">BlockCases</span>&lt;[<span class="hljs-type">String</span>]&gt; = <span class="hljs-identifier">crush</span>()
+<span class="hljs-identifier">node</span>.<span class="hljs-identifier">block</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">collectLinks</span>) <span class="hljs-comment">// []
+</span></code></pre>
+<p id="t-1293"><a data-pagefind-ignore href="?t=1293#t-1293" title="Play at 21:33">21:33</a> This fold now produces an empty array, as we expected. But we haven't done all this work for nothing, because in order to collect links, we can modify a single property of the <code>collectLinks</code> struct to produce the links from the <code>Inline.link</code> cases:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">collectLinks</span>: <span class="hljs-type">BlockCases</span>&lt;[<span class="hljs-type">String</span>]&gt; = <span class="hljs-identifier">crush</span>()
+<span class="hljs-identifier">collectLinks</span>.<span class="hljs-identifier">inlineCases</span>.<span class="hljs-identifier">linkCase</span> = { <span class="hljs-keyword">_</span>, <span class="hljs-keyword">_</span>, <span class="hljs-identifier">url</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">url</span>.<span class="hljs-identifier">map</span> { [<span class="hljs-identifier">$0</span>] } ?? [] }
+<span class="hljs-identifier">node</span>.<span class="hljs-identifier">block</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">collectLinks</span>) <span class="hljs-comment">// [&quot;</span><span class="hljs-comment">https://www.objc.io</span><span class="hljs-comment">&quot;]
+</span></code></pre>
+<p>We're ignoring the <code>.link</code>'s children because we know that link nodes don't contain other links.</p>
+<p id="t-1358"><a data-pagefind-ignore href="?t=1358#t-1358" title="Play at 22:38">22:38</a> The properties of <code>BlockCases</code> that we want to mutate have to be declared as <code>var</code>, not <code>let</code>. After we make this change, the code compiles, and we see that the document's link is successfully extracted by the fold.</p>
+<p id="t-1383"><a data-pagefind-ignore href="?t=1383#t-1383" title="Play at 23:03">23:03</a> Let's test the flexibility of our code by now trying to extract a string containing all user-facing text from the Markdown document:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">collectText</span>: <span class="hljs-type">BlockCases</span>&lt;<span class="hljs-type">String</span>&gt; = <span class="hljs-identifier">crush</span>()
+</code></pre>
+<p id="t-1412"><a data-pagefind-ignore href="?t=1412#t-1412" title="Play at 23:32">23:32</a> Before <code>crush</code> can produce the requested type, we have to make <code>String</code> conform to <code>Monoid</code>. The <code>zero</code> value is the empty string, and the <code>+</code> function already exists (it concatenates strings):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span>: <span class="hljs-type">Monoid</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">zero</span> = <span class="hljs-string">&quot;&quot;</span>
+}
+</code></pre>
+<p id="t-1442"><a data-pagefind-ignore href="?t=1442#t-1442" title="Play at 24:02">24:02</a> Now to make <code>collectText</code> work, we modify the <code>textCase</code> function to return the text contained in <code>Inline.text</code> cases:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">collectText</span>: <span class="hljs-type">BlockCases</span>&lt;<span class="hljs-type">String</span>&gt; = <span class="hljs-identifier">crush</span>()
+<span class="hljs-identifier">collectText</span>.<span class="hljs-identifier">inlineCases</span>.<span class="hljs-identifier">textCase</span> = { <span class="hljs-identifier">$0</span> }
+<span class="hljs-identifier">node</span>.<span class="hljs-identifier">block</span>.<span class="hljs-identifier">fold</span>(<span class="hljs-identifier">collectText</span>) <span class="hljs-comment">// &quot;HelloThis is a linkHeading 1TestAnother heading&quot;
+</span></code></pre>
+<p id="t-1463"><a data-pagefind-ignore href="?t=1463#t-1463" title="Play at 24:23">24:23</a> Sure enough, the document's text is now collected in a string. There are some spaces missing, but that's beside the point of this exercise.</p>
+<h2>Actual Implementation</h2>
+<p id="t-1470"><a data-pagefind-ignore href="?t=1470#t-1470" title="Play at 24:30">24:30</a> For our current approach of folding the Markdown tree, we only have to write the <code>crush</code> function once, and we can tweak its result so that it behaves how we want it to. This still works for the full version of enum, 20 cases large, that CommonMark uses to represent the Markdown tree. The <code>crush</code> function for the full-version enum is longer, but its usage doesn't change. It would still just take two lines of code to call <code>crush</code> and modify its result to return the information we need.</p>
+<p id="t-1485"><a data-pagefind-ignore href="?t=1485#t-1485" title="Play at 24:45">24:45</a> Let's take a look at how this works in our actual implementation. The <code>InlineCases</code> and <code>BlockCases</code> structs are now called <code>InlineAlgebra</code> and <code>BlockAlgebra</code>, and they cover many more cases than our demo version does:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">/// An algebra for a block-level element.
+</span><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">InlineAlgebra</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">text</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">softBreak</span>: <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">lineBreak</span>: <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">code</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">html</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">emphasis</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">A</span>]) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">strong</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">A</span>]) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">custom</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">literal</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">link</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">A</span>], <span class="hljs-keyword">_</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>?,  <span class="hljs-keyword">_</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">String</span>?) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">A</span>], <span class="hljs-keyword">_</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>?, <span class="hljs-keyword">_</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">String</span>?) -&gt; <span class="hljs-type">A</span>
+}
+
+<span class="hljs-comment">/// An algebra for a block-level element.
+</span><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">BlockAlgebra</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">inline</span>: <span class="hljs-type">InlineAlgebra</span>&lt;<span class="hljs-type">A</span>&gt;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">list</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">A</span>], <span class="hljs-keyword">_</span> <span class="hljs-identifier">type</span>: <span class="hljs-type">ListType</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">listItem</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">A</span>]) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">blockQuote</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">items</span>: [<span class="hljs-type">A</span>]) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">codeBlock</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">language</span>: <span class="hljs-type">String</span>?) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">html</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">paragraph</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: [<span class="hljs-type">A</span>]) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">heading</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: [<span class="hljs-type">A</span>], <span class="hljs-keyword">_</span> <span class="hljs-identifier">level</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">custom</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">literal</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">thematicBreak</span>: <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">document</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">A</span>]) -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">A</span>
+}
+</code></pre>
+<p id="t-1520"><a data-pagefind-ignore href="?t=1520#t-1520" title="Play at 25:20">25:20</a> The <code>crush</code> function has to cover all these cases by returning default values for every node, but we only have to write this once. Our library provides the function as <code>collect</code>, and we use an initializer on <code>Monoid</code> instead of a static <code>zero</code> property. But as we can see in the documentation, the collecting of links works exactly the same as in our demo version:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">/// For example, to collect all links in a document:
+</span><span class="hljs-comment">///
+</span><span class="hljs-comment">///     var links: BlockAlgebra&lt;[String]&gt; = collect()
+</span><span class="hljs-comment">///     links.inline.link = { _, _, url in url.map { [$0] } ?? [] }
+</span><span class="hljs-comment">///     let allLinks = Node(markdown: string)!.reduce(links)
+</span><span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">collect</span>&lt;<span class="hljs-identifier">M</span>: <span class="hljs-type">Monoid</span>&gt;() -&gt; <span class="hljs-type">BlockAlgebra</span>&lt;<span class="hljs-type">M</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">inline</span>: <span class="hljs-type">InlineAlgebra</span>&lt;<span class="hljs-type">M</span>&gt; = <span class="hljs-identifier">InlineAlgebra</span>&lt;<span class="hljs-type">M</span>&gt;(<span class="hljs-identifier">text</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">init</span>() }, <span class="hljs-identifier">softBreak</span>: .<span class="hljs-identifier">init</span>(), <span class="hljs-identifier">lineBreak</span>: .<span class="hljs-identifier">init</span>(), <span class="hljs-identifier">code</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">init</span>()}, <span class="hljs-identifier">html</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">init</span>() }, <span class="hljs-identifier">emphasis</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">strong</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">custom</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">init</span>() }, <span class="hljs-identifier">link</span>: { <span class="hljs-identifier">x</span>,<span class="hljs-keyword">_</span>,<span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">x</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">image</span>: { <span class="hljs-identifier">x</span>,<span class="hljs-keyword">_</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">x</span>.<span class="hljs-identifier">flatten</span>() })
+    
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">BlockAlgebra</span>&lt;<span class="hljs-type">M</span>&gt;(<span class="hljs-identifier">inline</span>: <span class="hljs-identifier">inline</span>, <span class="hljs-identifier">list</span>: { <span class="hljs-identifier">x</span>, <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">x</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">listItem</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">blockQuote</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">codeBlock</span>: { <span class="hljs-keyword">_</span>,<span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">init</span>() }, <span class="hljs-identifier">html</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">init</span>() }, <span class="hljs-identifier">paragraph</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">heading</span>: { <span class="hljs-identifier">x</span>,<span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">x</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">custom</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> .<span class="hljs-identifier">init</span>() }, <span class="hljs-identifier">thematicBreak</span>: .<span class="hljs-identifier">init</span>(), <span class="hljs-identifier">document</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">flatten</span>() }, <span class="hljs-identifier">defaultValue</span>: .<span class="hljs-identifier">init</span>())
+}
+</code></pre>
+<h2>Conclusion</h2>
+<p id="t-1553"><a data-pagefind-ignore href="?t=1553#t-1553" title="Play at 25:53">25:53</a> We went through quite a bit of conceptual overhead to get here. We had to introduce the monoid abstraction into our code, and we had to create a struct, also known as an algebra, that knew how to process all types of nodes in the Markdown syntax tree (instead of having to separately pass all these functions as arguments into <code>fold</code>). But once we've done the work of defining the monoidal algebra that can be passed into <code>fold</code>, we can reuse it over and over again.</p>
+<p>And not just for collecting links or text. Perhaps we need to count the number of links or find the length of the text. Today's technique can be useful whenever we work with complex tree structures and we have to extract information from them.</p>
+<p id="t-1592"><a data-pagefind-ignore href="?t=1592#t-1592" title="Play at 26:32">26:32</a> We've also applied the same technique in our Markdown playgrounds app, and we used it to write a link checker. We were able to move all the algebra logic into our Markdown library, and the app itself can collect links by implementing just a couple of lines of code.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode152.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E152-processing-commonmark-using-folds" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E152-processing-commonmark-using-folds">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/functional-programming" aria-label="Functional Programming"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Functional%20Programming.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/functional-programming">Functional Programming</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">18 Episodes<span class="ph---">·</span>6h55min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E153-making-impossible-states-impossible">Making Impossible States Impossible</a></span><span class="flex-none pl- pv- color-gray-70">19:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E152-processing-commonmark-using-folds">Processing CommonMark using Folds</a></span><span class="flex-none pl- pv- color-gray-70">27:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E151-reduce-vs-fold">Reduce vs. Fold</a></span><span class="flex-none pl- pv- color-gray-70">23:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E150-the-origins-of-reduce">The Origins of Reduce</a></span><span class="flex-none pl- pv- color-gray-70">23:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E141-functional-dependencies">Server-Side Swift: Functional Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">26:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E91-rendering-markdown-with-syntax-highlighting">Libraries: Rendering Markdown with Syntax Highlighting</a></span><span class="flex-none pl- pv- color-gray-70">23:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E90-concurrent-map">Swift, the Language: Concurrent Map</a></span><span class="flex-none pl- pv- color-gray-70">21:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E89-extensible-libraries-2-protocol-composition">Libraries: Extensible Libraries 2: Protocol Composition</a></span><span class="flex-none pl- pv- color-gray-70">23:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E88-extensible-libraries-1-enums-vs-classes">Libraries: Extensible Libraries 1: Enums vs Classes</a></span><span class="flex-none pl- pv- color-gray-70">22:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E83-wrapping-analytics-apis">Type-Safe API Wrappers: Wrapping Analytics APIs</a></span><span class="flex-none pl- pv- color-gray-70">22:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E82-refactoring-imperative-layout-code">Refactoring Imperative Layout Code</a></span><span class="flex-none pl- pv- color-gray-70">18:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E58-red-black-trees">Data Structures: Red-Black Trees</a></span><span class="flex-none pl- pv- color-gray-70">31:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E56-binary-search-trees">Data Structures: Binary Search Trees</a></span><span class="flex-none pl- pv- color-gray-70">27:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E19-from-runtime-programming-to-functions">From Runtime Programming to Functions</a></span><span class="flex-none pl- pv- color-gray-70">23:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E16-building-parser-combinators-part-2">Ledger Mac App: Building Parser Combinators (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E15-building-parser-combinators-part-1">Ledger Mac App: Building Parser Combinators (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:22</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E4-rendering-commonmark-part-2">Rendering CommonMark (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">18:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E2-rendering-commonmark">Rendering CommonMark</a></span><span class="flex-none pl- pv- color-gray-70">23:15</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">May 17, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Guest Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/wouterswierstra">Wouter Swierstra</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

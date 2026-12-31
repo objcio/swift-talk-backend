@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passing Data Around - Swift Talk - objc.io</title>
+  <meta name="description" content="We explore different approaches to passing data around in our SwiftUI app.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jul 5, 2019"><meta data-pagefind-meta="duration[content]" content="24 min"><meta data-pagefind-meta="number[content]" content="159"><meta data-pagefind-meta="synopsis[content]" content="We explore different approaches to passing data around in our SwiftUI app."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/794640846-cc915a6bb04339fee946008c02e8d0be5381bebd389ea1805b2bcbd57d73afed-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E159-passing-data-around">
+  <meta property="og:title" content="Passing Data Around"><meta property="og:description" content="We explore different approaches to passing data around in our SwiftUI app.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E159-passing-data-around">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/794640846-cc915a6bb04339fee946008c02e8d0be5381bebd389ea1805b2bcbd57d73afed-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 159</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Passing Data Around</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/344994572?dnt=1" title="Passing Data Around — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">24:16</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="38" href="?t=38#video"><span class="hover-cascade__underline">Image Endpoints</span><span class="ml-auto color-orange pl-">00:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="180" href="?t=180#video"><span class="hover-cascade__underline">Loading Episodes</span><span class="ml-auto color-orange pl-">03:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="579" href="?t=579#video"><span class="hover-cascade__underline">Global Resources</span><span class="ml-auto color-orange pl-">09:39</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="894" href="?t=894#video"><span class="hover-cascade__underline">Shared Store</span><span class="ml-auto color-orange pl-">14:54</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1180" href="?t=1180#video"><span class="hover-cascade__underline">Using a Shared Store</span><span class="ml-auto color-orange pl-">19:40</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1341" href="?t=1341#video"><span class="hover-cascade__underline">Pros and Cons</span><span class="ml-auto color-orange pl-">22:21</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We explore different approaches to passing data around in our SwiftUI app.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll continue working on the Swift Talk app. We want to display a list of episodes that belong to a collection, so we have to find out how we can get access to the episode data from a collection detail view.</p>
+<h2>Image Endpoints</h2>
+<p id="t-38"><a data-pagefind-ignore href="?t=38#t-38" title="Play at 00:38">00:38</a> But before we get to that, we first want to refactor the code that loads the artwork image of the collection detail view. We want to pull this code out of the view in order to make it reusable.</p>
+<p id="t-63"><a data-pagefind-ignore href="?t=63#t-63" title="Play at 01:03">01:03</a> In the <code>CollectionDetails</code> view, we constructed an endpoint that turns remote data into a <code>UIImage?</code>. Instead of having this code in the view's initializer, we move it into a custom initializer of <code>Endpoint</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Endpoint</span> <span class="hljs-keyword">where</span> <span class="hljs-type">A</span> == <span class="hljs-type">UIImage</span> {
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">imageURL</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">get</span>, <span class="hljs-identifier">url</span>: <span class="hljs-identifier">url</span>, <span class="hljs-identifier">expectedStatusCode</span>: <span class="hljs-identifier">expected200to300</span>) { <span class="hljs-identifier">data</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">data</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">i</span> = <span class="hljs-identifier">UIImage</span>(<span class="hljs-identifier">data</span>: <span class="hljs-identifier">d</span>) <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">return</span> .<span class="hljs-identifier">failure</span>(<span class="hljs-identifier">ImageError</span>())
+            }
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">success</span>(<span class="hljs-identifier">i</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-143"><a data-pagefind-ignore href="?t=143#t-143" title="Play at 02:23">02:23</a> And back in the view, we call the new initializer with the artwork's URL:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collection</span>: <span class="hljs-type">CollectionView</span>
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">UIImage</span>&gt;
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">collection</span>: <span class="hljs-type">CollectionView</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">collection</span> = <span class="hljs-identifier">collection</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">image</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">Endpoint</span>(<span class="hljs-identifier">imageURL</span>: <span class="hljs-identifier">collection</span>.<span class="hljs-identifier">artwork</span>.<span class="hljs-identifier">png</span>))
+    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-164"><a data-pagefind-ignore href="?t=164#t-164" title="Play at 02:44">02:44</a> That's much better: now the same code can be used to load any remote image.</p>
+<h2>Loading Episodes</h2>
+<p id="t-180"><a data-pagefind-ignore href="?t=180#t-180" title="Play at 03:00">03:00</a> Next, let's look at loading in the episodes. We first add a property on <code>CollectionDetails</code> that can hold an array of <code>EpisodeView</code>. And we start out with an empty array of episodes, just so we can get the rest of the view to work:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collection</span>: <span class="hljs-type">CollectionView</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodes</span>: [<span class="hljs-type">EpisodeView</span>] = []
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-201"><a data-pagefind-ignore href="?t=201#t-201" title="Play at 03:21">03:21</a> To reiterate: the name <code>EpisodeView</code> incorrectly suggests that it's a SwiftUI &quot;view,&quot; but it's actually a JSON view of the data on our server. We're using code that's shared between the app and the server, and this has resulted in unfortunate naming in the context of the app.</p>
+<p id="t-214"><a data-pagefind-ignore href="?t=214#t-214" title="Play at 03:34">03:34</a> To display the collection's episodes, we append a <code>List</code> of episode titles to the <code>VStack</code> that already holds the collection's title, artwork, and description:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">collection</span>.<span class="hljs-identifier">title</span>)
+                .<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">largeTitle</span>)
+                .<span class="hljs-identifier">lineLimit</span>(<span class="hljs-keyword">nil</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">image</span>.<span class="hljs-identifier">value</span> != <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">uiImage</span>: <span class="hljs-identifier">image</span>.<span class="hljs-identifier">value</span>!)
+                    .<span class="hljs-identifier">resizable</span>()
+                    .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+            }
+            <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">collection</span>.<span class="hljs-identifier">description</span>)
+                .<span class="hljs-identifier">lineLimit</span>(<span class="hljs-keyword">nil</span>)
+            <span class="hljs-identifier">List</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">episodes</span>) { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">episode</span>.<span class="hljs-identifier">title</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-239"><a data-pagefind-ignore href="?t=239#t-239" title="Play at 03:59">03:59</a> This doesn't yet compile, because the <code>EpisodeView</code> type isn't identifiable, but <code>ForEach</code> requires it to be. So we add conformance by defining the <code>id</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">EpisodeView</span>: <span class="hljs-type">Identifiable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">Int</span> { <span class="hljs-identifier">number</span> }
+}
+</code></pre>
+<p id="t-284"><a data-pagefind-ignore href="?t=284#t-284" title="Play at 04:44">04:44</a> Now the code compiles and we have an empty list below the collection's description. In order to fill this list with episodes, we'll pass them in from the outside:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collection</span>: <span class="hljs-type">CollectionView</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodes</span>: [<span class="hljs-type">EpisodeView</span>] = []
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">UIImage</span>&gt;
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">collection</span>: <span class="hljs-type">CollectionView</span>, <span class="hljs-identifier">episodes</span>: [<span class="hljs-type">EpisodeView</span>]) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">collection</span> = <span class="hljs-identifier">collection</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">episodes</span> = <span class="hljs-identifier">episodes</span>
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+
+<span class="hljs-keyword">#if</span> <span class="hljs-identifier">DEBUG</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails_Previews</span> : <span class="hljs-type">PreviewProvider</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">previews</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">CollectionDetails</span>(<span class="hljs-identifier">collection</span>: <span class="hljs-identifier">sampleCollections</span>[<span class="hljs-number">1</span>], <span class="hljs-identifier">episodes</span>: <span class="hljs-identifier">sampleEpisodes</span>)
+    }
+}
+<span class="hljs-keyword">#endif</span>
+</code></pre>
+<p id="t-349"><a data-pagefind-ignore href="?t=349#t-349" title="Play at 05:49">05:49</a> Next, we define both the remote endpoint from which we can load all episodes and a sample array of static data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">allCollections</span> = <span class="hljs-identifier">Endpoint</span>&lt;[<span class="hljs-type">CollectionView</span>]&gt;(<span class="hljs-identifier">json</span>: .<span class="hljs-identifier">get</span>, <span class="hljs-identifier">url</span>: <span class="hljs-identifier">URL</span>(<span class="hljs-identifier">string</span>: <span class="hljs-string">&quot;https://talk.objc.io/collections.json&quot;</span>)!)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">allEpisodes</span> = <span class="hljs-identifier">Endpoint</span>&lt;[<span class="hljs-type">EpisodeView</span>]&gt;(<span class="hljs-identifier">json</span>: .<span class="hljs-identifier">get</span>, <span class="hljs-identifier">url</span>: <span class="hljs-identifier">URL</span>(<span class="hljs-identifier">string</span>: <span class="hljs-string">&quot;https://talk.objc.io/episodes.json&quot;</span>)!)
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">sampleCollections</span>: [<span class="hljs-type">CollectionView</span>] = <span class="hljs-identifier">sample</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;collections&quot;</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">sampleEpisodes</span>: [<span class="hljs-type">EpisodeView</span>] = <span class="hljs-identifier">sample</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;episodes&quot;</span>)
+</code></pre>
+<p id="t-392"><a data-pagefind-ignore href="?t=392#t-392" title="Play at 06:32">06:32</a> In the <code>CollectionsList</code> view, we have to pass an array of episodes into the collection detail view. Like before, we first use an empty array to make the code compile. After doing so, we can already see the static list of episodes in the <code>CollectionDetails</code> preview:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionsList</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collections</span>: [<span class="hljs-type">CollectionView</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">collections</span>) { <span class="hljs-identifier">coll</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">NavigationButton</span>(<span class="hljs-identifier">destination</span>: <span class="hljs-identifier">CollectionDetails</span>(<span class="hljs-identifier">collection</span>: <span class="hljs-identifier">coll</span>, <span class="hljs-identifier">episodes</span>: [])) {
+                    <span class="hljs-identifier">VStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">leading</span>) {
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">coll</span>.<span class="hljs-identifier">title</span>)
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">coll</span>.<span class="hljs-identifier">episodes_count</span><span class="hljs-string">)</span><span class="hljs-string"> episodes ᐧ </span>\<span class="hljs-string">(</span><span class="hljs-identifier">TimeInterval</span>(<span class="hljs-identifier">coll</span>.<span class="hljs-identifier">total_duration</span>).<span class="hljs-identifier">hoursAndMinutes</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>).<span class="hljs-identifier">font</span>(.<span class="hljs-identifier">caption</span>).<span class="hljs-identifier">color</span>(.<span class="hljs-identifier">gray</span>)
+                    }
+                }
+            }
+        }.<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Collections&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-412"><a data-pagefind-ignore href="?t=412#t-412" title="Play at 06:52">06:52</a> The <code>CollectionDetails</code> view asks for an array of episodes to be passed into it, so we need to pass the episodes all the way down the hierarchy from the point where we load the episodes in the first place — most probably the root view, <code>ContentView</code>.</p>
+<p id="t-446"><a data-pagefind-ignore href="?t=446#t-446" title="Play at 07:26">07:26</a> That means we need an array of all episodes in the <code>CollectionsList</code> so that we can pass them on to the <code>CollectionDetails</code> view. And we only want to pass in the episodes that belong to a given collection, so we filter out the episodes with a <code>collection</code> property that doesn't match the current collection's <code>id</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionsList</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collections</span>: [<span class="hljs-type">CollectionView</span>]
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">episodes</span>: [<span class="hljs-type">EpisodeView</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span> {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">collections</span>) { <span class="hljs-identifier">coll</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">NavigationButton</span>(<span class="hljs-identifier">destination</span>: <span class="hljs-identifier">CollectionDetails</span>(<span class="hljs-identifier">collection</span>: <span class="hljs-identifier">coll</span>, <span class="hljs-identifier">episodes</span>: <span class="hljs-identifier">episodes</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">collection</span> == <span class="hljs-identifier">coll</span>.<span class="hljs-identifier">id</span> })) {
+                    <span class="hljs-comment">// ...
+</span>                }
+            }
+        }.<span class="hljs-identifier">navigationBarTitle</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Collections&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-503"><a data-pagefind-ignore href="?t=503#t-503" title="Play at 08:23">08:23</a> For the preview of <code>CollectionsList</code>, we pass in the sample episodes that we've loaded from disk:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">#if</span> <span class="hljs-identifier">DEBUG</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionsList_Previews</span> : <span class="hljs-type">PreviewProvider</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">previews</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">NavigationView</span> {
+            <span class="hljs-identifier">CollectionsList</span>(<span class="hljs-identifier">collections</span>: <span class="hljs-identifier">sampleCollections</span>, <span class="hljs-identifier">episodes</span>: <span class="hljs-identifier">sampleEpisodes</span>)
+        }
+    }
+}
+<span class="hljs-keyword">#endif</span>
+</code></pre>
+<p id="t-512"><a data-pagefind-ignore href="?t=512#t-512" title="Play at 08:32">08:32</a> And in the <code>ContentView</code>, we load the episodes from the server:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span> : <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">collections</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allCollections</span>)
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">episodes</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allEpisodes</span>)
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">collections</span>.<span class="hljs-identifier">value</span> == <span class="hljs-keyword">nil</span> || <span class="hljs-identifier">episodes</span>.<span class="hljs-identifier">value</span> == <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Loading...&quot;</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">NavigationView</span> {
+                    <span class="hljs-identifier">CollectionsList</span>(<span class="hljs-identifier">collections</span>: <span class="hljs-identifier">collections</span>.<span class="hljs-identifier">value</span>!, <span class="hljs-identifier">episodes</span>: <span class="hljs-identifier">episodes</span>.<span class="hljs-identifier">value</span>!)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-559"><a data-pagefind-ignore href="?t=559#t-559" title="Play at 09:19">09:19</a> Then we can build again, and when we navigate to a collection, we see the episodes that belong to that collection.</p>
+<h2>Global Resources</h2>
+<p id="t-579"><a data-pagefind-ignore href="?t=579#t-579" title="Play at 09:39">09:39</a> Even though it works, it can be quite tedious to pass data around to all the places we need it — and we're only working on a relatively small example app. This gets worse should we add the possibility to go to an episode and, from there, open another collection or a related episode. Then we'd need to pass in even more data.</p>
+<p id="t-608"><a data-pagefind-ignore href="?t=608#t-608" title="Play at 10:08">10:08</a> There are a few alternative approaches, and the simplest one we can explore is pulling the resources out to global variables:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedCollections</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allCollections</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedEpisodes</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allEpisodes</span>)
+</code></pre>
+<p id="t-647"><a data-pagefind-ignore href="?t=647#t-647" title="Play at 10:47">10:47</a> Then, in <code>ContentView</code>, we assign the shared collections resource to the local binding. And we no longer need the episodes resource here directly:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span> : <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">collections</span> = <span class="hljs-identifier">sharedCollections</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">collections</span>.<span class="hljs-identifier">value</span> == <span class="hljs-keyword">nil</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Loading...&quot;</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">NavigationView</span> {
+                    <span class="hljs-identifier">CollectionsList</span>(<span class="hljs-identifier">collections</span>: <span class="hljs-identifier">collections</span>.<span class="hljs-identifier">value</span>!)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-679"><a data-pagefind-ignore href="?t=679#t-679" title="Play at 11:19">11:19</a> We also remove the episodes property from the <code>CollectionsList</code>, because it was only needed to pass the episodes on to the <code>CollectionDetails</code> view. Now, <code>CollectionDetails</code> only takes a collection as its identity, and from that, it can reconstruct the episodes it needs.</p>
+<p id="t-718"><a data-pagefind-ignore href="?t=718#t-718" title="Play at 11:58">11:58</a> In <code>CollectionDetails</code>, we create an object binding from the shared episodes resource. This causes the view to subscribe to that shared resource. We also add a computed property that filters the episodes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collection</span>: <span class="hljs-type">CollectionView</span>
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">episodes</span> = <span class="hljs-identifier">sharedEpisodes</span>
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">collectionEpisodes</span>: [<span class="hljs-type">EpisodeView</span>] {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">episodes</span>.<span class="hljs-identifier">value</span>?.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">collection</span> == <span class="hljs-identifier">collection</span>.<span class="hljs-identifier">id</span> } ?? []
+    }
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">List</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">collectionEpisodes</span>) { <span class="hljs-identifier">episode</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">episode</span>.<span class="hljs-identifier">title</span>)
+                }
+            }
+        }
+    }
+}
+
+<span class="hljs-keyword">#if</span> <span class="hljs-identifier">DEBUG</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails_Previews</span> : <span class="hljs-type">PreviewProvider</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">previews</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">CollectionDetails</span>(<span class="hljs-identifier">collection</span>: <span class="hljs-identifier">sampleCollections</span>[<span class="hljs-number">1</span>])
+    }
+}
+<span class="hljs-keyword">#endif</span>
+</code></pre>
+<p id="t-872"><a data-pagefind-ignore href="?t=872#t-872" title="Play at 14:32">14:32</a> It would be better to move the filtering of the episodes to the model layer instead of doing it directly in the view. We can look at this later.</p>
+<h2>Shared Store</h2>
+<p id="t-894"><a data-pagefind-ignore href="?t=894#t-894" title="Play at 14:54">14:54</a> Instead of having a global variable for each of the shared resources, we can bundle them up in a single, shared store. Typically, an app doesn't just depend on one or two endpoints, but rather on a whole range of resources, and we don't want to have all these bits and pieces scattered all over the place. So the <code>Store</code> class can be the central place for loading and managing all data.</p>
+<p id="t-937"><a data-pagefind-ignore href="?t=937#t-937" title="Play at 15:37">15:37</a> In our model file, we move the two shared resources into the <code>Store</code> class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Store</span>: <span class="hljs-type">BindableObject</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedCollections</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allCollections</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedEpisodes</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allEpisodes</span>)
+}
+</code></pre>
+<p id="t-957"><a data-pagefind-ignore href="?t=957#t-957" title="Play at 15:57">15:57</a> We want to be able to bind our view to an instance of the <code>Store</code>, so we need to conform the class to <code>BindableObject</code>. This involves declaring a publisher that sends out changes. We can start out with the most commonly used publisher — <code>PassthroughSubject</code> — which is generic over the type of change it emits and over its failure type. We use <code>Void</code> for the change type, and the failure type must be <code>Never</code> in order to use <code>Store</code> for view binding:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">Combine</span>
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Store</span>: <span class="hljs-type">BindableObject</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">didChange</span>: <span class="hljs-type">PassthroughSubject</span>&lt;(), <span class="hljs-type">Never</span>&gt;
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedCollections</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allCollections</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedEpisodes</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allEpisodes</span>)
+}
+</code></pre>
+<p id="t-1034"><a data-pagefind-ignore href="?t=1034#t-1034" title="Play at 17:14">17:14</a> Now we need to combine the publishers of the two resources into the <code>Store</code>'s publisher. We do so by zipping the <code>didChange</code> properties of the two resources:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">sharedCollections</span>.<span class="hljs-identifier">didChange</span>.<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">sharedEpisodes</span>.<span class="hljs-identifier">didChange</span>)
+</code></pre>
+<p id="t-1077"><a data-pagefind-ignore href="?t=1077#t-1077" title="Play at 17:57">17:57</a> This zip operation returns a rather complicated new type. We can map the emitted value to <code>Void</code> so that it matches up with the change type of the <code>PassthroughSubject</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">sharedCollections</span>.<span class="hljs-identifier">didChange</span>.<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">sharedEpisodes</span>.<span class="hljs-identifier">didChange</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> () }
+</code></pre>
+<p id="t-1096"><a data-pagefind-ignore href="?t=1096#t-1096" title="Play at 18:16">18:16</a> We could then forward changes from the zipped streams by subscribing to the combined publisher and calling <code>send</code> on the <code>Store</code>'s publisher whenever we receive an update:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">subscription</span> = <span class="hljs-identifier">sharedCollections</span>.<span class="hljs-identifier">didChange</span>.<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">sharedEpisodes</span>.<span class="hljs-identifier">didChange</span>).<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> () }.<span class="hljs-identifier">sink</span> {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">didChange</span>.<span class="hljs-identifier">send</span>()
+}
+</code></pre>
+<p id="t-1115"><a data-pagefind-ignore href="?t=1115#t-1115" title="Play at 18:35">18:35</a> This is getting a little messy, and there's a much easier way of forwarding changes from both resources — we can simply assign the result from zipping the two streams to the <code>Store</code>'s publisher:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">Combine</span>
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Store</span>: <span class="hljs-type">BindableObject</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">didChange</span>: <span class="hljs-type">AnyPublisher</span>&lt;([<span class="hljs-type">CollectionView</span>]?, [<span class="hljs-type">EpisodeView</span>]?), <span class="hljs-type">Never</span>&gt;
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedCollections</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allCollections</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedEpisodes</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allEpisodes</span>)
+
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-identifier">didChange</span> = <span class="hljs-identifier">sharedCollections</span>.<span class="hljs-identifier">didChange</span>.<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">sharedEpisodes</span>.<span class="hljs-identifier">didChange</span>).<span class="hljs-identifier">eraseToAnyPublisher</span>()
+    }
+}
+</code></pre>
+<p>We call <code>eraseToAnyPublisher</code> to simplify the return type of the zip operation, and we adopt that type for our <code>didChange</code> property.</p>
+<h2>Using a Shared Store</h2>
+<p id="t-1180"><a data-pagefind-ignore href="?t=1180#t-1180" title="Play at 19:40">19:40</a> Now we create a shared <code>Store</code> instance that can be used in the views:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedStore</span> = <span class="hljs-identifier">Store</span>()
+</code></pre>
+<p id="t-1209"><a data-pagefind-ignore href="?t=1209#t-1209" title="Play at 20:09">20:09</a> From the views, we need to check if we're in the loading state. Instead of asking the store if specific resources are loaded, we define a Boolean that returns <code>true</code> if the store is done loading entirely. We also add a computed property for each of the two resources. This returns either a loaded value or, if the resource isn't done loading, an empty array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Store</span>: <span class="hljs-type">BindableObject</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">didChange</span>: <span class="hljs-type">AnyPublisher</span>&lt;([<span class="hljs-type">CollectionView</span>]?, [<span class="hljs-type">EpisodeView</span>]?), <span class="hljs-type">Never</span>&gt;
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedCollections</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allCollections</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">sharedEpisodes</span> = <span class="hljs-identifier">Resource</span>(<span class="hljs-identifier">endpoint</span>: <span class="hljs-identifier">allEpisodes</span>)
+    
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-identifier">didChange</span> = <span class="hljs-identifier">sharedCollections</span>.<span class="hljs-identifier">didChange</span>.<span class="hljs-identifier">zip</span>(<span class="hljs-identifier">sharedEpisodes</span>.<span class="hljs-identifier">didChange</span>).<span class="hljs-identifier">eraseToAnyPublisher</span>()
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">loaded</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">sharedCollections</span>.<span class="hljs-identifier">value</span> != <span class="hljs-keyword">nil</span> &amp;&amp; <span class="hljs-identifier">sharedEpisodes</span>.<span class="hljs-identifier">value</span> != <span class="hljs-keyword">nil</span>
+    }
+
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">collections</span>: [<span class="hljs-type">CollectionView</span>] { <span class="hljs-identifier">sharedCollections</span>.<span class="hljs-identifier">value</span> ?? [] }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">episodes</span>: [<span class="hljs-type">EpisodeView</span>] { <span class="hljs-identifier">sharedEpisodes</span>.<span class="hljs-identifier">value</span> ?? [] }
+}
+</code></pre>
+<p>These changes clean up our view code a lot:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span> : <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">store</span> = <span class="hljs-identifier">sharedStore</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span> {
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">store</span>.<span class="hljs-identifier">loaded</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Loading...&quot;</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">NavigationView</span> {
+                    <span class="hljs-identifier">CollectionsList</span>(<span class="hljs-identifier">collections</span>: <span class="hljs-identifier">store</span>.<span class="hljs-identifier">collections</span>)
+                }
+            }
+        }
+    }
+}
+
+<span class="hljs-keyword">#if</span> <span class="hljs-identifier">DEBUG</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView_Previews</span> : <span class="hljs-type">PreviewProvider</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">previews</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ContentView</span>()
+    }
+}
+<span class="hljs-keyword">#endif</span>
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CollectionDetails</span> : <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">collection</span>: <span class="hljs-type">CollectionView</span>
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">store</span> = <span class="hljs-identifier">sharedStore</span>
+    @<span class="hljs-type">ObjectBinding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">UIImage</span>&gt;
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">collectionEpisodes</span>: [<span class="hljs-type">EpisodeView</span>] {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">store</span>.<span class="hljs-identifier">episodes</span>.<span class="hljs-identifier">filter</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">collection</span> == <span class="hljs-identifier">collection</span>.<span class="hljs-identifier">id</span> }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1317"><a data-pagefind-ignore href="?t=1317#t-1317" title="Play at 21:57">21:57</a> The app still works correctly. And with the <code>Store</code> class, we now have a good place to put more model logic, such as that of filtering the episodes for a given collection.</p>
+<h2>Pros and Cons</h2>
+<p id="t-1341"><a data-pagefind-ignore href="?t=1341#t-1341" title="Play at 22:21">22:21</a> Our first approach of having a few separate resources was simpler. This works well if the app doesn't grow too much, and there's the added advantage that each resource can be observed individually. The <code>Store</code> approach probably works better if the app starts to grow and we need to load more and more (combined) resources.</p>
+<p id="t-1374"><a data-pagefind-ignore href="?t=1374#t-1374" title="Play at 22:54">22:54</a> There's a third technique we haven't tried out, and that's to declare an <code>@EnvironmentObject</code> in a view instead of declaring an <code>@ObjectBinding</code>. This value has to be injected somewhere up the view hierarchy.</p>
+<p>At compile time, there isn't any type checking that makes sure we actually inject the correct environment object, and we think this is problematic. On the plus side: a view can override an environment object for its children, making it easy to create local context.</p>
+<p id="t-1439"><a data-pagefind-ignore href="?t=1439#t-1439" title="Play at 23:59">23:59</a> Each approach has its pros and cons, so let's see how the app further develops and what it is we'll really need.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode159.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/swift-talk-app-swiftui/tree/episode-159" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/swift-talk-app-swiftui/tree/episode-159">Sample Code</a></h3><p class="color-gray-50">Using Xcode 11 Beta 2</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 5, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

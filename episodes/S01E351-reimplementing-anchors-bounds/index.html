@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reimplementing Anchors: Bounds - Swift Talk - objc.io</title>
+  <meta name="description" content="We reimplement SwiftUI&#39;s anchors to better understand what they do, starting with the bounds anchor.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Apr 14, 2023"><meta data-pagefind-meta="duration[content]" content="28 min"><meta data-pagefind-meta="number[content]" content="351"><meta data-pagefind-meta="synopsis[content]" content="We reimplement SwiftUI&#39;s anchors to better understand what they do, starting with the bounds anchor."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1644270518-19de6f73b97e63248f277c401823d11f72ff5f46722e81bc5a6f80d55f6d06ec-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E351-reimplementing-anchors-bounds">
+  <meta property="og:title" content="Reimplementing Anchors: Bounds"><meta property="og:description" content="We reimplement SwiftUI&#39;s anchors to better understand what they do, starting with the bounds anchor.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E351-reimplementing-anchors-bounds">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1644270518-19de6f73b97e63248f277c401823d11f72ff5f46722e81bc5a6f80d55f6d06ec-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 351</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Reimplementing Anchors: Bounds</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/813113144?dnt=1" title="Reimplementing Anchors: Bounds — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:47</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="78" href="?t=78#video"><span class="hover-cascade__underline">Anchors</span><span class="ml-auto color-orange pl-">01:18</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="178" href="?t=178#video"><span class="hover-cascade__underline">Example</span><span class="ml-auto color-orange pl-">02:58</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="701" href="?t=701#video"><span class="hover-cascade__underline">Recreating the API</span><span class="ml-auto color-orange pl-">11:41</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="999" href="?t=999#video"><span class="hover-cascade__underline">Implementation</span><span class="ml-auto color-orange pl-">16:39</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1472" href="?t=1472#video"><span class="hover-cascade__underline">Comparing Results</span><span class="ml-auto color-orange pl-">24:32</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We reimplement SwiftUI's anchors to better understand what they do, starting with the bounds anchor.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll start a new series in which we try to reimplement anchors — not because we need to, but because reimplementing anchors helps us understand how they really work, how to use them, and what their limitations are. We also did this with the matched geometry effect <a href="https://talk.objc.io/episodes/S01E257-matched-geometry-effect-part-1">a while ago</a>.</p>
+<p id="t-43"><a data-pagefind-ignore href="?t=43#t-43" title="Play at 00:43">00:43</a> The advantage of anchors is that we can reimplement them in SwiftUI itself. This is different from when we tried to <a href="https://talk.objc.io/collections/swiftui-layout-explained">reimplement SwiftUI's layout algorithm</a>, where we had to step outside of SwiftUI and build it from scratch.</p>
+<p id="t-60"><a data-pagefind-ignore href="?t=60#t-60" title="Play at 01:00">01:00</a> Anchors are an API we don't use very often — and that's why we thought we'd examine them by writing them ourselves and maybe discover new use cases for them as well.</p>
+<h2>Anchors</h2>
+<p id="t-78"><a data-pagefind-ignore href="?t=78#t-78" title="Play at 01:18">01:18</a> An anchor helps us do two things. First, it communicates a geometric value — like a rect, a point, or a size — from one point in the view tree to another. The value is propagated from the source view up the view tree via a preference, and it can be used in any other part of the view tree. The second thing an anchor can do is convert the geometric value into the local coordinate space of the view where we want to use it.</p>
+<p id="t-101"><a data-pagefind-ignore href="?t=101#t-101" title="Play at 01:41">01:41</a> A possible use case for this could be the following: Let's say we've measured a point deep inside a nested view and we want to highlight this location. An anchor lets us communicate the point all the way up the view tree. In another part of the tree, we can resolve the anchor to the local coordinate space and put an indicator over the measured point without having to go back down to the place where the point was defined. Under the hood, an anchor seems to store its geometric value in the global coordinate space, i.e. relative to the app window or to the simulator screen.</p>
+<p id="t-162"><a data-pagefind-ignore href="?t=162#t-162" title="Play at 02:42">02:42</a> Our first step in reimplementing anchors is to write down an example using the existing API. After that, we can look into the value that's being propagated, try to replicate the API, and make our own anchors work.</p>
+<h2>Example</h2>
+<p id="t-178"><a data-pagefind-ignore href="?t=178#t-178" title="Play at 02:58">02:58</a> Let's say we want to draw an ellipse around the &quot;Hello, world&quot; text of SwiftUI's boilerplate view. We can easily do so by creating an overlay with an ellipse, stroking the ellipse, and giving it some negative padding to make it draw around the source's frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">overlay</span> {
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">1</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                }
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/351-1.png" alt="" /></p>
+<p id="t-218"><a data-pagefind-ignore href="?t=218#t-218" title="Play at 03:38">03:38</a> Perhaps we have a good reason to draw this highlight at a different point in the view hierarchy. For instance, we could want the highlight to always be on top of other views. Or we might want to create a highlight indicator once and animate it from view to view. But if we simply move the overlay onto the <code>VStack</code>, it's obviously going to be drawn around the entire view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlay</span> {
+            <span class="hljs-identifier">Ellipse</span>()
+                .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">1</span>)
+                .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/351-2.png" alt="" /></p>
+<p id="t-253"><a data-pagefind-ignore href="?t=253#t-253" title="Play at 04:13">04:13</a> An anchor can help us out here. We first create a preference key with an <code>Anchor&lt;CGRect&gt;?</code> as its value. In the key's <code>reduce</code> method, we take the first non-<code>nil</code> value from the view hierarchy:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">HighlightKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;?
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;?, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;?) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span> ?? <span class="hljs-identifier">nextValue</span>()
+    }
+}
+</code></pre>
+<p id="t-278"><a data-pagefind-ignore href="?t=278#t-278" title="Play at 04:38">04:38</a> We create and propagate the anchor by calling the <code>anchorPreference</code> modifier. This function takes our key, an anchor value, and a transform function. For the value, we specify a description of what we want to measure. Using autocomplete, we can easily choose from a list of predefined values, like <code>.bounds</code>, which is a <code>CGRect</code>, or <code>.leading</code>, which is a <code>CGPoint</code>. We pick the view's bounds:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-315"><a data-pagefind-ignore href="?t=315#t-315" title="Play at 05:15">05:15</a> The transform function turns the anchor value into a value for the preference key. In this case, we receive a non-optional <code>Anchor&lt;CGRect&gt;</code>, but we need an optional anchor of the same type, so we can return <code>$0</code> to let Swift make the conversion.</p>
+<p id="t-348"><a data-pagefind-ignore href="?t=348#t-348" title="Play at 05:48">05:48</a> Now we can access the anchor by calling <code>onPreferenceChange</code> with the same preference key and an action closure. In the closure, we can print the anchor out to see what we've got, but this doesn't tell us much more than that we're dealing with an optional anchor of a <code>CGRect</code>. However, we can get some more information if we <code>dump</code> the value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: {
+            <span class="hljs-identifier">dump</span>(<span class="hljs-identifier">$0</span>)
+        })
+    }
+}
+</code></pre>
+<p id="t-377"><a data-pagefind-ignore href="?t=377#t-377" title="Play at 06:17">06:17</a> This prints the following to the console, and it shows us that the anchor contains a rect whose origin is measured from the top-leading edge of our app, meaning this is a <code>CGRect</code> in the global coordinate space:</p>
+<pre><code>▿ Optional(SwiftUI.Anchor&lt;__C.CGRect&gt;(box: SwiftUI.(unknown context at $1cce82530).AnchorValueBox&lt;SwiftUI.UnitRect&gt;))
+  ▿ some: SwiftUI.Anchor&lt;__C.CGRect&gt;
+    ▿ box: SwiftUI.(unknown context at $1cce82530).AnchorValueBox&lt;SwiftUI.UnitRect&gt; #0
+      - super: SwiftUI.AnchorValueBoxBase&lt;__C.CGRect&gt;
+      ▿ value: (412.5, 241.0, 75.5, 16.0)
+        ▿ origin: (412.5, 241.0)
+          - x: 412.5
+          - y: 241.0
+        ▿ size: (75.5, 16.0)
+          - width: 75.5
+          - height: 16.0
+</code></pre>
+<p id="t-401"><a data-pagefind-ignore href="?t=401#t-401" title="Play at 06:41">06:41</a> Let's try drawing our ellipse around this rect. Rather than calling <code>onPreferenceChange</code>, storing the value in a state property, and then using it in an overlay, we can switch to <code>overlayPreferenceValue</code> to immediately create an overlay with the propagated anchor:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">Ellipse</span>()
+                .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-470"><a data-pagefind-ignore href="?t=470#t-470" title="Play at 07:50">07:50</a> This draws an ellipse around the entire <code>VStack</code>, because we aren't yet using the anchor value passed into the closure. To use the anchor, we first need to resolve it with a geometry reader.</p>
+<p id="t-503"><a data-pagefind-ignore href="?t=503#t-503" title="Play at 08:23">08:23</a> But we also need to make sure that it's non-<code>nil</code>, so we try unwrapping the value first:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-538"><a data-pagefind-ignore href="?t=538#t-538" title="Play at 08:58">08:58</a> Then, we add a geometry reader, and we use its proxy to resolve the anchor. This gives us a <code>CGRect</code> whose size we can use for the frame around our ellipse:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">value</span>]
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-605"><a data-pagefind-ignore href="?t=605#t-605" title="Play at 10:05">10:05</a> The ellipse looks correct in size, but it's not in the right location:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/351-3.png" alt="" /></p>
+<p id="t-612"><a data-pagefind-ignore href="?t=612#t-612" title="Play at 10:12">10:12</a> When we move the anchor over to the globe icon, the ellipse takes on the size of the icon (plus the negative padding). This confirms that the size is determined by the bounds of the anchor's source:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">value</span>]
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+                }
+            }
+        }
+    }
+}
+
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/351-4.png" alt="" /></p>
+<p id="t-638"><a data-pagefind-ignore href="?t=638#t-638" title="Play at 10:38">10:38</a> After we put the anchor back on the text view and we offset the ellipse with the X and Y position of the resolved rect's origin, the ellipse is drawn where we want it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">value</span>]
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+                        .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">y</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/351-5.png" alt="" /></p>
+<p id="t-659"><a data-pagefind-ignore href="?t=659#t-659" title="Play at 10:59">10:59</a> The frame we get from resolving the anchor is defined in the local coordinate space of the geometry reader, which is equal to the overlay's coordinate space. That's why we can do an offset with the frame's origin to move the ellipse to the correct spot.</p>
+<p id="t-690"><a data-pagefind-ignore href="?t=690#t-690" title="Play at 11:30">11:30</a> We've done all of this using SwiftUI's anchors. Now the question is, how do we implement this ourselves?</p>
+<h2>Recreating the API</h2>
+<p id="t-701"><a data-pagefind-ignore href="?t=701#t-701" title="Play at 11:41">11:41</a> We need an anchor struct, and it should be generic over any type of value. In our example, this type is <code>CGRect</code>, but depending on the anchor's source, it could also be <code>CGPoint</code> or <code>CGSize</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyAnchor</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+
+}
+</code></pre>
+<p id="t-718"><a data-pagefind-ignore href="?t=718#t-718" title="Play at 11:58">11:58</a> We also need our own version of the <code>anchorPreference</code> method. This method is generic over the anchor's value type and the preference key type. It takes a key and a source for the anchor as its first two parameters. In SwiftUI's version, the source parameter is of type <code>Anchor&lt;Value&gt;.Source</code>, so we need to add a <code>Source</code> type on our anchor as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyAnchor</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Source</span> {
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">myAnchorPreference</span>&lt;<span class="hljs-identifier">Value</span>, <span class="hljs-identifier">Key</span>: <span class="hljs-type">PreferenceKey</span>&gt;(<span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">value</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;.<span class="hljs-type">Source</span>, <span class="hljs-identifier">...</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+
+    }
+}
+</code></pre>
+<p id="t-775"><a data-pagefind-ignore href="?t=775#t-775" title="Play at 12:55">12:55</a> The third parameter is a <code>transform</code> function that turns an anchor into a value that can be propagated with the preference key:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">myAnchorPreference</span>&lt;<span class="hljs-identifier">Value</span>, <span class="hljs-identifier">Key</span>: <span class="hljs-type">PreferenceKey</span>&gt;(<span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">value</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;.<span class="hljs-type">Source</span>, <span class="hljs-identifier">transform</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;) -&gt; <span class="hljs-type">Key</span>.<span class="hljs-type">Value</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+
+    }
+}
+</code></pre>
+<p id="t-812"><a data-pagefind-ignore href="?t=812#t-812" title="Play at 13:32">13:32</a> The anchor's source describes what we want to measure — in our example, we use it to request the bounds of the source. This is only a description of the value we'll measure, because we don't yet know the actual bounds at the time of initializing the anchor:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyAnchor</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Source</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">measure</span>: (<span class="hljs-type">CGRect</span>) -&gt; <span class="hljs-type">Value</span>
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;.<span class="hljs-type">Source</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">Self</span> {
+
+    }
+}
+</code></pre>
+<p id="t-874"><a data-pagefind-ignore href="?t=874#t-874" title="Play at 14:34">14:34</a> To do the measuring, the source struct needs to receive the global frame. With that frame, we can measure things like the bounds and the top-leading points. So we add a <code>measure</code> property, which is a function that takes a <code>CGRect</code> in the global coordinate space and returns an anchor value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;.<span class="hljs-type">Source</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">Self</span> {
+        <span class="hljs-keyword">Self</span>(<span class="hljs-identifier">measure</span>: { <span class="hljs-identifier">$0</span> })
+    }
+}
+</code></pre>
+<p id="t-947"><a data-pagefind-ignore href="?t=947#t-947" title="Play at 15:47">15:47</a> The value returned by the <code>measure</code> function is also defined in the global coordinate space. We need to store this value in the anchor:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyAnchor</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Source</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">measure</span>: (<span class="hljs-type">CGRect</span>) -&gt; <span class="hljs-type">Value</span>
+    }
+}
+</code></pre>
+<h2>Implementation</h2>
+<p id="t-999"><a data-pagefind-ignore href="?t=999#t-999" title="Play at 16:39">16:39</a> To implement <code>myAnchorPreference</code>, we need to measure the view on which we're installed, pass the rect into a <code>Source</code>, and then turn that into an anchor and propagate it up.</p>
+<p id="t-1022"><a data-pagefind-ignore href="?t=1022#t-1022" title="Play at 17:02">17:02</a> To measure the view, we need a geometry reader. We get the view's frame in the global coordinate space from the geometry proxy:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">myAnchorPreference</span>&lt;<span class="hljs-identifier">Value</span>, <span class="hljs-identifier">Key</span>: <span class="hljs-type">PreferenceKey</span>&gt;(<span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">value</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;.<span class="hljs-type">Source</span>, <span class="hljs-identifier">transform</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;) -&gt; <span class="hljs-type">Key</span>.<span class="hljs-type">Value</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>)
+
+
+
+        })
+    }
+}
+</code></pre>
+<p id="t-1055"><a data-pagefind-ignore href="?t=1055#t-1055" title="Play at 17:35">17:35</a> We pass this frame into the <code>measure</code> function of <code>value</code>, which gives us the geometric value for the anchor:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">myAnchorPreference</span>&lt;<span class="hljs-identifier">Value</span>, <span class="hljs-identifier">Key</span>: <span class="hljs-type">PreferenceKey</span>&gt;(<span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">value</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;.<span class="hljs-type">Source</span>, <span class="hljs-identifier">transform</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;) -&gt; <span class="hljs-type">Key</span>.<span class="hljs-type">Value</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">anchorValue</span> = <span class="hljs-identifier">value</span>.<span class="hljs-identifier">measure</span>(<span class="hljs-identifier">frame</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">anchor</span> = <span class="hljs-identifier">MyAnchor</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">anchorValue</span>)
+
+        })
+    }
+}
+</code></pre>
+<p id="t-1102"><a data-pagefind-ignore href="?t=1102#t-1102" title="Play at 18:22">18:22</a> We call the <code>transform</code> function to turn this anchor into a preference value and, finally, we propagate the anchor up using the <code>key</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">myAnchorPreference</span>&lt;<span class="hljs-identifier">Value</span>, <span class="hljs-identifier">Key</span>: <span class="hljs-type">PreferenceKey</span>&gt;(<span class="hljs-identifier">key</span>: <span class="hljs-type">Key</span>.<span class="hljs-identifier">Type</span>, <span class="hljs-identifier">value</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;.<span class="hljs-type">Source</span>, <span class="hljs-identifier">transform</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;) -&gt; <span class="hljs-type">Key</span>.<span class="hljs-type">Value</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">anchorValue</span> = <span class="hljs-identifier">value</span>.<span class="hljs-identifier">measure</span>(<span class="hljs-identifier">frame</span>)
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">anchor</span> = <span class="hljs-identifier">MyAnchor</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">anchorValue</span>)
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span>.<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">key</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">transform</span>(<span class="hljs-identifier">anchor</span>))
+        })
+    }
+}
+</code></pre>
+<p id="t-1162"><a data-pagefind-ignore href="?t=1162#t-1162" title="Play at 19:22">19:22</a> To compare our results to SwiftUI's implementation, we replicate the example using our own API. We need a different preference key for this, because we want to propagate a <code>MyAnchor</code> instead of an <code>Anchor</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyHighlightKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;?
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;?, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;?) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span> ?? <span class="hljs-identifier">nextValue</span>()
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+                .<span class="hljs-identifier">myAnchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">MyHighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">value</span>]
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+                        .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">y</span>)
+                }
+            }
+        }
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">MyHighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">value</span>]
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+                        .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">y</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1253"><a data-pagefind-ignore href="?t=1253#t-1253" title="Play at 20:53">20:53</a> We still need a subscript on the geometry proxy to resolve our anchor. This subscript takes a <code>MyAnchor&lt;Value&gt;</code>, and it should return a <code>Value</code> in the local coordinate space:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">GeometryProxy</span> {
+    <span class="hljs-keyword">subscript</span>&lt;<span class="hljs-identifier">Value</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;) -&gt; <span class="hljs-type">Value</span> {
+
+    }
+}
+</code></pre>
+<p id="t-1301"><a data-pagefind-ignore href="?t=1301#t-1301" title="Play at 21:41">21:41</a> Within the geometry proxy, we have access to the view's frame in global coordinates, and we should be able to somehow compute a local anchor value from that frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">GeometryProxy</span> {
+    <span class="hljs-keyword">subscript</span>&lt;<span class="hljs-identifier">Value</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">Value</span>&gt;) -&gt; <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">o</span> = <span class="hljs-identifier">anchor</span>.<span class="hljs-identifier">value</span>
+
+    }
+}
+</code></pre>
+<p id="t-1360"><a data-pagefind-ignore href="?t=1360#t-1360" title="Play at 22:40">22:40</a> <code>s</code> is the frame of the current view (or <code>self</code>) in global coordinates, and <code>o</code> is the other frame in global coordinates. Assuming the anchor's value is a <code>CGRect</code>, we can offset the <code>o</code> frame to convert it into the local coordinate space of <code>s</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">GeometryProxy</span> {
+    <span class="hljs-keyword">subscript</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">anchor</span>: <span class="hljs-type">MyAnchor</span>&lt;<span class="hljs-type">CGRect</span>&gt;) -&gt; <span class="hljs-type">CGRect</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">frame</span>(<span class="hljs-identifier">in</span>: .<span class="hljs-identifier">global</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">o</span> = <span class="hljs-identifier">anchor</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">o</span>.<span class="hljs-identifier">offsetBy</span>(<span class="hljs-identifier">dx</span>: -<span class="hljs-identifier">s</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">dy</span>: -<span class="hljs-identifier">s</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">y</span>)
+    }
+}
+</code></pre>
+<h2>Comparing Results</h2>
+<p id="t-1472"><a data-pagefind-ignore href="?t=1472#t-1472" title="Play at 24:32">24:32</a> Let's see if this works. We give a lower opacity to the overlay using our custom implementation. We now see both the red and blue ellipses in the same spot:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/351-6.png" alt="" /></p>
+<p id="t-1521"><a data-pagefind-ignore href="?t=1521#t-1521" title="Play at 25:21">25:21</a> And when we move the anchors to the globe icon, the ellipses get drawn around the icon:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/351-7.png" alt="" /></p>
+<p id="t-1541"><a data-pagefind-ignore href="?t=1541#t-1541" title="Play at 25:41">25:41</a> We add a Boolean state property and a toggle to easily switch between SwiftUI's implementation and our own. The Boolean determines the opacity for each overlay:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">myVisibility</span> = <span class="hljs-keyword">true</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Toggle</span>(<span class="hljs-string">&quot;Show MyAnchor implementation&quot;</span>, <span class="hljs-identifier">isOn</span>: <span class="hljs-identifier">$myVisibility</span>)
+                .<span class="hljs-identifier">padding</span>(.<span class="hljs-identifier">bottom</span>, <span class="hljs-number">30</span>)
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">imageScale</span>(.<span class="hljs-identifier">large</span>)
+                .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">accentColor</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello, world!&quot;</span>)
+                .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+                .<span class="hljs-identifier">myAnchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">MyHighlightKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">bounds</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">HighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">value</span>]
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+                        .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">y</span>)
+                        .<span class="hljs-identifier">opacity</span>(<span class="hljs-identifier">myVisibility</span> ? <span class="hljs-number">0</span> : <span class="hljs-number">1</span>)
+                }
+            }
+        }
+        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">MyHighlightKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">let</span> <span class="hljs-identifier">frame</span> = <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">value</span>]
+                    <span class="hljs-identifier">Ellipse</span>()
+                        .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+                        .<span class="hljs-identifier">padding</span>(<span class="hljs-number">-10</span>)
+                        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+                        .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">frame</span>.<span class="hljs-identifier">origin</span>.<span class="hljs-identifier">y</span>)
+                        .<span class="hljs-identifier">opacity</span>(<span class="hljs-identifier">myVisibility</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1636"><a data-pagefind-ignore href="?t=1636#t-1636" title="Play at 27:16">27:16</a> We see no difference when toggling between the two implementations, which means we're on the right track.</p>
+<p id="t-1641"><a data-pagefind-ignore href="?t=1641#t-1641" title="Play at 27:21">27:21</a> There are more things to be done. To add support for different kinds of values other than <code>CGRect</code>, we'll definitely need to change the subscript on <code>GeometryProxy</code>. We should also think about how a view might be transformed and how this affects the resolution of our anchor. Let's continue next week.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode351.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E351-reimplementing-anchors-bounds" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E351-reimplementing-anchors-bounds">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">April 14, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

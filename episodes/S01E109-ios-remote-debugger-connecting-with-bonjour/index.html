@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iOS Remote Debugger: Connecting with Bonjour - Swift Talk - objc.io</title>
+  <meta name="description" content="We&#39;re building a remote view state debugger, starting with the networking code on the client.">
+  <meta data-pagefind-meta="collection[content]" content="Tooling"><meta data-pagefind-meta="date[content]" content="Jul 13, 2018"><meta data-pagefind-meta="duration[content]" content="29 min"><meta data-pagefind-meta="number[content]" content="109"><meta data-pagefind-meta="synopsis[content]" content="We&#39;re building a remote view state debugger, starting with the networking code on the client."><meta data-pagefind-filter="collection[content]" content="tooling"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731747135-5ad83a7779f92af9bcf9036f9331e20b797fc6b4af84f0e646b3eeaa34f67a12-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E109-ios-remote-debugger-connecting-with-bonjour">
+  <meta property="og:title" content="iOS Remote Debugger: Connecting with Bonjour"><meta property="og:description" content="We&#39;re building a remote view state debugger, starting with the networking code on the client.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E109-ios-remote-debugger-connecting-with-bonjour">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731747135-5ad83a7779f92af9bcf9036f9331e20b797fc6b4af84f0e646b3eeaa34f67a12-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 109</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">iOS Remote Debugger: Connecting with Bonjour</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294619830?dnt=1" title="iOS Remote Debugger: Connecting with Bonjour — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">28:30</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="43" href="?t=43#video"><span class="hover-cascade__underline">Demonstration</span><span class="ml-auto color-orange pl-">00:43</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="292" href="?t=292#video"><span class="hover-cascade__underline">Communication with the Debugger</span><span class="ml-auto color-orange pl-">04:52</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="388" href="?t=388#video"><span class="hover-cascade__underline">Writing RemoteDebugger</span><span class="ml-auto color-orange pl-">06:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="536" href="?t=536#video"><span class="hover-cascade__underline">Connecting to a NetService</span><span class="ml-auto color-orange pl-">08:56</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="870" href="?t=870#video"><span class="hover-cascade__underline">Constructing the Payload</span><span class="ml-auto color-orange pl-">14:30</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1109" href="?t=1109#video"><span class="hover-cascade__underline">Sending over TCP</span><span class="ml-auto color-orange pl-">18:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1520" href="?t=1520#video"><span class="hover-cascade__underline">The Problem with Sending Large Data</span><span class="ml-auto color-orange pl-">25:20</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We're building a remote view state debugger, starting with the networking code on the client.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We're using a lightweight view state debugger — a Mac app that other apps can connect to over Bonjour. An iOS app can send its view state over to the debugger, and from the debugger, a history of received states can be inspected or sent back to the app.</p>
+<h2>Demonstration</h2>
+<p id="t-43"><a data-pagefind-ignore href="?t=43#t-43" title="Play at 00:43">00:43</a> Let's look at an example. We run both the debugger and our Recordings app from our book <a href="https://www.objc.io/books/app-architecture"><em>App Architecture</em></a> — specifically, the Elm implementation of Recordings. The entire app state of Recordings is described by a single struct, and whenever it changes, we encode this struct and send it to the debugger, along with both the action that caused the change and a screenshot.</p>
+<p id="t-88"><a data-pagefind-ignore href="?t=88#t-88" title="Play at 01:28">01:28</a> We create a new folder in the app, and we see a list of states appearing in the debugger. We can inspect the states and see their corresponding screenshots. The first item on the list is the initial state, in which only the root folder exists. The second state has two folders: the root folder and the new subfolder. The cool thing is that we can go back in time by selecting the initial state in the debugger and sending it back to the app.</p>
+<p id="t-163"><a data-pagefind-ignore href="?t=163#t-163" title="Play at 02:43">02:43</a> Any app can work with this debugger if it can connect to the debugger over TCP, encode and send its view state, and observe and apply received view states. A while ago, we worked on the Laufpark app, which uses the Incremental library. Because Laufpark's app state is encoded in an incremental value, it's easy to send these states to the debugger as well. But it takes much longer: each state is a couple of megabytes in size because it includes all the data for running routes.</p>
+<h2>Communication with the Debugger</h2>
+<p id="t-292"><a data-pagefind-ignore href="?t=292#t-292" title="Play at 04:52">04:52</a> We were able to quickly make the Recordings app support the debugger. In the app delegate, we instantiate a <code>RemoteDebugger</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">AppDelegate</span>: <span class="hljs-type">UIResponder</span>, <span class="hljs-type">UIApplicationDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">let</span> <span class="hljs-identifier">driver</span> = <span class="hljs-identifier">Driver</span>&lt;<span class="hljs-type">AppState</span>, <span class="hljs-type">AppState</span>.<span class="hljs-type">Message</span>&gt;(<span class="hljs-comment">/*...*/</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">debugger</span> = <span class="hljs-identifier">RemoteDebugger</span>()
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-368"><a data-pagefind-ignore href="?t=368#t-368" title="Play at 06:08">06:08</a> Then we listen for incoming states from the debugger, and we try to apply them:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">AppDelegate</span>: <span class="hljs-type">UIResponder</span>, <span class="hljs-type">UIApplicationDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">application</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">application</span>: <span class="hljs-type">UIApplication</span>, <span class="hljs-identifier">didFinishLaunchingWithOptions</span> <span class="hljs-identifier">launchOptions</span>: [<span class="hljs-type">UIApplicationLaunchOptionsKey</span>: <span class="hljs-keyword">Any</span>]?) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> <span class="hljs-identifier">decoder</span> = <span class="hljs-identifier">JSONDecoder</span>()
+        <span class="hljs-identifier">debugger</span>.<span class="hljs-identifier">onData</span> = { [<span class="hljs-identifier">driver</span>] <span class="hljs-identifier">data</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">d</span> = <span class="hljs-identifier">data</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">decoder</span>.<span class="hljs-identifier">decode</span>(<span class="hljs-identifier">AppState</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">from</span>: <span class="hljs-identifier">d</span>) <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Cannot decode!: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">d</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+            <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">async</span> {
+                <span class="hljs-identifier">driver</span>.<span class="hljs-identifier">changeState</span>(<span class="hljs-identifier">result</span>)
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-376"><a data-pagefind-ignore href="?t=376#t-376" title="Play at 06:16">06:16</a> Next, we observe the app state and send it to the debugger when it changes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">AppDelegate</span>: <span class="hljs-type">UIResponder</span>, <span class="hljs-type">UIApplicationDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">application</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">application</span>: <span class="hljs-type">UIApplication</span>, <span class="hljs-identifier">didFinishLaunchingWithOptions</span> <span class="hljs-identifier">launchOptions</span>: [<span class="hljs-type">UIApplicationLaunchOptionsKey</span>: <span class="hljs-keyword">Any</span>]?) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">driver</span>.<span class="hljs-identifier">onChange</span> = { [<span class="hljs-keyword">unowned</span> <span class="hljs-identifier">debugger</span>, <span class="hljs-identifier">window</span>] (<span class="hljs-identifier">state</span>, <span class="hljs-identifier">message</span>) <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">action</span> = <span class="hljs-string">&quot;&quot;</span>
+            <span class="hljs-identifier">dump</span>(<span class="hljs-identifier">message</span>, <span class="hljs-identifier">to</span>: &amp;<span class="hljs-identifier">action</span>)
+            <span class="hljs-keyword">try</span>! <span class="hljs-identifier">debugger</span>.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">action</span>: <span class="hljs-identifier">action</span>, <span class="hljs-identifier">state</span>: <span class="hljs-identifier">state</span>, <span class="hljs-identifier">snapshot</span>: <span class="hljs-identifier">window</span>!)
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Writing RemoteDebugger</h2>
+<p id="t-388"><a data-pagefind-ignore href="?t=388#t-388" title="Play at 06:28">06:28</a> We're going to create the <code>RemoteDebugger</code> class from scratch, so in the app delegate, we comment out all the code that we can't yet support, like the <code>debugger.onData</code> closure. But we keep the driver's <code>onChange</code> callback, in which we call a write method on <code>RemoteDebugger</code> with three arguments: the Elm message converted to a string, the state, and the app's window that should be used to create a snapshot.</p>
+<p id="t-454"><a data-pagefind-ignore href="?t=454#t-454" title="Play at 07:34">07:34</a> We don't want to make the debugger specific to this app, so we use a generic state parameter, allowing any encodable type to be sent. We also mark the write method as throwing so that the signature matches with how we call the method in the app delegate:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">write</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-identifier">action</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">state</span>: <span class="hljs-type">S</span>, <span class="hljs-identifier">snapshot</span>: <span class="hljs-type">UIView</span>) <span class="hljs-keyword">throws</span> {
+    }
+}
+</code></pre>
+<p id="t-506"><a data-pagefind-ignore href="?t=506#t-506" title="Play at 08:26">08:26</a> The debugger application doesn't care about the contents of the state; it just expects a string, some JSON data, and a screenshot image. This makes it easy for any application, written in any language, to work with the debugger.</p>
+<h2>Connecting to a NetService</h2>
+<p id="t-536"><a data-pagefind-ignore href="?t=536#t-536" title="Play at 08:56">08:56</a> Before we can send anything, we need to connect to the debugger application running on the Mac. The debugger advertises itself as a network service, and our app can discover this service with a <code>NetServiceBrowser</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">browser</span> = <span class="hljs-identifier">NetServiceBrowser</span>()
+    
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-identifier">browser</span>.<span class="hljs-identifier">searchForServices</span>(<span class="hljs-identifier">ofType</span>: <span class="hljs-string">&quot;_debug._tcp&quot;</span>, <span class="hljs-identifier">inDomain</span>: <span class="hljs-string">&quot;local&quot;</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-661"><a data-pagefind-ignore href="?t=661#t-661" title="Play at 11:01">11:01</a> The browser calls its delegate if it finds a network service of the requested type. In order to set <code>RemoteDebugger</code> as the delegate, we conform to <code>NetServiceBrowserDelegate</code>, which forces us to inherit from <code>NSObject</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">browser</span> = <span class="hljs-identifier">NetServiceBrowser</span>()
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">init</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">init</span>()
+        <span class="hljs-identifier">browser</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-identifier">browser</span>.<span class="hljs-identifier">searchForServices</span>(<span class="hljs-identifier">ofType</span>: <span class="hljs-string">&quot;_debug._tcp&quot;</span>, <span class="hljs-identifier">inDomain</span>: <span class="hljs-string">&quot;local&quot;</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">netServiceBrowser</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">browser</span>: <span class="hljs-type">NetServiceBrowser</span>, <span class="hljs-identifier">didFind</span> <span class="hljs-identifier">service</span>: <span class="hljs-type">NetService</span>, <span class="hljs-identifier">moreComing</span>: <span class="hljs-type">Bool</span>) {
+        
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-672"><a data-pagefind-ignore href="?t=672#t-672" title="Play at 11:12">11:12</a> The delegate method might be called multiple times if the browser finds multiple debuggers on the local network. To keep things simple, we ignore this fact and naively connect to any debugger we find.</p>
+<p id="t-705"><a data-pagefind-ignore href="?t=705#t-705" title="Play at 11:45">11:45</a> Once we find a network service, we need a way to communicate with it. Apple announced the upcoming Network framework at WWDC, which should make this part very easy. However, we'll set up the communication the old way for now.</p>
+<p>We first get the input and output streams from the service:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">netServiceBrowser</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">browser</span>: <span class="hljs-type">NetServiceBrowser</span>, <span class="hljs-identifier">didFind</span> <span class="hljs-identifier">service</span>: <span class="hljs-type">NetService</span>, <span class="hljs-identifier">moreComing</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">InputStream</span>?
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span>: <span class="hljs-type">OutputStream</span>?
+        <span class="hljs-identifier">service</span>.<span class="hljs-identifier">getInputStream</span>(&amp;<span class="hljs-identifier">input</span>, <span class="hljs-identifier">outputStream</span>: &amp;<span class="hljs-identifier">output</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-767"><a data-pagefind-ignore href="?t=767#t-767" title="Play at 12:47">12:47</a> We have to make sure the networking isn't done on the main thread. We can assign queues to either stream with these two global functions:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">browser</span> = <span class="hljs-identifier">NetServiceBrowser</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">queue</span> = <span class="hljs-identifier">DispatchQueue</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;remoteDebugger&quot;</span>)
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">netServiceBrowser</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">browser</span>: <span class="hljs-type">NetServiceBrowser</span>, <span class="hljs-identifier">didFind</span> <span class="hljs-identifier">service</span>: <span class="hljs-type">NetService</span>, <span class="hljs-identifier">moreComing</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">InputStream</span>?
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span>: <span class="hljs-type">OutputStream</span>?
+        <span class="hljs-identifier">service</span>.<span class="hljs-identifier">getInputStream</span>(&amp;<span class="hljs-identifier">input</span>, <span class="hljs-identifier">outputStream</span>: &amp;<span class="hljs-identifier">output</span>)
+        <span class="hljs-identifier">CFReadStreamSetDispatchQueue</span>(<span class="hljs-identifier">input</span>, <span class="hljs-identifier">queue</span>)
+        <span class="hljs-identifier">CFWriteStreamSetDispatchQueue</span>(<span class="hljs-identifier">output</span>, <span class="hljs-identifier">queue</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-834"><a data-pagefind-ignore href="?t=834#t-834" title="Play at 13:54">13:54</a> Now that we have our input and output streams, we can use them for reading and writing. We first focus on writing to the output stream, and in order to access it from the write method, we store <code>output</code> as a property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">browser</span> = <span class="hljs-identifier">NetServiceBrowser</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">queue</span> = <span class="hljs-identifier">DispatchQueue</span>(<span class="hljs-identifier">label</span>: <span class="hljs-string">&quot;remoteDebugger&quot;</span>)
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span>: <span class="hljs-type">OutputStream</span>?
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">netServiceBrowser</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">browser</span>: <span class="hljs-type">NetServiceBrowser</span>, <span class="hljs-identifier">didFind</span> <span class="hljs-identifier">service</span>: <span class="hljs-type">NetService</span>, <span class="hljs-identifier">moreComing</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">InputStream</span>?
+        <span class="hljs-identifier">service</span>.<span class="hljs-identifier">getInputStream</span>(&amp;<span class="hljs-identifier">input</span>, <span class="hljs-identifier">outputStream</span>: &amp;<span class="hljs-identifier">output</span>)
+        <span class="hljs-identifier">CFReadStreamSetDispatchQueue</span>(<span class="hljs-identifier">input</span>, <span class="hljs-identifier">queue</span>)
+        <span class="hljs-identifier">CFWriteStreamSetDispatchQueue</span>(<span class="hljs-identifier">output</span>, <span class="hljs-identifier">queue</span>)
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">write</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-identifier">action</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">state</span>: <span class="hljs-type">S</span>, <span class="hljs-identifier">snapshot</span>: <span class="hljs-type">UIView</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">o</span> = <span class="hljs-identifier">output</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Constructing the Payload</h2>
+<p id="t-870"><a data-pagefind-ignore href="?t=870#t-870" title="Play at 14:30">14:30</a> The debugger expects to receive a JSON object containing a state object, an action string, and image data. We create a struct for this payload and call it <code>DebugData</code>. By constraining its generic state type to be <code>Encodable</code>, the compiler is able to generate the encoding capability of <code>DebugData</code> as well:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DebugData</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Encodable</span>&gt;: <span class="hljs-type">Encodable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">S</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">action</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">imageData</span>: <span class="hljs-type">Data</span>
+}
+</code></pre>
+<p id="t-985"><a data-pagefind-ignore href="?t=985#t-985" title="Play at 16:25">16:25</a> In the write method, we want to create a <code>DebugData</code> payload from the passed-in arguments and encode it to JSON data. For the image data, we use a helper function that creates a <code>UIImage</code> from the passed-in view, and we then turn that image into PNG data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>
+   <span class="hljs-keyword">func</span> <span class="hljs-identifier">write</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-identifier">action</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">state</span>: <span class="hljs-type">S</span>, <span class="hljs-identifier">snapshot</span>: <span class="hljs-type">UIView</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">o</span> = <span class="hljs-identifier">output</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">image</span> = <span class="hljs-identifier">snapshot</span>.<span class="hljs-identifier">capture</span>()!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">imageData</span> = <span class="hljs-identifier">UIImagePNGRepresentation</span>(<span class="hljs-identifier">image</span>)!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">DebugData</span>(<span class="hljs-identifier">state</span>: <span class="hljs-identifier">state</span>, <span class="hljs-identifier">action</span>: <span class="hljs-identifier">action</span>, <span class="hljs-identifier">imageData</span>: <span class="hljs-identifier">imageData</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">encoder</span> = <span class="hljs-identifier">JSONEncoder</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">json</span> = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">encoder</span>.<span class="hljs-identifier">encode</span>(<span class="hljs-identifier">data</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Sending over TCP</h2>
+<p id="t-1109"><a data-pagefind-ignore href="?t=1109#t-1109" title="Play at 18:29">18:29</a> TCP has no notion of structured messages. Instead, we can just send some bytes over the stream. In order to properly communicate with the debugger over TCP, we follow a protocol called <a href="https://github.com/turn/json-over-tcp#protocol">JSON over TCP</a>. First we send the number 206 as a single byte to signal the start. Then we send four bytes containing the length of the JSON message as an <code>Int32</code>. Finally, we send the JSON data.</p>
+<p id="t-1204"><a data-pagefind-ignore href="?t=1204#t-1204" title="Play at 20:04">20:04</a> Let's implement the protocol in steps. We send the 206-signature byte by passing in an array with the number 206, which is automatically converted to the unsafe pointer the parameter expects:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">o</span>.<span class="hljs-identifier">write</span>([<span class="hljs-number">206</span>], <span class="hljs-identifier">maxLength</span>: <span class="hljs-number">1</span>)
+</code></pre>
+<p id="t-1231"><a data-pagefind-ignore href="?t=1231#t-1231" title="Play at 20:31">20:31</a> Next, we have to write the length of the JSON data as a 4-byte array. The easiest way to do this is by creating a data object with the correct size — this allocates a 4-byte region of memory — and assigning the JSON's length to this data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">encodedLength</span> = <span class="hljs-identifier">Data</span>(<span class="hljs-identifier">count</span>: <span class="hljs-number">4</span>)
+<span class="hljs-identifier">encodedLength</span>.<span class="hljs-identifier">withUnsafeMutableBytes</span> { <span class="hljs-identifier">bytes</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">bytes</span>.<span class="hljs-identifier">pointee</span> = <span class="hljs-identifier">Int32</span>(<span class="hljs-identifier">json</span>.<span class="hljs-identifier">count</span>)
+}
+</code></pre>
+<p id="t-1331"><a data-pagefind-ignore href="?t=1331#t-1331" title="Play at 22:11">22:11</a> Then we want to write this length to the output stream. But we can't directly pass in <code>encodedLength</code> because <code>Data</code> isn't converted into the required <code>UnsafePointer&lt;UInt8&gt;</code>.</p>
+<p id="t-1345"><a data-pagefind-ignore href="?t=1345#t-1345" title="Play at 22:25">22:25</a> One way to write the data's bytes to the stream is by combining the data with the <code>[206]</code> array from the first <code>write</code> call. The inferred type of <code>[206] + encodedLength</code> is <code>[Int8]</code>. This is almost what we need, but not exactly, so we have to help the compiler and explicitly ask for the type <code>[UInt8]</code>. This type automatically converts to an <code>UnsafePointer&lt;UInt8&gt;</code> when we pass it in:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">o</span>.<span class="hljs-identifier">write</span>(([<span class="hljs-number">206</span>] + <span class="hljs-identifier">encodedLength</span>) <span class="hljs-keyword">as</span> [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">maxLength</span>: <span class="hljs-number">5</span>)
+</code></pre>
+<p id="t-1407"><a data-pagefind-ignore href="?t=1407#t-1407" title="Play at 23:27">23:27</a> Next, we send the actual JSON data. A different way to pass <code>Data</code> to the write method is to call <code>withUnsafeBytes</code>, which takes a closure that receives the bytes. In that closure, we write the bytes to the output stream:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">json</span>.<span class="hljs-identifier">withUnsafeBytes</span> { <span class="hljs-identifier">bytes</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">o</span>.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">bytes</span>, <span class="hljs-identifier">maxLength</span>: <span class="hljs-identifier">json</span>.<span class="hljs-identifier">count</span>)
+}
+</code></pre>
+<p>This is the entire method up to this point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>
+   <span class="hljs-keyword">func</span> <span class="hljs-identifier">write</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Encodable</span>&gt;(<span class="hljs-identifier">action</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">state</span>: <span class="hljs-type">S</span>, <span class="hljs-identifier">snapshot</span>: <span class="hljs-type">UIView</span>) <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">o</span> = <span class="hljs-identifier">output</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">image</span> = <span class="hljs-identifier">snapshot</span>.<span class="hljs-identifier">capture</span>()!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">imageData</span> = <span class="hljs-identifier">UIImagePNGRepresentation</span>(<span class="hljs-identifier">image</span>)!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">DebugData</span>(<span class="hljs-identifier">state</span>: <span class="hljs-identifier">state</span>, <span class="hljs-identifier">action</span>: <span class="hljs-identifier">action</span>, <span class="hljs-identifier">imageData</span>: <span class="hljs-identifier">imageData</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">encoder</span> = <span class="hljs-identifier">JSONEncoder</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">json</span> = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">encoder</span>.<span class="hljs-identifier">encode</span>(<span class="hljs-identifier">data</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">encodedLength</span> = <span class="hljs-identifier">Data</span>(<span class="hljs-identifier">count</span>: <span class="hljs-number">4</span>)
+        <span class="hljs-identifier">encodedLength</span>.<span class="hljs-identifier">withUnsafeMutableBytes</span> { <span class="hljs-identifier">bytes</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">bytes</span>.<span class="hljs-identifier">pointee</span> = <span class="hljs-identifier">Int32</span>(<span class="hljs-identifier">json</span>.<span class="hljs-identifier">count</span>)
+        }
+        <span class="hljs-identifier">o</span>.<span class="hljs-identifier">write</span>(([<span class="hljs-number">206</span>] + <span class="hljs-identifier">encodedLength</span>) <span class="hljs-keyword">as</span> [<span class="hljs-type">UInt8</span>], <span class="hljs-identifier">maxLength</span>: <span class="hljs-number">5</span>)
+        <span class="hljs-identifier">json</span>.<span class="hljs-identifier">withUnsafeBytes</span> { <span class="hljs-identifier">bytes</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">o</span>.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">bytes</span>, <span class="hljs-identifier">maxLength</span>: <span class="hljs-identifier">json</span>.<span class="hljs-identifier">count</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1459"><a data-pagefind-ignore href="?t=1459#t-1459" title="Play at 24:19">24:19</a> We run the app and see that nothing happens. That's because we still have to open the stream:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">RemoteDebugger</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">NetServiceBrowserDelegate</span> {
+    <span class="hljs-comment">// ...
+</span>
+   <span class="hljs-keyword">func</span> <span class="hljs-identifier">netServiceBrowser</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">browser</span>: <span class="hljs-type">NetServiceBrowser</span>, <span class="hljs-identifier">didFind</span> <span class="hljs-identifier">service</span>: <span class="hljs-type">NetService</span>, <span class="hljs-identifier">moreComing</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span>: <span class="hljs-type">InputStream</span>?
+        <span class="hljs-identifier">service</span>.<span class="hljs-identifier">getInputStream</span>(&amp;<span class="hljs-identifier">input</span>, <span class="hljs-identifier">outputStream</span>: &amp;<span class="hljs-identifier">output</span>)
+        <span class="hljs-identifier">CFReadStreamSetDispatchQueue</span>(<span class="hljs-identifier">input</span>, <span class="hljs-identifier">queue</span>)
+        <span class="hljs-identifier">CFWriteStreamSetDispatchQueue</span>(<span class="hljs-identifier">output</span>, <span class="hljs-identifier">queue</span>)
+        <span class="hljs-identifier">output</span>?.<span class="hljs-identifier">open</span>()
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1497"><a data-pagefind-ignore href="?t=1497#t-1497" title="Play at 24:57">24:57</a> Now when we run the app and we trigger a state change, we see that our data is received by the debugger. Each new state appears in the table, and when we select a state, we see its screenshot. This means we've successfully connected to the network service and we've structured the data correctly.</p>
+<h2>The Problem with Sending Large Data</h2>
+<p id="t-1520"><a data-pagefind-ignore href="?t=1520#t-1520" title="Play at 25:20">25:20</a> We've managed to send over some data, but our code isn't very robust yet. Ultimately, we have to take care of many things that can go wrong. For example, we might encounter a situation where we can't write everything we want to. The JSON data could be too large to send all at once, or the connection might be closed unexpectedly.</p>
+<p>The output stream's write method returns the number of bytes written, so we can assert that this number matches the length of the JSON data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">bytesWritten</span> = <span class="hljs-identifier">json</span>.<span class="hljs-identifier">withUnsafeBytes</span> { <span class="hljs-identifier">bytes</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">o</span>.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">bytes</span>, <span class="hljs-identifier">maxLength</span>: <span class="hljs-identifier">json</span>.<span class="hljs-identifier">count</span>)
+}
+<span class="hljs-identifier">assert</span>(<span class="hljs-identifier">bytesWritten</span> == <span class="hljs-identifier">json</span>.<span class="hljs-identifier">count</span>)
+</code></pre>
+<p id="t-1600"><a data-pagefind-ignore href="?t=1600#t-1600" title="Play at 26:40">26:40</a> We can force a problem to occur by making the payload too large to send at once. We add a megabyte of padding to the <code>DebugData</code> struct, which will be included in the encoded data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DebugData</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Encodable</span>&gt;: <span class="hljs-type">Encodable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">S</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">action</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">imageData</span>: <span class="hljs-type">Data</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">padding</span> = <span class="hljs-identifier">Data</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">count</span>: <span class="hljs-number">1_000_000</span>)
+}
+</code></pre>
+<p id="t-1648"><a data-pagefind-ignore href="?t=1648#t-1648" title="Play at 27:28">27:28</a> If we run the app now and we create a new folder to trigger a state change, the app halts on the assertion. We can see that <code>bytesWritten</code> is around 260 kilobytes, while the data we wanted to send is larger than a megabyte.</p>
+<p>Clearly, we have to work with a buffer and write the data in chunks. Doing this correctly can be tricky, but it's certainly doable. In the near future, the Network framework can handle things like buffering for us, but it's still a fun exercise to implement it ourselves. We'll continue with this next time.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode109.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E109-ios-remote-debugger-connecting-with-bonjour" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E109-ios-remote-debugger-connecting-with-bonjour">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.1</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/tooling" aria-label="Tooling"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Tooling.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/tooling">Tooling</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>2h13min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E112-ios-remote-debugger-the-network-framework">iOS Remote Debugger: The Network Framework</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E111-ios-remote-debugger-receiving-data">iOS Remote Debugger: Receiving Data</a></span><span class="flex-none pl- pv- color-gray-70">29:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E110-ios-remote-debugger-sending-data">iOS Remote Debugger: Sending Data</a></span><span class="flex-none pl- pv- color-gray-70">22:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E109-ios-remote-debugger-connecting-with-bonjour">iOS Remote Debugger: Connecting with Bonjour</a></span><span class="flex-none pl- pv- color-gray-70">28:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E60-xcode-9-productivity-tips">Xcode 9 Productivity Tips</a></span><span class="flex-none pl- pv- color-gray-70">14:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E59-refactoring-with-xcode-9">Refactoring with Xcode 9</a></span><span class="flex-none pl- pv- color-gray-70">12:34</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 13, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

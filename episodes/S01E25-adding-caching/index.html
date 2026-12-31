@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adding Caching - Swift Talk - objc.io</title>
+  <meta name="description" content="We add support for caching network requests without altering our original networking abstraction.">
+  <meta data-pagefind-meta="collection[content]" content="Networking"><meta data-pagefind-meta="date[content]" content="Nov 18, 2016"><meta data-pagefind-meta="duration[content]" content="24 min"><meta data-pagefind-meta="number[content]" content="25"><meta data-pagefind-meta="synopsis[content]" content="We add support for caching network requests without altering our original networking abstraction."><meta data-pagefind-filter="collection[content]" content="networking"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731752888-b162b8ab5454ac81ea90a6996c04344a0a1ca12c37a9d083bf35f84f52d4cef0-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E25-adding-caching">
+  <meta property="og:title" content="Adding Caching"><meta property="og:description" content="We add support for caching network requests without altering our original networking abstraction.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E25-adding-caching">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731752888-b162b8ab5454ac81ea90a6996c04344a0a1ca12c37a9d083bf35f84f52d4cef0-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 25</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Adding Caching</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294548812?dnt=1" title="Adding Caching — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">23:33</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="5" href="?t=5#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:05</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="109" href="?t=109#video"><span class="hover-cascade__underline">The Networking Layer</span><span class="ml-auto color-orange pl-">01:49</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="198" href="?t=198#video"><span class="hover-cascade__underline">The Cached Webservice API</span><span class="ml-auto color-orange pl-">03:18</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="412" href="?t=412#video"><span class="hover-cascade__underline">Implementing the Cache</span><span class="ml-auto color-orange pl-">06:52</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="867" href="?t=867#video"><span class="hover-cascade__underline">Putting Everything Together</span><span class="ml-auto color-orange pl-">14:27</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1127" href="?t=1127#video"><span class="hover-cascade__underline">Refactoring the Cache Class</span><span class="ml-auto color-orange pl-">18:47</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1351" href="?t=1351#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">22:31</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add support for caching network requests without altering our original networking abstraction.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-5"><a data-pagefind-ignore href="?t=5#t-5" title="Play at 00:05">00:05</a> In this episode, we're going to build a network cache. We built it for the Swift Talk iOS app, which we started before we released the first episode, but we haven't managed to finish it yet. We still want to finish it though!</p>
+<p id="t-29"><a data-pagefind-ignore href="?t=29#t-29" title="Play at 00:29">00:29</a> In order to make the app work offline, we need to cache the metadata for the episodes as well as the videos themselves. Today we'll only look at caching the metadata.</p>
+<p id="t-44"><a data-pagefind-ignore href="?t=44#t-44" title="Play at 0:44">0:44</a> There are many different ways we could approach this problem. For example, we could store all the episodes in Core Data and persist them that way. Or, we could somehow serialize the episode structs we generate from the network data. However, what we want to do is cache the plain network response. We might go for a different solution later on if our requirements change, but for now we'll work on the level of the network request itself.</p>
+<p id="t-77"><a data-pagefind-ignore href="?t=77#t-77" title="Play at 1:17">1:17</a> Foundation already has a class for caching network requests called <code>NSURLCache</code>. However, on iOS, this doesn't give you control over where the cached data gets stored. The system stores it in a purgeable location, i.e. when your device runs low on disk storage, the data can be cleared out. We want our offline data to be available to the user at any time, so we're going to build our own simple caching layer.</p>
+<h2>The Networking Layer</h2>
+<p id="t-109"><a data-pagefind-ignore href="?t=109#t-109" title="Play at 1:49">1:49</a> Before we start building the caching layer though, let's take a look at how we do networking in this app. We've covered this before in Swift Talk episodes <a href="/episodes/S01E01-networking">#1 (Networking)</a> and <a href="/episodes/S01E08-networking-post-requests">#8 (Networking: POST Requests)</a>. For each endpoint, we create a <code>Resource</code> struct that specifies the endpoint's URL as well as a parsing function that can turn the data from the network into a result with a specific type. Then we can use the <code>load</code> function on our <code>Webservice</code> class to load such a resource:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">allEpisodes</span>: <span class="hljs-type">Resource</span>&lt;[<span class="hljs-type">Episode</span>]&gt; = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">Resource</span>(
+    <span class="hljs-identifier">url</span>: <span class="hljs-identifier">URL</span>(<span class="hljs-identifier">string</span>: <span class="hljs-string">&quot;http://localhost:8000/episodes.json&quot;</span>)!,
+    <span class="hljs-identifier">parseElement</span>: <span class="hljs-identifier">Episode</span>.<span class="hljs-identifier">init</span>
+)
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">webservice</span> = <span class="hljs-identifier">Webservice</span>()
+<span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">allEpisodes</span>) { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">result</span>)
+}
+</code></pre>
+<p>To make this asynchronous code work in the playground, we have to specify that it needs indefinite execution:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">PlaygroundSupport</span>
+<span class="hljs-identifier">PlaygroundPage</span>.<span class="hljs-identifier">current</span>.<span class="hljs-identifier">needsIndefiniteExecution</span> = <span class="hljs-keyword">true</span>
+</code></pre>
+<h2>The Cached Webservice API</h2>
+<p id="t-198"><a data-pagefind-ignore href="?t=198#t-198" title="Play at 3:18">3:18</a> The API we want to have for the cache is very similar to the API of the <code>Webservice</code> class. In fact, the <code>CachedWebservice</code> class is just a thin wrapper around an instance of <code>Webservice</code>. We initialize it with an instance of <code>Webservice</code>, and we define a <code>load</code> method that at first just forwards the request:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">CachedWebservice</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">webservice</span>: <span class="hljs-type">Webservice</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">webservice</span>: <span class="hljs-type">Webservice</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">webservice</span> = <span class="hljs-identifier">webservice</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;, <span class="hljs-identifier">update</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) {
+        <span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">resource</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-identifier">update</span>)
+    }
+}
+</code></pre>
+<p id="t-292"><a data-pagefind-ignore href="?t=292#t-292" title="Play at 4:52">4:52</a> The idea behind the <code>CachedWebservice</code> class is to maintain a separation of concerns: the <code>Webservice</code> should only be concerned with executing network requests, while <code>CachedWebservice</code> adds the caching functionality on top. We could've gone into our networking code and added caching there, but we think the modular approach will result in simpler code.</p>
+<p id="t-318"><a data-pagefind-ignore href="?t=318#t-318" title="Play at 5:18">5:18</a> Since the <code>load</code> method on <code>CachedWebservice</code> has exactly the same signature as <code>load</code> on <code>Webservice</code>, we might be tempted to introduce a protocol here. While there could be situations where this would become useful, we currently don't need this extra layer of abstraction; we can always add it later if we have a specific use case for it.</p>
+<p id="t-346"><a data-pagefind-ignore href="?t=346#t-346" title="Play at 5:46">5:46</a> Other than the <code>Webservice</code> class, the <code>CachedWebservice</code> is much more application specific. The <code>load</code> method will implement the specific caching strategy we want to use in this project: we return the cached data immediately if it's available, and we make a network request each time regardless of whether or not cached data was available. This strategy might vary depending on the specific use case.</p>
+<p>Because of this strategy, the behavior of the <code>load</code> method on <code>CachedWebservice</code> differs from the <code>load</code> method on <code>Webservice</code> in that it can call the <code>update</code> callback multiple times: e.g. once with the cached results, and then once again with the results from the network.</p>
+<h2>Implementing the Cache</h2>
+<p id="t-412"><a data-pagefind-ignore href="?t=412#t-412" title="Play at 6:52">6:52</a> We'll implement the actual caching in a separate class to keep the concerns separated: <code>Webservice</code> only deals with network requests, <code>Cache</code> only deals with storing and retrieving cached data, and <code>CachedWebservice</code> combines the two.</p>
+<p id="t-430"><a data-pagefind-ignore href="?t=430#t-430" title="Play at 7:10">7:10</a> The <code>Cache</code> class has two methods: one to store data into the cache, and one to load data from the cache. Both methods take a <code>Resource</code> as parameter, because we always want to store/load data for a particular resource. Let's start with <code>load</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Cache</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">A</span>? {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-466"><a data-pagefind-ignore href="?t=466#t-466" title="Play at 7:46">7:46</a> Within <code>load</code>, we first have to construct a URL for the cached data. For this, we define a <code>baseURL</code> property (for simplicity, we just hardcode this to the documents directory). Then we combine this base URL with a cache key to create a unique cache file name for this particular resource:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Cache</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">baseURL</span> = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">FileManager</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">url</span>(<span class="hljs-identifier">for</span>: .<span class="hljs-identifier">documentDirectory</span>, <span class="hljs-identifier">in</span>: .<span class="hljs-identifier">userDomainMask</span>, <span class="hljs-identifier">appropriateFor</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">create</span>: <span class="hljs-keyword">true</span>)```
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">A</span>? {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">baseURL</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">cacheKey</span>)
+    }
+}
+</code></pre>
+<p>We'll come back to actually defining <code>cacheKey</code> on <code>Resource</code> in a bit.</p>
+<p id="t-576"><a data-pagefind-ignore href="?t=576#t-576" title="Play at 9:36">9:36</a> With this URL at hand, we can now add the code that actually loads the data from disk. First we call <code>Data(contentsOf:)</code> to load the data from disk, and then we use the resource's <code>parse</code> function to turn it from <code>Data</code> into the <code>load</code> method's return type, <code>A?</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Cache</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">baseURL</span> = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">FileManager</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">url</span>(<span class="hljs-identifier">for</span>: .<span class="hljs-identifier">documentDirectory</span>, <span class="hljs-identifier">in</span>: .<span class="hljs-identifier">userDomainMask</span>, <span class="hljs-identifier">appropriateFor</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">create</span>: <span class="hljs-keyword">true</span>)```
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">A</span>? {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">baseURL</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">cacheKey</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">Data</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">url</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">data</span>.<span class="hljs-identifier">flatMap</span>(<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">parse</span>)
+    }
+}
+</code></pre>
+<p>We use <code>flatMap</code> to apply <code>resource.parse</code> to <code>data</code>, because <code>data</code> is optional and the result of <code>resource.parse</code> is also optional.</p>
+<p id="t-620"><a data-pagefind-ignore href="?t=620#t-620" title="Play at 10:20">10:20</a> We still have to implement <code>cacheKey</code> on <code>Resource</code> to make the above code work. Here we'll cut some corners and just use the URL's <code>hashValue</code> property to generate a key. In production we use a SHA1 hash because we need to be sure not to run into hash collisions. Since we're working in a playground and can't easily import Common Crypto, using <code>hashValue</code> does the job for the sake of this example:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Resource</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">cacheKey</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;cache&quot;</span> + <span class="hljs-identifier">String</span>(<span class="hljs-identifier">url</span>.<span class="hljs-identifier">hashValue</span>) <span class="hljs-comment">// TODO use sha1
+</span>    }
+}
+</code></pre>
+<p id="t-674"><a data-pagefind-ignore href="?t=674#t-674" title="Play at 11:14">11:14</a> Now we can make use of the <code>Cache</code>'s <code>load</code> method in our <code>CachedWebservice</code> class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">CachedWebservice</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">let</span> <span class="hljs-identifier">cache</span> = <span class="hljs-identifier">Cache</span>()
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;, <span class="hljs-identifier">update</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">cache</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">resource</span>) {
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;cache hit&quot;</span>)
+            <span class="hljs-identifier">update</span>(.<span class="hljs-identifier">success</span>(<span class="hljs-identifier">result</span>))
+        }
+        <span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">resource</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-identifier">update</span>)
+    }
+}
+</code></pre>
+<p id="t-757"><a data-pagefind-ignore href="?t=757#t-757" title="Play at 12:37">12:37</a> To store data into the cache, we'll add a <code>save</code> method on the <code>Cache</code> class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Cache</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">save</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">data</span>: <span class="hljs-type">Data</span>, <span class="hljs-identifier">for</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">baseURL</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">cacheKey</span>)
+        <span class="hljs-keyword">_</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">newValue</span>?.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">url</span>)    
+    }
+}
+</code></pre>
+<p id="t-813"><a data-pagefind-ignore href="?t=813#t-813" title="Play at 13:33">13:33</a> One addition we'll make to the <code>save</code> and <code>load</code> methods is to add a check to see whether we're dealing with a GET request, since we only want to cache data for this request type:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Cache</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">A</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">case</span> .<span class="hljs-identifier">get</span> = <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">method</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">save</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">data</span>: <span class="hljs-type">Data</span>, <span class="hljs-identifier">for</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">case</span> .<span class="hljs-identifier">get</span> = <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">method</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Putting Everything Together</h2>
+<p id="t-867"><a data-pagefind-ignore href="?t=867#t-867" title="Play at 14:27">14:27</a> If we try to use the new <code>save</code> method in the <code>CachedWebservice</code>'s <code>load</code> method to actually store some data into the cache, we encounter a problem: the call to <code>webservice.load</code> doesn't return the plain network data since it already applied the resource's <code>parse</code> function to it. So we've already missed the point where we could've stored the plain network response.</p>
+<p id="t-899"><a data-pagefind-ignore href="?t=899#t-899" title="Play at 14:59">14:59</a> To solve this, we create a new resource from the one that gets passed into <code>load</code>. This new resource is constructed in a way so that it doesn't parse the raw data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">dataResource</span> = <span class="hljs-identifier">Resource</span>&lt;<span class="hljs-type">Data</span>&gt;(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">url</span>, <span class="hljs-identifier">parse</span>: { <span class="hljs-identifier">$0</span> }, <span class="hljs-identifier">method</span>: <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">method</span>)
+</code></pre>
+<p>If we use this resource when we call <code>webservice.load</code>, then we can store the raw data in the cache before applying the original resource's <code>parse</code> function to turn the raw data into the final result:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">CachedWebservice</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;, <span class="hljs-identifier">update</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">Result</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; ()) {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">cache</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">resource</span>) {
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;cache hit&quot;</span>)
+            <span class="hljs-identifier">update</span>(.<span class="hljs-identifier">success</span>(<span class="hljs-identifier">result</span>))
+        }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">dataResource</span> = <span class="hljs-identifier">Resource</span>&lt;<span class="hljs-type">Data</span>&gt;(<span class="hljs-identifier">url</span>: <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">url</span>, <span class="hljs-identifier">parse</span>: { <span class="hljs-identifier">$0</span> }, <span class="hljs-identifier">method</span>: <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">method</span>)
+        <span class="hljs-identifier">webservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">dataResource</span>, <span class="hljs-identifier">completion</span>: { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">result</span> {
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">error</span>(<span class="hljs-identifier">error</span>):
+                <span class="hljs-identifier">update</span>(.<span class="hljs-identifier">error</span>(<span class="hljs-identifier">error</span>))
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">success</span>(<span class="hljs-identifier">data</span>):
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cache</span>.<span class="hljs-identifier">save</span>(<span class="hljs-identifier">data</span>, <span class="hljs-identifier">for</span>: <span class="hljs-identifier">resource</span>)
+                <span class="hljs-identifier">update</span>(<span class="hljs-identifier">Result</span>(<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">parse</span>(<span class="hljs-identifier">data</span>), <span class="hljs-identifier">or</span>: <span class="hljs-identifier">WebserviceError</span>.<span class="hljs-identifier">other</span>))
+            }
+        })
+    }
+}
+</code></pre>
+<p id="t-1022"><a data-pagefind-ignore href="?t=1022#t-1022" title="Play at 17:02">17:02</a> In the last call to <code>update</code>, we use an initializer on the <code>Result</code> type that allows us to specify an error value in case the first parameter is <code>nil</code>. The result of the call, <code>resource.parse(data)</code>, could be <code>nil</code>. In this case, we return an <code>.other</code> error.</p>
+<p id="t-1055"><a data-pagefind-ignore href="?t=1055#t-1055" title="Play at 17:35">17:35</a> To test out our <code>CachedWebservice</code>, we can instantiate it with the existing <code>Webservice</code> instance and call <code>load</code> on it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">webservice</span> = <span class="hljs-identifier">Webservice</span>()
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">cachedWebservice</span> = <span class="hljs-identifier">CachedWebservice</span>(<span class="hljs-identifier">webservice</span>)
+<span class="hljs-identifier">cachedWebservice</span>.<span class="hljs-identifier">load</span>(<span class="hljs-identifier">allEpisodes</span>) { <span class="hljs-identifier">result</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">print</span>(<span class="hljs-identifier">result</span>)
+}
+</code></pre>
+<h2>Refactoring the <code>Cache</code> Class</h2>
+<p id="t-1127"><a data-pagefind-ignore href="?t=1127#t-1127" title="Play at 18:47">18:47</a> Currently, the <code>Cache</code> class implements a particular type of caching, namely writing the data to disk. However, we'd like to pull the code specific to a particular kind of caching out of the <code>Cache</code> class so that we could also create, for example, an in-memory instance of <code>Cache</code>.</p>
+<p id="t-1168"><a data-pagefind-ignore href="?t=1168#t-1168" title="Play at 19:28">19:28</a> We create a struct, <code>FileStorage</code>, that will only provide a subscript API to save and load data. We only use the struct as a namespace, so we could've also chosen to use a class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FileStorage</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">baseURL</span> = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">FileManager</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">url</span>(<span class="hljs-identifier">for</span>: .<span class="hljs-identifier">documentDirectory</span>, <span class="hljs-identifier">in</span>: .<span class="hljs-identifier">userDomainMask</span>, <span class="hljs-identifier">appropriateFor</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">create</span>: <span class="hljs-keyword">true</span>)
+
+    <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">key</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Data</span>? {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p>Usually you'd want the <code>baseURL</code> to be configurable for the outside, but we'll stick with the hardcoded URL for this example.</p>
+<p id="t-1216"><a data-pagefind-ignore href="?t=1216#t-1216" title="Play at 20:16">20:16</a> To implement the subscript's getter and setter, we can use the code we've already written in the <code>load</code> and <code>save</code> methods of the <code>Cache</code> class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FileStorage</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">baseURL</span> = <span class="hljs-keyword">try</span>! <span class="hljs-identifier">FileManager</span>.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">url</span>(<span class="hljs-identifier">for</span>: .<span class="hljs-identifier">documentDirectory</span>, <span class="hljs-identifier">in</span>: .<span class="hljs-identifier">userDomainMask</span>, <span class="hljs-identifier">appropriateFor</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">create</span>: <span class="hljs-keyword">true</span>)
+
+    <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">key</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Data</span>? {
+        <span class="hljs-keyword">get</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">baseURL</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-identifier">key</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span>? <span class="hljs-identifier">Data</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">url</span>)
+        }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span> = <span class="hljs-identifier">baseURL</span>.<span class="hljs-identifier">appendingPathComponent</span>(<span class="hljs-identifier">key</span>)
+            <span class="hljs-keyword">_</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">newValue</span>?.<span class="hljs-identifier">write</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">url</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1269"><a data-pagefind-ignore href="?t=1269#t-1269" title="Play at 21:09">21:09</a> In the setter, we could also implement the possibility to clear the cache for a particular key by setting it to <code>nil</code>.</p>
+<p id="t-1279"><a data-pagefind-ignore href="?t=1279#t-1279" title="Play at 21:19">21:19</a> Now we can make use of <code>FileStorage</code> in the <code>Cache</code> class:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Cache</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">storage</span> = <span class="hljs-identifier">FileStorage</span>()
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">load</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) -&gt; <span class="hljs-type">A</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">case</span> .<span class="hljs-identifier">get</span> = <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">method</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">storage</span>[<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">cacheKey</span>]
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">data</span>.<span class="hljs-identifier">flatMap</span>(<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">parse</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">save</span>&lt;<span class="hljs-identifier">A</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">data</span>: <span class="hljs-type">Data</span>, <span class="hljs-identifier">for</span> <span class="hljs-identifier">resource</span>: <span class="hljs-type">Resource</span>&lt;<span class="hljs-type">A</span>&gt;) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">case</span> .<span class="hljs-identifier">get</span> = <span class="hljs-identifier">resource</span>.<span class="hljs-identifier">method</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+        <span class="hljs-identifier">storage</span>[<span class="hljs-identifier">resource</span>.<span class="hljs-identifier">cacheKey</span>] = <span class="hljs-identifier">data</span>
+    }
+}
+</code></pre>
+<p id="t-1324"><a data-pagefind-ignore href="?t=1324#t-1324" title="Play at 22:04">22:04</a> This additional separation of concerns cleans up our code and will also make it easier to test.</p>
+<h2>Conclusion</h2>
+<p id="t-1351"><a data-pagefind-ignore href="?t=1351#t-1351" title="Play at 22:31">22:31</a> What we like about this approach is that each component has a very simple job. The <code>Webservice</code> only does network requests, and the <code>Cache</code> only does caching. The only part that isn't that simple is the <code>CachedWebservice</code>, because it combines the different parts and implements the specific caching behavior we want to have for our app.</p>
+<p id="t-1384"><a data-pagefind-ignore href="?t=1384#t-1384" title="Play at 23:04">23:04</a> If you want to explore other ways to implement caching logic, there was an interesting talk at <a href="http://cufp.org">CUFP</a> 2016 about <a href="http://cufp.org/2016/composable-caching-in-swift.html">Composable Caching in Swift</a> using monoids. It sounds a bit scary at first, but it's actually not that hard to understand.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode25.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E25-network-caching" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E25-network-caching">Playground</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/networking" aria-label="Networking"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Networking.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/networking">Networking</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">9 Episodes<span class="ph---">·</span>3h18min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E137-testing-networking-code">Testing Networking Code</a></span><span class="flex-none pl- pv- color-gray-70">24:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E136-combined-resources-with-futures">Combined Resources with Futures</a></span><span class="flex-none pl- pv- color-gray-70">20:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E135-combined-resources-part-2">Combined Resources (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E134-combined-resources-part-1">Combined Resources (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">22:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E133-tiny-networking-library-revisited">Tiny Networking Library Revisited</a></span><span class="flex-none pl- pv- color-gray-70">21:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E25-adding-caching">Adding Caching</a></span><span class="flex-none pl- pv- color-gray-70">23:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E8-adding-post-requests">Adding POST Requests</a></span><span class="flex-none pl- pv- color-gray-70">18:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E3-loading-view-controllers">Loading View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">21:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E1-tiny-networking-library">Tiny Networking Library</a></span><span class="flex-none pl- pv- color-gray-70">22:49</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 18, 2016</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environment &amp; Preference Updates - Swift Talk - objc.io</title>
+  <meta name="description" content="We discuss some subtleties around SwiftUI&#39;s view updates with regard to environment and preference changes.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jun 14, 2024"><meta data-pagefind-meta="duration[content]" content="16 min"><meta data-pagefind-meta="number[content]" content="409"><meta data-pagefind-meta="synopsis[content]" content="We discuss some subtleties around SwiftUI&#39;s view updates with regard to environment and preference changes."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1869427252-ce24165b7a9d26ecd1693b9ab4b08ca8ee980f3623a6da3f7f3e0d3dc9c9b74d-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E409-environment-preference-updates">
+  <meta property="og:title" content="Environment &amp; Preference Updates"><meta property="og:description" content="We discuss some subtleties around SwiftUI&#39;s view updates with regard to environment and preference changes.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E409-environment-preference-updates">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1869427252-ce24165b7a9d26ecd1693b9ab4b08ca8ee980f3623a6da3f7f3e0d3dc9c9b74d-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 409</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Environment &amp; Preference Updates</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/957538031?dnt=1" title="Environment &amp; Preference Updates — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">15:30</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="63" href="?t=63#video"><span class="hover-cascade__underline">Environment Observation</span><span class="ml-auto color-orange pl-">01:03</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="335" href="?t=335#video"><span class="hover-cascade__underline">Preference Key&#39;s Reduce</span><span class="ml-auto color-orange pl-">05:35</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="436" href="?t=436#video"><span class="hover-cascade__underline">Implementing Reduce</span><span class="ml-auto color-orange pl-">07:16</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="776" href="?t=776#video"><span class="hover-cascade__underline">Monoids</span><span class="ml-auto color-orange pl-">12:56</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="915" href="?t=915#video"><span class="hover-cascade__underline">Until Next Week</span><span class="ml-auto color-orange pl-">15:15</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We discuss some subtleties around SwiftUI's view updates with regard to environment and preference changes.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> It's WWDC week, but we're recording this episode early, which means this is a bit of a filler episode until we get a chance to look at the new stuff presented by Apple.</p>
+<p id="t-31"><a data-pagefind-ignore href="?t=31#t-31" title="Play at 00:31">00:31</a> Today, we want to discuss environment values, preferences, and view updates. When a view reads values from the environment, it isn't always clear how the environment changing reexecutes the view's <code>body</code>. Similarly, when we define a preference key, our expectations of when the key's <code>reduce</code> method is called aren't always correct.</p>
+<h2>Environment Observation</h2>
+<p id="t-63"><a data-pagefind-ignore href="?t=63#t-63" title="Play at 01:03">01:03</a> Let's first look at an environment example. We create a <code>Nested</code> view in which we read the entire environment. In the view's <code>body</code>, we display the environment's <code>dynamicTypeSize</code> value in a text view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">SwiftUI</span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-keyword">self</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">env</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">env</span>.<span class="hljs-identifier">dynamicTypeSize</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Nested</span>()
+        }
+        .<span class="hljs-identifier">padding</span>()
+    }
+}
+</code></pre>
+<p id="t-83"><a data-pagefind-ignore href="?t=83#t-83" title="Play at 01:23">01:23</a> Every time we change the dynamic type size, the new value is displayed. But the question is, how expensive is it to read the entire environment? Does it mean the view gets updated with every change in the environment? We can test this out by adding a print statement to the <code>body</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-keyword">self</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">env</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Nested </span>\<span class="hljs-string">(</span><span class="hljs-identifier">Date</span>.<span class="hljs-identifier">timeIntervalSinceReferenceDate</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">env</span>.<span class="hljs-identifier">dynamicTypeSize</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-133"><a data-pagefind-ignore href="?t=133#t-133" title="Play at 02:13">02:13</a> When we change the dynamic type setting, we obviously get a print to the console. But nothing actually prints when we change, say, the appearance setting. So it looks like SwiftUI keeps track of the values we actually use in a view. In this case, it doesn't seem to matter that we read the entire <code>EnvironmentValues</code> value, because SwiftUI sees we only access one of its properties in the <code>body</code>.</p>
+<p id="t-172"><a data-pagefind-ignore href="?t=172#t-172" title="Play at 02:52">02:52</a> This makes us wonder what happens if we go even deeper by appending to the path we read:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-keyword">self</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">env</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Nested </span>\<span class="hljs-string">(</span><span class="hljs-identifier">Date</span>.<span class="hljs-identifier">timeIntervalSinceReferenceDate</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">env</span>.<span class="hljs-identifier">dynamicTypeSize</span>.<span class="hljs-identifier">isAccessibilitySize</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-184"><a data-pagefind-ignore href="?t=184#t-184" title="Play at 03:04">03:04</a> We might expect to only see a print when the environment's dynamic type size changes from a regular size to a size associated with accessibility. But this prints every single time the dynamic type size changes. So, SwiftUI seems to track that we're accessing the dynamic type size, but it doesn't know that we're accessing a computed property of the <code>DynamicTypeSize</code> enum.</p>
+<p id="t-233"><a data-pagefind-ignore href="?t=233#t-233" title="Play at 03:53">03:53</a> However, this changes when we make the key path passed to the <code>Environment</code> property wrapper more specific:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">dynamicTypeSize</span>.<span class="hljs-identifier">isAccessibilitySize</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">env</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Nested </span>\<span class="hljs-string">(</span><span class="hljs-identifier">Date</span>.<span class="hljs-identifier">timeIntervalSinceReferenceDate</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">env</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-246"><a data-pagefind-ignore href="?t=246#t-246" title="Play at 04:06">04:06</a> Now the <code>body</code> is only recomputed when we switch from a regular size to an accessible size or vice versa. So, the key path we provide to the <code>Environment</code> property wrapper enables us to specify when our view should be updated. Or rather, we can avert more unnecessary view updates by providing a more specific key path.</p>
+<p id="t-278"><a data-pagefind-ignore href="?t=278#t-278" title="Play at 04:38">04:38</a> It seems like there are two stages. First, we access a root key path — in this case, it probably translates to something like a subscript of <code>DynamicTypeSizeKey.self</code> — and that gets rid of most of the updates already. Then, by appending a nested key path, we prevent even more updates.</p>
+<p id="t-308"><a data-pagefind-ignore href="?t=308#t-308" title="Play at 05:08">05:08</a> Reading the entire environment isn't something we'd do in practice, but it demonstrates that there's some magic happening.</p>
+<h2>Preference Key's Reduce</h2>
+<p id="t-335"><a data-pagefind-ignore href="?t=335#t-335" title="Play at 05:35">05:35</a> The second topic we want to discuss today feels related to this. When implementing a preference key, we don't always know when the key's <code>reduce</code> method will be called.</p>
+<p id="t-348"><a data-pagefind-ignore href="?t=348#t-348" title="Play at 05:48">05:48</a> Let's look at a different example, in which we want to use a preference key to indicate whether or not a certain view is present. The preference key's default value is <code>false</code> so that we can set the preference to <code>true</code> for a specific view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TestKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Bool</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Bool</span>) {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+}
+</code></pre>
+<p id="t-403"><a data-pagefind-ignore href="?t=403#t-403" title="Play at 06:43">06:43</a> For our sample view, we add a blue rectangle, and we make it set the <code>TestKey</code> preference to <code>true</code>. Higher up the view tree, we call <code>onPreferenceChange</code> with our key to observe and print out changes to the preference:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-keyword">true</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;On change: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">value</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        })
+    }
+}
+</code></pre>
+<h2>Implementing Reduce</h2>
+<p id="t-436"><a data-pagefind-ignore href="?t=436#t-436" title="Play at 07:16">07:16</a> We can run this in the simulator without crashing, which means the preference key's <code>reduce</code> is never called. This makes sense, because there's only one preference value in our tree.</p>
+<p id="t-470"><a data-pagefind-ignore href="?t=470#t-470" title="Play at 07:50">07:50</a> Since we're using the preference in a way that we never actually have to combine multiple values — we're setting the preference value at one point in the tree — we might think we can avoid unnecessary work and implement <code>reduce</code> by executing the <code>nextValue</code> function and assigning it to <code>value</code>, like so:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TestKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Bool</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Bool</span>) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">nextValue</span>()
+    }
+}
+</code></pre>
+<p id="t-495"><a data-pagefind-ignore href="?t=495#t-495" title="Play at 08:15">08:15</a> When we teach our workshops, we often see people implementing <code>reduce</code> like this, but we can construct a different sample view for which this implementation won't work. Let's see what happens when we add a dynamic part to our view tree:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">foo</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-keyword">true</span>)
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">foo</span> {
+            }
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;On change: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">value</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        })
+    }
+}
+</code></pre>
+<p id="t-562"><a data-pagefind-ignore href="?t=562#t-562" title="Play at 09:22">09:22</a> If we add a print statement to <code>reduce</code>, we'll see that it still doesn't get called for the view above:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TestKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Bool</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">new</span> = <span class="hljs-identifier">nextValue</span>()
+        <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;Reduce&quot;</span>, <span class="hljs-identifier">value</span>, <span class="hljs-identifier">new</span>)
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">new</span>
+    }
+}
+</code></pre>
+<p id="t-597"><a data-pagefind-ignore href="?t=597#t-597" title="Play at 09:57">09:57</a> Only when we nest the dynamic subtree in something else do we get a <code>reduce</code> call:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">foo</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-keyword">true</span>)
+            <span class="hljs-identifier">ZStack</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">foo</span> {
+                    
+                }
+            }
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;On change: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">value</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        })
+    }
+}
+
+</code></pre>
+<p id="t-618"><a data-pagefind-ignore href="?t=618#t-618" title="Play at 10:18">10:18</a> This prints: &quot;On change: true false.&quot; The preference value of the blue rectangle is <code>true</code>, and it gets combined with the default value, <code>false</code>, that originates from the <code>ZStack</code> branch. If we swap the subviews, we get the print segments in a different order: &quot;On change: false true.&quot;</p>
+<p id="t-666"><a data-pagefind-ignore href="?t=666#t-666" title="Play at 11:06">11:06</a> Interestingly, the <code>reduce</code> combination only happens if there's a dynamic view in the mix. The <code>reduce</code> doesn't happen if we just add an empty <code>ZStack</code>, or a <code>ZStack</code> with a <code>Text</code> in it. The moment we give an ID to the view — even if it's a constant one — we get a print statement:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">foo</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">ZStack</span> {
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hi&quot;</span>)
+                    .<span class="hljs-identifier">id</span>(<span class="hljs-string">&quot;&quot;</span>)
+            }
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-keyword">true</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;On change: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">value</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        })
+    }
+}
+</code></pre>
+<p id="t-705"><a data-pagefind-ignore href="?t=705#t-705" title="Play at 11:45">11:45</a> We also get a print statement if we use <code>AnyView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">foo</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">ZStack</span> {
+                <span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hi&quot;</span>))
+            }
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-keyword">true</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;On change: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">value</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        })
+    }
+}
+</code></pre>
+<p id="t-713"><a data-pagefind-ignore href="?t=713#t-713" title="Play at 11:53">11:53</a> Or a <code>ForEach</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">foo</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">ZStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-number">0</span>) { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> }
+            }
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                .<span class="hljs-identifier">preference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: <span class="hljs-keyword">true</span>)
+        }
+        .<span class="hljs-identifier">padding</span>()
+        .<span class="hljs-identifier">onPreferenceChange</span>(<span class="hljs-identifier">TestKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">perform</span>: { <span class="hljs-identifier">value</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;On change: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">value</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+        })
+    }
+}
+</code></pre>
+<p id="t-728"><a data-pagefind-ignore href="?t=728#t-728" title="Play at 12:08">12:08</a> Any kind of dynamic sibling view causes <code>reduce</code> to be called, which means we have to be careful about how we implement <code>reduce</code>. If we just write <code>value = nextValue()</code>, it might cause an actual value we're setting in the preference system to be overwritten by a default value from another view. If we put the <code>ZStack</code> as the second view in the <code>VStack</code>, the value received in the <code>onPreferenceChange</code> closure will be <code>false</code>, even though we want it to be <code>true</code>.</p>
+<p id="t-765"><a data-pagefind-ignore href="?t=765#t-765" title="Play at 12:45">12:45</a> To prevent this from happening, we need to improve our logic in the <code>reduce</code> method so that we end up with a <code>true</code> if any branch in the view tree propagates <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TestKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">defaultValue</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Bool</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Bool</span>) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span> || <span class="hljs-identifier">nextValue</span>()
+    }
+}
+</code></pre>
+<h2>Monoids</h2>
+<p id="t-776"><a data-pagefind-ignore href="?t=776#t-776" title="Play at 12:56">12:56</a> In our sample, we work with a Boolean preference value, so we use the OR operator to combine values. If we had an optional value instead, we'd use the nil-coalescing operator to combine values. For an array of values, we use <code>append(contentsOf:)</code>. For a dictionary of values, we use <code>merge</code>.</p>
+<p id="t-792"><a data-pagefind-ignore href="?t=792#t-792" title="Play at 13:12">13:12</a> Let's see if we generalize this. If the <code>reduce</code> method is called with some value, x, and the <code>nextValue</code> function returns the default value — or the other way around — then the result should always evaluate to x:</p>
+<pre><code>// reduce(x, { defaultValue }) =&gt; x
+// reduce(defaultValue, { x }) =&gt; x
+</code></pre>
+<p id="t-822"><a data-pagefind-ignore href="?t=822#t-822" title="Play at 13:42">13:42</a> This situation, where we have a default value (i.e. the identity element) and a combine operation, is called a <a href="https://en.wikipedia.org/wiki/Monoid">monoid</a>. The theory states that when combining a value and the identity element, the result should always be the value, regardless of the order in which we combine the two.</p>
+<p id="t-854"><a data-pagefind-ignore href="?t=854#t-854" title="Play at 14:14">14:14</a> Applying this idea to preference keys, the default value should be an identity element, and the <code>reduce</code> operation needs to be commutative, meaning the order in which we combine values doesn't matter. So, if our preference value is a dictionary, the default value should be an empty dictionary and the <code>reduce</code> method should <code>merge</code> dictionaries. If the preference value is an array, the default value should be an empty array and <code>reduce</code> should join arrays together using <code>append(contentsOf:)</code>. If our preference value describes a maximum float, the default value should be zero or the lowest possible number, and <code>reduce</code> should combine values using <code>max</code>.</p>
+<p id="t-899"><a data-pagefind-ignore href="?t=899#t-899" title="Play at 14:59">14:59</a> This all makes sense to us, but what might not always make sense is when <code>reduce</code> is or isn't called, but we'll have to live with it. And we can, as long as the logic in our preference keys is correct.</p>
+<h2>Until Next Week</h2>
+<p id="t-915"><a data-pagefind-ignore href="?t=915#t-915" title="Play at 15:15">15:15</a> At this point, everybody already knows what's been announced at WWDC, and we hope everyone enjoys it. We'll see what we can make out of the new stuff next week.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode409.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E409-environment-preference-updates" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E409-environment-preference-updates">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.9</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 14, 2024</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

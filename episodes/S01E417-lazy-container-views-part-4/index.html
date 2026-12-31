@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lazy Container Views (Part 4) - Swift Talk - objc.io</title>
+  <meta name="description" content="We make our lazy vertical stack implementation more generic to support other kinds of vertical layouts.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Aug 16, 2024"><meta data-pagefind-meta="duration[content]" content="29 min"><meta data-pagefind-meta="number[content]" content="417"><meta data-pagefind-meta="synopsis[content]" content="We make our lazy vertical stack implementation more generic to support other kinds of vertical layouts."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1904786846-bf7a5c2479d3c0c6461ca80e169ff7b2ffae931b90bf4882b26bd5c40bb6764b-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E417-lazy-container-views-part-4">
+  <meta property="og:title" content="Lazy Container Views (Part 4)"><meta property="og:description" content="We make our lazy vertical stack implementation more generic to support other kinds of vertical layouts.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E417-lazy-container-views-part-4">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1904786846-bf7a5c2479d3c0c6461ca80e169ff7b2ffae931b90bf4882b26bd5c40bb6764b-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 417</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Lazy Container Views (Part 4)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/989062761?dnt=1" title="Lazy Container Views (Part 4) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">28:54</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="51" href="?t=51#video"><span class="hover-cascade__underline">Making the Layout Configurable</span><span class="ml-auto color-orange pl-">00:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="173" href="?t=173#video"><span class="hover-cascade__underline">Masonry Layout</span><span class="ml-auto color-orange pl-">02:53</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="780" href="?t=780#video"><span class="hover-cascade__underline">Testing Subviews of Various Heights</span><span class="ml-auto color-orange pl-">13:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1193" href="?t=1193#video"><span class="hover-cascade__underline">Fixing the Scroll View&#39;s Bounds</span><span class="ml-auto color-orange pl-">19:53</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1452" href="?t=1452#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">24:12</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We make our lazy vertical stack implementation more generic to support other kinds of vertical layouts.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We thought we'd ended this series last week, but it turns out we can make the <code>MyLazyVStack</code> container a little bit more generic, and then it can work for any lazy vertical layout. Let's see what we have to change to allow for other layouts to be plugged into it.</p>
+<h2>Making the Layout Configurable</h2>
+<p id="t-51"><a data-pagefind-ignore href="?t=51#t-51" title="Play at 00:51">00:51</a> We rename the view to <code>LazyVContainer</code> — the <code>V</code> stands for vertical, because we're working with the <code>maxY</code> of the scroll view bounds. This could be made configurable so that it can work along the horizontal axis too, but we won't focus on that today.</p>
+<p>We also replace the <code>spacing</code> property with a <code>layout</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LazyVContainer</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">L</span>: <span class="hljs-type">Layout</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-89"><a data-pagefind-ignore href="?t=89#t-89" title="Play at 01:29">01:29</a> In <code>ContentView</code>, we now have to pass a layout value into the container, either specifying the spacing we want, or omitting the spacing parameter to get the automatic spacing by default:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollView</span> {
+            <span class="hljs-identifier">LazyVContainer</span>(<span class="hljs-identifier">layout</span>: <span class="hljs-identifier">MasonryLayout</span>()) {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-number">100</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">ix</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                        .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+                        .<span class="hljs-identifier">onAppear</span> { <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;onAppear&quot;</span>, <span class="hljs-identifier">ix</span>) }
+                    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Masonry Layout</h2>
+<p id="t-173"><a data-pagefind-ignore href="?t=173#t-173" title="Play at 02:53">02:53</a> Now we want to create an alternative vertical layout that works with <code>LazyVContainer</code>. We've already covered building a flow layout a bunch of times, so let's pick something different and build a simple Pinterest-style, or masonry, layout, which divides subviews over multiple columns and always appends to the shortest column.</p>
+<p id="t-216"><a data-pagefind-ignore href="?t=216#t-216" title="Play at 03:36">03:36</a> We'll need to figure out the frames of the subviews both to compute the overall size of the layout and to place the subviews, so we'll write this logic in a helper method, <code>rects</code>, which we can call from both methods of <code>MasonryLayout</code>.</p>
+<p id="t-246"><a data-pagefind-ignore href="?t=246#t-246" title="Play at 04:06">04:06</a> The <code>rects</code> method receives the proposed size and the subviews, and it returns an array of <code>CGRect</code>s. At the start of the method, we create an array of current Y values — one per column:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnYs</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGFloat</span>(<span class="hljs-number">0</span>), <span class="hljs-identifier">count</span>: <span class="hljs-identifier">numberOfColumns</span>)
+
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) -&gt; <span class="hljs-type">CGSize</span> {
+
+
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+
+
+    }
+}
+</code></pre>
+<p id="t-296"><a data-pagefind-ignore href="?t=296#t-296" title="Play at 04:56">04:56</a> Before we can map over the subviews to compute their rects, we need to calculate the width of one column. The width proposed to the layout might be <code>nil</code>, but we need a fixed width to be able to compute the height of our subviews, so we coalesce to a default 10 points if the proposal is <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnYs</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGFloat</span>(<span class="hljs-number">0</span>), <span class="hljs-identifier">count</span>: <span class="hljs-identifier">numberOfColumns</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnWidth</span> = <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>
+
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-365"><a data-pagefind-ignore href="?t=365#t-365" title="Play at 06:05">06:05</a> To find the index of the current column, we sort the indices of the <code>columnYs</code> array by their elements and we pick the first one:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnYs</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGFloat</span>(<span class="hljs-number">0</span>), <span class="hljs-identifier">count</span>: <span class="hljs-identifier">numberOfColumns</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnWidth</span> = <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>
+
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">subview</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">currentColumnIdx</span> = <span class="hljs-identifier">columnYs</span>.<span class="hljs-identifier">indices</span>.<span class="hljs-identifier">sorted</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$0</span>] &lt; <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$1</span>] }).<span class="hljs-identifier">first</span>!
+
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-419"><a data-pagefind-ignore href="?t=419#t-419" title="Play at 06:59">06:59</a> From the column width, the current column index, and the <code>columnYs</code> array, we can compute the origin of each subview's rect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnYs</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGFloat</span>(<span class="hljs-number">0</span>), <span class="hljs-identifier">count</span>: <span class="hljs-identifier">numberOfColumns</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnWidth</span> = <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>
+
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">subview</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">currentColumnIdx</span> = <span class="hljs-identifier">columnYs</span>.<span class="hljs-identifier">indices</span>.<span class="hljs-identifier">sorted</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$0</span>] &lt; <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$1</span>] }).<span class="hljs-identifier">first</span>!
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">origin</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">columnWidth</span> * .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">currentColumnIdx</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">currentColumnIdx</span>])
+
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-448"><a data-pagefind-ignore href="?t=448#t-448" title="Play at 07:28">07:28</a> To find the rect's size, we first have to propose a size to the subview. The proposed size's width is the column width, and its height is <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnYs</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGFloat</span>(<span class="hljs-number">0</span>), <span class="hljs-identifier">count</span>: <span class="hljs-identifier">numberOfColumns</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnWidth</span> = <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>
+
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">subview</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">currentColumnIdx</span> = <span class="hljs-identifier">columnYs</span>.<span class="hljs-identifier">indices</span>.<span class="hljs-identifier">sorted</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$0</span>] &lt; <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$1</span>] }).<span class="hljs-identifier">first</span>!
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">origin</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">columnWidth</span> * .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">currentColumnIdx</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">currentColumnIdx</span>])
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">subview</span>.<span class="hljs-identifier">sizeThatFits</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">columnWidth</span>, <span class="hljs-identifier">height</span>: <span class="hljs-keyword">nil</span>))
+
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-480"><a data-pagefind-ignore href="?t=480#t-480" title="Play at 08:00">08:00</a> Before returning the rect, we modify the <code>currentYs</code> array — i.e. we increase the current column's value with the height of the current subview:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnYs</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGFloat</span>(<span class="hljs-number">0</span>), <span class="hljs-identifier">count</span>: <span class="hljs-identifier">numberOfColumns</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnWidth</span> = <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>
+
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">subview</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">currentColumnIdx</span> = <span class="hljs-identifier">columnYs</span>.<span class="hljs-identifier">indices</span>.<span class="hljs-identifier">sorted</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$0</span>] &lt; <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$1</span>] }).<span class="hljs-identifier">first</span>!
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">origin</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">columnWidth</span> * .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">currentColumnIdx</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">currentColumnIdx</span>])
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">subview</span>.<span class="hljs-identifier">sizeThatFits</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">columnWidth</span>, <span class="hljs-identifier">height</span>: <span class="hljs-keyword">nil</span>))
+            <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">currentColumnIdx</span>] += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGRect</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-572"><a data-pagefind-ignore href="?t=572#t-572" title="Play at 09:32">09:32</a> In <code>sizeThatFits</code>, we compute the union of the rects, and we return its size:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>).<span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">null</span>, { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">union</span>(<span class="hljs-identifier">$1</span>) }).<span class="hljs-identifier">size</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-622"><a data-pagefind-ignore href="?t=622#t-622" title="Play at 10:22">10:22</a> In <code>placeSubviews</code>, we compute the rects again, and we zip the rects with the subviews, so that we can iterate over pairs of rects and subviews. To place the subviews, we define the same size proposal as before — i.e. the column width and a <code>nil</code> height:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">frames</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childProposal</span> = <span class="hljs-identifier">ProposedViewSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>, <span class="hljs-identifier">height</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">s</span>, <span class="hljs-identifier">r</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">subviews</span>, <span class="hljs-identifier">frames</span>) {
+            <span class="hljs-identifier">s</span>.<span class="hljs-identifier">place</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">r</span>.<span class="hljs-identifier">origin</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">childProposal</span>)
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-733"><a data-pagefind-ignore href="?t=733#t-733" title="Play at 12:13">12:13</a> Using the rect's origin isn't completely correct, because we also have to consider the origin of the passed-in <code>bounds</code>. We add a helper to add two <code>CGPoint</code>s for this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">frames</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childProposal</span> = <span class="hljs-identifier">ProposedViewSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>, <span class="hljs-identifier">height</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">s</span>, <span class="hljs-identifier">r</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">subviews</span>, <span class="hljs-identifier">frames</span>) {
+            <span class="hljs-identifier">s</span>.<span class="hljs-identifier">place</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">r</span>.<span class="hljs-identifier">origin</span> + <span class="hljs-identifier">bounds</span>.<span class="hljs-identifier">origin</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">childProposal</span>)
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">CGPoint</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> +(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">CGPoint</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">CGPoint</span>) -&gt; <span class="hljs-type">CGPoint</span> {
+        <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">x</span> + <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">y</span> + <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">y</span>)
+    }
+}
+</code></pre>
+<h2>Testing Subviews of Various Heights</h2>
+<p id="t-780"><a data-pagefind-ignore href="?t=780#t-780" title="Play at 13:00">13:00</a> Now we can use <code>MasonryLayout</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollView</span> {
+            <span class="hljs-identifier">LazyVContainer</span>(<span class="hljs-identifier">layout</span>: <span class="hljs-identifier">MasonryLayout</span>()) {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-number">100</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">VStack</span> {
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">ix</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+                            .<span class="hljs-identifier">onAppear</span> { <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;onAppear&quot;</span>, <span class="hljs-identifier">ix</span>) }
+                        <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-799"><a data-pagefind-ignore href="?t=799#t-799" title="Play at 13:19">13:19</a> In general, it seems to work, but a masonry layout works better with subviews of different sizes. So, we get rid of the blue rectangle, and we wrap the <code>VStack</code>s in frames whose heights cycle through values from 30 to 150 points in steps of 30 points:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">ScrollView</span> {
+            <span class="hljs-identifier">LazyVContainer</span>(<span class="hljs-identifier">layout</span>: <span class="hljs-identifier">MasonryLayout</span>()) {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-number">100</span>) { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">VStack</span> {
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;item </span>\<span class="hljs-string">(</span><span class="hljs-identifier">ix</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                            .<span class="hljs-identifier">onAppear</span> { <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;onAppear&quot;</span>, <span class="hljs-identifier">ix</span>) }
+                    }
+                    .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">30</span> * .<span class="hljs-identifier">init</span>((<span class="hljs-number">1</span> + <span class="hljs-identifier">ix</span> % <span class="hljs-number">5</span>)))
+                    .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>)
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-870"><a data-pagefind-ignore href="?t=870#t-870" title="Play at 14:30">14:30</a> Running the app, we can see that the layout doesn't work perfectly, because our container only displays a few subviews. In the current setup, the fifth item is very tall and the sixth item is very short. We only increment the number of subviews when our layout changes, but when the sixth item is added, it doesn't make our layout taller, because the other column is longer.</p>
+<p>The problem with this is that we only have one way of communicating back from the layout to the container view, and it's by a change in the layout's height; the container waits for the height change to decide if it should add another subview. But adding this last, tiny item doesn't change the layout, so nothing happens after that.</p>
+<p>We need to somehow communicate back from the layout to our container that we might have more space available if more items are added. The only thing we can try is reporting a different size that triggers a response from the container to do what we want — we can return the least tall column as the layout's height, although it isn't correct, but at least we'd get more views into our layout.</p>
+<p id="t-1024"><a data-pagefind-ignore href="?t=1024#t-1024" title="Play at 17:04">17:04</a> In the <code>rects</code> method of <code>MasonryLayout</code>, we're going to return not just the array of rects, but also the smaller column height:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>) -&gt; ([<span class="hljs-type">CGRect</span>], <span class="hljs-identifier">minColumnY</span>: <span class="hljs-type">CGFloat</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnYs</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">repeating</span>: <span class="hljs-identifier">CGFloat</span>(<span class="hljs-number">0</span>), <span class="hljs-identifier">count</span>: <span class="hljs-identifier">numberOfColumns</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">columnWidth</span> = <span class="hljs-identifier">proposed</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfColumns</span>) } ?? <span class="hljs-number">10</span>
+
+        <span class="hljs-keyword">return</span> (<span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">subview</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">currentColumnIdx</span> = <span class="hljs-identifier">columnYs</span>.<span class="hljs-identifier">indices</span>.<span class="hljs-identifier">sorted</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$0</span>] &lt; <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">$1</span>] }).<span class="hljs-identifier">first</span>!
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">origin</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">columnWidth</span> * .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">currentColumnIdx</span>), <span class="hljs-identifier">y</span>: <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">currentColumnIdx</span>])
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">subview</span>.<span class="hljs-identifier">sizeThatFits</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">columnWidth</span>, <span class="hljs-identifier">height</span>: <span class="hljs-keyword">nil</span>))
+            <span class="hljs-identifier">columnYs</span>[<span class="hljs-identifier">currentColumnIdx</span>] += <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGRect</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+        }, <span class="hljs-identifier">columnYs</span>.<span class="hljs-identifier">min</span>() ?? <span class="hljs-number">0</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+        <span class="hljs-keyword">let</span> (<span class="hljs-identifier">frames</span>, <span class="hljs-keyword">_</span>) = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1084"><a data-pagefind-ignore href="?t=1084#t-1084" title="Play at 18:04">18:04</a> Then, in <code>sizeThatFits</code>, we want to override the height computed from the union of the rects with the smallest column height:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">var</span> (<span class="hljs-identifier">frames</span>, <span class="hljs-identifier">minY</span>) = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">frames</span>.<span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">null</span>, { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">union</span>(<span class="hljs-identifier">$1</span>) }).<span class="hljs-identifier">size</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">moreSubviewsAvailable</span> {
+            <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span> = <span class="hljs-identifier">minY</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">size</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1167"><a data-pagefind-ignore href="?t=1167#t-1167" title="Play at 19:27">19:27</a> Now the container continues creating subviews, and we can scroll all the way to the bottom of the stack. But because the reported size is as tall as the shortest column, we can only scroll to the end of the shortest column and the other column draws out of bounds.</p>
+<h2>Fixing the Scroll View's Bounds</h2>
+<p id="t-1193"><a data-pagefind-ignore href="?t=1193#t-1193" title="Play at 19:53">19:53</a> To fix this, we need to be able to tell the layout if we have more items available for it. The layout can then do the hack and return the shortest column's height if there are more items available, but, once all items have been added, return its actual size.</p>
+<p id="t-1217"><a data-pagefind-ignore href="?t=1217#t-1217" title="Play at 20:17">20:17</a> We have to be able to update the layout from the container, and since the container is generic over any type of layout, we need to create a new protocol to define a new property. We call the protocol <code>LazyLayout</code>, we let it inherit from the <code>Layout</code> protocol, and we give it a writeable property called <code>moreSubviewsAvailable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">LazyLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">moreSubviewsAvailable</span>: <span class="hljs-type">Bool</span> { <span class="hljs-keyword">get</span> <span class="hljs-keyword">set</span> }
+}
+</code></pre>
+<p id="t-1283"><a data-pagefind-ignore href="?t=1283#t-1283" title="Play at 21:23">21:23</a> After conforming <code>MasonryLayout</code> to the protocol, we can use the <code>moreSubviewsAvailable</code> property in the <code>sizeThatFits</code> method — if more subviews are available, we modify the computed size to have the height of the shortest column, otherwise we return the size as-is:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MasonryLayout</span>: <span class="hljs-type">LazyLayout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfColumns</span> = <span class="hljs-number">2</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">moreSubviewsAvailable</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">var</span> (<span class="hljs-identifier">frames</span>, <span class="hljs-identifier">minY</span>) = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">frames</span>.<span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">null</span>, { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">union</span>(<span class="hljs-identifier">$1</span>) }).<span class="hljs-identifier">size</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">moreSubviewsAvailable</span> {
+            <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span> = <span class="hljs-identifier">minY</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">size</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1312"><a data-pagefind-ignore href="?t=1312#t-1312" title="Play at 21:52">21:52</a> In <code>LazyVContainer</code>, we have to make a copy of the layout struct and update its <code>moreSubviewsAvailable</code> property before using it in the <code>body</code> view. We do this in a function to which we can pass the total number of subviews, and we call this function inside the view builder of the <code>Group</code> view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LazyVContainer</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">L</span>: <span class="hljs-type">LazyLayout</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">layout</span>: <span class="hljs-type">L</span>
+    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">numberOfSubviewsVisible</span> = <span class="hljs-number">1</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxY</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentHeight</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">theLayout</span>(<span class="hljs-identifier">numberOfSubviews</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">L</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">layout</span>
+        <span class="hljs-identifier">copy</span>.<span class="hljs-identifier">moreSubviewsAvailable</span> = <span class="hljs-identifier">numberOfSubviewsVisible</span> &lt; <span class="hljs-identifier">numberOfSubviews</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">copy</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span>(<span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">content</span>) { <span class="hljs-identifier">coll</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span> = <span class="hljs-identifier">theLayout</span>(<span class="hljs-identifier">numberOfSubviews</span>: <span class="hljs-identifier">coll</span>.<span class="hljs-identifier">count</span>)
+            <span class="hljs-identifier">l</span> {
+                <span class="hljs-identifier">coll</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-identifier">numberOfSubviewsVisible</span>)
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<h2>Conclusion</h2>
+<p id="t-1452"><a data-pagefind-ignore href="?t=1452#t-1452" title="Play at 24:12">24:12</a> Now we can scroll down all the way to the correct spot — the masonry layout is no longer drawing out of the scroll view's bounds.</p>
+<p id="t-1465"><a data-pagefind-ignore href="?t=1465#t-1465" title="Play at 24:25">24:25</a> However, we could draw a border around our stack view inside the scroll view, and we'd see that the bottom of the frame doesn't always match up with the contents of the stack view when not all subviews have been placed yet; the tallest column sticks out further than the frame reported by our container:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LazyVContainer</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View</span>, <span class="hljs-identifier">L</span>: <span class="hljs-type">LazyLayout</span>&gt;: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Group</span>(<span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">content</span>) { <span class="hljs-identifier">coll</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">l</span> = <span class="hljs-identifier">theLayout</span>(<span class="hljs-identifier">numberOfSubviews</span>: <span class="hljs-identifier">coll</span>.<span class="hljs-identifier">count</span>)
+            <span class="hljs-identifier">l</span> {
+                <span class="hljs-identifier">coll</span>.<span class="hljs-identifier">prefix</span>(<span class="hljs-identifier">numberOfSubviewsVisible</span>)
+            }
+            <span class="hljs-comment">// ...
+</span>            .<span class="hljs-identifier">border</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">purple</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">minHeight</span>: <span class="hljs-identifier">currentHeight</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">numberOfSubviewsVisible</span>) * .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">coll</span>.<span class="hljs-identifier">count</span>), <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">top</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1623"><a data-pagefind-ignore href="?t=1623#t-1623" title="Play at 27:03">27:03</a> In short, our implementation definitely isn't perfect yet. To really make this work, we'd have to have a way to communicate from the container view to the layout struct. But then again, we're nearly there, and if our company would depend on having a reliable lazy container view, it feels like we could make it work.</p>
+<p id="t-1632"><a data-pagefind-ignore href="?t=1632#t-1632" title="Play at 27:12">27:12</a> We're also not yet considering the safe area below the scroll view — we see subviews suddenly popping up when they come out of the safe area, while ideally, they would already be drawn before they reach the safe area. But out of everything that's wrong, this should easiest to fix.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode417.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E417-lazy-container-views-part-4" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E417-lazy-container-views-part-4">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 16, 2024</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

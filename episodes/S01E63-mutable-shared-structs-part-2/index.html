@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mutable Shared Structs (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We refine the observation capabilities of our new data type.">
+  <meta data-pagefind-meta="collection[content]" content="Experiments"><meta data-pagefind-meta="date[content]" content="Aug 18, 2017"><meta data-pagefind-meta="duration[content]" content="23 min"><meta data-pagefind-meta="number[content]" content="63"><meta data-pagefind-meta="synopsis[content]" content="We refine the observation capabilities of our new data type."><meta data-pagefind-filter="collection[content]" content="experiments"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731750521-740b0994aa0fd63befd4a3d97cef662aa8f86cb0db3475ab0eccdd8be47df8ec-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E63-mutable-shared-structs-part-2">
+  <meta property="og:title" content="Mutable Shared Structs (Part 2)"><meta property="og:description" content="We refine the observation capabilities of our new data type.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E63-mutable-shared-structs-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731750521-740b0994aa0fd63befd4a3d97cef662aa8f86cb0db3475ab0eccdd8be47df8ec-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 63</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Mutable Shared Structs (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294572908?dnt=1" title="Mutable Shared Structs (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">22:59</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="104" href="?t=104#video"><span class="hover-cascade__underline">Adding Observers</span><span class="ml-auto color-orange pl-">01:44</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="489" href="?t=489#video"><span class="hover-cascade__underline">Removing Observers</span><span class="ml-auto color-orange pl-">08:09</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="909" href="?t=909#video"><span class="hover-cascade__underline">Comparing Old and New Values</span><span class="ml-auto color-orange pl-">15:09</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1113" href="?t=1113#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">18:33</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We refine the observation capabilities of our new data type.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In a previous episode, we built a struct/class hybrid type called <code>Var</code>. Today we'll continue with its experimental implementation.</p>
+<p id="t-20"><a data-pagefind-ignore href="?t=20#t-20" title="Play at 00:20">00:20</a> The <code>Var</code> class holds a struct, and we can use key paths to look into the struct. If we have a <code>people</code> array inside a <code>Var</code> and we want to take the first <code>Person</code> out of the array, then we get another <code>Var</code> with that <code>Person</code>. Updating this <code>Person</code> modifies the original array, and in this way we've given <code>Var</code> reference semantics. But we also still get the copying behavior of structs if we need it: we can take the struct value out of the <code>Var</code> and have a local copy.</p>
+<p id="t-52"><a data-pagefind-ignore href="?t=52#t-52" title="Play at 00:52">00:52</a> We also get deep observing. Whenever anything changes, the root variable will know about it. We still have a somewhat awkward API because we initialize <code>Var</code> with an <code>observe</code> closure, which means we can only add one observer at the root level at the time of initialization. We'd like to improve this API with an <code>addObserver</code> method and use it if we want to observe the root struct or any other property.</p>
+<h2>Adding Observers</h2>
+<p id="t-104"><a data-pagefind-ignore href="?t=104#t-104" title="Play at 01:44">01:44</a> We remove the observer closure from the initializer and set up a new <code>addObserver</code> method. Because we're going to use the observer closure a lot, we can create a type alias for it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">A</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">A</span> = <span class="hljs-identifier">initialValue</span> {
+            <span class="hljs-keyword">didSet</span> {
+                
+            }
+        }
+        <span class="hljs-identifier">_get</span> = { <span class="hljs-identifier">value</span> }
+        <span class="hljs-identifier">_set</span> = { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+    
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Observer</span> = (<span class="hljs-type">A</span>) -&gt; ()
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">addObserver</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">observer</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>) {
+        
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-141"><a data-pagefind-ignore href="?t=141#t-141" title="Play at 02:21">02:21</a> Previously, we hooked up an observer closure to the struct value in the initializer, but now we don't have access to an observer there. We need to store all observers in one place, beginning with an empty array, and hook up the observers and the struct value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">A</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">Observer</span>] = []
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">A</span> = <span class="hljs-identifier">initialValue</span> {
+            <span class="hljs-keyword">didSet</span> {
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">o</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">observers</span> {
+                    <span class="hljs-identifier">o</span>(<span class="hljs-identifier">value</span>)
+                }
+            }
+        }
+        <span class="hljs-identifier">_get</span> = { <span class="hljs-identifier">value</span> }
+        <span class="hljs-identifier">_set</span> = { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-193"><a data-pagefind-ignore href="?t=193#t-193" title="Play at 03:13">03:13</a> Now we still need a way to add an observer to the array. We repeat the trick we did with <code>get</code> and <code>set</code> and turn <code>addObserver</code> into a property instead of a method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">addObserver</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">observer</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>) -&gt; ()
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">A</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">Observer</span>] = []
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">A</span> = <span class="hljs-identifier">initialValue</span> {
+            <span class="hljs-keyword">didSet</span> {
+                <span class="hljs-keyword">for</span> <span class="hljs-identifier">o</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">observers</span> {
+                    <span class="hljs-identifier">o</span>(<span class="hljs-identifier">value</span>)
+                }
+            }
+        }
+        <span class="hljs-identifier">_get</span> = { <span class="hljs-identifier">value</span> }
+        <span class="hljs-identifier">_set</span> = { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+        <span class="hljs-identifier">addObserver</span> = { <span class="hljs-identifier">observer</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">observers</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">observer</span>) }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-270"><a data-pagefind-ignore href="?t=270#t-270" title="Play at 04:30">04:30</a> Before we can work with <code>addObserver</code>, we have to set it in our other, private initializer as well. To do this, we'll pass in a closure from the outside so that we can define the closure in our subscript implementations:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">get</span>: <span class="hljs-keyword">@escaping</span> () -&gt; <span class="hljs-type">A</span>, <span class="hljs-identifier">set</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">A</span>) -&gt; (), <span class="hljs-identifier">addObserver</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>) -&gt; ()) {
+    <span class="hljs-identifier">_get</span> = <span class="hljs-identifier">get</span>
+    <span class="hljs-identifier">_set</span> = <span class="hljs-identifier">set</span>
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">addObserver</span> = <span class="hljs-identifier">addObserver</span>
+}
+</code></pre>
+<p id="t-320"><a data-pagefind-ignore href="?t=320#t-320" title="Play at 05:20">05:20</a> In the key path subscript, we now have to define an <code>addObserver</code> closure, which takes an observer and calls this observer with values of type <code>B</code>. We only have values of type <code>A</code>, but we can also observe <code>self</code> in this closure and use the key path to get the <code>B</code> from a received <code>A</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">subscript</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">A</span>, <span class="hljs-type">B</span>&gt;) -&gt; <span class="hljs-type">Var</span>&lt;<span class="hljs-type">B</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-type">B</span>&gt;(<span class="hljs-identifier">get</span>: {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>]
+    }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>] = <span class="hljs-identifier">newValue</span>
+    }, <span class="hljs-identifier">addObserver</span>: { <span class="hljs-identifier">observer</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">observer</span>(<span class="hljs-identifier">newValue</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>])
+        }
+    })
+}
+</code></pre>
+<p id="t-375"><a data-pagefind-ignore href="?t=375#t-375" title="Play at 06:15">06:15</a> No matter how deep we've nested our <code>Var</code>s, observers are always added to the root <code>Var</code>, since a child <code>Var</code> passes the observer on until it reaches the <code>observers</code> array of the root <code>Var</code>. This means that an observer is called whenever the root value changes — in other words: an observer of a specific property might be called even if the property itself hasn't changed.</p>
+<p id="t-412"><a data-pagefind-ignore href="?t=412#t-412" title="Play at 06:52">06:52</a> We also pass in a similar <code>addObserver</code> closure in the collections' subscript:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Var</span> <span class="hljs-keyword">where</span> <span class="hljs-type">A</span>: <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">index</span>: <span class="hljs-type">A</span>.<span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Var</span>&lt;<span class="hljs-type">A</span>.<span class="hljs-type">Element</span>&gt; {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-type">A</span>.<span class="hljs-type">Element</span>&gt;(<span class="hljs-identifier">get</span>: {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">index</span>]
+        }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">index</span>] = <span class="hljs-identifier">newValue</span>
+        }, <span class="hljs-identifier">addObserver</span>: { <span class="hljs-identifier">observer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">observer</span>(<span class="hljs-identifier">newValue</span>[<span class="hljs-identifier">index</span>])
+            }
+        })
+    }
+}
+</code></pre>
+<p id="t-441"><a data-pagefind-ignore href="?t=441#t-441" title="Play at 07:21">07:21</a> Let's see how this works:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">peopleVar</span>: <span class="hljs-type">Var</span>&lt;[<span class="hljs-type">Person</span>]&gt; = <span class="hljs-identifier">Var</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-identifier">people</span>)
+<span class="hljs-identifier">peopleVar</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;peoplevar changed: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">p</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+}
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">vc</span> = <span class="hljs-identifier">PersonViewController</span>(<span class="hljs-identifier">person</span>: <span class="hljs-identifier">peopleVar</span>[<span class="hljs-number">0</span>])
+<span class="hljs-identifier">vc</span>.<span class="hljs-identifier">update</span>()
+</code></pre>
+<p id="t-462"><a data-pagefind-ignore href="?t=462#t-462" title="Play at 07:42">07:42</a> This prints the <code>peopleVar</code> change to the console. But we can now also add an observer to the <code>Var&lt;Person&gt;</code> of the <code>PersonViewController</code>, and this will print an extra line with the new <code>Person</code> value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PersonViewController</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">person</span>: <span class="hljs-type">Var</span>&lt;<span class="hljs-type">Person</span>&gt;
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">person</span>: <span class="hljs-type">Var</span>&lt;<span class="hljs-type">Person</span>&gt;) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">person</span> = <span class="hljs-identifier">person</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">person</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newPerson</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">newPerson</span>)
+        }
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>() {
+        <span class="hljs-identifier">person</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">last</span> = <span class="hljs-string">&quot;changed&quot;</span>
+    }
+}
+</code></pre>
+<h2>Removing Observers</h2>
+<p id="t-489"><a data-pagefind-ignore href="?t=489#t-489" title="Play at 08:09">08:09</a> We can add observers now, but we have no way to remove them. This becomes a problem if the view controller goes away because its observer will still be there.</p>
+<p id="t-505"><a data-pagefind-ignore href="?t=505#t-505" title="Play at 08:25">08:25</a> We can take an approach similar to how reactive libraries work. When adding an observer, an opaque object is returned. By keeping a reference to this object, we keep the observer alive. When we discard the object, the observer is removed.</p>
+<p id="t-542"><a data-pagefind-ignore href="?t=542#t-542" title="Play at 09:02">09:02</a> We use a helper class, called <code>Disposable</code>, which takes a dispose function that it calls when the object deinits:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Disposable</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">dispose</span>: () -&gt; ()
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">dispose</span>: <span class="hljs-keyword">@escaping</span> () -&gt; ()) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dispose</span> = <span class="hljs-identifier">dispose</span>
+    }
+    <span class="hljs-keyword">deinit</span> {
+        <span class="hljs-identifier">dispose</span>()
+    }
+}
+</code></pre>
+<p id="t-583"><a data-pagefind-ignore href="?t=583#t-583" title="Play at 09:43">09:43</a> We update the signature of <code>addObserver</code> to return a <code>Disposable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">_get</span>: () -&gt; <span class="hljs-type">A</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">_set</span>: (<span class="hljs-type">A</span>) -&gt; ()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">addObserver</span>: (<span class="hljs-keyword">_</span> <span class="hljs-identifier">observer</span>: <span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>) -&gt; <span class="hljs-type">Disposable</span>
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-601"><a data-pagefind-ignore href="?t=601#t-601" title="Play at 10:01">10:01</a> If we want to remove observers, we have to change the data structure of our observers store. An array no longer works, as it's not possible to compare functions in order to find the one to remove. Instead, we can use a dictionary keyed by unique integers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">A</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">Int</span>:<span class="hljs-type">Observer</span>] = [:]
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-678"><a data-pagefind-ignore href="?t=678#t-678" title="Play at 11:18">11:18</a> A cool way to generate these integers is to use Swift's lazy collections. We create an iterator with a range from 0 to infinity, and each time we need an id, we can call <code>next()</code> on this iterator. This returns an optional, but we can force-unwrap it because we know it can't be <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">A</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">Int</span>:<span class="hljs-type">Observer</span>] = [:]
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">freshInt</span> = (<span class="hljs-number">0</span>...).<span class="hljs-identifier">makeIterator</span>()
+        <span class="hljs-identifier">addObserver</span> = { <span class="hljs-identifier">observer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">freshInt</span>.<span class="hljs-identifier">next</span>()!
+            <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-identifier">observer</span>
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-729"><a data-pagefind-ignore href="?t=729#t-729" title="Play at 12:09">12:09</a> We're now storing observers in a dictionary. All that's left to do is discard the observers when we no longer use them. We return a <code>Disposable</code> with a dispose function that removes the observer from the dictionary:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-identifier">A</span>&gt; {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">A</span>) {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">observers</span>: [<span class="hljs-type">Int</span>:<span class="hljs-type">Observer</span>] = [:]
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">freshInt</span> = (<span class="hljs-number">0</span>...).<span class="hljs-identifier">makeIterator</span>()
+        <span class="hljs-identifier">addObserver</span> = { <span class="hljs-identifier">observer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">freshInt</span>.<span class="hljs-identifier">next</span>()!
+            <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-identifier">observer</span>
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Disposable</span> { <span class="hljs-identifier">observers</span>[<span class="hljs-identifier">id</span>] = <span class="hljs-keyword">nil</span> }
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-753"><a data-pagefind-ignore href="?t=753#t-753" title="Play at 12:33">12:33</a> Lastly, we have to fix the <code>addObserver</code> signature in the private initializer, which still states to return void instead of a <code>Disposable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">get</span>: <span class="hljs-keyword">@escaping</span> () -&gt; <span class="hljs-type">A</span>, <span class="hljs-identifier">set</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">A</span>) -&gt; (), <span class="hljs-identifier">addObserver</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-keyword">@escaping</span> <span class="hljs-type">Observer</span>) -&gt; <span class="hljs-type">Disposable</span>) { <span class="hljs-comment">/*...*/</span> }
+</code></pre>
+<p id="t-805"><a data-pagefind-ignore href="?t=805#t-805" title="Play at 13:25">13:25</a> Now our code compiles again, but we do get a compiler warning about the fact that we're ignoring the returned <code>Disposable</code> in the view controller. This explains why we're no longer getting the print statement with a changed <code>Person</code> value, since we should keep a reference to the observer's <code>Disposable</code> in order for it to stay alive:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PersonViewController</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">person</span>: <span class="hljs-type">Var</span>&lt;<span class="hljs-type">Person</span>&gt;
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">disposable</span>: <span class="hljs-keyword">Any</span>?
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">person</span>: <span class="hljs-type">Var</span>&lt;<span class="hljs-type">Person</span>&gt;) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">person</span> = <span class="hljs-identifier">person</span>
+        <span class="hljs-identifier">disposable</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">person</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newPerson</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">newPerson</span>)
+        }
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">update</span>() {
+        <span class="hljs-identifier">person</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">last</span> = <span class="hljs-string">&quot;changed&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-852"><a data-pagefind-ignore href="?t=852#t-852" title="Play at 14:12">14:12</a> We're now retaining the observer and we get the print statement after updating the <code>Person</code>. To reiterate what happens here: the moment the view controller is released, its properties are cleared, the <code>Disposable</code> deinits, and this calls the code that takes the observer out of the dictionary by setting its id to <code>nil</code>.</p>
+<p id="t-889"><a data-pagefind-ignore href="?t=889#t-889" title="Play at 14:49">14:49</a> Note: if we want to use <code>self</code> in an observer, we have to make it a weak reference to avoid creating a reference cycle.</p>
+<h2>Comparing Old and New Values</h2>
+<p id="t-909"><a data-pagefind-ignore href="?t=909#t-909" title="Play at 15:09">15:09</a> An important aspect of our implementation is that observers are triggered not only when the observed <code>Var</code> changes, but also whenever anything changes in the entire data structure.</p>
+<p id="t-925"><a data-pagefind-ignore href="?t=925#t-925" title="Play at 15:25">15:25</a> If the <code>PersonViewController</code> wants to be sure that its <code>Person</code> changed, it should be able to compare the new value to the old value. So we'll change our <code>Observer</code> type alias to deliver both the new and old values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Observer</span> = (<span class="hljs-type">A</span>, <span class="hljs-type">A</span>) -&gt; ()
+</code></pre>
+<p id="t-954"><a data-pagefind-ignore href="?t=954#t-954" title="Play at 15:54">15:54</a> This means observers are called with a new and an old version of <code>A</code>. To make this explicit, we should probably wrap the values in a struct with two fields describing what they are, but we're skipping that part.</p>
+<p id="t-974"><a data-pagefind-ignore href="?t=974#t-974" title="Play at 16:14">16:14</a> Where we call observers inside <code>Var</code>, we have to now pass in the old value too:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">init</span>(<span class="hljs-identifier">initialValue</span>: <span class="hljs-type">A</span>) {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">A</span> = <span class="hljs-identifier">initialValue</span> {
+        <span class="hljs-keyword">didSet</span> {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">o</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">observers</span>.<span class="hljs-identifier">values</span> {
+                <span class="hljs-identifier">o</span>(<span class="hljs-identifier">value</span>, <span class="hljs-identifier">oldValue</span>)
+            }
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">subscript</span>&lt;<span class="hljs-identifier">B</span>&gt;(<span class="hljs-identifier">keyPath</span>: <span class="hljs-type">WritableKeyPath</span>&lt;<span class="hljs-type">A</span>, <span class="hljs-type">B</span>&gt;) -&gt; <span class="hljs-type">Var</span>&lt;<span class="hljs-type">B</span>&gt; {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-type">B</span>&gt;(<span class="hljs-identifier">get</span>: {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>]
+    }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>] = <span class="hljs-identifier">newValue</span>
+    }, <span class="hljs-identifier">addObserver</span>: { <span class="hljs-identifier">observer</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newValue</span>, <span class="hljs-identifier">oldValue</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">observer</span>(<span class="hljs-identifier">newValue</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>], <span class="hljs-identifier">oldValue</span>[<span class="hljs-identifier">keyPath</span>: <span class="hljs-identifier">keyPath</span>])
+        }
+    })
+}
+</code></pre>
+<p id="t-1015"><a data-pagefind-ignore href="?t=1015#t-1015" title="Play at 16:55">16:55</a> And in the <code>MutableCollection</code> subscript, we should also pass the old value to observers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Var</span> <span class="hljs-keyword">where</span> <span class="hljs-type">A</span>: <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">index</span>: <span class="hljs-type">A</span>.<span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Var</span>&lt;<span class="hljs-type">A</span>.<span class="hljs-type">Element</span>&gt; {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Var</span>&lt;<span class="hljs-type">A</span>.<span class="hljs-type">Element</span>&gt;(<span class="hljs-identifier">get</span>: {
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">index</span>]
+        }, <span class="hljs-identifier">set</span>: { <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span>[<span class="hljs-identifier">index</span>] = <span class="hljs-identifier">newValue</span>
+        }, <span class="hljs-identifier">addObserver</span>: { <span class="hljs-identifier">observer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newValue</span>, <span class="hljs-identifier">oldValue</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">observer</span>(<span class="hljs-identifier">newValue</span>[<span class="hljs-identifier">index</span>], <span class="hljs-identifier">oldValue</span>[<span class="hljs-identifier">index</span>])
+            }
+        })
+    }
+}
+</code></pre>
+<p id="t-1032"><a data-pagefind-ignore href="?t=1032#t-1032" title="Play at 17:12">17:12</a> The observer in <code>PersonViewController</code> can compare the new and old versions to see whether its model has indeed changed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">PersonViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">person</span>: <span class="hljs-type">Var</span>&lt;<span class="hljs-type">Person</span>&gt;) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">person</span> = <span class="hljs-identifier">person</span>
+        <span class="hljs-identifier">disposable</span> = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">person</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newPerson</span>, <span class="hljs-identifier">oldPerson</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">newPerson</span> != <span class="hljs-identifier">oldPerson</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> }
+            <span class="hljs-identifier">print</span>(<span class="hljs-identifier">newPerson</span>)
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1053"><a data-pagefind-ignore href="?t=1053#t-1053" title="Play at 17:33">17:33</a> Finally, we need to fix the observer of the <code>peopleVar</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">peopleVar</span>.<span class="hljs-identifier">addObserver</span> { <span class="hljs-identifier">newPeople</span>, <span class="hljs-identifier">oldPeople</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;peoplevar changed: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">newPeople</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+}
+</code></pre>
+<p id="t-1067"><a data-pagefind-ignore href="?t=1067#t-1067" title="Play at 17:47">17:47</a> By making a change to a person other than the one in the view controller, we test that the view controller's observer ignores it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">peopleVar</span>[<span class="hljs-number">1</span>].<span class="hljs-identifier">value</span>.<span class="hljs-identifier">first</span> = <span class="hljs-string">&quot;Test&quot;</span>
+</code></pre>
+<h2>Discussion</h2>
+<p id="t-1113"><a data-pagefind-ignore href="?t=1113#t-1113" title="Play at 18:33">18:33</a> We've made an interesting combination of reactive programming — with the ability to observe changes — and object-oriented programming.</p>
+<p id="t-1132"><a data-pagefind-ignore href="?t=1132#t-1132" title="Play at 18:52">18:52</a> There's still a surprise waiting in this code. We're handing over the first <code>Person</code> from an array to a view controller. If we then delete the first element of the people array, the view controller suddenly has a different <code>Person</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">peopleVar</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">removeFirst</span>()
+</code></pre>
+<p id="t-1189"><a data-pagefind-ignore href="?t=1189#t-1189" title="Play at 19:49">19:49</a> The first element is deleted from the array, but the <code>Var</code> in the <code>PersonViewController</code> is still pointing to <code>peopleVar[0]</code> because we're using a dynamically evaluated subscript. In most cases this is undesired behavior. An example that would improve this behavior is to have a <code>first(where:)</code> method that would allow us to select an element by an identifier.</p>
+<p id="t-1240"><a data-pagefind-ignore href="?t=1240#t-1240" title="Play at 20:40">20:40</a> We're excited about what we've built so far. Perhaps it could change the way we write apps. Or, maybe it's still too experimental: we managed to compile the code, but we're not sure where and how the technique will break.</p>
+<p id="t-1297"><a data-pagefind-ignore href="?t=1297#t-1297" title="Play at 21:37">21:37</a> Even if we won't use <code>Var</code> in practice, we've combined many interesting features that together demonstrate the power of Swift very well: generics, key paths, closures, variable capture, protocols, and extensions.</p>
+<p id="t-1335"><a data-pagefind-ignore href="?t=1335#t-1335" title="Play at 22:15">22:15</a> In the future, it might be cool to experiment with only partially applying aspects of <code>Var</code>. Let's say we have a database interface that reads a person model from the database and returns it as a <code>Var&lt;Person&gt;</code>. We could use it to automatically save changes to the struct back to the database. It seems there would be examples, like this one, in which the <code>Var</code> technique can be useful.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode63.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E63-mutable-shared-structs-part-2" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E63-mutable-shared-structs-part-2">Playground</a></h3><p class="color-gray-50">Written in Swift 4</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/experiments" aria-label="Experiments"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Experiments.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/experiments">Experiments</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">51 Episodes<span class="ph---">·</span>20h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></span><span class="flex-none pl- pv- color-gray-70">34:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></span><span class="flex-none pl- pv- color-gray-70">15:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">38:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E492-building-a-language-model-neural-nets">Building a Language Model: Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">30:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E491-building-a-language-model-tokenization">Building a Language Model: Tokenization</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E490-building-a-language-model-n-grams">Building a Language Model: N-grams</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E489-rewriting-recursive-expressions">Rewriting Recursive Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E480-building-a-coding-agent-part-2">Building a Coding Agent (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E479-building-a-coding-agent-part-1">Building a Coding Agent (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">29:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E396-pretty-printing-annotations">Pretty Printing: Annotations</a></span><span class="flex-none pl- pv- color-gray-70">16:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E395-pretty-printing-indentation">Pretty Printing: Indentation</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E394-pretty-printing-choices">Pretty Printing: Choices</a></span><span class="flex-none pl- pv- color-gray-70">16:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E393-pretty-printing-data-structure">Pretty Printing: Data Structure</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Swift, the Language: Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Swift, the Language: Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Swift, the Language: Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Swift, the Language: Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Swift, the Language: Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Swift, the Language: Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Swift, the Language: Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E361-git-under-the-hood-writing-trees-commits">Git Under the Hood: Writing Trees &amp; Commits</a></span><span class="flex-none pl- pv- color-gray-70">16:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E360-git-under-the-hood-writing-blobs">Git Under the Hood: Writing Blobs</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E359-git-under-the-hood-commits">Git Under the Hood: Commits</a></span><span class="flex-none pl- pv- color-gray-70">24:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E358-git-under-the-hood-trees">Git Under the Hood: Trees</a></span><span class="flex-none pl- pv- color-gray-70">21:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E357-git-under-the-hood-blobs">Git Under the Hood: Blobs</a></span><span class="flex-none pl- pv- color-gray-70">26:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E301-crdts-collection-conformance">CRDTs – Collection Conformance</a></span><span class="flex-none pl- pv- color-gray-70">30:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E300-crdts-deletion-in-sequences">CRDTs – Deletion in Sequences</a></span><span class="flex-none pl- pv- color-gray-70">15:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E299-crdts-array-based-sequences">CRDTs – Array-Based Sequences</a></span><span class="flex-none pl- pv- color-gray-70">32:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E298-crdts-merging-sequences">CRDTs – Merging Sequences</a></span><span class="flex-none pl- pv- color-gray-70">20:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E297-crdts-sequences">CRDTs – Sequences</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E296-crdts-testing-integration">CRDTs – Testing &amp; Integration</a></span><span class="flex-none pl- pv- color-gray-70">20:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E295-crdts-grow-only-counter">CRDTs – Grow-Only Counter</a></span><span class="flex-none pl- pv- color-gray-70">24:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E294-crdts-introduction">CRDTs – Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E277-static-site-generator-environment-property-wrapper">Static Site Generator: Environment Property Wrapper</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E276-static-site-generator-foreach-and-templates">Static Site Generator: ForEach and Templates</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E275-static-site-generator-result-builders">Static Site Generator: Result Builders</a></span><span class="flex-none pl- pv- color-gray-70">13:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E274-static-site-generator-the-environment">Static Site Generator: The Environment</a></span><span class="flex-none pl- pv- color-gray-70">21:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E273-static-site-generator-defining-rules">Static Site Generator: Defining Rules</a></span><span class="flex-none pl- pv- color-gray-70">12:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E224-drawing-trees-part-2">Drawing Trees (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E223-drawing-trees-part-1">Drawing Trees (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">21:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E172-a-parser-using-simd-and-bitwise-operations-part-2">A Parser Using SIMD and Bitwise Operations (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">33:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">A Parser Using SIMD and Bitwise Operations (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">40:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E100-100th-episode-live-q-a">100th Episode Live Q&amp;A</a></span><span class="flex-none pl- pv- color-gray-70">48:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">Architecture: View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">Architecture: View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E63-mutable-shared-structs-part-2">Mutable Shared Structs (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E61-mutable-shared-structs-part-1">Mutable Shared Structs (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">30:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 18, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

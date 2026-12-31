@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reactive Programming - Swift Talk - objc.io</title>
+  <meta name="description" content="This collection mainly focuses on understanding the machinery behind reactive programming libraries. We start out with a quick look at how reactive code compares to imperative UIKit code. Then, we build a simple reactive library.">
+  
+  <link rel="canonical" href="https://talk.objc.io/collections/reactive-programming">
+  <meta property="og:title" content="Reactive Programming"><meta property="og:description" content="This collection mainly focuses on understanding the machinery behind reactive programming libraries. We start out with a quick look at how reactive code compares to imperative UIKit code. Then, we build a simple reactive library.">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://talk.objc.io/collections/reactive-programming">
+  
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-collection">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="pattern-illustration overflow-hidden" style="background-image:url('/assets/images/collections/Reactive%20Programming@4x.png')"><div class="wrapper"><header class="offset-content offset-header pv++ bgcolor-white">
+  <p class="ms1 color-gray-70 links clearfix"><a class="bold" href="/">Swift Talk</a>&#8202; <a href="/collections">Collection</a></p>
+  <h1 class="ms5 bold color-black mt--- lh-110 mb-">Reactive Programming</h1><p class="ms1 color-gray-40 text-wrapper lh-135">This collection mainly focuses on understanding the machinery behind reactive programming libraries. We start out with a quick look at how reactive code compares to imperative UIKit code. Then, we build a simple reactive library.</p>
+  <p class="color-gray-65 lh-125 mt">12 Episodes<span class="ph---">·</span>4h57min</p>
+</header></div></div>
+<div class="wrapper pt++"><ul class="offset-content"><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E81-reference-cycles-and-ownership" aria-label="Watch Incremental Programming: Reference Cycles and Ownership">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731748552-625682d5cde552c48546a92bb14e36f912489d4cd5f4ff157781c594e81e51dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">36 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E81-reference-cycles-and-ownership">Reference Cycles and Ownership</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We use Xcode&#39;s memory debugger to resolve all the reference cycles in our glitch-free reactive code and introduce a proper ownership model.</p>
+    <p class="color-gray-65 ">Episode 81<span class="ph---">·</span><time datetime="2017-12-22">Dec 22 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E77-a-technique-to-avoid-reactive-glitches" aria-label="Watch Incremental Programming: A Technique to Avoid Reactive Glitches">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731749554-422ec556a63630aec95a9fa407823e34dc7c1e955897b3ae16f62ebbbb2e31be-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">25 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E77-a-technique-to-avoid-reactive-glitches">A Technique to Avoid Reactive Glitches</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We refactor the simple reactive library from the last episode using topological sorting to avoid any temporarily wrong values.</p>
+    <p class="color-gray-65 ">Episode 77<span class="ph---">·</span><time datetime="2017-11-24">Nov 24 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E76-understanding-reactive-glitches" aria-label="Watch Incremental Programming: Understanding Reactive Glitches">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731749611-f334104471dd1cc46c55dbc133e6eca7fc3b182b356f577f65026dadb63fa65f-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">18 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E76-understanding-reactive-glitches">Understanding Reactive Glitches</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We look at an example of a reactive pipeline with surprising behavior, discuss why it occurs, and how it could be improved.</p>
+    <p class="color-gray-65 ">Episode 76<span class="ph---">·</span><time datetime="2017-11-17">Nov 17 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E70-table-view-animations-with-reactive-arrays" aria-label="Watch Table View Animations with Reactive Arrays">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731749870-ea948db561f936be406d64a605fd83f0ec38427e567b1d7bb4c469ec3957d898-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">15 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E70-table-view-animations-with-reactive-arrays">Table View Animations with Reactive Arrays</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We use the reactive array type from episodes #67 and #69 to back a table view. This allows us to correctly animate changes in the underlying data, even with filter and sort transformations applied.</p>
+    <p class="color-gray-65 ">Episode 70<span class="ph---">·</span><time datetime="2017-10-06">Oct 06 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E69-reactive-data-structures-arrays" aria-label="Watch Reactive Data Structures: Arrays">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731749914-50e55e06981c379ddd840f0ea3721757502f985b61e58cf112620742dfb8fa49-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">31 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E69-reactive-data-structures-arrays">Reactive Data Structures: Arrays</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We build a reactive array type on top of the reactive list from episode #67 and implement a filter method.</p>
+    <p class="color-gray-65 ">Episode 69<span class="ph---">·</span><time datetime="2017-09-29">Sep 29 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E67-reactive-data-structures-linked-lists" aria-label="Watch Reactive Data Structures: Linked Lists">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731750268-27840860c5769d66b01ef48113f583604c93a4e9e5ec844749354e60165936ad-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">26 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E67-reactive-data-structures-linked-lists">Reactive Data Structures: Linked Lists</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We build a reactive linked list on top of reactive programming primitives. We implement a reduce method on this type, which does the minimum amount of work when the underlying data changes.</p>
+    <p class="color-gray-65 ">Episode 67<span class="ph---">·</span><time datetime="2017-09-15">Sep 15 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E53-test-driven-reactive-programming" aria-label="Watch iOS at Kickstarter: Test-Driven Reactive Programming">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731751022-3e647cee44f93a8236de6b4087d3de8fba0b9af68ca224bc33d9fff9e6920852-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E53-test-driven-reactive-programming">Test-Driven Reactive Programming</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">Lisa from Kickstarter shows us their test-driven development process to reactive programming.</p>
+    <p class="color-gray-65 ">Episode 53<span class="ph---">·</span><time datetime="2017-06-09">Jun 09 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E42-thread-safety" aria-label="Watch Thread Safety">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731751552-c80f735d2dab30fddcadd410e774c448943b928da19ae546aab8aa4f084cba7a-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E42-thread-safety">Thread Safety</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We make our Signal implementation thread-safe by safeguarding the access to shared resources.</p>
+    <p class="color-gray-65 ">Episode 42<span class="ph---">·</span><time datetime="2017-03-24">Mar 24 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E40-signal-ownership-and-subscriptions" aria-label="Watch Signal Ownership and Subscriptions">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731751705-83ee7eb04aef8eeb9ccd519ca2c0a80f846c62c5b064b58ae211b037982d1307-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E40-signal-ownership-and-subscriptions">Signal Ownership and Subscriptions</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We add the ability to map over signals and control subscriptions in a more fine-grained manner. Along the way, we improve the signal ownership model and implement the concept of disposables.</p>
+    <p class="color-gray-65 ">Episode 40<span class="ph---">·</span><time datetime="2017-03-10">Mar 10 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E39-from-futures-to-signals" aria-label="Watch From Futures to Signals">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731751744-d3df03facd32c6d0ec1c8dee667af139d5da0045b3633065cf67a1e40a88e687-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E39-from-futures-to-signals">From Futures to Signals</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We extend the Future type of a previous episode to a simple reactive library. Along the way, we dive into debugging a reference cycle in our implementation.</p>
+    <p class="color-gray-65 ">Episode 39<span class="ph---">·</span><time datetime="2017-03-03">Mar 03 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E36-futures" aria-label="Watch Futures">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731751931-7790d3760f4d2735cc444f9bafcac9aab1aaf444322eeaccd5920a11877e8b78-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">18 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E36-futures">Futures</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We implement a Futures type that we can use instead of callbacks as a first step towards a reactive library.</p>
+    <p class="color-gray-65 ">Episode 36<span class="ph---">·</span><time datetime="2017-02-10">Feb 10 2017</time></p>
+  </div>
+</article></li><li class="flex justify-center mb++ m+|mb+++"><div class="width-1 ms1 mr- color-theme-highlight bold lh-110 m-|hide">→</div><article class="episode-card flex flex-column width-full max-width-6 m+|max-width-none m+|flex-row ">
+  <div class="flex-auto mb- m+|width-1/3 m+|order-2 m+|mb0 m+|pl++"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E34-reactive-programming" aria-label="Watch Reactive Programming">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/731752062-d69c52e4c6919f310702e4bf39f0ba220607a054e4d47d23e318f67d7b55c9a7-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">26 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column m+|width-2/3"><header><h3><a class="block lh-110 no-decoration bold color-black hover-underline ms1" href="/episodes/S01E34-reactive-programming">Reactive Programming</a></h3></header>
+    <p class="lh-135 color-gray-40 mv-- text-wrapper ">We take a look at how reactive programming challenges us to think differently.</p>
+    <p class="color-gray-65 ">Episode 34<span class="ph---">·</span><time datetime="2017-01-27">Jan 27 2017</time></p>
+  </div>
+</article></li></ul></div></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

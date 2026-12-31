@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Node Editor (Part 9) - Swift Talk - objc.io</title>
+  <meta name="description" content="We add a share feature with JSON, text, bitmap image, and PDF representations.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Nov 7, 2025"><meta data-pagefind-meta="duration[content]" content="22 min"><meta data-pagefind-meta="number[content]" content="467"><meta data-pagefind-meta="synopsis[content]" content="We add a share feature with JSON, text, bitmap image, and PDF representations."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/2078583747-91e47f4e4837e241d2bdfad7d034c43a90b0ab874256c6d4de45dd8b872de516-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E467-visual-node-editor-part-9">
+  <meta property="og:title" content="Visual Node Editor (Part 9)"><meta property="og:description" content="We add a share feature with JSON, text, bitmap image, and PDF representations.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E467-visual-node-editor-part-9">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/2078583747-91e47f4e4837e241d2bdfad7d034c43a90b0ab874256c6d4de45dd8b872de516-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 467</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Visual Node Editor (Part 9)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1133848325?dnt=1" title="Visual Node Editor (Part 9) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">22:29</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="39" href="?t=39#video"><span class="hover-cascade__underline">Adding a Toolbar and Share Button</span><span class="ml-auto color-orange pl-">00:39</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="134" href="?t=134#video"><span class="hover-cascade__underline">JSON and Plain Text</span><span class="ml-auto color-orange pl-">02:14</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="268" href="?t=268#video"><span class="hover-cascade__underline">Creating an Image Representation</span><span class="ml-auto color-orange pl-">04:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="453" href="?t=453#video"><span class="hover-cascade__underline">Adjusting Render Size</span><span class="ml-auto color-orange pl-">07:33</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="739" href="?t=739#video"><span class="hover-cascade__underline">Adding a PDF Representation</span><span class="ml-auto color-orange pl-">12:19</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1291" href="?t=1291#video"><span class="hover-cascade__underline">Wrapping Up</span><span class="ml-auto color-orange pl-">21:31</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add a share feature with JSON, text, bitmap image, and PDF representations.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll add some macOS-specific features to our app. We want to integrate a Share button, which means we have to expose our data as transferable content in multiple formats. The <code>Transferable</code> protocol is the modern approach to do this — it replaces older clipboard-based and proxy representation APIs.</p>
+<h2>Adding a Toolbar and Share Button</h2>
+<p id="t-39"><a data-pagefind-ignore href="?t=39#t-39" title="Play at 00:39">00:39</a> We start by adding a toolbar to our <code>GraphView</code>. Inside it, we create a <code>ShareLink</code>, using the initializer that has <code>item</code> and <code>preview</code> parameters. The shared item is our graph, and the preview is a <code>SharePreview</code> with a placeholder title. Later, we could also add an image to this preview, since we'll be generating that from our graph view anyway:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">GraphView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">EditableGraph</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">translated</span> = <span class="hljs-identifier">$state</span>.<span class="hljs-identifier">translated</span>
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>        .<span class="hljs-identifier">toolbar</span> {
+            <span class="hljs-identifier">ShareLink</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">graph</span>, <span class="hljs-identifier">preview</span>: <span class="hljs-identifier">SharePreview</span>(<span class="hljs-string">&quot;TODO: graph&quot;</span>))
+        }
+    }
+}
+</code></pre>
+<p id="t-81"><a data-pagefind-ignore href="?t=81#t-81" title="Play at 01:21">01:21</a> The compiler reminds us that <code>Graph</code> doesn't conform to <code>Transferable</code> yet. Because our <code>Graph.swift</code> file is becoming quite big, we create a new file for this conformance — <code>Graph+Transferable.swift</code>. In it, we import SwiftUI, and we extend <code>Graph</code> with a <code>transferRepresentation</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">SwiftUI</span>
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">transferRepresentation</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">TransferRepresentation</span> {
+        <span class="hljs-comment">// todo
+</span>    }
+}
+</code></pre>
+<p id="t-103"><a data-pagefind-ignore href="?t=103#t-103" title="Play at 01:43">01:43</a> This is a static property, so it isn't tied to a specific instance; it declares which representations are available for values of the <code>Graph</code> type. These definitions tell the system how it can transform a graph into other transferable data types.</p>
+<h2>JSON and Plain Text</h2>
+<p id="t-134"><a data-pagefind-ignore href="?t=134#t-134" title="Play at 02:14">02:14</a> The simplest representation is <code>CodableRepresentation</code> with a content type of <code>.json</code>. That's enough to allow the share sheet to export our graph as JSON, since <code>Graph</code> already conforms to <code>Codable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">transferRepresentation</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">TransferRepresentation</span> {
+        <span class="hljs-identifier">CodableRepresentation</span>(<span class="hljs-identifier">contentType</span>: .<span class="hljs-identifier">json</span>)
+    }
+}
+</code></pre>
+<p id="t-156"><a data-pagefind-ignore href="?t=156#t-156" title="Play at 02:36">02:36</a> When we run the app, the toolbar appears with a Share button. We can copy the graph, but if we try pasting it into TextEdit, it doesn't work, because TextEdit doesn't accept JSON. However, when we inspect the clipboard using a clipboard viewer, we do see the <code>public.json</code> item, which means the encoded graph is copied.</p>
+<p id="t-203"><a data-pagefind-ignore href="?t=203#t-203" title="Play at 03:23">03:23</a> To also support plain text, we add a <code>ProxyRepresentation</code> that uses a key path to a <code>String</code> property on the graph — e.g. <code>\.plainText</code>. This property can generate a human-readable summary such as &quot;Graph with X nodes,&quot; or any other textual description:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">transferRepresentation</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">TransferRepresentation</span> {
+        <span class="hljs-identifier">CodableRepresentation</span>(<span class="hljs-identifier">contentType</span>: .<span class="hljs-identifier">json</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">plainText</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">plainText</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+    }
+}
+</code></pre>
+<p id="t-228"><a data-pagefind-ignore href="?t=228#t-228" title="Play at 03:48">03:48</a> The purpose of a proxy representation is to convert our custom type into something that's already <code>Transferable</code>, such as strings and images. After adding this representation, we get a different share sheet when we click the Share button, and pasting into TextEdit now inserts the plain text description of our graph:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/467-1.jpg" alt="" /></p>
+<h2>Creating an Image Representation</h2>
+<p id="t-268"><a data-pagefind-ignore href="?t=268#t-268" title="Play at 04:28">04:28</a> We can go further by providing an image representation, which allows us to paste a graph directly into apps like Preview or Keynote. We add another proxy representation that exports the graph as an image:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">transferRepresentation</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">TransferRepresentation</span> {
+        <span class="hljs-identifier">CodableRepresentation</span>(<span class="hljs-identifier">contentType</span>: .<span class="hljs-identifier">json</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">plainText</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">image</span>)
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-309"><a data-pagefind-ignore href="?t=309#t-309" title="Play at 05:09">05:09</a> The <code>image</code> property needs to return an <code>NSImage</code>. To render it, we use an <code>ImageRenderer</code> whose content is a <code>GraphView</code>. Since we're inside <code>Graph</code>, not <code>EditableGraph</code>, we first create a constant binding to a new <code>EditableGraph(graph: self)</code>. The renderer requires main-actor isolation, so we mark the property with <code>@MainActor</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">NSImage</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">GraphView</span>(<span class="hljs-identifier">state</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">EditableGraph</span>(<span class="hljs-identifier">graph</span>: <span class="hljs-keyword">self</span>))))
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">nsImage</span>!
+    }
+}
+</code></pre>
+<p id="t-389"><a data-pagefind-ignore href="?t=389#t-389" title="Play at 06:29">06:29</a> Running the app again, the share sheet now includes even more options. The clipboard viewer confirms that we have JSON and plain text, as well as a <code>public.tiff</code> entry.</p>
+<p id="t-418"><a data-pagefind-ignore href="?t=418#t-418" title="Play at 06:58">06:58</a> In Preview, creating a new document (Command-N) pastes the image:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/467-2.jpg" alt="" /></p>
+<p id="t-428"><a data-pagefind-ignore href="?t=428#t-428" title="Play at 07:08">07:08</a> We notice two issues: the yellow box comes from the <code>NSTextField</code> — this bridged AppKit view doesn't support the <code>ImageRenderer</code> — and we're missing the second node because the rendered image isn't large enough.</p>
+<h2>Adjusting Render Size</h2>
+<p id="t-453"><a data-pagefind-ignore href="?t=453#t-453" title="Play at 07:33">07:33</a> Our layout uses offsets, which causes the <code>GraphView</code> to render outside its own bounds. To quickly test this, we can extract the view into a variable and wrap it in a fixed frame of 800 by 600 points and render that:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">NSImage</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">view</span> = <span class="hljs-identifier">GraphView</span>(<span class="hljs-identifier">state</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">EditableGraph</span>(<span class="hljs-identifier">graph</span>: <span class="hljs-keyword">self</span>)))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">view</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">800</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">600</span>))
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">nsImage</span>!
+    }
+}
+</code></pre>
+<p id="t-493"><a data-pagefind-ignore href="?t=493#t-493" title="Play at 08:13">08:13</a> Running again and pasting into Preview now shows a large enough image to capture the whole graph:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/467-3.jpg" alt="" /></p>
+<p id="t-508"><a data-pagefind-ignore href="?t=508#t-508" title="Play at 08:28">08:28</a> To find the correct size for the renderer automatically, we can compute the graph's bounds from its model. On <code>Graph</code>, we add a computed property that unions the frames of all nodes into a bounding rect and then returns its size:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Graph</span>: <span class="hljs-type">Codable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">nodes</span>: [<span class="hljs-type">Node</span>]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">edges</span>: [<span class="hljs-type">Edge</span>]
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span> {
+        <span class="hljs-comment">// todo include edges?
+</span>        <span class="hljs-identifier">nodes</span>.<span class="hljs-identifier">map</span>(\.<span class="hljs-identifier">frame</span>).<span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">null</span>, { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">union</span>(<span class="hljs-identifier">$1</span>) }).<span class="hljs-identifier">size</span>
+    }
+}
+</code></pre>
+<p id="t-564"><a data-pagefind-ignore href="?t=564#t-564" title="Play at 09:24">09:24</a> This isn't perfect yet, because some of the node edges might draw outside the bounds, but it's a good approximation. In <code>GraphView</code>, we use the computed size to set a frame on the <code>ZStack</code> that draws the graph:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">GraphView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span>: <span class="hljs-type">EditableGraph</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">translated</span> = <span class="hljs-identifier">$state</span>.<span class="hljs-identifier">translated</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">size</span> = <span class="hljs-identifier">state</span>.<span class="hljs-identifier">graph</span>.<span class="hljs-identifier">size</span>
+        <span class="hljs-identifier">ZStack</span>(<span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topLeading</span>) {
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">idealWidth</span>: <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">idealHeight</span>: <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span>)
+        <span class="hljs-comment">// ...
+</span>        .<span class="hljs-identifier">toolbar</span> {
+            <span class="hljs-identifier">ShareLink</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">graph</span>, <span class="hljs-identifier">preview</span>: <span class="hljs-identifier">SharePreview</span>(<span class="hljs-string">&quot;TODO: graph&quot;</span>))
+        }
+    }
+}
+</code></pre>
+<p id="t-609"><a data-pagefind-ignore href="?t=609#t-609" title="Play at 10:09">10:09</a> By setting the <code>idealWidth</code> and <code>idealHeight</code> of this frame, it doesn't affect the view in our app window, but when the image renderer calls <code>fixedSize</code> on the view, it assumes the correct size to capture the graph. So, we can remove the temporary fixed frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">NSImage</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">view</span> = <span class="hljs-identifier">GraphView</span>(<span class="hljs-identifier">state</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">EditableGraph</span>(<span class="hljs-identifier">graph</span>: <span class="hljs-keyword">self</span>)))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">view</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">nsImage</span>!
+    }
+}
+</code></pre>
+<p id="t-641"><a data-pagefind-ignore href="?t=641#t-641" title="Play at 10:41">10:41</a> Copying and pasting again shows a much better image:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/467-4.jpg" alt="" /></p>
+<p id="t-656"><a data-pagefind-ignore href="?t=656#t-656" title="Play at 10:56">10:56</a> We can see that top and bottom borders get cut off because the <code>.border</code> modifier draws half of it inside and half of it outside the node view. By changing it to <code>strokeBorder</code>, the line is drawn inside the view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">NodeView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isSelected</span>: <span class="hljs-type">Bool</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Rectangle</span>()
+            .<span class="hljs-identifier">fill</span>(.<span class="hljs-identifier">background</span>)
+            .<span class="hljs-identifier">strokeBorder</span>(<span class="hljs-identifier">isSelected</span> ? <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">accentColor</span> : .<span class="hljs-identifier">primary</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">node</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">node</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+            .<span class="hljs-identifier">overlay</span> {
+                <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Title&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$node</span>.<span class="hljs-identifier">title</span>)
+            }
+    }
+}
+</code></pre>
+<p id="t-685"><a data-pagefind-ignore href="?t=685#t-685" title="Play at 11:25">11:25</a> To fix the yellow boxes, we can render the node titles as text instead of editable text fields. We first add an environment value called <code>readOnly</code>, which we can use to determine whether the node view should show static text or an editable field:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">EnvironmentValues</span> {
+    @<span class="hljs-type">Entry</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">readOnly</span> = <span class="hljs-keyword">false</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">NodeView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isSelected</span>: <span class="hljs-type">Bool</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">readOnly</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">readOnly</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Rectangle</span>()
+            .<span class="hljs-identifier">fill</span>(.<span class="hljs-identifier">background</span>)
+            .<span class="hljs-identifier">strokeBorder</span>(<span class="hljs-identifier">isSelected</span> ? <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">accentColor</span> : .<span class="hljs-identifier">primary</span>, <span class="hljs-identifier">lineWidth</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">node</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">node</span>.<span class="hljs-identifier">frame</span>.<span class="hljs-identifier">height</span>)
+            .<span class="hljs-identifier">overlay</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">readOnly</span> {
+                    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">node</span>.<span class="hljs-identifier">title</span>)
+                } <span class="hljs-keyword">else</span> {
+                    <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Title&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$node</span>.<span class="hljs-identifier">title</span>)
+                }
+            }
+    }
+}
+</code></pre>
+<p id="t-711"><a data-pagefind-ignore href="?t=711#t-711" title="Play at 11:51">11:51</a> For the transferable representation, we set <code>readOnly</code> to <code>true</code> in the environment before rendering:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">NSImage</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">view</span> = <span class="hljs-identifier">GraphView</span>(<span class="hljs-identifier">state</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">EditableGraph</span>(<span class="hljs-identifier">graph</span>: <span class="hljs-keyword">self</span>)))
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">readOnly</span>, <span class="hljs-keyword">true</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">view</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">nsImage</span>!
+    }
+}
+</code></pre>
+<p id="t-721"><a data-pagefind-ignore href="?t=721#t-721" title="Play at 12:01">12:01</a> Now the copied image shows the node titles and complete borders — exactly what we want:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/467-5.jpg" alt="" /></p>
+<h2>Adding a PDF Representation</h2>
+<p id="t-739"><a data-pagefind-ignore href="?t=739#t-739" title="Play at 12:19">12:19</a> The image export produces bitmap data, which is fine but not ideal — it quickly becomes pixelated when we zoom in. We can also offer a PDF representation to preserve vector quality, which should give us smooth lines when we paste our graph into Preview or Keynote.</p>
+<p id="t-769"><a data-pagefind-ignore href="?t=769#t-769" title="Play at 12:49">12:49</a> To do that, we add another proxy representation with a key path to a property that converts the graph into PDF data. We also pull the rendered view out to a private variable so that we can reuse it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">transferRepresentation</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">TransferRepresentation</span> {
+        <span class="hljs-identifier">CodableRepresentation</span>(<span class="hljs-identifier">contentType</span>: .<span class="hljs-identifier">json</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">plainText</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">image</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">pdf</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">plainText</span>: <span class="hljs-type">String</span> {
+        <span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>
+    }
+
+    <span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">exportView</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">GraphView</span>(<span class="hljs-identifier">state</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">EditableGraph</span>(<span class="hljs-identifier">graph</span>: <span class="hljs-keyword">self</span>)))
+            .<span class="hljs-identifier">environment</span>(\.<span class="hljs-identifier">readOnly</span>, <span class="hljs-keyword">true</span>)
+    }
+
+    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">image</span>: <span class="hljs-type">NSImage</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">exportView</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">nsImage</span>!
+    }
+
+    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pdf</span>: <span class="hljs-type">Data</span> {
+        <span class="hljs-comment">// todo
+</span>    }
+}
+</code></pre>
+<p id="t-815"><a data-pagefind-ignore href="?t=815#t-815" title="Play at 13:35">13:35</a> In <code>pdf</code>, we use <code>ImageRenderer</code> again — only this time, creating a PDF graphics context for it. This context requires a data consumer and a media box rect. We can create the media box from the graph's size:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pdf</span>: <span class="hljs-type">Data</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span> = <span class="hljs-identifier">CGRect</span>(<span class="hljs-identifier">origin</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">pdfContext</span> = <span class="hljs-identifier">CGContext</span>(<span class="hljs-identifier">consumer</span>: <span class="hljs-comment">/*...*/</span>, <span class="hljs-identifier">mediaBox</span>: &amp;<span class="hljs-identifier">box</span>, <span class="hljs-keyword">nil</span>)!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">exportView</span>)
+        <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">render</span> { <span class="hljs-keyword">_</span>, <span class="hljs-identifier">renderer</span> <span class="hljs-keyword">in</span>
+            
+        }
+
+    }
+}
+</code></pre>
+<p id="t-935"><a data-pagefind-ignore href="?t=935#t-935" title="Play at 15:35">15:35</a> For the consumer, we initialize a <code>CGDataConsumer</code> with a pointer to an instance of <code>NSMutableData</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pdf</span>: <span class="hljs-type">Data</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">mutableData</span> = <span class="hljs-identifier">NSMutableData</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">consumer</span> = <span class="hljs-identifier">CGDataConsumer</span>(<span class="hljs-identifier">data</span>: <span class="hljs-identifier">mutableData</span>)!
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span> = <span class="hljs-identifier">CGRect</span>(<span class="hljs-identifier">origin</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">pdfContext</span> = <span class="hljs-identifier">CGContext</span>(<span class="hljs-identifier">consumer</span>: <span class="hljs-identifier">consumer</span>, <span class="hljs-identifier">mediaBox</span>: &amp;<span class="hljs-identifier">box</span>, <span class="hljs-keyword">nil</span>)!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">exportView</span>)
+        <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">render</span> { <span class="hljs-keyword">_</span>, <span class="hljs-identifier">renderer</span> <span class="hljs-keyword">in</span>
+            
+        }
+
+    }
+}
+</code></pre>
+<p id="t-1004"><a data-pagefind-ignore href="?t=1004#t-1004" title="Play at 16:44">16:44</a> Now we can render the view into the PDF context, which we in turn write into our <code>mutableData</code>. We can find the boilerplate code for this in the <code>ImageRenderer</code> documentation. Finally, we return the accumulated PDF data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-comment">// ...
+</span>    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">pdf</span>: <span class="hljs-type">Data</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">mutableData</span> = <span class="hljs-identifier">NSMutableData</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">consumer</span> = <span class="hljs-identifier">CGDataConsumer</span>(<span class="hljs-identifier">data</span>: <span class="hljs-identifier">mutableData</span>)!
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span> = <span class="hljs-identifier">CGRect</span>(<span class="hljs-identifier">origin</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">pdfContext</span> = <span class="hljs-identifier">CGContext</span>(<span class="hljs-identifier">consumer</span>: <span class="hljs-identifier">consumer</span>, <span class="hljs-identifier">mediaBox</span>: &amp;<span class="hljs-identifier">box</span>, <span class="hljs-keyword">nil</span>)!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">renderer</span> = <span class="hljs-identifier">ImageRenderer</span>(<span class="hljs-identifier">content</span>: <span class="hljs-identifier">exportView</span>)
+        <span class="hljs-identifier">renderer</span>.<span class="hljs-identifier">render</span> { <span class="hljs-keyword">_</span>, <span class="hljs-identifier">renderer</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">pdfContext</span>.<span class="hljs-identifier">beginPDFPage</span>(<span class="hljs-keyword">nil</span>)
+            <span class="hljs-identifier">pdfContext</span>.<span class="hljs-identifier">translateBy</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">box</span>.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span> / <span class="hljs-number">2</span> - <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span> / <span class="hljs-number">2</span>,
+                                   <span class="hljs-identifier">y</span>: <span class="hljs-identifier">box</span>.<span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span> / <span class="hljs-number">2</span> - <span class="hljs-identifier">size</span>.<span class="hljs-identifier">height</span> / <span class="hljs-number">2</span>)
+            <span class="hljs-identifier">renderer</span>(<span class="hljs-identifier">pdfContext</span>)
+            <span class="hljs-identifier">pdfContext</span>.<span class="hljs-identifier">endPDFPage</span>()
+            <span class="hljs-identifier">pdfContext</span>.<span class="hljs-identifier">closePDF</span>()
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">mutableData</span> <span class="hljs-keyword">as</span> <span class="hljs-type">Data</span>
+    }
+}
+</code></pre>
+<p id="t-1164"><a data-pagefind-ignore href="?t=1164#t-1164" title="Play at 19:24">19:24</a> When we paste the copied content into Preview, we’d expect it to now prefer the PDF representation. However, we still only get a bitmap image at this point.</p>
+<p id="t-1203"><a data-pagefind-ignore href="?t=1203#t-1203" title="Play at 20:03">20:03</a> The issue is that we used a <code>ProxyRepresentation</code>, but there’s another representation — <code>DataRepresentation</code> — that allows us to specify the exported content type as <code>.pdf</code>. For its <code>exporting</code> parameter, we provide a closure that takes a <code>Graph</code> value and returns the data from that graph's <code>pdf</code> property. We can use <code>await</code> in this closure to allow the necessary switch to the main actor:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span>: <span class="hljs-type">Transferable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">transferRepresentation</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">TransferRepresentation</span> {
+        <span class="hljs-identifier">CodableRepresentation</span>(<span class="hljs-identifier">contentType</span>: .<span class="hljs-identifier">json</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">plainText</span>)
+        <span class="hljs-identifier">ProxyRepresentation</span>(<span class="hljs-identifier">exporting</span>: \.<span class="hljs-identifier">image</span>)
+        <span class="hljs-identifier">DataRepresentation</span>(<span class="hljs-identifier">exportedContentType</span>: .<span class="hljs-identifier">pdf</span>) { <span class="hljs-identifier">graph</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">await</span> <span class="hljs-identifier">graph</span>.<span class="hljs-identifier">pdf</span>
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1247"><a data-pagefind-ignore href="?t=1247#t-1247" title="Play at 20:47">20:47</a> When we test again, the clipboard now shows a proper <code>com.adobe.pdf</code> entry. After pasting it in Preview, we see a crisp vector image:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/467-6.jpg" alt="" /></p>
+<h2>Wrapping Up</h2>
+<p id="t-1291"><a data-pagefind-ignore href="?t=1291#t-1291" title="Play at 21:31">21:31</a> Once we know how <code>Transferable</code> should be used, it’s surprisingly straightforward. The same mechanism used for sharing could also enable copy and paste inside the app. By adding the <code>.copyable</code> modifier, we can make nodes, selections, or even entire graphs copyable using data representations in just a few lines of code.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode467.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E467-visual-node-editor-9" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E467-visual-node-editor-9">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 7, 2025</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

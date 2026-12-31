@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wobble Animation - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement a wobble animation using a phase animator and the Animatable API.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Apr 19, 2024"><meta data-pagefind-meta="duration[content]" content="21 min"><meta data-pagefind-meta="number[content]" content="402"><meta data-pagefind-meta="synopsis[content]" content="We implement a wobble animation using a phase animator and the Animatable API."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1834782691-3bfb98b33e1ca3276268d446f529bec34c6a1291604ba1760eff5b4e19858596-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E402-wobble-animation">
+  <meta property="og:title" content="Wobble Animation"><meta property="og:description" content="We implement a wobble animation using a phase animator and the Animatable API.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E402-wobble-animation">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1834782691-3bfb98b33e1ca3276268d446f529bec34c6a1291604ba1760eff5b4e19858596-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 402</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Wobble Animation</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/935571519?dnt=1" title="Wobble Animation — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">21:08</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="38" href="?t=38#video"><span class="hover-cascade__underline">Phase Animator</span><span class="ml-auto color-orange pl-">00:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="527" href="?t=527#video"><span class="hover-cascade__underline">Animatable Modifier</span><span class="ml-auto color-orange pl-">08:47</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="830" href="?t=830#video"><span class="hover-cascade__underline">Stopping the Animation</span><span class="ml-auto color-orange pl-">13:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1029" href="?t=1029#video"><span class="hover-cascade__underline">Fixing the Ending</span><span class="ml-auto color-orange pl-">17:09</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement a wobble animation using a phase animator and the Animatable API.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we want to add a wobble effect to our icons when we long-press on one of them, just like the SpringBoard icons on iOS. We'll explore different ways of getting this animation to run. First, we'll try out a new animation API that was introduced last year, and then we'll work on an alternative implementation.</p>
+<h2>Phase Animator</h2>
+<p id="t-38"><a data-pagefind-ignore href="?t=38#t-38" title="Play at 00:38">00:38</a> We start by cleaning up our <code>ContentView</code> — we remove the gesture that toggles the globe icon on and off, and we add a long-press gesture that switches an <code>editing</code> Boolean to <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">blue</span>)
+                .<span class="hljs-identifier">onLongPressGesture</span> {
+                    <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">true</span>
+                }
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;phone&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">green</span>)
+                .<span class="hljs-identifier">badge</span>(<span class="hljs-number">1000</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topTrailing</span>)
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;message&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">green</span>)
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;book&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">orange</span>)
+        }
+        .<span class="hljs-identifier">overlayBadges</span>()
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+    }
+}
+</code></pre>
+<p id="t-78"><a data-pagefind-ignore href="?t=78#t-78" title="Play at 01:18">01:18</a> Then we want to call a modifier, <code>wobble</code>, with the <code>editing</code> state. Inside the modifier, we create a phase animator, specifying phase values of <code>-10</code> and <code>10</code>. These values represent the degrees we want to rotate our view to, so in the <code>content</code> closure, we apply a <code>rotationEffect</code> with the current phase value. The phase animator takes a second closure that provides an animation curve for each phase — we just return the default animation for now:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">phaseAnimator</span>([<span class="hljs-number">-10</span>, <span class="hljs-number">10</span>]) { <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">rotationEffect</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">phase</span>))
+        } <span class="hljs-identifier">animation</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            .<span class="hljs-identifier">default</span>
+        }
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">blue</span>)
+                .<span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">editing</span>)
+                .<span class="hljs-identifier">onLongPressGesture</span> {
+                    <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">true</span>
+                }
+            <span class="hljs-comment">// ...
+</span>        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-144"><a data-pagefind-ignore href="?t=144#t-144" title="Play at 02:24">02:24</a> That's all we need to do to make our icon wobble — and it never stops wobbling, because we're aren't doing anything with the <code>active</code> parameter yet. Let's add a tap gesture anywhere onscreen to leave the editing state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">blue</span>)
+                .<span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">editing</span>)
+                .<span class="hljs-identifier">onLongPressGesture</span> {
+                    <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">true</span>
+                }
+            <span class="hljs-comment">// ...
+</span>        }
+        .<span class="hljs-identifier">overlayBadges</span>()
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+        .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+        .<span class="hljs-identifier">onTapGesture</span> {
+            <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-219"><a data-pagefind-ignore href="?t=219#t-219" title="Play at 03:39">03:39</a> Now we need a way to stop the phase animator when <code>active</code> turns to <code>false</code>. One thing we could try is to change the phases parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">phaseAnimator</span>(<span class="hljs-identifier">active</span> ? [<span class="hljs-number">-10</span>, <span class="hljs-number">10</span>] : [<span class="hljs-number">0</span>]) { <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">rotationEffect</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">phase</span>))
+        } <span class="hljs-identifier">animation</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            .<span class="hljs-identifier">default</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-267"><a data-pagefind-ignore href="?t=267#t-267" title="Play at 04:27">04:27</a> The animator now starts with a single phase value of <code>0</code>, since <code>active</code> is initially set to <code>false</code>. When we long-press the icon, we see it rotate to what looks like <code>-10</code> degrees, and then it stops. Tapping on the screen to disable the wobble has no effect. We're not sure if this isn't supposed to work or if we've encountered a bug in the phase animator, but it doesn't seem to be a good idea to change the configuration of phases on the fly.</p>
+<p id="t-298"><a data-pagefind-ignore href="?t=298#t-298" title="Play at 04:58">04:58</a> Another thing we can try is to change the rotation effect to <code>0</code> if <code>active</code> is <code>false</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">phaseAnimator</span>([<span class="hljs-number">-10</span>, <span class="hljs-number">10</span>]) { <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">rotationEffect</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">active</span> ? <span class="hljs-identifier">phase</span> : <span class="hljs-number">0</span>))
+        } <span class="hljs-identifier">animation</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            .<span class="hljs-identifier">default</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-324"><a data-pagefind-ignore href="?t=324#t-324" title="Play at 05:24">05:24</a> Now the icon starts wobbling after a long press, and it jumps back to <code>0</code> degrees after a tap. The transitions between wobbling and not wobbling aren't smooth at all, but that's fine for now. What's more interesting is the question of if we've created an animation that's running all the time; we might expect the phase animator to indefinitely repeat the two phases, even though the rotation effect is set to <code>0</code> degrees inside the animator's content closure. We can check this out by putting a print statement in the closure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">phaseAnimator</span>([<span class="hljs-number">-10</span>, <span class="hljs-number">10</span>]) { <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">print</span>(<span class="hljs-identifier">phase</span>)
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">rotationEffect</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">active</span> ? <span class="hljs-identifier">phase</span> : <span class="hljs-number">0</span>))
+        } <span class="hljs-identifier">animation</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            .<span class="hljs-identifier">default</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-390"><a data-pagefind-ignore href="?t=390#t-390" title="Play at 06:30">06:30</a> Running this in the simulator, we see the two phase values being printed to the console — first <code>-10</code>, then <code>10</code> — and then no more prints. When we do a long-press and the icon starts wobbling, we keep seeing the two phase values being printed. After a tap, the prints stop again. This suggests that the phase animator is smart about running the <code>content</code> closure once with each phase, and if it detects that nothing changes in the view, it stops.</p>
+<p id="t-448"><a data-pagefind-ignore href="?t=448#t-448" title="Play at 07:28">07:28</a> Then, when the <code>active</code> Boolean changes, the phase animator itself is reexecuted, and it'll attempt to animate through the phases again. So, even if we set the rotation effect to <code>0</code> degrees both in the active state and in the inactive state, the phase animator still executes the body once for each phase, every time <code>active</code> changes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">phaseAnimator</span>([<span class="hljs-number">-10</span>, <span class="hljs-number">10</span>]) { <span class="hljs-identifier">content</span>, <span class="hljs-identifier">phase</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">content</span>
+                .<span class="hljs-identifier">rotationEffect</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">active</span> ? <span class="hljs-number">0</span> : <span class="hljs-number">0</span>))
+        } <span class="hljs-identifier">animation</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+            .<span class="hljs-identifier">default</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-473"><a data-pagefind-ignore href="?t=473#t-473" title="Play at 07:53">07:53</a> For our use case, it's actually convenient that the phase animator automatically stops when we don't make any changes to our view. But in general, it's something to keep in mind, because it means we can't rely on any external dependencies inside this <code>content</code> closure. For example, imagine a scenario where we keep returning the same view for the <code>-10</code> and <code>10</code> phases, but depending on some external factor — like the current time — we want to return a different view at a later point. This won't work, because the phase animator stops running the closure after trying each phase once.</p>
+<h2>Animatable Modifier</h2>
+<p id="t-527"><a data-pagefind-ignore href="?t=527#t-527" title="Play at 08:47">08:47</a> We've now seen how we can create a wobble effect using the phase animator. But if we need to target an older platform with our app, we can't use that API, so let's explore a different kind of implementation as well.</p>
+<p id="t-563"><a data-pagefind-ignore href="?t=563#t-563" title="Play at 09:23">09:23</a> Since we're creating an animation that stops exactly where it starts, we have to write a custom animatable view modifier. So, let's write a <code>Wobble</code> modifier, conform it to <code>Animatable</code>, and give it a value that can be interpolated through the <code>animatableData</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Wobble</span>: <span class="hljs-type">ViewModifier</span>, <span class="hljs-type">Animatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">animatableData</span>: <span class="hljs-type">Double</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">set</span> { <span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>
+    }
+}
+</code></pre>
+<p id="t-647"><a data-pagefind-ignore href="?t=647#t-647" title="Play at 10:47">10:47</a> We'll be mutating <code>value</code> from <code>0</code> to <code>1</code>, and we can compute a rotation from this range using the sine function. Because we want to cover a complete wave length between <code>0</code> and <code>1</code>, we multiply <code>value</code> with 2π. Calling <code>sin</code> with this returns values between <code>-1</code> and <code>1</code>, and since we want to animate between <code>-10</code> and <code>10</code> degrees, we multiply the result by <code>10</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Wobble</span>: <span class="hljs-type">ViewModifier</span>, <span class="hljs-type">Animatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">animatableData</span>: <span class="hljs-type">Double</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">set</span> { <span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rotation</span> = <span class="hljs-identifier">sin</span>(<span class="hljs-identifier">value</span> * <span class="hljs-number">2</span> * .<span class="hljs-identifier">pi</span>) * <span class="hljs-number">10</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">rotationEffect</span>(.<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">rotation</span>))
+    }
+}
+</code></pre>
+<p id="t-691"><a data-pagefind-ignore href="?t=691#t-691" title="Play at 11:31">11:31</a> In the <code>wobbleAlt</code> helper, we construct a <code>Wobble</code> modifier, passing in <code>0</code> or <code>1</code>, depending on the <code>active</code> state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Wobble</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>))
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">false</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;globe&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">blue</span>)
+                .<span class="hljs-identifier">wobble</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">editing</span>)
+                .<span class="hljs-identifier">onLongPressGesture</span> {
+                    <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">true</span>
+                }
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;phone&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">green</span>)
+                .<span class="hljs-identifier">badge</span>(<span class="hljs-number">1000</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">topTrailing</span>)
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;message&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">green</span>)
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;book&quot;</span>)
+                .<span class="hljs-identifier">asIcon</span>(<span class="hljs-identifier">color</span>: .<span class="hljs-identifier">orange</span>)
+                .<span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-identifier">editing</span>)
+        }
+        .<span class="hljs-identifier">overlayBadges</span>()
+        .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">maxWidth</span>: .<span class="hljs-identifier">infinity</span>, <span class="hljs-identifier">maxHeight</span>: .<span class="hljs-identifier">infinity</span>)
+        .<span class="hljs-identifier">contentShape</span>(.<span class="hljs-identifier">rect</span>)
+        .<span class="hljs-identifier">onTapGesture</span> {
+            <span class="hljs-identifier">editing</span> = <span class="hljs-keyword">false</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-724"><a data-pagefind-ignore href="?t=724#t-724" title="Play at 12:04">12:04</a> Then we apply the modifier to the book icon. If we long-press the globe now, nothing will happen, because we aren't animating the view updates yet. Only when we provide an animation curve do we see the effects of the animatable modifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>
+            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Wobble</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>))
+            .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">linear</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<p id="t-767"><a data-pagefind-ignore href="?t=767#t-767" title="Play at 12:47">12:47</a> Now, the book icon wobbles exactly once after a long press, and the reverse animation plays once when we tap. This makes sense, because we change the animatable value of <code>Wobble</code> from <code>0</code> to <code>1</code>, and then from <code>1</code> to <code>0</code>, but it's not quite what we want. Let's see what happens when we make the animation curve repeat forever:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>
+            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Wobble</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>))
+            .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">linear</span>.<span class="hljs-identifier">repeatForever</span>(), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<p id="t-806"><a data-pagefind-ignore href="?t=806#t-806" title="Play at 13:26">13:26</a> The icon moves a little funky, but it does repeat the animation. The movement gets even weirder when we tap the screen. The first improvement we can make is to specify that the animation shouldn't autoreverse, because the looping behavior is already built into our animation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>
+            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Wobble</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>))
+            .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">linear</span>.<span class="hljs-identifier">repeatForever</span>(<span class="hljs-identifier">autoreverses</span>: <span class="hljs-keyword">false</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<h2>Stopping the Animation</h2>
+<p id="t-830"><a data-pagefind-ignore href="?t=830#t-830" title="Play at 13:50">13:50</a> That looks good, but when we try to stop the wobble, the animation starts stuttering and it keeps playing. To understand what's going on, we have to discuss how SwiftUI renders the view tree.</p>
+<p id="t-847"><a data-pagefind-ignore href="?t=847#t-847" title="Play at 14:07">14:07</a> A view tree is rendered into a render tree — internally, this is called the attribute graph. Each node of the render tree can have an animation attached to it. When a view's body is reexecuted — i.e. its render node is updated in the attribute graph — the node's animation can be updated. When we change the <code>editing</code> state to <code>false</code>, we're attaching a new, repeating animation to the icon node, which already had a repeating animation. In SwiftUI, animations are additive, so the old animation and the new animation are combined into a new forever-repeating animation that takes on the velocity of the old animation. That's probably why we're seeing this weird effect.</p>
+<p id="t-897"><a data-pagefind-ignore href="?t=897#t-897" title="Play at 14:57">14:57</a> We could try setting the animation to <code>nil</code> if the wobble effect should stop:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>
+            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Wobble</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>))
+            .<span class="hljs-identifier">animation</span>(<span class="hljs-identifier">active</span> ? .<span class="hljs-identifier">linear</span>.<span class="hljs-identifier">repeatForever</span>(<span class="hljs-identifier">autoreverses</span>: <span class="hljs-keyword">false</span>) : <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<p>This doesn't work — when we tap the screen, we no longer see the weird, combined wobble, but the animation doesn't stop. When we long-press a second time, we see the combined animation again.</p>
+<p id="t-926"><a data-pagefind-ignore href="?t=926#t-926" title="Play at 15:26">15:26</a> As the view tree updates, an animation is attached to the transaction that represents the view update. By setting this animation to <code>nil</code>, we're creating a transaction without an animation, but we aren't removing the old animation from the render node.</p>
+<p id="t-955"><a data-pagefind-ignore href="?t=955#t-955" title="Play at 15:55">15:55</a> So instead of specifying a <code>nil</code> animation, we can try to replace the repeating animation with a non-repeating animation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>
+            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Wobble</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>))
+            .<span class="hljs-identifier">animation</span>(<span class="hljs-identifier">active</span> ? .<span class="hljs-identifier">linear</span>.<span class="hljs-identifier">repeatForever</span>(<span class="hljs-identifier">autoreverses</span>: <span class="hljs-keyword">false</span>) : .<span class="hljs-identifier">linear</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<p id="t-1013"><a data-pagefind-ignore href="?t=1013#t-1013" title="Play at 16:53">16:53</a> Now when we long-press, the wobble starts, and when we tap, it stops.</p>
+<h2>Fixing the Ending</h2>
+<p id="t-1029"><a data-pagefind-ignore href="?t=1029#t-1029" title="Play at 17:09">17:09</a> The ending of the animation doesn't look very smooth though, so we can try to tweak the rotation effect; when <code>active</code> is <code>false</code>, we no longer want to use the rotation calculated from the sine wave, but we want to rotate to <code>0</code>. For this, we have to pass the <code>active</code> parameter into the <code>Wobble</code> modifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Wobble</span>: <span class="hljs-type">ViewModifier</span>, <span class="hljs-type">Animatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">animatableData</span>: <span class="hljs-type">Double</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">set</span> { <span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rotation</span> = <span class="hljs-identifier">sin</span>(<span class="hljs-identifier">value</span> * <span class="hljs-number">2</span> * .<span class="hljs-identifier">pi</span>) * <span class="hljs-number">10</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">rotationEffect</span>(<span class="hljs-identifier">active</span> ? .<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">rotation</span>) : .<span class="hljs-identifier">zero</span>)
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">wobbleAlt</span>(<span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">self</span>
+            .<span class="hljs-identifier">modifier</span>(<span class="hljs-identifier">Wobble</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span> ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>, <span class="hljs-identifier">active</span>: <span class="hljs-identifier">active</span>))
+            .<span class="hljs-identifier">animation</span>(<span class="hljs-identifier">active</span> ? .<span class="hljs-identifier">linear</span>.<span class="hljs-identifier">repeatForever</span>(<span class="hljs-identifier">autoreverses</span>: <span class="hljs-keyword">false</span>) : .<span class="hljs-identifier">linear</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">active</span>)
+    }
+}
+</code></pre>
+<p id="t-1091"><a data-pagefind-ignore href="?t=1091#t-1091" title="Play at 18:11">18:11</a> Now the icon slowly rotates back to <code>0</code> degrees when we stop the wobble effect. This animation feels slow because the path back from the icon's current rotation to <code>0</code> is always shorter than a full cycle through the sine wave. And this rotation effect is animating in addition to what we're doing in the <code>Wobble</code> modifier. If we take the transaction, which carries the current animation, and set it to <code>nil</code>, we should see that it'll be slightly different:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Wobble</span>: <span class="hljs-type">ViewModifier</span>, <span class="hljs-type">Animatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">active</span>: <span class="hljs-type">Bool</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">animatableData</span>: <span class="hljs-type">Double</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">set</span> { <span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">body</span>(<span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">rotation</span> = <span class="hljs-identifier">sin</span>(<span class="hljs-identifier">value</span> * <span class="hljs-number">2</span> * .<span class="hljs-identifier">pi</span>) * <span class="hljs-number">10</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">content</span>
+            .<span class="hljs-identifier">rotationEffect</span>(<span class="hljs-identifier">active</span> ? .<span class="hljs-identifier">degrees</span>(<span class="hljs-identifier">rotation</span>) : .<span class="hljs-identifier">zero</span>)
+            .<span class="hljs-identifier">transaction</span> { <span class="hljs-identifier">transaction</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">transaction</span>.<span class="hljs-identifier">animation</span> = <span class="hljs-keyword">nil</span>
+            }
+    }
+}
+</code></pre>
+<p id="t-1162"><a data-pagefind-ignore href="?t=1162#t-1162" title="Play at 19:22">19:22</a> Now, the icon's rotation jumps back to <code>0</code> instantly when <code>active</code> switches to <code>false</code>.</p>
+<p id="t-1170"><a data-pagefind-ignore href="?t=1170#t-1170" title="Play at 19:30">19:30</a> More specifically, when <code>active</code> is <code>false</code>, the <code>.linear</code> animation defined in <code>wobbleAlt</code> causes the <code>Wobble</code> modifier to reexecute and interpolate its animatable data. But because the <code>active</code> Boolean is <code>false</code>, the rotation effect is set to <code>0</code>. Normally, the rotation effect would animate toward that <code>0</code> value, but because we set the transaction's animation to <code>nil</code>, the rotation effect jumps directly to <code>0</code>. And we don't need the transaction's animation for the wobble effect, because that's driven by the animatable modifier's <code>body</code> method being executed once per frame, continuously updating the rotation effect.</p>
+<p id="t-1217"><a data-pagefind-ignore href="?t=1217#t-1217" title="Play at 20:17">20:17</a> It really helps to have a good mental model of how the view tree works, how a view tree updates a render tree, and how transactions are used during the update to animate the changes. But even then, the details can be tricky — does specifying <code>nil</code> for an animation mean we want no animation, or does it mean we want to keep the current animation in place? Once we get the hang of this, we can even use these older APIs to make the animations work the way we want them to, and we could build a phase animator on top of this.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode402.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E402-wobble-animation" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E402-wobble-animation">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.9</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">April 19, 2024</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Components: Creating a Custom Stepper - Swift Talk - objc.io</title>
+  <meta name="description" content="We work on the accessibility of our custom stepper component.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Sep 30, 2022"><meta data-pagefind-meta="duration[content]" content="21 min"><meta data-pagefind-meta="number[content]" content="324"><meta data-pagefind-meta="synopsis[content]" content="We work on the accessibility of our custom stepper component."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1492701204-2f625efbe8172e405d8b2001ebb321af80ef603bca4a1c53c991bf4febc6539b-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E324-custom-components-creating-a-custom-stepper">
+  <meta property="og:title" content="Custom Components: Creating a Custom Stepper"><meta property="og:description" content="We work on the accessibility of our custom stepper component.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E324-custom-components-creating-a-custom-stepper">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1492701204-2f625efbe8172e405d8b2001ebb321af80ef603bca4a1c53c991bf4febc6539b-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 324</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Custom Components: Creating a Custom Stepper</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/741804083?dnt=1" title="Custom Components: Creating a Custom Stepper — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">21:11</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="49" href="?t=49#video"><span class="hover-cascade__underline">CreditCardLockup</span><span class="ml-auto color-orange pl-">00:49</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="437" href="?t=437#video"><span class="hover-cascade__underline">Accessibility Element</span><span class="ml-auto color-orange pl-">07:17</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="610" href="?t=610#video"><span class="hover-cascade__underline">Accessibility Actions</span><span class="ml-auto color-orange pl-">10:10</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="825" href="?t=825#video"><span class="hover-cascade__underline">Accessibility Adjustment Action</span><span class="ml-auto color-orange pl-">13:45</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1032" href="?t=1032#video"><span class="hover-cascade__underline">Finishing Up</span><span class="ml-auto color-orange pl-">17:12</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We work on the accessibility of our custom stepper component.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Kasper is back for the final episode of this series. One of the reasons we invited him is due to his knowledge about building detailed components. He's going to show us some components — created by his company, <a href="https://movingparts.io/">Moving Parts</a> — which use many of the same techniques we've been exploring in building the stepper. Later, we'll also look into the accessibility of our stepper.</p>
+<h2>CreditCardLockup</h2>
+<p id="t-49"><a data-pagefind-ignore href="?t=49#t-49" title="Play at 00:49">00:49</a> The <code>CreditCardLockup</code> component has fields to enter credit card information. The credit card number we enter is automatically formatted according to the specific conventions of the card's provider. A logo appears as soon as the number is recognized. In the date fields, we can type in a &quot;9&quot; for the month, and a leading zero is automatically added:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/324-1.png" alt="" /></p>
+<p id="t-107"><a data-pagefind-ignore href="?t=107#t-107" title="Play at 01:47">01:47</a> We can also open a hint showing where the security code can be found, depending on the card type:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/324-2.png" alt="" /></p>
+<p id="t-132"><a data-pagefind-ignore href="?t=132#t-132" title="Play at 02:12">02:12</a> As with the stepper component, <code>CreditCardLockup</code> is styleable through a single protocol. The component comes with a few different default styles. The rounded style shows icons in the different fields, and it displays validation errors in a different way:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/324-3.png" alt="" /></p>
+<p id="t-206"><a data-pagefind-ignore href="?t=206#t-206" title="Play at 03:26">03:26</a> In SwiftUI, we can only style controls individually, or we can wrap fields in a <code>Form</code> to change their look, but having the ability to define the look and behavior of a whole group of controls at once by setting a style is very powerful.</p>
+<p id="t-221"><a data-pagefind-ignore href="?t=221#t-221" title="Play at 03:41">03:41</a> Looking at the code of a custom style, we can see that the component's configuration struct provides the various subviews that can be dropped into the view. This means the style itself doesn't need to handle details like formatting text:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/324-4.png" alt="" /></p>
+<p id="t-296"><a data-pagefind-ignore href="?t=296#t-296" title="Play at 04:56">04:56</a> Not only are these components easily styleable, but they're also built with accessibility and localization in mind, and validation is built in.</p>
+<p id="t-334"><a data-pagefind-ignore href="?t=334#t-334" title="Play at 05:34">05:34</a> The <code>CreditCardLockup</code> component comprises and connects various fields together, which makes it easy to tab between the fields, but we can also use a field on its own. An input field, for example, lets us define special validation rules. If the validation is asynchronous, the field automatically shows a spinner while waiting for the result:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/324-5.png" alt="" /></p>
+<h2>Accessibility Element</h2>
+<p id="t-437"><a data-pagefind-ignore href="?t=437#t-437" title="Play at 07:17">07:17</a> We've already used some of the discussed techniques in our custom stepper component, but we haven't yet looked at accessibility. When we run our project on a device with VoiceOver enabled and we tap the stepper, all we hear is &quot;stepper, coffee bag, image.&quot; It'd be nice if each item in the list were treated as a single element.</p>
+<p id="t-504"><a data-pagefind-ignore href="?t=504#t-504" title="Play at 08:24">08:24</a> If we change from the default style to our custom <code>CapsuleStepperStyle</code>, we notice that VoiceOver reads out the hyphen from the decrement button label instead of saying &quot;minus&quot; or &quot;decrement.&quot;</p>
+<p id="t-554"><a data-pagefind-ignore href="?t=554#t-554" title="Play at 09:14">09:14</a> First, we want to mark each list item's <code>HStack</code> as an accessibility element that combines its children. With this change, the name of the coffee, the price, and the quantity are all read out together to describe the cart item, rather than each subview being treated as a separate element:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">List</span>(<span class="hljs-identifier">$items</span>) { <span class="hljs-identifier">$item</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Image</span>(<span class="hljs-string">&quot;coffee-bag&quot;</span>)
+                    .<span class="hljs-identifier">resizable</span>()
+                    .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                    .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">60</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">60</span>)
+                    .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Color</span>(<span class="hljs-identifier">white</span>: <span class="hljs-number">0.9</span>))
+                <span class="hljs-identifier">VStack</span> {
+                    <span class="hljs-identifier">HStack</span> {
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">name</span>)
+                        <span class="hljs-identifier">Spacer</span>()
+                        <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">price</span>.<span class="hljs-identifier">formatted</span>(.<span class="hljs-identifier">currency</span>(<span class="hljs-identifier">code</span>: <span class="hljs-string">&quot;EUR&quot;</span>)))
+                    }
+                    <span class="hljs-identifier">MyStepper</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$item</span>.<span class="hljs-identifier">quantity</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">99</span>, <span class="hljs-identifier">label</span>: { <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Quantity&quot;</span>) })
+                }
+            }
+            .<span class="hljs-identifier">accessibilityElement</span>(<span class="hljs-identifier">children</span>: .<span class="hljs-identifier">combine</span>)
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<h2>Accessibility Actions</h2>
+<p id="t-610"><a data-pagefind-ignore href="?t=610#t-610" title="Play at 10:10">10:10</a> After describing the cart item, VoiceOver says &quot;actions available,&quot; because the view contains a stepper control and an image. The image's action is to open a detail view, but we don't really need that. By changing the image's initializer to mark it as decorative, we get rid of the detail action:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">Image</span>(<span class="hljs-identifier">decorative</span>: <span class="hljs-string">&quot;coffee-bag&quot;</span>)
+</code></pre>
+<p id="t-699"><a data-pagefind-ignore href="?t=699#t-699" title="Play at 11:39">11:39</a> The remaining actions are related to the stepper. VoiceOver reads out &quot;hyphen&quot; and &quot;plus,&quot; because those are the characters used in the decrement and increment button labels. We shouldn't use a hyphen to communicate a decrement action, so we replace the text labels with the system images for &quot;minus&quot; and &quot;plus&quot;:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> -= <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;minus&quot;</span>)
+    }
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">formatted</span>())
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> += <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;plus&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-763"><a data-pagefind-ignore href="?t=763#t-763" title="Play at 12:43">12:43</a> By default, the minus and plus buttons get described as &quot;remove&quot; and &quot;activate,&quot; but &quot;decrement&quot; and &quot;increment&quot; would be more appropriate in this case. We can tell the system to use those descriptions by setting them as accessibility labels for the buttons:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> -= <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;minus&quot;</span>)
+            .<span class="hljs-identifier">accessibilityLabel</span>(<span class="hljs-string">&quot;Decrement&quot;</span>)
+    }
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">formatted</span>())
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> += <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;plus&quot;</span>)
+            .<span class="hljs-identifier">accessibilityLabel</span>(<span class="hljs-string">&quot;Increment&quot;</span>)
+    }
+}
+</code></pre>
+<h2>Accessibility Adjustment Action</h2>
+<p id="t-825"><a data-pagefind-ignore href="?t=825#t-825" title="Play at 13:45">13:45</a> We can further improve the interface by using another feature: the accessibility adjustment action. This lets us provide a closure that gets called with the direction the user swipes over the stepper. Depending on the direction, we increment or decrement the value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> -= <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;minus&quot;</span>)
+            .<span class="hljs-identifier">accessibilityLabel</span>(<span class="hljs-string">&quot;Decrement&quot;</span>)
+    }
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">formatted</span>())
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> += <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;plus&quot;</span>)
+            .<span class="hljs-identifier">accessibilityLabel</span>(<span class="hljs-string">&quot;Increment&quot;</span>)
+    }
+}
+.<span class="hljs-identifier">accessibilityAdjustableAction</span>({ <span class="hljs-identifier">direction</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">switch</span> <span class="hljs-identifier">direction</span> {
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">decrement</span>:
+        <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> -= <span class="hljs-number">1</span>
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">increment</span>:
+        <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> += <span class="hljs-number">1</span>
+    }
+})
+</code></pre>
+<p id="t-908"><a data-pagefind-ignore href="?t=908#t-908" title="Play at 15:08">15:08</a> VoiceOver now tells us we can adjust the stepper by swiping up or down. And indeed, the value changes as we swipe, but these changes aren't read out loud, which would be valuable feedback to the user. If we tell the system about the value of the stepper using <code>accessibilityValue</code>, it'll read out the value with each change:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">HStack</span> {
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> -= <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;minus&quot;</span>)
+            .<span class="hljs-identifier">accessibilityLabel</span>(<span class="hljs-string">&quot;Decrement&quot;</span>)
+    }
+    <span class="hljs-identifier">Text</span>(<span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">formatted</span>())
+    <span class="hljs-identifier">Button</span> { <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> += <span class="hljs-number">1</span> } <span class="hljs-identifier">label</span>: {
+        <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;plus&quot;</span>)
+            .<span class="hljs-identifier">accessibilityLabel</span>(<span class="hljs-string">&quot;Increment&quot;</span>)
+    }
+}
+.<span class="hljs-identifier">accessibilityValue</span>(<span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span>.<span class="hljs-identifier">formatted</span>())
+.<span class="hljs-identifier">accessibilityAdjustableAction</span>({ <span class="hljs-identifier">direction</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-keyword">switch</span> <span class="hljs-identifier">direction</span> {
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">decrement</span>:
+        <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> -= <span class="hljs-number">1</span>
+    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">increment</span>:
+        <span class="hljs-identifier">configuration</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">wrappedValue</span> += <span class="hljs-number">1</span>
+    }
+})
+</code></pre>
+<p id="t-967"><a data-pagefind-ignore href="?t=967#t-967" title="Play at 16:07">16:07</a> Now the value is read out twice: once because it's in the label of the stepper, and once as the accessibility value. By completely ignoring the contents of the stepper controls, we can prevent the value label from being read out loud.</p>
+<h2>Finishing Up</h2>
+<p>This is a good moment to reorganize our code a bit. We've been working on the accessibility features in <code>CapsuleStepper</code>, but they aren't style-specific, so we should move them into the <code>MyStepper</code> component itself so that they work in every style.</p>
+<p id="t-1032"><a data-pagefind-ignore href="?t=1032#t-1032" title="Play at 17:12">17:12</a> It could be the case that a custom stepper style wants to define its own accessibility features. We could add a property to the protocol to let the style indicate this, or we could have a separate protocol to which styles can conform if they want to opt out of our accessibility implementation. But for now, we can just ignore the children of the style's view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyStepper</span>&lt;<span class="hljs-identifier">Label</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">`in`</span>: <span class="hljs-type">ClosedRange</span>&lt;<span class="hljs-type">Int</span>&gt; <span class="hljs-comment">// todo
+</span>    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">label</span>: <span class="hljs-type">Label</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">stepperStyle</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">style</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">style</span>.<span class="hljs-identifier">makeBody</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$value</span>, <span class="hljs-identifier">label</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">underlyingLabel</span>: <span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">label</span>)), <span class="hljs-identifier">range</span>: <span class="hljs-identifier">`in`</span>)))
+            .<span class="hljs-identifier">accessibilityElement</span>(<span class="hljs-identifier">children</span>: .<span class="hljs-identifier">ignore</span>)
+            .<span class="hljs-identifier">accessibilityValue</span>(<span class="hljs-identifier">value</span>.<span class="hljs-identifier">formatted</span>())
+            .<span class="hljs-identifier">accessibilityAdjustableAction</span>({ <span class="hljs-identifier">direction</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">switch</span> <span class="hljs-identifier">direction</span> {
+                <span class="hljs-keyword">case</span> .<span class="hljs-identifier">decrement</span>:
+                    <span class="hljs-identifier">value</span> -= <span class="hljs-number">1</span>
+                <span class="hljs-keyword">case</span> .<span class="hljs-identifier">increment</span>:
+                    <span class="hljs-identifier">value</span> += <span class="hljs-number">1</span>
+                }
+            })
+    }
+}
+</code></pre>
+<p id="t-1133"><a data-pagefind-ignore href="?t=1133#t-1133" title="Play at 18:53">18:53</a> The &quot;quantity&quot; label is no longer read out because we're ignoring all content inside the style, but we can bring that back by passing the <code>label</code> view to the <code>accessibilityRepresentation</code> modifier. We need to use this modifier rather than <code>accessibilityLabel</code>, because it takes any view, and we have no information about <code>label</code> other than that it conforms to <code>View</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyStepper</span>&lt;<span class="hljs-identifier">Label</span>: <span class="hljs-type">View</span>&gt;: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">`in`</span>: <span class="hljs-type">ClosedRange</span>&lt;<span class="hljs-type">Int</span>&gt; <span class="hljs-comment">// todo
+</span>    @<span class="hljs-type">ViewBuilder</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">label</span>: <span class="hljs-type">Label</span>
+    @<span class="hljs-type">Environment</span>(\.<span class="hljs-identifier">stepperStyle</span>) <span class="hljs-keyword">var</span> <span class="hljs-identifier">style</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">style</span>.<span class="hljs-identifier">makeBody</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$value</span>, <span class="hljs-identifier">label</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">underlyingLabel</span>: <span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">label</span>)), <span class="hljs-identifier">range</span>: <span class="hljs-identifier">`in`</span>)))
+            .<span class="hljs-identifier">accessibilityElement</span>(<span class="hljs-identifier">children</span>: .<span class="hljs-identifier">ignore</span>)
+            .<span class="hljs-identifier">accessibilityRepresentation</span>(<span class="hljs-identifier">representation</span>: {
+                <span class="hljs-identifier">label</span>
+            })
+            .<span class="hljs-identifier">accessibilityValue</span>(<span class="hljs-identifier">value</span>.<span class="hljs-identifier">formatted</span>())
+            .<span class="hljs-identifier">accessibilityAdjustableAction</span>({ <span class="hljs-identifier">direction</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">switch</span> <span class="hljs-identifier">direction</span> {
+                <span class="hljs-keyword">case</span> .<span class="hljs-identifier">decrement</span>:
+                    <span class="hljs-identifier">value</span> -= <span class="hljs-number">1</span>
+                <span class="hljs-keyword">case</span> .<span class="hljs-identifier">increment</span>:
+                    <span class="hljs-identifier">value</span> += <span class="hljs-number">1</span>
+                }
+            })
+    }
+}
+</code></pre>
+<p id="t-1197"><a data-pagefind-ignore href="?t=1197#t-1197" title="Play at 19:57">19:57</a> VoiceOver now describes the items in our cart, it describes how we can change the quantity, and it correctly tells us about the actions we take. We can improve this a little bit by allowing styles to opt in or out of the accessibility features. This could be handy for a custom stepper that allows us to increment the value with 10 steps at once, for example. But our default implementation seems to be pretty good for simple use cases.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode324.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E324-custom-components-accessibility" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E324-custom-components-accessibility">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.6</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">September 30, 2022</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

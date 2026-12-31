@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Shopping Cart Animation - Swift Talk - objc.io</title>
+  <meta name="description" content="We use anchors, preferences, and transitions to animate items from a grid into a cart.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Oct 25, 2019"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="175"><meta data-pagefind-meta="synopsis[content]" content="We use anchors, preferences, and transitions to animate items from a grid into a cart."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/825143454-35c37ed2b67b73f981def7a11fbdea38853d78aeafae51e087f4d9f8870459ec-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E175-building-a-shopping-cart-animation">
+  <meta property="og:title" content="Building a Shopping Cart Animation"><meta property="og:description" content="We use anchors, preferences, and transitions to animate items from a grid into a cart.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E175-building-a-shopping-cart-animation">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/825143454-35c37ed2b67b73f981def7a11fbdea38853d78aeafae51e087f4d9f8870459ec-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 175</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Shopping Cart Animation</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/368462846?dnt=1" title="Building a Shopping Cart Animation — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">26:33</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="112" href="?t=112#video"><span class="hover-cascade__underline">Adding Buttons</span><span class="ml-auto color-orange pl-">01:52</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="330" href="?t=330#video"><span class="hover-cascade__underline">Transition</span><span class="ml-auto color-orange pl-">05:30</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1201" href="?t=1201#video"><span class="hover-cascade__underline">Animating from Button to Cart</span><span class="ml-auto color-orange pl-">20:01</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We use anchors, preferences, and transitions to animate items from a grid into a cart.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In the last few episodes, we've played around with animations in SwiftUI, and we're now ready to try something a little more complex. Once we go beyond moving something in a straight line from A to B or along a custom path, we have to let go of our preconceived notions from UIKit and instead think about how to express what we want to do in SwiftUI.</p>
+<p id="t-37"><a data-pagefind-ignore href="?t=37#t-37" title="Play at 00:37">00:37</a> We've prepared a little app that shows five icons in a row. These icons represent items that can be placed in a shopping cart:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/175-1@2x.png" alt="" /></p>
+<p>When we tap one of the icons, we want a copy of it to move into the gray rectangle that represents the cart.</p>
+<h2>Adding Buttons</h2>
+<p id="t-112"><a data-pagefind-ignore href="?t=112#t-112" title="Play at 01:52">01:52</a> We're using an <code>HStack</code> with a <code>ForEach</code> to lay the five icons out in a row. The <code>RoundedRectangle</code> inside the <code>ForEach</code> represents a shopping item, and it makes sense to extract this into a separate view.</p>
+<p id="t-157"><a data-pagefind-ignore href="?t=157#t-157" title="Play at 02:37">02:37</a> Two global variables define the colors and icons of the shopping items, so we decide to initialize <code>ShoppingItem</code> with an index into these arrays:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">colors</span> = (<span class="hljs-number">0</span>..&lt;<span class="hljs-number">5</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">ix</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">Color</span>(<span class="hljs-identifier">hue</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">ix</span>)/<span class="hljs-number">5</span>, <span class="hljs-identifier">saturation</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">brightness</span>: <span class="hljs-number">0.8</span>)
+}
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">icons</span> = [<span class="hljs-string">&quot;airplane&quot;</span>, <span class="hljs-string">&quot;studentdesk&quot;</span>, <span class="hljs-string">&quot;hourglass&quot;</span>, <span class="hljs-string">&quot;headphones&quot;</span>, <span class="hljs-string">&quot;lightbulb&quot;</span>]
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ShoppingItem</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+            .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">colors</span>[<span class="hljs-identifier">index</span>])
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">50</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+            .<span class="hljs-identifier">overlay</span>(
+                <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-identifier">icons</span>[<span class="hljs-identifier">index</span>])
+                    .<span class="hljs-identifier">resizable</span>()
+                    .<span class="hljs-identifier">aspectRatio</span>(<span class="hljs-identifier">contentMode</span>: .<span class="hljs-identifier">fit</span>)
+                    .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">white</span>)
+                    .<span class="hljs-identifier">padding</span>(<span class="hljs-number">10</span>)
+            )
+    }
+}
+</code></pre>
+<p id="t-207"><a data-pagefind-ignore href="?t=207#t-207" title="Play at 03:27">03:27</a> Now we can use <code>ShoppingItem</code> in the <code>ContentView</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                }
+            }
+            <span class="hljs-identifier">Spacer</span>()
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">150</span>)
+            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-222"><a data-pagefind-ignore href="?t=222#t-222" title="Play at 03:42">03:42</a> Next, we wrap each of the shopping items in a button that, at first, just prints the item's index:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">index</span>)
+                    }) {
+                        <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                    }
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-263"><a data-pagefind-ignore href="?t=263#t-263" title="Play at 04:23">04:23</a> That works, so we can start to store the indices of the tapped items in an array, <code>cartItems</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [<span class="hljs-type">Int</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">index</span>)
+                    }) {
+                        <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                    }
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-295"><a data-pagefind-ignore href="?t=295#t-295" title="Play at 04:55">04:55</a> And to the rounded rectangle that represents the shopping cart, we add an overlay that shows the number of items in the cart. We could style the number as a red badge on the top-right corner of the cart rectangle, but we'll just leave it as a plain number:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [<span class="hljs-type">Int</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">index</span>)
+                    }) {
+                        <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                    }
+                }
+            }
+            <span class="hljs-identifier">Spacer</span>()
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">150</span>)
+            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+        }
+    }
+}
+</code></pre>
+<p id="t-310"><a data-pagefind-ignore href="?t=310#t-310" title="Play at 05:10">05:10</a> Since <code>cartItems</code> is a <code>@State</code> variable, the displayed count gets updated automatically when we add an item.</p>
+<h2>Transition</h2>
+<p id="t-330"><a data-pagefind-ignore href="?t=330#t-330" title="Play at 05:30">05:30</a> The next step is to add a copy of the selected item and animate it from the button to the cart.</p>
+<p id="t-357"><a data-pagefind-ignore href="?t=357#t-357" title="Play at 05:57">05:57</a> We'll do so by placing it at the target position — in the shopping cart — and using a transition to animate it into that target position from somewhere else.</p>
+<p id="t-420"><a data-pagefind-ignore href="?t=420#t-420" title="Play at 07:00">07:00</a> We place the contents of the shopping cart in a <code>ZStack</code> behind the gray rectangle using the <code>background</code> modifier. In order to pass the items to <code>ForEach</code>, we call <code>enumerated</code> to get tuples that each hold an offset and an index, and we use the offset to identify each element. We also have to create an <code>Array</code> out of the enumerated sequence in order to pass it into <code>ForEach</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [<span class="hljs-type">Int</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">index</span>)
+                    }) {
+                        <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                    }
+                }
+            }
+            <span class="hljs-identifier">Spacer</span>()
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">height</span>: <span class="hljs-number">150</span>)
+            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+                .<span class="hljs-identifier">background</span>(
+                    <span class="hljs-identifier">ZStack</span> {
+                        <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>)
+                        }
+                    }
+                )
+        }
+    }
+}
+</code></pre>
+<p id="t-492"><a data-pagefind-ignore href="?t=492#t-492" title="Play at 08:12">08:12</a> Note that we're drawing all cart items behind the gray rectangle for the sole purpose of animating newly added items into the cart. And we animate by first calling the <code>transition</code> modifier with an offset transition and then setting the default animation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [<span class="hljs-type">Int</span>] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+                .<span class="hljs-identifier">background</span>(
+                    <span class="hljs-identifier">ZStack</span> {
+                        <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>)
+                                .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                                .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">-100</span>))
+                        }
+                    }
+                )
+        }
+    }
+}
+</code></pre>
+<p id="t-614"><a data-pagefind-ignore href="?t=614#t-614" title="Play at 10:14">10:14</a> We're getting closer, because new items now animate straight down into the cart, but we still have to calculate the correct offset with which to start the transition.</p>
+<p id="t-657"><a data-pagefind-ignore href="?t=657#t-657" title="Play at 10:57">10:57</a> In UIKit, we would simply store the location of the shopping item button as a <code>CGPoint</code> and later convert it into the shopping cart's coordinate system. But SwiftUI provides <code>Anchor</code>, which is a type that stores both a <code>CGPoint</code> and its originating coordinate system.</p>
+<p id="t-715"><a data-pagefind-ignore href="?t=715#t-715" title="Play at 11:55">11:55</a> We update <code>cartItems</code> to store shopping items' indices together with anchors that point to the locations from where the items originate. Later, we'll be able to convert these anchors into coordinates that we can use in the context of the shopping cart's view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-752"><a data-pagefind-ignore href="?t=752#t-752" title="Play at 12:32">12:32</a> In order to get an anchor, we can use an <code>anchorPreference</code> on the shopping item. For this preference, we need to define a key that uses <code>Anchor&lt;CGPoint&gt;</code> as its value type:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AnchorKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Value</span> = <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                        <span class="hljs-comment">// todo
+</span>                    }) {
+                        <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                            .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">AnchorKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">topLeading</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+                    }
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-864"><a data-pagefind-ignore href="?t=864#t-864" title="Play at 14:24">14:24</a> To conform to the <code>PreferenceKey</code> protocol, we have to provide a default value and a reduce function. But we can't supply a default value of the type <code>Anchor&lt;CGPoint&gt;</code> because we don't yet have a view or coordinate system to take an anchor from. So we define the value type as an optional, and we use <code>nil</code> as the default value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AnchorKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Value</span> = <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;?
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">Value</span> { <span class="hljs-keyword">nil</span> }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-907"><a data-pagefind-ignore href="?t=907#t-907" title="Play at 15:07">15:07</a> In the reduce function, all we have to do is assign the value that we receive from the <code>nextValue</code> function argument to the in-out variable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AnchorKey</span>: <span class="hljs-type">PreferenceKey</span> {
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Value</span> = <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;?
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">defaultValue</span>: <span class="hljs-type">Value</span> { <span class="hljs-keyword">nil</span> }
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">value</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Value</span>, <span class="hljs-identifier">nextValue</span>: () -&gt; <span class="hljs-type">Value</span>) {
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">nextValue</span>()
+    }
+}
+</code></pre>
+<p id="t-953"><a data-pagefind-ignore href="?t=953#t-953" title="Play at 15:53">15:53</a> There's a compiler error we have to fix before code completion works again. Where we display the cart items, we now have to get the <code>index</code> out of the tuple that we get from the enumeration:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+        .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">-100</span>))
+}
+</code></pre>
+<p id="t-1039"><a data-pagefind-ignore href="?t=1039#t-1039" title="Play at 17:19">17:19</a> The anchor preference on the shopping item propagates up the view hierarchy and we can read it using an <code>overlayPreferenceValue</code> on the button. The problem with this setup is that we need the anchor inside the button's action:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                        <span class="hljs-comment">// needs index and anchor
+</span>                    }) {
+                        <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                            .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">AnchorKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">topLeading</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+                    }
+                    .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">AnchorKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">anchor</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-comment">// use anchor
+</span>                    }
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-1094"><a data-pagefind-ignore href="?t=1094#t-1094" title="Play at 18:14">18:14</a> If we turn things around by overlaying the button on the <code>ShoppingItem</code> icon, we can get access to the anchor preference inside the button's action closure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">ForEach</span>(<span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">colors</span>.<span class="hljs-identifier">count</span>) { <span class="hljs-identifier">index</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>)
+                        .<span class="hljs-identifier">anchorPreference</span>(<span class="hljs-identifier">key</span>: <span class="hljs-identifier">AnchorKey</span>.<span class="hljs-keyword">self</span>, <span class="hljs-identifier">value</span>: .<span class="hljs-identifier">topLeading</span>, <span class="hljs-identifier">transform</span>: { <span class="hljs-identifier">$0</span> })
+                        .<span class="hljs-identifier">overlayPreferenceValue</span>(<span class="hljs-identifier">AnchorKey</span>.<span class="hljs-keyword">self</span>) { <span class="hljs-identifier">anchor</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">Button</span>(<span class="hljs-identifier">action</span>: {
+                                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">append</span>((<span class="hljs-identifier">index</span>: <span class="hljs-identifier">index</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-identifier">anchor</span>!))
+                            }, <span class="hljs-identifier">label</span>: { <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">clear</span> })
+                        }
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p>The button is now an invisible overlay on top of the icon since we use a clear color as the button's contents, which is admittedly a bit hacky.</p>
+<p>Also, we force-unwrap the optional anchor because we know that we get an anchor back from the preference, but it might be a good idea to abstract the optional away so that we won't make any mistakes with this in the future.</p>
+<p id="t-1181"><a data-pagefind-ignore href="?t=1181#t-1181" title="Play at 19:41">19:41</a> Now we should have all the information we need to configure the correct transition for the shopping item going into the cart.</p>
+<h2>Animating from Button to Cart</h2>
+<p id="t-1201"><a data-pagefind-ignore href="?t=1201#t-1201" title="Play at 20:01">20:01</a> We embed the shopping item in a <code>GeometryReader</code>, which gives us access to a geometry proxy. By passing the anchor to the proxy, we transform the anchor back to a <code>CGPoint</code> in the current coordinate system:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+                .<span class="hljs-identifier">background</span>(
+                    <span class="hljs-identifier">ZStack</span> {
+                        <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                                <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">y</span>))
+                            }
+                        }
+                    }
+                )
+        }
+    }
+}
+</code></pre>
+<p id="t-1252"><a data-pagefind-ignore href="?t=1252#t-1252" title="Play at 20:52">20:52</a> When we tap one of the buttons, nothing happens. It took us quite a bit of time to figure out that this is because a <code>GeometryReader</code> is added to the view when we add a new cart item to the array, and the transition on the <code>ShoppingItem</code> — hidden inside the <code>GeometryReader</code> — is unaffected by this view update.</p>
+<p>By pulling the <code>GeometryReader</code> outside the <code>ForEach</code>, we're adding a <code>ShoppingItem</code> view itself, and so the view's transition comes into effect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+                .<span class="hljs-identifier">background</span>(
+                    <span class="hljs-identifier">ZStack</span> {
+                        <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                                <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">y</span>))
+                            }
+                        }
+                    }
+                )
+        }
+    }
+}
+</code></pre>
+<p id="t-1316"><a data-pagefind-ignore href="?t=1316#t-1316" title="Play at 21:56">21:56</a> The new cart item now starts at the correct position, and it animates to the top-left corner of the shopping cart, but we want it to move to the cart's center. Let's break down what happens here.</p>
+<p id="t-1342"><a data-pagefind-ignore href="?t=1342#t-1342" title="Play at 22:22">22:22</a> A <code>ZStack</code> always takes on the same size as its contents. If the shopping items were direct children of the <code>ZStack</code>, the <code>ZStack</code> would be 50 by 50 points. But the <code>ZStack</code> contains a <code>GeometryReader</code>, which grows to take up all the available space, so it becomes as large as the gray rounded rectangle.</p>
+<p>Without the <code>GeometryReader</code>, the <code>ZStack</code> would shrink until it had the same size as the icons, thereby centering the icons behind the gray rectangle. And this is precisely what happens if we pull the <code>GeometryReader</code> outside the <code>ZStack</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+                .<span class="hljs-identifier">background</span>(
+                    <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-identifier">ZStack</span> {
+                            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                                <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">y</span>))
+                            }
+                        }
+                    }
+                )
+        }
+    }
+}
+</code></pre>
+<p id="t-1453"><a data-pagefind-ignore href="?t=1453#t-1453" title="Play at 24:13">24:13</a> Now, new cart items animate to the correct location — centered behind the gray rectangle — but they start at a small offset from the button. That's because we're converting the anchor to a point in the coordinate system of the <code>GeometryReader</code> that is slightly larger than the shopping item. This results in the starting position of a newly added cart item being offset by the same distance as the target position is offset to its surrounding gray rectangle.</p>
+<p id="t-1512"><a data-pagefind-ignore href="?t=1512#t-1512" title="Play at 25:12">25:12</a> We're not sure what the best way to fix this is. One way is to force the geometry reader to have the same size as the shopping item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">cartItems</span>: [(<span class="hljs-identifier">index</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">anchor</span>: <span class="hljs-type">Anchor</span>&lt;<span class="hljs-type">CGPoint</span>&gt;)] = []
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">5</span>)
+                .<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+                .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">80</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">80</span>)
+                .<span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">count</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+                .<span class="hljs-identifier">background</span>(
+                    <span class="hljs-identifier">GeometryReader</span> { <span class="hljs-identifier">proxy</span> <span class="hljs-keyword">in</span>
+                        <span class="hljs-identifier">ZStack</span> {
+                            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">cartItems</span>.<span class="hljs-identifier">enumerated</span>()), <span class="hljs-identifier">id</span>: \.<span class="hljs-identifier">offset</span>) { (<span class="hljs-keyword">_</span>, <span class="hljs-identifier">item</span>) <span class="hljs-keyword">in</span>
+                                <span class="hljs-identifier">ShoppingItem</span>(<span class="hljs-identifier">index</span>: <span class="hljs-identifier">item</span>.<span class="hljs-identifier">index</span>)
+                                    .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>)
+                                    .<span class="hljs-identifier">transition</span>(.<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">proxy</span>[<span class="hljs-identifier">item</span>.<span class="hljs-identifier">anchor</span>].<span class="hljs-identifier">y</span>))
+                            }
+                        }
+                    }.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">50</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+                )
+        }
+    }
+}
+</code></pre>
+<p id="t-1554"><a data-pagefind-ignore href="?t=1554#t-1554" title="Play at 25:54">25:54</a> This doesn't feel like the most beautiful solution. For one, we should abstract away the size we're setting on both the <code>GeometryReader</code> and on the <code>ShoppingItem</code>. But at least it's a practical solution that makes sense.</p>
+<p id="t-1571"><a data-pagefind-ignore href="?t=1571#t-1571" title="Play at 26:11">26:11</a> There are other improvements to make. Maybe we could show the items inside the cart, think of a more interesting animation, or simply clean up our code. But let's call it a day for now.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode175.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E175-building-a-shopping-cart-animation" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E175-building-a-shopping-cart-animation">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">October 25, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map Routing: Shortest Distance from Point to Line - Swift Talk - objc.io</title>
+  <meta name="description" content="We start implementing the routing logic by looking at the problem of calculating the shortest distance from a point to a line.">
+  <meta data-pagefind-meta="collection[content]" content="Map Routing"><meta data-pagefind-meta="date[content]" content="Nov 23, 2018"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="128"><meta data-pagefind-meta="synopsis[content]" content="We start implementing the routing logic by looking at the problem of calculating the shortest distance from a point to a line."><meta data-pagefind-filter="collection[content]" content="map-routing"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/739679550-a5f6d099ce7bd61d12680fe6289ae81ab1be792994fe2abb8dc4a79c4e8418df-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E128-shortest-distance-from-point-to-line">
+  <meta property="og:title" content="Map Routing: Shortest Distance from Point to Line"><meta property="og:description" content="We start implementing the routing logic by looking at the problem of calculating the shortest distance from a point to a line.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E128-shortest-distance-from-point-to-line">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/739679550-a5f6d099ce7bd61d12680fe6289ae81ab1be792994fe2abb8dc4a79c4e8418df-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 128</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Map Routing: Shortest Distance from Point to Line</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/301160346?dnt=1" title="Map Routing: Shortest Distance from Point to Line — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">26:45</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="22" href="?t=22#video"><span class="hover-cascade__underline">Finding Track Overlaps</span><span class="ml-auto color-orange pl-">00:22</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="226" href="?t=226#video"><span class="hover-cascade__underline">Finding the Distance between a Point and a Line</span><span class="ml-auto color-orange pl-">03:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="538" href="?t=538#video"><span class="hover-cascade__underline">Solving Equations</span><span class="ml-auto color-orange pl-">08:58</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="773" href="?t=773#video"><span class="hover-cascade__underline">Translating Math to Code</span><span class="ml-auto color-orange pl-">12:53</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1349" href="?t=1349#video"><span class="hover-cascade__underline">Visualizing</span><span class="ml-auto color-orange pl-">22:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1552" href="?t=1552#video"><span class="hover-cascade__underline">Next Step</span><span class="ml-auto color-orange pl-">25:52</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We start implementing the routing logic by looking at the problem of calculating the shortest distance from a point to a line.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today's episode will be math-heavy! We're still working on our routing app, and we're going to take the first step toward building a graph from our set of tracks.</p>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML' async></script>
+<h2>Finding Track Overlaps</h2>
+<p id="t-22"><a data-pagefind-ignore href="?t=22#t-22" title="Play at 00:22">00:22</a> This image of a simplified version of our app, with just two tracks and very few points, illustrates the challenge we're facing. In the end, we want to use a shortest path algorithm to create a route across a graph of tracks. But before we can build a graph from all the tracks, we need to figure out how the tracks overlap.</p>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-1.png" style="max-width:20em">
+<p id="t-62"><a data-pagefind-ignore href="?t=62#t-62" title="Play at 01:02">01:02</a> In past episodes, we took a set of GPX files — each containing an array of points that makes up a track — and plotted them on the map. When we look at the plotted tracks, we already see a graph of connected lines, but they're still only separate lines that just happen to be drawn close to each other. So we need to find a way to determine whether the tracks actually overlap.</p>
+<p id="t-111"><a data-pagefind-ignore href="?t=111#t-111" title="Play at 01:51">01:51</a> If we'd just look at the distance between the points of different tracks in the above image, we wouldn't be able to find an overlap. Instead, the key is to look at how close each point is to a line segment of the other track. Only then can we find the part that the red and blue tracks have in common:</p>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-2.png" style="max-width:20em">
+<p id="t-201"><a data-pagefind-ignore href="?t=201#t-201" title="Play at 03:21">03:21</a> The GPX files that make up the tracks are not exactly accurate; a point from one track is probably not precisely on the line between two points from another track. This becomes clearer when we zoom in and simplify this example even more:</p>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-3.png" style="max-width:20em">
+<p>The challenge is how we determine whether point P is close enough to the line segment between S1 and S2 to be considered overlapping.</p>
+<h2>Finding the Distance between a Point and a Line</h2>
+<p id="t-226"><a data-pagefind-ignore href="?t=226#t-226" title="Play at 03:46">03:46</a> We need to find the point on the line between S1 and S2 that's closest to P. Let's call that point C. We know the line from P to C is perpendicular to the line from S1 to S2. If we know the distance between P and C, we can decide whether P is on the line segment, and therefore, whether or not the tracks overlap:</p>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-4.png" style="max-width:20em">
+<p id="t-282"><a data-pagefind-ignore href="?t=282#t-282" title="Play at 04:42">04:42</a> So we need to find C. And we know it's between S1 and S2. Let's move away from the map and treat this problem in a more mathematical way. We can draw the situation on a grid, and we can think of the lines S1–S2 and P–C as vectors:</p>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-5.png" style="max-width:20em">
+<p id="t-343"><a data-pagefind-ignore href="?t=343#t-343" title="Play at 05:43">05:43</a> As it turns out, the problem becomes much simpler if we translate the origin to S1 — though we have to remember to move the origin back after we've found C:</p>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-6.png" style="max-width:20em">
+<p id="t-376"><a data-pagefind-ignore href="?t=376#t-376" title="Play at 06:16">06:16</a> A side note: we're not taking into account the fact that the map points are on a sphere. We don't believe the earth is flat; we're just pretending it is, and we can do so because we're working with locations that are very close together.</p>
+<p id="t-403"><a data-pagefind-ignore href="?t=403#t-403" title="Play at 06:43">06:43</a> We have to find the x and y of C. In order to find these two variables, we'll need at least two equations. The first thing we know is that C is a point on the line from S1 to S2. The following equation expresses that C equals some constant times the vector from S1 to S2:</p>
+<p>$$C = \lambda \overrightarrow{S1S2}$$</p>
+<p id="t-462"><a data-pagefind-ignore href="?t=462#t-462" title="Play at 07:42">07:42</a> Lambda, λ, can be any value from 0 to 1. If it's 0, that means C is the same as S1. If it's 1, then C equals S2. Just eyeballing it, it looks like λ is around 0.6 in our example.</p>
+<p id="t-491"><a data-pagefind-ignore href="?t=491#t-491" title="Play at 08:11">08:11</a> The other thing we know is that the two vectors are perpendicular to each other. This means that we can take the dot product of the two vectors (multiplying the corresponding components of two vectors and adding them up), and the result of this equals zero:</p>
+<p>$$\overrightarrow{S1S2} \cdot \overrightarrow{PC} = 0$$</p>
+<h2>Solving Equations</h2>
+<p id="t-538"><a data-pagefind-ignore href="?t=538#t-538" title="Play at 08:58">08:58</a> Since we moved the origin to S1, we can simplify these two equations:</p>
+<p>$$C = \lambda S2$$</p>
+<p>$$S2 \cdot \overrightarrow{PC} = 0$$</p>
+<p id="t-573"><a data-pagefind-ignore href="?t=573#t-573" title="Play at 09:33">09:33</a> In the first equation, we don't know what C and λ are, and in the second one, we don't know what C is, but we can take the right-hand side of the first equation and substitute C in the second equation:</p>
+<p>$$S2 \cdot \overrightarrow{P(\lambda S2)} = 0$$</p>
+<p id="t-596"><a data-pagefind-ignore href="?t=596#t-596" title="Play at 09:56">09:56</a> λ is the only unknown in this equation, and if we can solve it, then we'll know C as well. The only thing to do now is to isolate λ on one side of the equals sign. We can rewrite the vector as a subtraction:</p>
+<p>$$S2 \cdot ( \lambda S2 - P) = 0$$</p>
+<p id="t-647"><a data-pagefind-ignore href="?t=647#t-647" title="Play at 10:47">10:47</a> Then we distribute the S2 factor:</p>
+<p>$$S2 \cdot \lambda S2 - S2 \cdot P = 0$$</p>
+<p id="t-685"><a data-pagefind-ignore href="?t=685#t-685" title="Play at 11:25">11:25</a> We move the second half over to the other side by adding it to both sides:</p>
+<p>$$\lambda S2 \cdot   S2 = S2 \cdot P$$</p>
+<p id="t-717"><a data-pagefind-ignore href="?t=717#t-717" title="Play at 11:57">11:57</a> We divide both sides by S2 • S2:</p>
+<p>$$\frac{\lambda S2 \cdot   S2}{S2\cdot S2} = \frac{S2 \cdot P}{S2\cdot S2}$$</p>
+<p id="t-729"><a data-pagefind-ignore href="?t=729#t-729" title="Play at 12:09">12:09</a> Now we can cross out the two occurrences of S2 • S2 on the left-hand side, and then we have a formula for the lambda value:</p>
+<p>$$\lambda = \frac{S2 \cdot P}{S2\cdot S2}$$</p>
+<p id="t-736"><a data-pagefind-ignore href="?t=736#t-736" title="Play at 12:16">12:16</a> In other words, we compute λ by dividing the dot product of S2 and P by the dot product of S2 and itself. Let's translate this to code.</p>
+<h2>Translating Math to Code</h2>
+<p id="t-773"><a data-pagefind-ignore href="?t=773#t-773" title="Play at 12:53">12:53</a> We want to first make this calculation work using <code>CGPoint</code> so that we can visualize that it works in our playground. But later on, we'll need to use the same code when we work with <code>CLLocationCoordinate2D</code>s on a map. In order to abstract away this difference, we write a protocol that can represent any vector with two numeric components. By constraining the component type to <code>Numeric</code>, we can use operators such as <code>*</code>, <code>+</code>, and <code>-</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Vector2</span> {
+    <span class="hljs-keyword">associatedtype</span> <span class="hljs-identifier">Component</span>: <span class="hljs-type">Numeric</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">x</span>: <span class="hljs-type">Component</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">y</span>: <span class="hljs-type">Component</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">x</span>: <span class="hljs-type">Component</span>, <span class="hljs-identifier">y</span>: <span class="hljs-type">Component</span>)
+}
+</code></pre>
+<p id="t-875"><a data-pagefind-ignore href="?t=875#t-875" title="Play at 14:35">14:35</a> Since <code>CGPoint</code> already meets the requirements of this protocol, we can simply state its conformance:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">CGPoint</span>: <span class="hljs-type">Vector2</span> {}
+</code></pre>
+<p id="t-894"><a data-pagefind-ignore href="?t=894#t-894" title="Play at 14:54">14:54</a> We compute a lambda value from the two points S2 and P, which are a type of <code>Vector2</code>. The lambda value we return is of the <code>Component</code> type from the two passed-in points. So, in case we pass two <code>CGPoint</code>s to this function, the return value is a <code>CGFloat</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">computeLambda</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">Vector2</span>&gt;(<span class="hljs-identifier">s2</span>: <span class="hljs-type">V</span>, <span class="hljs-identifier">p</span>: <span class="hljs-type">V</span>) -&gt; <span class="hljs-type">V</span>.<span class="hljs-type">Component</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">s2</span>.<span class="hljs-identifier">dot</span>(<span class="hljs-identifier">p</span>) / <span class="hljs-identifier">s2</span>.<span class="hljs-identifier">dot</span>(<span class="hljs-identifier">s2</span>)
+}
+</code></pre>
+<p id="t-959"><a data-pagefind-ignore href="?t=959#t-959" title="Play at 15:59">15:59</a> We need to write the <code>dot</code> method, which performs the dot product operation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">dot</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Component</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">x</span> * <span class="hljs-identifier">other</span>.<span class="hljs-identifier">x</span> + <span class="hljs-identifier">y</span> * <span class="hljs-identifier">other</span>.<span class="hljs-identifier">y</span>
+    }
+}
+</code></pre>
+<p id="t-999"><a data-pagefind-ignore href="?t=999#t-999" title="Play at 16:39">16:39</a> And in order to use the division operator, we have to constrain the vector's component to be a <code>FloatingPoint</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">computeLambda</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">Vector2</span>&gt;(<span class="hljs-identifier">s2</span>: <span class="hljs-type">V</span>, <span class="hljs-identifier">p</span>: <span class="hljs-type">V</span>) -&gt; <span class="hljs-type">V</span>.<span class="hljs-type">Component</span> <span class="hljs-keyword">where</span> <span class="hljs-type">V</span>.<span class="hljs-type">Component</span>: <span class="hljs-type">FloatingPoint</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">s2</span>.<span class="hljs-identifier">dot</span>(<span class="hljs-identifier">p</span>) / <span class="hljs-identifier">s2</span>.<span class="hljs-identifier">dot</span>(<span class="hljs-identifier">s2</span>)
+}
+</code></pre>
+<p id="t-1024"><a data-pagefind-ignore href="?t=1024#t-1024" title="Play at 17:04">17:04</a> The lambda calculation is just part of the operation. We use this value to find the point on a line that's closest to a given point. We want the API for this operation to look like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">closestPoint</span>(<span class="hljs-identifier">on</span> <span class="hljs-identifier">line</span>: (<span class="hljs-type">Self</span>, <span class="hljs-type">Self</span>)) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1108"><a data-pagefind-ignore href="?t=1108#t-1108" title="Play at 18:28">18:28</a> In here, we start by giving the various input points the same names as in our formulas. And we immediately translate the origin by subtracting S1 from both S2 and P:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">closestPoint</span>(<span class="hljs-identifier">on</span> <span class="hljs-identifier">line</span>: (<span class="hljs-type">Self</span>, <span class="hljs-type">Self</span>)) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s1</span> = <span class="hljs-identifier">line</span>.<span class="hljs-number">0</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s2</span> = <span class="hljs-identifier">line</span>.<span class="hljs-number">1</span> - <span class="hljs-identifier">s1</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-keyword">self</span> - <span class="hljs-identifier">s1</span>
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1176"><a data-pagefind-ignore href="?t=1176#t-1176" title="Play at 19:36">19:36</a> To use the <code>-</code> operator this way, we have to add the minus function to <code>Vector2</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> -(<span class="hljs-identifier">l</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">r</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">Self</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">l</span>.<span class="hljs-identifier">x</span> - <span class="hljs-identifier">r</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">l</span>.<span class="hljs-identifier">y</span> - <span class="hljs-identifier">r</span>.<span class="hljs-identifier">y</span>)
+    }
+}
+</code></pre>
+<p id="t-1221"><a data-pagefind-ignore href="?t=1221#t-1221" title="Play at 20:21">20:21</a> Now we can move on to compute λ and then use that to find the closest point C. We also add S1 to C, in order to undo the coordinate system translation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">closestPoint</span>(<span class="hljs-identifier">on</span> <span class="hljs-identifier">line</span>: (<span class="hljs-type">Self</span>, <span class="hljs-type">Self</span>)) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s1</span> = <span class="hljs-identifier">line</span>.<span class="hljs-number">0</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s2</span> = <span class="hljs-identifier">line</span>.<span class="hljs-number">1</span> - <span class="hljs-identifier">s1</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-keyword">self</span> - <span class="hljs-identifier">s1</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">lambda</span> = <span class="hljs-identifier">computeLambda</span>(<span class="hljs-identifier">s2</span>: <span class="hljs-identifier">s2</span>, <span class="hljs-identifier">p</span>: <span class="hljs-identifier">p</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">s1</span> + <span class="hljs-identifier">lambda</span> * <span class="hljs-identifier">s2</span>
+    }
+}
+</code></pre>
+<p id="t-1270"><a data-pagefind-ignore href="?t=1270#t-1270" title="Play at 21:10">21:10</a> We already use the <code>+</code> and <code>*</code> operators, but like with the minus operation, we still have to write these functions ourselves:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> +(<span class="hljs-identifier">l</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">r</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">Self</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">l</span>.<span class="hljs-identifier">x</span> + <span class="hljs-identifier">r</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">l</span>.<span class="hljs-identifier">y</span> + <span class="hljs-identifier">r</span>.<span class="hljs-identifier">y</span>)
+    }
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> *(<span class="hljs-identifier">l</span>: <span class="hljs-type">Component</span>, <span class="hljs-identifier">r</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">Self</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">l</span> * <span class="hljs-identifier">r</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">l</span> * <span class="hljs-identifier">r</span>.<span class="hljs-identifier">y</span>)
+    }
+}
+</code></pre>
+<p id="t-1314"><a data-pagefind-ignore href="?t=1314#t-1314" title="Play at 21:54">21:54</a> And we have to constrain the component type to be a <code>FloatingPoint</code> in order to make <code>computeLambda</code> work:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Component</span>: <span class="hljs-type">FloatingPoint</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">closestPoint</span>(<span class="hljs-identifier">on</span> <span class="hljs-identifier">line</span>: (<span class="hljs-type">Self</span>, <span class="hljs-type">Self</span>)) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1327"><a data-pagefind-ignore href="?t=1327#t-1327" title="Play at 22:07">22:07</a> We might as well inline the lambda computation, since we don't really need it for anything else, so we remove the <code>computeLambda</code> function entirely:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Vector2</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Component</span>: <span class="hljs-type">FloatingPoint</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">closestPoint</span>(<span class="hljs-identifier">on</span> <span class="hljs-identifier">line</span>: (<span class="hljs-type">Self</span>, <span class="hljs-type">Self</span>)) -&gt; <span class="hljs-type">Self</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s1</span> = <span class="hljs-identifier">line</span>.<span class="hljs-number">0</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s2</span> = <span class="hljs-identifier">line</span>.<span class="hljs-number">1</span> - <span class="hljs-identifier">s1</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-keyword">self</span> - <span class="hljs-identifier">s1</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">lambda</span> = <span class="hljs-identifier">s2</span>.<span class="hljs-identifier">dot</span>(<span class="hljs-identifier">p</span>) / <span class="hljs-identifier">s2</span>.<span class="hljs-identifier">dot</span>(<span class="hljs-identifier">s2</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">s1</span> + <span class="hljs-identifier">lambda</span> * <span class="hljs-identifier">s2</span>
+    }
+}
+</code></pre>
+<h2>Visualizing</h2>
+<p id="t-1349"><a data-pagefind-ignore href="?t=1349#t-1349" title="Play at 22:29">22:29</a> Let's see if we did everything right. We've prepared a <code>PointsView</code> that draws our example problem on a grid so that we can see it in our playground:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">s1</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">3</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">2</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">s2</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">3</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">4</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">4</span>)
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">p</span>.<span class="hljs-identifier">closestPoint</span>(<span class="hljs-identifier">on</span>: (<span class="hljs-identifier">s1</span>, <span class="hljs-identifier">s2</span>))
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">view</span> = <span class="hljs-identifier">PointsView</span>(<span class="hljs-identifier">s1</span>: <span class="hljs-identifier">s1</span>, <span class="hljs-identifier">s2</span>: <span class="hljs-identifier">s2</span>, <span class="hljs-identifier">p</span>: <span class="hljs-identifier">p</span>, <span class="hljs-identifier">c</span>: <span class="hljs-identifier">c</span>)
+</code></pre>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-7.png" style="max-width:20em">
+<p id="t-1454"><a data-pagefind-ignore href="?t=1454#t-1454" title="Play at 24:14">24:14</a> That seems to work well: the green dot is the computed closest point C, and the two lines look perpendicular to each other. However, there's still a tricky part to our algorithm. If we move P farther to the right, we might end up with a closest point C that lies outside the line segment:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">s1</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">3</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">2</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">s2</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">3</span>)
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-number">5</span>)
+</code></pre>
+<img src="https://d2sazdeahkz1yk.cloudfront.net/images/128-8.png" style="max-width:20em">
+<p>In our case, we want to find out how close a point P is to a line segment, and not just the distance from P to the infinite line through the other two points. So we should clamp the lambda value to 0 and 1, which results in C always being on the line segment itself.</p>
+<h2>Next Step</h2>
+<p id="t-1552"><a data-pagefind-ignore href="?t=1552#t-1552" title="Play at 25:52">25:52</a> This is all pretty abstract still, but today's work is going to be essential for building up our graph. For each point of every track, we'll determine whether or not there's a line segment in another track that's close to it, which would mean that those tracks overlap. Let's look at this in more detail next week!</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode128.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E128-shortest-distance-from-point-to-line" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E128-shortest-distance-from-point-to-line">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.2</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/map-routing" aria-label="Map Routing"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Map%20Routing.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/map-routing">Map Routing</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">7 Episodes<span class="ph---">·</span>2h54min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E126-rendering-tracks">Rendering Tracks</a></span><span class="flex-none pl- pv- color-gray-70">19:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E127-selecting-points-on-tracks">Selecting Points on Tracks</a></span><span class="flex-none pl- pv- color-gray-70">25:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E128-shortest-distance-from-point-to-line">Shortest Distance from Point to Line</a></span><span class="flex-none pl- pv- color-gray-70">26:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E129-building-the-graph-part-1">Building the Graph (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">31:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E130-building-the-graph-part-2">Building the Graph (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">18:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E131-performance-optimizations">Performance Optimizations</a></span><span class="flex-none pl- pv- color-gray-70">21:15</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E132-dijkstra-s-shortest-path-algorithm">Dijkstra&#39;s Shortest Path Algorithm</a></span><span class="flex-none pl- pv- color-gray-70">30:46</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 23, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

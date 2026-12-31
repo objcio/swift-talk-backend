@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setting Up a Server-Side Swift Project - Swift Talk - objc.io</title>
+  <meta name="description" content="We set up our development environment using the Swift package manager and Docker.">
+  <meta data-pagefind-meta="collection[content]" content="Server-Side Swift"><meta data-pagefind-meta="date[content]" content="Apr 7, 2017"><meta data-pagefind-meta="duration[content]" content="25 min"><meta data-pagefind-meta="number[content]" content="44"><meta data-pagefind-meta="synopsis[content]" content="We set up our development environment using the Swift package manager and Docker."><meta data-pagefind-filter="collection[content]" content="server-side-swift"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731751480-8ada5edc199343868d55c7cc20d116054484e541b057e043a2f0e386412cbd51-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E44-setting-up-a-server-side-swift-project">
+  <meta property="og:title" content="Setting Up a Server-Side Swift Project"><meta property="og:description" content="We set up our development environment using the Swift package manager and Docker.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E44-setting-up-a-server-side-swift-project">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731751480-8ada5edc199343868d55c7cc20d116054484e541b057e043a2f0e386412cbd51-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 44</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Setting Up a Server-Side Swift Project</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294558401?dnt=1" title="Setting Up a Server-Side Swift Project — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">24:33</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="125" href="?t=125#video"><span class="hover-cascade__underline">Creating a Package</span><span class="ml-auto color-orange pl-">02:05</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="339" href="?t=339#video"><span class="hover-cascade__underline">Using Docker</span><span class="ml-auto color-orange pl-">05:39</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="637" href="?t=637#video"><span class="hover-cascade__underline">Composing Microservices</span><span class="ml-auto color-orange pl-">10:37</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We set up our development environment using the Swift package manager and Docker.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we'll look at how to set up a server-side Swift project, which is something we actually want to use in a production app. In the end, it'll run on a Linux server somewhere in the cloud, so to write and test the code, we also need a local Linux environment. Today we'll go through the steps of setting this up. In a later episode, we can continue to actually do something useful with this infrastructure, implement routing and an API wrapping around PostgreSQL, etc.</p>
+<p id="t-62"><a data-pagefind-ignore href="?t=62#t-62" title="Play at 01:02">01:02</a> We're going to use <a href="https://docs.docker.com/docker-for-mac/">Docker for Mac</a> to run everything. At first we'll create a command line project for the web server and then &quot;dockerize&quot; it. To continue, we have to download and install Docker for Mac.</p>
+<h2>Creating a Package</h2>
+<p id="t-125"><a data-pagefind-ignore href="?t=125#t-125" title="Play at 02:05">02:05</a> We start with an empty directory called <code>&quot;swift-server&quot;</code> and create everything from scratch. Using Terminal, we create a new Swift package in this directory, which results in the creation of a little bit of boilerplate code, like the <code>Package.swift</code> file:</p>
+<pre><code>swift package init --type executable
+</code></pre>
+<p id="t-158"><a data-pagefind-ignore href="?t=158#t-158" title="Play at 02:38">02:38</a> We want to run a web server, for which we'll use a library called <a href="https://github.com/kylef/Curassow">Curassow</a>, a relatively simple HTTP server. We copy the dependencies into our <code>Package.swift</code> file:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">PackageDescription</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-identifier">package</span> = <span class="hljs-identifier">Package</span>(
+    <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;swift-server&quot;</span>,
+    <span class="hljs-identifier">dependencies</span>: [
+      .<span class="hljs-identifier">Package</span>(<span class="hljs-identifier">url</span>: <span class="hljs-string">&quot;https://github.com/kylef/Curassow.git&quot;</span>, <span class="hljs-identifier">majorVersion</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">minor</span>: <span class="hljs-number">6</span>),
+    ]
+)
+</code></pre>
+<p id="t-206"><a data-pagefind-ignore href="?t=206#t-206" title="Play at 03:26">03:26</a> This specifies a version of the package that has to be downloaded from GitHub. If we run <code>swift build</code>, the package will be downloaded, along with all of its sub-dependencies.</p>
+<p id="t-231"><a data-pagefind-ignore href="?t=231#t-231" title="Play at 03:51">03:51</a> We copy the sample code from Curassow's documentation to test our web server. This simply responds to each request with <code>&quot;Hello World&quot;</code>. We edit <code>main.swift</code>, which is in the Sources directory, and replace its content with the sample code:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">Curassow</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">Inquiline</span>
+
+<span class="hljs-identifier">serve</span> { <span class="hljs-identifier">request</span> <span class="hljs-keyword">in</span>
+  <span class="hljs-keyword">return</span> <span class="hljs-identifier">Response</span>(.<span class="hljs-identifier">ok</span>, <span class="hljs-identifier">contentType</span>: <span class="hljs-string">&quot;text/plain&quot;</span>, <span class="hljs-identifier">content</span>: <span class="hljs-string">&quot;Hello World&quot;</span>)
+}
+</code></pre>
+<p>Note: we fixed the argument label from <code>body</code> to <code>content</code> because this has changed in Curassow's current version.</p>
+<p id="t-293"><a data-pagefind-ignore href="?t=293#t-293" title="Play at 04:53">04:53</a> After compiling again with <code>swift build</code>, we run the new executable, <code>.build/debug/swift-server</code>, which starts the server process. The terminal reports that it's listening for requests on port 8000. When we open a browser window and go to <code>http://0.0.0.0:8000</code>, we receive our <code>&quot;Hello World&quot;</code> response.</p>
+<h2>Using Docker</h2>
+<p id="t-339"><a data-pagefind-ignore href="?t=339#t-339" title="Play at 05:39">05:39</a> Our server is now running locally on our Mac, but we want to use it in a Docker environment to make sure everything also works on Linux. To migrate to Docker, we create a file called <code>Dockerfile</code> in our root directory. In it, we specify that we want to use a standard Swift image — this actually provides us with a Linux distribution with Swift installed. We also specify a working directory:</p>
+<pre><code>FROM swift:3.0.2
+
+WORKDIR /app
+</code></pre>
+<p id="t-401"><a data-pagefind-ignore href="?t=401#t-401" title="Play at 06:41">06:41</a> In the following lines, we write out the steps that should be taken to compile and run our image. First, we copy <code>Package.swift</code> and fetch its dependencies:</p>
+<pre><code>COPY Package.swift ./
+RUN swift package fetch
+</code></pre>
+<p id="t-425"><a data-pagefind-ignore href="?t=425#t-425" title="Play at 07:05">07:05</a> Then, we copy our source code:</p>
+<pre><code>COPY Sources ./Sources
+</code></pre>
+<p>By separating this into two steps, we use a smart caching system. When building, Docker goes through these lines from top to bottom, and if any step contains changes, it decides to execute from that step forward. In other words, if we make changes to <code>Package.swift</code>, all the steps are executed. If we only change something in <code>main.swift</code>, Docker can reuse the cached packages and it doesn't have to download and compile everything again, with the exception of our source files.</p>
+<p id="t-484"><a data-pagefind-ignore href="?t=484#t-484" title="Play at 08:04">08:04</a> The last two lines tell Docker to build and run:</p>
+<pre><code>RUN swift build
+CMD ./.build/debug/swift-server
+</code></pre>
+<p id="t-504"><a data-pagefind-ignore href="?t=504#t-504" title="Play at 08:24">08:24</a> With this Dockerfile in place, we can go to the terminal and tell Docker to build. This command takes a name for the image, <code>&quot;swift-server&quot;</code>, and uses the current directory:</p>
+<pre><code>docker build -t swift-server ./
+</code></pre>
+<p id="t-521"><a data-pagefind-ignore href="?t=521#t-521" title="Play at 08:41">08:41</a> Building for the first time takes a while because Docker has to download the Linux distribution with Swift installed. Following our specification, Docker fetches the Swift image, creates the working directory, fetches the packages using the Swift package manager, copies our source files, and — in proper Docker lingo — builds our image and runs the container.</p>
+<p id="t-601"><a data-pagefind-ignore href="?t=601#t-601" title="Play at 10:01">10:01</a> Now we can tell Docker to run our server. We use a flag, <code>-p 8000:8000</code>, which exposes the port to the host system, macOS:</p>
+<pre><code>docker run -p 8000:8000 swift-server
+</code></pre>
+<p id="t-624"><a data-pagefind-ignore href="?t=624#t-624" title="Play at 10:24">10:24</a> In our browser, we still get &quot;Hello World&quot; — this time from Linux.</p>
+<h2>Composing Microservices</h2>
+<p id="t-637"><a data-pagefind-ignore href="?t=637#t-637" title="Play at 10:37">10:37</a> So we're running our Swift web server, but we'll also need a database server running PostgreSQL. We could return to our Dockerfile and add more steps to install PostgreSQL into our image, but instead, we should create a Docker Compose file that combines the web service and database service as so-called microservices. This allows us to fetch and use existing third-party images to build upon. By composing images, we'll also be able to separately use the database image during development later on.</p>
+<p id="t-707"><a data-pagefind-ignore href="?t=707#t-707" title="Play at 11:47">11:47</a> We create a Docker Compose file, <code>docker-compose.yml</code>. In this file, we specify the Docker Compose version; the current version is 3, but we tested with version 2. Then we'll specify the two services we need, which we'll call <code>web</code> and <code>db</code>:</p>
+<pre><code>version: '2'
+services:
+  web:
+  db:
+</code></pre>
+<p id="t-763"><a data-pagefind-ignore href="?t=763#t-763" title="Play at 12:43">12:43</a> For the <code>web</code> service, we have to specify a working directory. In our case, this should be the directory with the Dockerfile. Additionally, we specify the port mapping and dependency on the <code>db</code> service:</p>
+<pre><code>  web:
+    build: .
+    ports:
+      - &quot;8000:8000&quot;
+    depends_on:
+      - db
+</code></pre>
+<p id="t-799"><a data-pagefind-ignore href="?t=799#t-799" title="Play at 13:19">13:19</a> For the <code>db</code> service, we also specify a <code>build</code> location, for which we'll use a subdirectory called <code>database</code>. In this directory, we'll include another Dockerfile for the database image, which we'll call <code>postgres</code>:</p>
+<pre><code>  db:
+    build: database
+    image: postgres
+</code></pre>
+<p id="t-819"><a data-pagefind-ignore href="?t=819#t-819" title="Play at 13:39">13:39</a> Let's create the <code>database</code> directory with its own Dockerfile. In this file, we'll tell Docker that we want to use <code>postgres</code> as the base image. We'll use one command to copy some initial SQL to set up our database, along with some dummy content. If we copy an SQL file into a specific directory, it'll get executed by Docker:</p>
+<pre><code>FROM postgres
+
+COPY init.sql /docker-entrypoint-initdb.d/
+</code></pre>
+<p id="t-879"><a data-pagefind-ignore href="?t=879#t-879" title="Play at 14:39">14:39</a> Still in the <code>database</code> directory, we make the file called <code>init.sql</code>. In the file, we tell the database server to create a database, switch into that database, create a table, and insert one row:</p>
+<pre><code>CREATE DATABASE swift_talk;
+\c swift_talk;
+CREATE TABLE users (
+  name text,
+  age integer
+);
+INSERT INTO users (name, age) VALUES ('Chris', 32);
+</code></pre>
+<p id="t-941"><a data-pagefind-ignore href="?t=941#t-941" title="Play at 15:41">15:41</a> Now we can build this composite of two images by running from the root directory:</p>
+<pre><code>docker-compose build
+</code></pre>
+<p id="t-963"><a data-pagefind-ignore href="?t=963#t-963" title="Play at 16:03">16:03</a> It all feels a bit magical to us; the PostgreSQL image is built, the Swift image is built, the two are combined in some container and they can talk to each other, and port 8000 is the only thing that's exported to the outside system, macOS. Later, we can also expose PostgreSQL's default port 5432 to macOS in order to use the database on its own.</p>
+<p id="t-1013"><a data-pagefind-ignore href="?t=1013#t-1013" title="Play at 16:53">16:53</a> When the build is done, we can start running our image with <code>docker-compose up</code>, which starts the database server and the web server. The database container creates the database and the table and inserts our dummy data. In the browser, we'll still see <code>&quot;Hello World&quot;</code>, but now we can also try using our database.</p>
+<p id="t-1073"><a data-pagefind-ignore href="?t=1073#t-1073" title="Play at 17:53">17:53</a> We test the database in a new Terminal tab. The following command connects to the database container and executes the psql utility, which we use to connect to PostgreSQL:</p>
+<pre><code>docker exec -it swiftserver_db_1 psql -U postgres -d swift_talk
+</code></pre>
+<p id="t-1090"><a data-pagefind-ignore href="?t=1090#t-1090" title="Play at 18:10">18:10</a> When we execute this, we can ask the database about its relations and it shows the &quot;users&quot; table. We can then run <code>select * from users</code> and we'll get the dummy data we inserted:</p>
+<pre><code> name  | age
+-------+-----
+ Chris |  32
+(1 row)
+</code></pre>
+<p id="t-1109"><a data-pagefind-ignore href="?t=1109#t-1109" title="Play at 18:29">18:29</a> The cool thing is, because we now know how to build this image, we can deploy exactly the same image in production. In principle it will work the same way, aside from some hardware differences.</p>
+<p id="t-1134"><a data-pagefind-ignore href="?t=1134#t-1134" title="Play at 18:54">18:54</a> As a final step, we'll generate an Xcode project. This gives us benefits like autocompletion and the ability to run locally, which is faster than compiling and building everything with Docker. We want to run our code locally and still be able to access the same database we would from the Linux container.</p>
+<p id="t-1174"><a data-pagefind-ignore href="?t=1174#t-1174" title="Play at 19:34">19:34</a> We create a custom Compose file, specifically for development, with just the database in it: <code>docker-compose-dev.yml</code>. We specify the version, like before, and then we only specify the <code>db</code> service. In this service, we expose port 5432 to the host system. This gives us access to the database from Xcode:</p>
+<pre><code>version: '2'
+
+services:
+  db:
+    ports: 
+      - &quot;5432:5432&quot;
+</code></pre>
+<p id="t-1247"><a data-pagefind-ignore href="?t=1247#t-1247" title="Play at 20:47">20:47</a> We also make this file extend from our other YAML file by adding the following lines to the <code>db</code> service. We make a reference to the base file and specify the service that should be extended:</p>
+<pre><code>    extends:
+      file: docker-compose.yml
+      service: db
+</code></pre>
+<p>By doing this, we're building on top of the original YAML file, and we don't have to repeat our specifications.</p>
+<p id="t-1283"><a data-pagefind-ignore href="?t=1283#t-1283" title="Play at 21:23">21:23</a> If we want to run our image, we now have to specify which Compose file to use, using the flag <code>-f</code>:</p>
+<pre><code>docker-compose -f docker-compose-dev.yml up
+</code></pre>
+<p>Now only the database server should be running, without the web server. The browser shows a 404 error, as we expect.</p>
+<p id="t-1319"><a data-pagefind-ignore href="?t=1319#t-1319" title="Play at 21:59">21:59</a> Finally, we generate an Xcode project with our working directory:</p>
+<pre><code>swift package generate-xcodeproj
+</code></pre>
+<p>Then we open it:</p>
+<pre><code>open ./swift-server.xcodeproj/
+</code></pre>
+<p id="t-1337"><a data-pagefind-ignore href="?t=1337#t-1337" title="Play at 22:17">22:17</a> In Xcode, we find all of our packages and our <code>main.swift</code> source under <code>swift-server</code>. After selecting the right scheme, we can build and run from Xcode, and in the browser we'll see that the web server is running again — this time from Xcode. This is great, because we can use functionality we already know, like setting breakpoints, debugging, etc.</p>
+<p id="t-1402"><a data-pagefind-ignore href="?t=1402#t-1402" title="Play at 23:22">23:22</a> This is basically the way we work: Xcode runs the web server and Docker is running a Linux container with everything else we need, like the database service. This provides us with a much faster way of working than having to rebuild the Docker image with every change in our source code.</p>
+<p id="t-1427"><a data-pagefind-ignore href="?t=1427#t-1427" title="Play at 23:47">23:47</a> It also means our development platform is now different from the production platform, so we have to keep testing that everything works on both platforms. Later on, we may also need to check for the platform our code is running on (using if statements like <code>#if os(Linux)</code>) to account for small differences between the macOS and Linux environments.</p>
+<p id="t-1457"><a data-pagefind-ignore href="?t=1457#t-1457" title="Play at 24:17">24:17</a> Our basic infrastructure is up and running. In a future episode, we'll actually start building something useful with our server.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode44.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E44-setting-up-a-swift-server-side-project" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E44-setting-up-a-swift-server-side-project">Sample Project</a></h3><p class="color-gray-50">Written in Swift 3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/server-side-swift" aria-label="Server-Side Swift"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Server-Side%20Swift.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/server-side-swift">Server-Side Swift</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">21 Episodes<span class="ph---">·</span>7h57min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E349-routing-with-codable-decoding">Routing with Codable – Decoding</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E348-routing-with-codable-encoding">Routing with Codable – Encoding</a></span><span class="flex-none pl- pv- color-gray-70">19:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E347-swiftui-style-backend-library-rule-modifiers">SwiftUI-Style Backend Library – Rule Modifiers</a></span><span class="flex-none pl- pv- color-gray-70">19:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E346-swiftui-style-backend-library-async-await">SwiftUI-Style Backend Library – Async Await</a></span><span class="flex-none pl- pv- color-gray-70">20:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E345-swiftui-style-backend-library-environment">SwiftUI-Style Backend Library – Environment</a></span><span class="flex-none pl- pv- color-gray-70">25:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E344-swiftui-style-backend-library-paths">SwiftUI-Style Backend Library – Paths</a></span><span class="flex-none pl- pv- color-gray-70">26:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E343-swiftui-style-backend-library">SwiftUI-Style Backend Library</a></span><span class="flex-none pl- pv- color-gray-70">25:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E144-string-interpolation-in-swift-5-part-2">Swift, the Language: String Interpolation in Swift 5 (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">14:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E143-string-interpolation-in-swift-5">Swift, the Language: String Interpolation in Swift 5</a></span><span class="flex-none pl- pv- color-gray-70">16:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E142-flow-testing-with-protocols">Flow Testing with Protocols</a></span><span class="flex-none pl- pv- color-gray-70">18:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E141-functional-dependencies">Functional Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">26:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E140-the-swift-talk-backend-part-3">The Swift Talk Backend (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">20:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E139-the-swift-talk-backend-part-2">The Swift Talk Backend (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E138-the-swift-talk-backend-part-1">The Swift Talk Backend (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">25:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E116-building-a-custom-xml-decoder-part-2">Building a Custom XML Decoder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E115-building-a-custom-xml-decoder">Building a Custom XML Decoder</a></span><span class="flex-none pl- pv- color-gray-70">24:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E114-reflection-with-mirror-and-decodable">Reflection with Mirror and Decodable</a></span><span class="flex-none pl- pv- color-gray-70">23:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E50-interfacing-with-postgresql-part-2">Interfacing with PostgreSQL (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E48-interfacing-with-postgresql">Interfacing with PostgreSQL</a></span><span class="flex-none pl- pv- color-gray-70">28:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E45-routing">Routing</a></span><span class="flex-none pl- pv- color-gray-70">22:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E44-setting-up-a-server-side-swift-project">Setting Up a Server-Side Swift Project</a></span><span class="flex-none pl- pv- color-gray-70">24:33</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">April 7, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

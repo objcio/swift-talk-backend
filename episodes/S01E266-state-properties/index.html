@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI State Explained: State Properties - Swift Talk - objc.io</title>
+  <meta name="description" content="We take a first stab at the @State property wrapper, which is easy to use, but not so easy to implement.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI State Explained"><meta data-pagefind-meta="date[content]" content="Aug 6, 2021"><meta data-pagefind-meta="duration[content]" content="28 min"><meta data-pagefind-meta="number[content]" content="266"><meta data-pagefind-meta="synopsis[content]" content="We take a first stab at the @State property wrapper, which is easy to use, but not so easy to implement."><meta data-pagefind-filter="collection[content]" content="swiftui-state-explained"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1173187466-c53cb749093a9b9359a8b4e3c63cae004b53aeaf175e3b4858f8329a649970b5-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E266-state-properties">
+  <meta property="og:title" content="SwiftUI State Explained: State Properties"><meta property="og:description" content="We take a first stab at the @State property wrapper, which is easy to use, but not so easy to implement.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E266-state-properties">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1173187466-c53cb749093a9b9359a8b4e3c63cae004b53aeaf175e3b4858f8329a649970b5-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 266</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI State Explained: State Properties</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/567420035?dnt=1" title="SwiftUI State Explained: State Properties — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:44</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="148" href="?t=148#video"><span class="hover-cascade__underline">State</span><span class="ml-auto color-orange pl-">02:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="496" href="?t=496#video"><span class="hover-cascade__underline">Nested View with State</span><span class="ml-auto color-orange pl-">08:16</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1060" href="?t=1060#video"><span class="hover-cascade__underline">State Restoration</span><span class="ml-auto color-orange pl-">17:40</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1380" href="?t=1380#video"><span class="hover-cascade__underline">Captured References</span><span class="ml-auto color-orange pl-">23:00</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We take a first stab at the @State property wrapper, which is easy to use, but not so easy to implement.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll start our reimplementation of the <code>State</code> property wrapper. Although it's a basic building block of SwiftUI, it's one of the most complicated components to implement.</p>
+<p id="t-34"><a data-pagefind-ignore href="?t=34#t-34" title="Play at 00:34">00:34</a> Let's set up a simple test. We define a view with a <code>counter</code> state property and a button that shows the counter's current value and whose action increments the counter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">StateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testSimple</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+                <span class="hljs-identifier">Nested</span>(<span class="hljs-identifier">parentValue</span>: <span class="hljs-identifier">counter</span>)
+            }
+        }
+
+        <span class="hljs-comment">// button.title == &quot;0&quot;
+</span>        <span class="hljs-comment">// button.action()
+</span>        <span class="hljs-comment">// button.title == &quot;1&quot;
+</span>    }
+}
+</code></pre>
+<p id="t-70"><a data-pagefind-ignore href="?t=70#t-70" title="Play at 01:10">01:10</a> Using this view, we want to assert that the button title updates when we execute the button action. For this to work, <code>State</code> needs to do a couple of things. It needs to invalidate the view to trigger a rerender when the state changes — we won't get around to this today, so we'll invalidate the view manually for the time being.</p>
+<p id="t-115"><a data-pagefind-ignore href="?t=115#t-115" title="Play at 01:55">01:55</a> Another job of <code>State</code> is to restore the view state during rerenders. When a new view value is created, its state properties have the initial value we define in the view. It's up to <code>State</code> to store its value from the previous view and restore this value in the new view.</p>
+<h2>State</h2>
+<p id="t-148"><a data-pagefind-ignore href="?t=148#t-148" title="Play at 02:28">02:28</a> We set up the <code>State</code> property wrapper:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span>
+}
+</code></pre>
+<p id="t-179"><a data-pagefind-ignore href="?t=179#t-179" title="Play at 02:59">02:59</a> Then we finish writing the test code. For now, we need to manually rebuild the node after we execute the button action:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">StateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testSimple</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+                <span class="hljs-identifier">Nested</span>(<span class="hljs-identifier">parentValue</span>: <span class="hljs-identifier">counter</span>)
+            }
+        }
+
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">Sample</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>()
+        <span class="hljs-identifier">s</span>.<span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">button</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+
+        <span class="hljs-identifier">button</span>.<span class="hljs-identifier">action</span>()
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">needsRebuild</span> = <span class="hljs-keyword">true</span> <span class="hljs-comment">// todo this should be automatic
+</span>        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;1&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-284"><a data-pagefind-ignore href="?t=284#t-284" title="Play at 04:44">04:44</a> The compiler tells us we can't mutate <code>counter</code> from the button action. This makes sense because <code>counter</code> is stored in a struct — a value type — and we aren't in a mutating method.</p>
+<p id="t-355"><a data-pagefind-ignore href="?t=355#t-355" title="Play at 05:55">05:55</a> SwiftUI manages <code>State</code>'s storage outside of the struct to enable us to mutate it from anywhere (e.g. via a button action or <code>onAppear</code>). We can achieve this by wrapping <code>State</code>'s value in a <code>Box</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Box</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>
+    }
+}
+</code></pre>
+<p id="t-393"><a data-pagefind-ignore href="?t=393#t-393" title="Play at 06:33">06:33</a> We convert <code>wrappedValue</code> into a computed property that gets and sets the value in the box. Now we don't mutate the struct when we assign to <code>wrappedValue</code> because <code>Box</code> is a class (i.e. a reference type), so we can mark the setter of <code>wrappedValue</code> as <code>nonmutating</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>&lt;<span class="hljs-identifier">Value</span>&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span>: <span class="hljs-type">Box</span>&lt;<span class="hljs-type">Value</span>&gt;
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">box</span> = <span class="hljs-identifier">Box</span>(<span class="hljs-identifier">wrappedValue</span>)
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+}
+</code></pre>
+<p id="t-456"><a data-pagefind-ignore href="?t=456#t-456" title="Play at 07:36">07:36</a> Our simple test now compiles and passes. We're calling this a simple test because we aren't using any nested views. To rerender the sample view, we only have to reexecute its <code>body</code>. And without nested views being created, we don't have to worry about state restoration.</p>
+<h2>Nested View with State</h2>
+<p id="t-496"><a data-pagefind-ignore href="?t=496#t-496" title="Play at 08:16">08:16</a> For a more complex example, we create a nested view with its own <code>@State</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">StateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testSimple</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+            }
+        }
+        
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+                <span class="hljs-identifier">Nested</span>()
+            }
+        }
+        
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-566"><a data-pagefind-ignore href="?t=566#t-566" title="Play at 09:26">09:26</a> When this <code>Sample</code> view is rebuilt, a new <code>Nested</code> view gets created with — by default — the same initial state. This is why we need to restore the state from the view's previous value.</p>
+<p id="t-566-2"><a data-pagefind-ignore href="?t=566#t-566-2" title="Play at 09:26">09:26</a> We refine our test to check the nested view's state. Both buttons should start with the title <code>&quot;0&quot;</code>. When we execute the nested button's action and rebuild the view, we expect the nested button's title to change to <code>&quot;1&quot;</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">StateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testSimple</span>() {
+        <span class="hljs-comment">// ...
+</span>        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">Sample</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>()
+        <span class="hljs-identifier">s</span>.<span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">button</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">nestedNode</span>: <span class="hljs-type">Node</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">children</span>[<span class="hljs-number">1</span>]
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">nestedButton</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">nestedNode</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedButton</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+        
+        <span class="hljs-identifier">nestedButton</span>.<span class="hljs-identifier">action</span>()
+        <span class="hljs-identifier">nestedNode</span>.<span class="hljs-identifier">needsRebuild</span> = <span class="hljs-keyword">true</span> <span class="hljs-comment">// todo this should be automatic
+</span>        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+        
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedButton</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;1&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-717"><a data-pagefind-ignore href="?t=717#t-717" title="Play at 11:57">11:57</a> The test fails; the nested button's title is still <code>&quot;0&quot;</code> after the rebuild. Let's think about how we compare old and new views to determine if we have to rerender a view, because we probably have to do something special for <code>@State</code> properties.</p>
+<p id="t-760"><a data-pagefind-ignore href="?t=760#t-760" title="Play at 12:40">12:40</a> We're comparing values of the <code>State</code> property wrapper like any other property. But later on, we'll make <code>State</code> explicitly invalidate the view if its value changes, so we can actually skip these properties when comparing views.</p>
+<p id="t-826"><a data-pagefind-ignore href="?t=826#t-826" title="Play at 13:46">13:46</a> Due to <code>State</code> being generic, we can't literally check whether a property <code>is State</code>. Instead, we add a protocol to which we conform only <code>State</code>, and we check whether a property conforms to that protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">StateProperty</span> {}
+
+<span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>&lt;<span class="hljs-identifier">Value</span>&gt;: <span class="hljs-type">StateProperty</span> {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">equalToPrevious</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">previous</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">previousView</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">Self</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">m1</span> = <span class="hljs-identifier">Mirror</span>(<span class="hljs-identifier">reflecting</span>: <span class="hljs-keyword">self</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">m2</span> = <span class="hljs-identifier">Mirror</span>(<span class="hljs-identifier">reflecting</span>: <span class="hljs-identifier">previous</span>)
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">pair</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">m1</span>.<span class="hljs-identifier">children</span>, <span class="hljs-identifier">m2</span>.<span class="hljs-identifier">children</span>) {
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">pair</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">label</span> == <span class="hljs-identifier">pair</span>.<span class="hljs-number">1</span>.<span class="hljs-identifier">label</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">p1</span> = <span class="hljs-identifier">pair</span>.<span class="hljs-number">0</span>.<span class="hljs-identifier">value</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">p2</span> = <span class="hljs-identifier">pair</span>.<span class="hljs-number">1</span>.<span class="hljs-identifier">value</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">p1</span> <span class="hljs-keyword">is</span> <span class="hljs-type">StateProperty</span> { <span class="hljs-keyword">continue</span> }
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">isEqual</span>(<span class="hljs-identifier">p1</span>, <span class="hljs-identifier">p2</span>) { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>
+    }
+}
+</code></pre>
+<p id="t-880"><a data-pagefind-ignore href="?t=880#t-880" title="Play at 14:40">14:40</a> This makes the test pass, but we still aren't reconstructing the nested view.</p>
+<p id="t-900"><a data-pagefind-ignore href="?t=900#t-900" title="Play at 15:00">15:00</a> If we press the outer view's button, a new <code>body</code> and a new <code>Nested</code> view are created. We should see a test failure if we assert that the new nested view holds the same state as it did before the button action was executed:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">StateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testSimple</span>() {
+        <span class="hljs-comment">// ...
+</span>        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">Sample</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">node</span> = <span class="hljs-identifier">Node</span>()
+        <span class="hljs-identifier">s</span>.<span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">button</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">nestedNode</span>: <span class="hljs-type">Node</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">children</span>[<span class="hljs-number">1</span>]
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">nestedButton</span>: <span class="hljs-type">Button</span> {
+            <span class="hljs-identifier">nestedNode</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">view</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Button</span>
+        }
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedButton</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+        
+        <span class="hljs-identifier">nestedButton</span>.<span class="hljs-identifier">action</span>()
+        <span class="hljs-identifier">nestedNode</span>.<span class="hljs-identifier">needsRebuild</span> = <span class="hljs-keyword">true</span> <span class="hljs-comment">// todo this should be automatic
+</span>        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+        
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;0&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedButton</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;1&quot;</span>)
+        
+        <span class="hljs-identifier">button</span>.<span class="hljs-identifier">action</span>()
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">needsRebuild</span> = <span class="hljs-keyword">true</span> <span class="hljs-comment">// todo automatic
+</span>        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">button</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;1&quot;</span>)
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-identifier">nestedButton</span>.<span class="hljs-identifier">title</span>, <span class="hljs-string">&quot;1&quot;</span>)
+    }
+}
+</code></pre>
+<p id="t-949"><a data-pagefind-ignore href="?t=949#t-949" title="Play at 15:49">15:49</a> To our surprise, the test succeeds even though we haven't implemented state restoration. But it makes sense: the nested view isn't rebuilt because the outer button's action doesn't change the nested view. If we pass the state of the outer view into the nested view, we force a rerender of the nested view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">StateTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testSimple</span>() {
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Nested</span>: <span class="hljs-type">View</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">parentValue</span>: <span class="hljs-type">Int</span>
+            @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+            }
+        }
+        
+        <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Sample</span>: <span class="hljs-type">View</span> {
+            @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">counter</span> = <span class="hljs-number">0</span>
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">counter</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>) {
+                    <span class="hljs-identifier">counter</span> += <span class="hljs-number">1</span>
+                }
+                <span class="hljs-identifier">Nested</span>(<span class="hljs-identifier">parentValue</span>: <span class="hljs-identifier">counter</span>)
+            }
+        }
+
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p>Now we do get the test failure we expect: the newly created nested view has its initial state instead of restoring the state from before the last rerender.</p>
+<h2>State Restoration</h2>
+<p id="t-1060"><a data-pagefind-ignore href="?t=1060#t-1060" title="Play at 17:40">17:40</a> There are two parts to state restoration: storing and restoring. After we build a view, we need to store its state in the node. Then, just before we rebuild the view, we need to restore its state from the node. We add a property to <code>Node</code> in which we can store the values of all state properties:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Node</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">children</span>: [<span class="hljs-type">Node</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">needsRebuild</span> = <span class="hljs-keyword">true</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">view</span>: <span class="hljs-type">BuiltinView</span>!
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">previousView</span>: <span class="hljs-keyword">Any</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">stateProperties</span>: [<span class="hljs-type">String</span>: <span class="hljs-keyword">Any</span>] = [:]
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">rebuildIfNeeded</span>() {
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">_buildNodeTree</span>(<span class="hljs-keyword">self</span>)
+    }
+}
+</code></pre>
+<p id="t-1104"><a data-pagefind-ignore href="?t=1104#t-1104" title="Play at 18:24">18:24</a> In <code>buildNodeTree</code>, we restore the state properties before we execute <code>body</code>, and we store the state properties afterward:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>) {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span> = <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">BuiltinView</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">view</span> = <span class="hljs-identifier">b</span>
+            <span class="hljs-identifier">b</span>.<span class="hljs-identifier">_buildNodeTree</span>(<span class="hljs-identifier">node</span>)
+            <span class="hljs-keyword">return</span>
+        }
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">shouldRunBody</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">needsRebuild</span> || !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">equalToPrevious</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-keyword">if</span> !<span class="hljs-identifier">shouldRunBody</span> {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span> {
+                <span class="hljs-identifier">child</span>.<span class="hljs-identifier">rebuildIfNeeded</span>()
+            }
+            <span class="hljs-keyword">return</span>
+        }
+        
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">view</span> = <span class="hljs-identifier">AnyBuiltinView</span>(<span class="hljs-keyword">self</span>)
+        
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">observeObjects</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">restoreStateProperties</span>(<span class="hljs-identifier">node</span>)
+        
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">b</span> = <span class="hljs-identifier">body</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span> = [<span class="hljs-identifier">Node</span>()]
+        }
+        <span class="hljs-identifier">b</span>.<span class="hljs-identifier">buildNodeTree</span>(<span class="hljs-identifier">node</span>.<span class="hljs-identifier">children</span>[<span class="hljs-number">0</span>])
+        
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">storeStateProperties</span>(<span class="hljs-identifier">node</span>)
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">previousView</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-identifier">node</span>.<span class="hljs-identifier">needsRebuild</span> = <span class="hljs-keyword">false</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">restoreStateProperties</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>) {
+        
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">storeStateProperties</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>) {
+        
+    }
+}
+</code></pre>
+<p id="t-1163"><a data-pagefind-ignore href="?t=1163#t-1163" title="Play at 19:23">19:23</a> In <code>storeStateProperties</code>, we loop over the properties that conform to <code>StateProperty</code>, and we store their values in the node:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">storeStateProperties</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">m</span> = <span class="hljs-identifier">Mirror</span>(<span class="hljs-identifier">reflecting</span>: <span class="hljs-keyword">self</span>)
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">label</span>, <span class="hljs-identifier">value</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">m</span>.<span class="hljs-identifier">children</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">prop</span> = <span class="hljs-identifier">value</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">StateProperty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+            <span class="hljs-identifier">node</span>.<span class="hljs-identifier">stateProperties</span>[<span class="hljs-identifier">label</span>!] = <span class="hljs-identifier">prop</span>.<span class="hljs-identifier">value</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-1235"><a data-pagefind-ignore href="?t=1235#t-1235" title="Play at 20:35">20:35</a> To access the value of a <code>StateProperty</code>, we need to add a <code>value</code> property to the protocol. We then implement <code>value</code> in <code>State</code> as a computed property that gets and sets the <code>wrappedValue</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">StateProperty</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-keyword">Any</span> { <span class="hljs-keyword">get</span> <span class="hljs-keyword">set</span> }
+}
+
+<span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>&lt;<span class="hljs-identifier">Value</span>&gt;: <span class="hljs-type">StateProperty</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span>: <span class="hljs-type">Box</span>&lt;<span class="hljs-type">Value</span>&gt;
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">box</span> = <span class="hljs-identifier">Box</span>(<span class="hljs-identifier">wrappedValue</span>)
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-keyword">Any</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">wrappedValue</span> }
+        <span class="hljs-keyword">set</span> { <span class="hljs-identifier">wrappedValue</span> = <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Value</span> }
+    }
+}
+</code></pre>
+<p id="t-1296"><a data-pagefind-ignore href="?t=1296#t-1296" title="Play at 21:36">21:36</a> In <code>restoreStateProperties</code>, we again loop over the properties to pick out the ones conforming to <code>StateProperty</code>. For each property, we try to get a stored value from the node to assign back to it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">func</span> <span class="hljs-identifier">restoreStateProperties</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">Node</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">m</span> = <span class="hljs-identifier">Mirror</span>(<span class="hljs-identifier">reflecting</span>: <span class="hljs-keyword">self</span>)
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">label</span>, <span class="hljs-identifier">value</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">m</span>.<span class="hljs-identifier">children</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">prop</span> = <span class="hljs-identifier">value</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">StateProperty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">propValue</span> = <span class="hljs-identifier">node</span>.<span class="hljs-identifier">stateProperties</span>[<span class="hljs-identifier">label</span>!] <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+            <span class="hljs-identifier">prop</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">propValue</span>
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1342"><a data-pagefind-ignore href="?t=1342#t-1342" title="Play at 22:22">22:22</a> To assign to <code>value</code>, we also need to mark its setter as <code>nonmutating</code> in both the <code>StateProperty</code> protocol and the implementation of <code>State</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">StateProperty</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-keyword">Any</span> { <span class="hljs-keyword">get</span> <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> }
+}
+
+<span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>&lt;<span class="hljs-identifier">Value</span>&gt;: <span class="hljs-type">StateProperty</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span>: <span class="hljs-type">Box</span>&lt;<span class="hljs-type">Value</span>&gt;
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">box</span> = <span class="hljs-identifier">Box</span>(<span class="hljs-identifier">wrappedValue</span>)
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-keyword">Any</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">wrappedValue</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">wrappedValue</span> = <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Value</span> }
+    }
+}
+</code></pre>
+<h2>Captured References</h2>
+<p id="t-1380"><a data-pagefind-ignore href="?t=1380#t-1380" title="Play at 23:00">23:00</a> The test still fails, and this time with multiple issues. It looks like we're unable to mutate any state; each <code>@State</code> property keeps its initial value throughout the test.</p>
+<p id="t-1413"><a data-pagefind-ignore href="?t=1413#t-1413" title="Play at 23:33">23:33</a> The problem is caused by the button's action closure capturing the <code>State</code> values, including their <code>box</code>es. Each time a view rebuilds, the box of a state property is replaced by a new one, yet the button action still holds a reference to the initial box of that state property. Instead of restoring values into a box, we need to restore the box itself:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>&lt;<span class="hljs-identifier">Value</span>&gt;: <span class="hljs-type">StateProperty</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span>: <span class="hljs-type">Box</span>&lt;<span class="hljs-type">Value</span>&gt;
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">box</span> = <span class="hljs-identifier">Box</span>(<span class="hljs-identifier">wrappedValue</span>)
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-keyword">Any</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">box</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">box</span> = <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Box</span>&lt;<span class="hljs-type">Value</span>&gt; }
+    }
+}
+</code></pre>
+<p id="t-1534"><a data-pagefind-ignore href="?t=1534#t-1534" title="Play at 25:34">25:34</a> But we can't reassign to the <code>box</code> property, since <code>self</code> is immutable. One way around this is to wrap the box in another box. The inner box holds the state property's mutable value, and it gets restored between view rebuilds, so button actions may capture a reference to this box to mutate that value. The outer box allows us to mark the <code>value</code> setter as <code>nonmutating</code> so that the inner box can be replaced for state restoration:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@propertyWrapper</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>&lt;<span class="hljs-identifier">Value</span>&gt;: <span class="hljs-type">StateProperty</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">box</span>: <span class="hljs-type">Box</span>&lt;<span class="hljs-type">Box</span>&lt;<span class="hljs-type">Value</span>&gt;&gt;
+    
+    <span class="hljs-keyword">init</span>(<span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">box</span> = <span class="hljs-identifier">Box</span>(<span class="hljs-identifier">Box</span>(<span class="hljs-identifier">wrappedValue</span>))
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">wrappedValue</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> }
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-keyword">Any</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> }
+        <span class="hljs-keyword">nonmutating</span> <span class="hljs-keyword">set</span> { <span class="hljs-identifier">box</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span> <span class="hljs-keyword">as</span>! <span class="hljs-type">Box</span>&lt;<span class="hljs-type">Value</span>&gt; }
+    }
+}
+</code></pre>
+<p id="t-1615"><a data-pagefind-ignore href="?t=1615#t-1615" title="Play at 26:55">26:55</a> Now the test succeeds.</p>
+<p id="t-1639"><a data-pagefind-ignore href="?t=1639#t-1639" title="Play at 27:19">27:19</a> Next, we have to figure out how <code>State</code> invalidates the view upon state changes. This seems to be more complicated than <code>ObservedObject</code>. Let's look at this in another episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode266.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E266-state-properties" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E266-state-properties">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.4</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swiftui-state-explained" aria-label="SwiftUI State Explained"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/SwiftUI%20State%20Explained.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swiftui-state-explained">SwiftUI State Explained</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>2h49min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E261-views-and-nodes">Views and Nodes</a></span><span class="flex-none pl- pv- color-gray-70">28:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E262-observed-objects">Observed Objects</a></span><span class="flex-none pl- pv- color-gray-70">14:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E263-tuple-views-and-view-builders">Tuple Views and View Builders</a></span><span class="flex-none pl- pv- color-gray-70">22:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E264-comparing-views">Comparing Views</a></span><span class="flex-none pl- pv- color-gray-70">18:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E265-bindings">Bindings</a></span><span class="flex-none pl- pv- color-gray-70">22:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E266-state-properties">State Properties</a></span><span class="flex-none pl- pv- color-gray-70">27:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E267-state-dependencies">State Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">14:53</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E268-state-and-bindings">State and Bindings</a></span><span class="flex-none pl- pv- color-gray-70">20:19</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 6, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

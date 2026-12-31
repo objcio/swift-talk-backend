@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRDTs – Collection Conformance - Swift Talk - objc.io</title>
+  <meta name="description" content="We conform our CRDT sequence to multiple collection protocols and use it for syncing a simple to-do app.">
+  <meta data-pagefind-meta="collection[content]" content="Experiments"><meta data-pagefind-meta="date[content]" content="Apr 22, 2022"><meta data-pagefind-meta="duration[content]" content="30 min"><meta data-pagefind-meta="number[content]" content="301"><meta data-pagefind-meta="synopsis[content]" content="We conform our CRDT sequence to multiple collection protocols and use it for syncing a simple to-do app."><meta data-pagefind-filter="collection[content]" content="experiments"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1408817422-8b80b3990baadbe1cc0605a6689406e231e99c4a8cb42530e42fdf44882bb817-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E301-crdts-collection-conformance">
+  <meta property="og:title" content="CRDTs – Collection Conformance"><meta property="og:description" content="We conform our CRDT sequence to multiple collection protocols and use it for syncing a simple to-do app.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E301-crdts-collection-conformance">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1408817422-8b80b3990baadbe1cc0605a6689406e231e99c4a8cb42530e42fdf44882bb817-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 301</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">CRDTs – Collection Conformance</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/696558133?dnt=1" title="CRDTs – Collection Conformance — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">30:24</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="75" href="?t=75#video"><span class="hover-cascade__underline">Using LSeq</span><span class="ml-auto color-orange pl-">01:15</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="237" href="?t=237#video"><span class="hover-cascade__underline">Random Access Collection</span><span class="ml-auto color-orange pl-">03:57</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1183" href="?t=1183#video"><span class="hover-cascade__underline">Mutable Collection</span><span class="ml-auto color-orange pl-">19:43</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We conform our CRDT sequence to multiple collection protocols and use it for syncing a simple to-do app.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we're going to reap the rewards of implementing our sequence CRDT by building a very minimal to-do app, which lets us add to-dos and mark them as done.</p>
+<p id="t-28"><a data-pagefind-ignore href="?t=28#t-28" title="Play at 00:28">00:28</a> The app's model is a simple <code>ToDo</code> struct containing an ID, a title, and a <code>done</code> state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Todo</span>: <span class="hljs-type">Codable</span>, <span class="hljs-type">Identifiable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">done</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>
+}
+</code></pre>
+<p id="t-33"><a data-pagefind-ignore href="?t=33#t-33" title="Play at 00:33">00:33</a> The <code>ToDoList</code> view takes a binding to an array of to-dos from <code>ContentView</code>, and it adds a toggle and a text field for each to-do:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TodoList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: [<span class="hljs-type">Todo</span>]
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">newItem</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;New Item&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$newItem</span>)
+                .<span class="hljs-identifier">onSubmit</span> {
+                    <span class="hljs-identifier">add</span>()
+                }
+            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">$model</span>) { <span class="hljs-identifier">$todo</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Toggle</span>(<span class="hljs-string">&quot;Done&quot;</span>, <span class="hljs-identifier">isOn</span>: <span class="hljs-identifier">$todo</span>.<span class="hljs-identifier">done</span>)
+                        .<span class="hljs-identifier">toggleStyle</span>(.<span class="hljs-identifier">checkmark</span>)
+                    <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Title&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$todo</span>.<span class="hljs-identifier">title</span>)
+                }
+                .<span class="hljs-identifier">labelsHidden</span>()
+            }
+        }
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">add</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">todo</span> = <span class="hljs-identifier">Todo</span>(<span class="hljs-identifier">title</span>: <span class="hljs-identifier">newItem</span>)
+        <span class="hljs-identifier">model</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">todo</span>, <span class="hljs-identifier">at</span>: <span class="hljs-number">0</span>)
+    }
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: [<span class="hljs-type">Todo</span>] = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TodoList</span>(<span class="hljs-identifier">model</span>: <span class="hljs-identifier">$model</span>)
+    }
+}
+</code></pre>
+<p id="t-48"><a data-pagefind-ignore href="?t=48#t-48" title="Play at 00:48">00:48</a> We added <code>CRDTs</code> to the project as a local Swift package, and we also added <code>Session</code> and <code>SessionView</code> for the Bonjour connectivity. So we're ready to make the app work with the <code>LSeq</code> data type in order to sync the to-do list between app instances.</p>
+<h2>Using LSeq</h2>
+<p id="t-75"><a data-pagefind-ignore href="?t=75#t-75" title="Play at 01:15">01:15</a> As a first step, we replace the simple array with an <code>LSeq&lt;Todo&gt;</code>. We create a UUID string, and we store it globally as the site ID so that each client has a unique ID:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">siteID</span> = <span class="hljs-identifier">UUID</span>().<span class="hljs-identifier">uuidString</span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">LSeq</span>&lt;<span class="hljs-type">Todo</span>&gt; = <span class="hljs-identifier">LSeq</span>(<span class="hljs-identifier">siteID</span>: <span class="hljs-identifier">siteID</span>)
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TodoList</span>(<span class="hljs-identifier">model</span>: <span class="hljs-identifier">$model</span>)
+    }
+}
+</code></pre>
+<p id="t-115"><a data-pagefind-ignore href="?t=115#t-115" title="Play at 01:55">01:55</a> We also have to update the model of the <code>ToDoList</code> view to be an <code>LSeq&lt;Todo&gt;</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TodoList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">LSeq</span>&lt;<span class="hljs-type">Todo</span>&gt;
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-133"><a data-pagefind-ignore href="?t=133#t-133" title="Play at 02:13">02:13</a> The <code>List</code> inside this view now gives an error: we're trying to create bindings to to-dos, but the elements of the <code>LSeq</code> aren't mutable because the sequence's subscript doesn't have a setter. For now, we can work around this issue by creating constant bindings and only reading the <code>elements</code> from the list:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TodoList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">LSeq</span>&lt;<span class="hljs-type">Todo</span>&gt;
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">newItem</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;New Item&quot;</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">$newItem</span>)
+                .<span class="hljs-identifier">onSubmit</span> {
+                    <span class="hljs-identifier">add</span>()
+                }
+            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">model</span>.<span class="hljs-identifier">elements</span>) { <span class="hljs-identifier">todo</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Toggle</span>(<span class="hljs-string">&quot;Done&quot;</span>, <span class="hljs-identifier">isOn</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">todo</span>.<span class="hljs-identifier">done</span>))
+                        .<span class="hljs-identifier">toggleStyle</span>(.<span class="hljs-identifier">checkmark</span>)
+                    <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Title&quot;</span>, <span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">todo</span>.<span class="hljs-identifier">title</span>))
+                }
+                .<span class="hljs-identifier">labelsHidden</span>()
+            }
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-206"><a data-pagefind-ignore href="?t=206#t-206" title="Play at 03:26">03:26</a> This builds, and we're able to create new to-dos, but we can't edit them. Our job is, instead of using a <code>List(model.elements)</code>, to make it possible to create a <code>List(model)</code>. For this to work, <code>LSeq</code> needs to conform to <code>RandomAccessCollection</code>. And to create bindings to its elements, <code>LSeq</code> also needs to be a <code>MutableCollection</code>.</p>
+<h2>Random Access Collection</h2>
+<p id="t-237"><a data-pagefind-ignore href="?t=237#t-237" title="Play at 03:57">03:57</a> Let's first work on conforming <code>LSeq</code> to <code>Collection</code> and <code>RandomAccessCollection</code> so that the <code>List</code> view can read from the sequence directly.</p>
+<p id="t-271"><a data-pagefind-ignore href="?t=271#t-271" title="Play at 04:31">04:31</a> To conform <code>LSeq</code> to <code>Collection</code>, we need to provide start and end indices, an <code>index(after:)</code> method, and a subscript method that retrieves an element by its index. Using these pieces of information, the <code>Collection</code> protocol unlocks a lot of functionality for free. For example, it allows us to convert a sequence into an array of its elements. We can use this to simplify our <code>elements</code> implementation — and if our <code>Collection</code> implementation is correct, the tests we wrote earlier will still pass:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">LSeq</span>&lt;<span class="hljs-identifier">Element</span>&gt;: <span class="hljs-type">Mergable</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">_elements</span>: [<span class="hljs-type">LSeqNode</span>&lt;<span class="hljs-type">Element</span>&gt;] = []
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">elements</span>: [<span class="hljs-type">Element</span>] {
+        <span class="hljs-identifier">Array</span>(<span class="hljs-keyword">self</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-340"><a data-pagefind-ignore href="?t=340#t-340" title="Play at 05:40">05:40</a> First, we need to define a <code>Comparable</code> index type. We could use <code>Int</code>, which would allow us to easily subscript into the underlying <code>_elements</code> array. But to users of the API, this may suggest that an index can be incremented to find the next element. In reality, we have two different kinds of indices. The indices exposed to the outside world point to the non-deleted elements only. But we also have internal indices, pointing to all elements, including the deleted ones.</p>
+<p id="t-405"><a data-pagefind-ignore href="?t=405#t-405" title="Play at 06:45">06:45</a> This is very much like the index type of <code>String</code>, where the choice was made to provide an opaque index type for the characters, which hides the complexities of the underlying data. For <code>LSeq</code>, we can also wrap the internal index of an element into a struct:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Index</span>: <span class="hljs-type">Comparable</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">internalIndex</span>: <span class="hljs-type">Int</span>
+        
+        <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> &lt;(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Bool</span> {
+            <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">internalIndex</span> &lt; <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">internalIndex</span>
+        }
+    }
+    
+    
+}
+</code></pre>
+<p id="t-496"><a data-pagefind-ignore href="?t=496#t-496" title="Play at 08:16">08:16</a> We add in the stubs for the protocol requirements, which we'll implement one by one:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Index</span>: <span class="hljs-type">Comparable</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">internalIndex</span>: <span class="hljs-type">Int</span>
+        
+        <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> &lt;(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Self</span>) -&gt; <span class="hljs-type">Bool</span> {
+            <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">internalIndex</span> &lt; <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">internalIndex</span>
+        }
+    }
+    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">startIndex</span>: <span class="hljs-type">Index</span> {
+        
+    }
+    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">endIndex</span>: <span class="hljs-type">Index</span> {
+        
+    }
+    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">index</span>(<span class="hljs-identifier">after</span> <span class="hljs-identifier">i</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Index</span> {
+        
+    }
+    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">position</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Element</span> {
+        
+    }
+}
+</code></pre>
+<p id="t-524"><a data-pagefind-ignore href="?t=524#t-524" title="Play at 08:44">08:44</a> For <code>startIndex</code>, we have to return the index of the first non-deleted element. If we don't have a non-deleted element, the sequence is empty, which we convey by returning the same value for <code>startIndex</code> and <code>endIndex</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">startIndex</span>: <span class="hljs-type">Index</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">ix</span> = <span class="hljs-identifier">_elements</span>.<span class="hljs-identifier">firstIndex</span>(<span class="hljs-identifier">where</span>: { !<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">deleted</span> }) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">endIndex</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">internalIndex</span>: <span class="hljs-identifier">ix</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-605"><a data-pagefind-ignore href="?t=605#t-605" title="Play at 10:05">10:05</a> The <code>endIndex</code> of a collection must return a position past the last valid element. We can use the <code>endIndex</code> of the internal <code>_elements</code> array for this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">endIndex</span>: <span class="hljs-type">Index</span> {
+        <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">internalIndex</span>: <span class="hljs-identifier">_elements</span>.<span class="hljs-identifier">endIndex</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-628"><a data-pagefind-ignore href="?t=628#t-628" title="Play at 10:28">10:28</a> The <code>index(after:)</code> method should return the index following the given index. We take the slice of the <code>_elements</code> array that follows the given index, and we look for the index of the first non-deleted element from that slice. If we don't find a non-deleted element, we return <code>endIndex</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">index</span>(<span class="hljs-identifier">after</span> <span class="hljs-identifier">i</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Index</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">ix</span> = <span class="hljs-identifier">_elements</span>[(<span class="hljs-identifier">i</span>.<span class="hljs-identifier">internalIndex</span>+<span class="hljs-number">1</span>)...].<span class="hljs-identifier">firstIndex</span>(<span class="hljs-identifier">where</span>: { !<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">deleted</span> }) {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">internalIndex</span>: <span class="hljs-identifier">ix</span>)
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">endIndex</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-735"><a data-pagefind-ignore href="?t=735#t-735" title="Play at 12:15">12:15</a> In the subscript method, we return the value from the node at the requested position's internal index:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">position</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Element</span> {
+        <span class="hljs-identifier">_elements</span>[<span class="hljs-identifier">position</span>.<span class="hljs-identifier">internalIndex</span>].<span class="hljs-identifier">value</span>
+    }
+}
+</code></pre>
+<p id="t-751"><a data-pagefind-ignore href="?t=751#t-751" title="Play at 12:31">12:31</a> We still get an error, because <code>List</code> requires the model to not only be a <code>Collection</code>, but also a <code>RandomAccessCollection</code>. According to the documentation, we should be able to move indices any distance and measure the distance between indices in O(1) time. We can't guarantee this, because we'd need to iterate over elements to find out whether or not they're deleted — though we could try caching the indices to keep track of the non-deleted elements.</p>
+<p>However, the guarantee is a soft requirement of the protocol, so even though our implementation will be wrong, we can make the conformance work.</p>
+<p id="t-842"><a data-pagefind-ignore href="?t=842#t-842" title="Play at 14:02">14:02</a> In addition to the complexity guarantees, <code>RandomAccessCollection</code> requires us to implement the <code>index(before:)</code> method, which should return the index before a given position. This is roughly the same work as what the <code>index(after:)</code> method does, except we find the index of the <em>last</em> non-deleted element in the slice that comes <em>before</em> the given index. If this comes back as <code>nil</code>, we default to <code>startIndex</code> — or perhaps we should crash because the method may only be called with indices greater than <code>startIndex</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">index</span>(<span class="hljs-identifier">before</span> <span class="hljs-identifier">i</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Index</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">ix</span> = <span class="hljs-identifier">_elements</span>[..&lt;<span class="hljs-identifier">i</span>.<span class="hljs-identifier">internalIndex</span>].<span class="hljs-identifier">lastIndex</span>(<span class="hljs-identifier">where</span>: { !<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">deleted</span> }) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">startIndex</span> <span class="hljs-comment">// todo should we crash instead?
+</span>        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Index</span>(<span class="hljs-identifier">internalIndex</span>: <span class="hljs-identifier">ix</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-919"><a data-pagefind-ignore href="?t=919#t-919" title="Play at 15:19">15:19</a> We run the tests in the CRDTs package to check our implementations, and they pass.</p>
+<p id="t-951"><a data-pagefind-ignore href="?t=951#t-951" title="Play at 15:51">15:51</a> To use <code>LSeq</code> with the <code>Session</code> object, it needs to be <code>Codable</code> and <code>Equatable</code>, so we add the following conditional conformances of both <code>LSeq</code> and <code>LSeqNode</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Encodable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Encodable</span> { }
+<span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Decodable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Decodable</span> { }
+<span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Equatable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> { }
+<span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Hashable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Hashable</span> { }
+</code></pre>
+<p id="t-1046"><a data-pagefind-ignore href="?t=1046#t-1046" title="Play at 17:26">17:26</a> Our main project can now be built, so we should be able to sync two connected clients. To enable the connectivity, we add an <code>online</code> state variable and a toggle to the view, and we include a <code>SessionView</code> if we're online:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TodoList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">LSeq</span>&lt;<span class="hljs-type">Todo</span>&gt;
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">newItem</span> = <span class="hljs-string">&quot;&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">online</span> = <span class="hljs-keyword">true</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">HStack</span> {
+                <span class="hljs-identifier">Toggle</span>(<span class="hljs-string">&quot;Online&quot;</span>, <span class="hljs-identifier">isOn</span>: <span class="hljs-identifier">$online</span>)
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">online</span> {
+                    <span class="hljs-identifier">SessionView</span>(<span class="hljs-identifier">model</span>: <span class="hljs-identifier">$model</span>)
+                }
+            }
+            <span class="hljs-comment">// ...
+</span>        }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1123"><a data-pagefind-ignore href="?t=1123#t-1123" title="Play at 18:43">18:43</a> After we check the App Sandbox settings to make sure incoming connections are allowed, we run two app instances (the iOS and macOS versions), and we see that we can add to-dos and that they get synced between the apps. But we can't yet modify to-dos, because we're using constant bindings for their titles and toggles.</p>
+<h2>Mutable Collection</h2>
+<p id="t-1183"><a data-pagefind-ignore href="?t=1183#t-1183" title="Play at 19:43">19:43</a> Rather than iterating over a read-only list, we want to create bindings to the <code>Todo</code> elements in the model:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TodoList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">LSeq</span>&lt;<span class="hljs-type">Todo</span>&gt;
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">newItem</span> = <span class="hljs-string">&quot;&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">online</span> = <span class="hljs-keyword">true</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">$model</span>) { <span class="hljs-identifier">$todo</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1204"><a data-pagefind-ignore href="?t=1204#t-1204" title="Play at 20:04">20:04</a> To make this possible, <code>LSeq</code> needs to conform to <code>MutableCollection</code> by adding the ability to replace an element of the collection. We implement this by adding a setter to our subscript:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LSeq</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">RandomAccessCollection</span>, <span class="hljs-type">MutableCollection</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">subscript</span>(<span class="hljs-identifier">position</span>: <span class="hljs-type">Index</span>) -&gt; <span class="hljs-type">Element</span> {
+        <span class="hljs-keyword">get</span> {
+            <span class="hljs-identifier">_elements</span>[<span class="hljs-identifier">position</span>.<span class="hljs-identifier">internalIndex</span>].<span class="hljs-identifier">value</span>
+        }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-identifier">_elements</span>[<span class="hljs-identifier">position</span>.<span class="hljs-identifier">internalIndex</span>].<span class="hljs-identifier">value</span> = <span class="hljs-identifier">newValue</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-1269"><a data-pagefind-ignore href="?t=1269#t-1269" title="Play at 21:09">21:09</a> Even though this compiles, simply overwriting the node value breaks the merging of <code>LSeq</code>. When merging, we call <code>_insert</code> with every node. This, is turn, causes the node's <code>merge</code> method to be called, which only merges the <code>deleted</code> state of each node, ignoring (changes to) the node's <code>value</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LSeqNode</span>&lt;<span class="hljs-identifier">Element</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">parentID</span>: <span class="hljs-type">NodeID</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">NodeID</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Element</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">deleted</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">merge</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Self</span>) {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">parentID</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">parentID</span>)
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">id</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">id</span>)
+        <span class="hljs-identifier">deleted</span> = <span class="hljs-identifier">deleted</span> || <span class="hljs-identifier">other</span>.<span class="hljs-identifier">deleted</span>
+    }
+}
+</code></pre>
+<p id="t-1311"><a data-pagefind-ignore href="?t=1311#t-1311" title="Play at 21:51">21:51</a> Therefore, updating the value this way won't have an effect on other sites. One way of solving this would be to also call <code>value.merge(other.value)</code> in the node's merging method, but we can only do so if the value's type is itself <code>Mergable</code>. We could constrain <code>Element</code> to be <code>Mergable</code>, but this would be problematic if we want to store <code>Character</code>s in the sequence — like we do in our tests — since we shouldn't be able to change the characters inside nodes.</p>
+<p id="t-1355"><a data-pagefind-ignore href="?t=1355#t-1355" title="Play at 22:35">22:35</a> It's impossible to try casting a type to <code>Mergable</code> because the protocol has &quot;self&quot; requirements, so the only alternative to constraining the <code>Element</code> type is to write a type-erased <code>AnyMergable</code>. We did something similar for <code>AnyEquatable</code> <a href="https://talk.objc.io/episodes/S01E264-comparing-views">a while ago</a>, but it involved some tricky type-casting code.</p>
+<p id="t-1376"><a data-pagefind-ignore href="?t=1376#t-1376" title="Play at 22:56">22:56</a> For now, we decide to constrain the element type parameter of <code>LSeq</code> to be <code>Mergable</code>, because it's much easier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">LSeq</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Mergable</span>&gt;: <span class="hljs-type">Mergable</span> {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p>It makes sense for a CRDT sequence to store elements that can themselves be merged. For elements that should be immutable (such as characters of a document), we could explicitly use a <code>Constant</code> wrapper that doesn't perform any mutations in its <code>merge</code> method.</p>
+<p id="t-1441"><a data-pagefind-ignore href="?t=1441#t-1441" title="Play at 24:01">24:01</a> We also constrain the <code>Element</code> type of <code>LSeqNode</code> to be <code>Mergable</code> so that we can make the node merge its wrapped value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">LSeqNode</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Mergable</span>&gt; {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">parentID</span>: <span class="hljs-type">NodeID</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">NodeID</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Element</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">deleted</span> = <span class="hljs-keyword">false</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">merge</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Self</span>) {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">parentID</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">parentID</span>)
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">id</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">id</span>)
+        <span class="hljs-identifier">deleted</span> = <span class="hljs-identifier">deleted</span> || <span class="hljs-identifier">other</span>.<span class="hljs-identifier">deleted</span>
+        <span class="hljs-identifier">value</span>.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">other</span>.<span class="hljs-identifier">value</span>)
+    }
+}
+</code></pre>
+<p id="t-1483"><a data-pagefind-ignore href="?t=1483#t-1483" title="Play at 24:43">24:43</a> Next, <code>Todo</code> needs to become <code>Mergable</code>. In its <code>merge</code> method, we again make sure we only merge values with equal IDs and — since we can't edit titles yet — equal titles, and then we merge the <code>done</code> state:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Todo</span>: <span class="hljs-type">Codable</span>, <span class="hljs-type">Identifiable</span>, <span class="hljs-type">Equatable</span>, <span class="hljs-type">Mergable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">done</span>: <span class="hljs-type">Bool</span> = <span class="hljs-keyword">false</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">merge</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Todo</span>) {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">id</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">id</span>)
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">title</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">title</span>)
+        <span class="hljs-identifier">done</span>.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">other</span>.<span class="hljs-identifier">done</span>) <span class="hljs-comment">// ?
+</span>    }
+}
+</code></pre>
+<p id="t-1540"><a data-pagefind-ignore href="?t=1540#t-1540" title="Play at 25:40">25:40</a> But how do we merge the <code>done</code> Boolean in a sensible way? We want to be able to toggle it on and off. For this use case, there's a simple CRDT commonly called Last-Write-Wins:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Todo</span>: <span class="hljs-type">Codable</span>, <span class="hljs-type">Identifiable</span>, <span class="hljs-type">Equatable</span>, <span class="hljs-type">Mergable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">done</span>: <span class="hljs-type">LWW</span>&lt;<span class="hljs-type">Bool</span>&gt; = <span class="hljs-identifier">LWW</span>(<span class="hljs-identifier">siteID</span>: <span class="hljs-identifier">siteID</span>, <span class="hljs-keyword">false</span>)
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">title</span>: <span class="hljs-type">String</span>
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">merge</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Todo</span>) {
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">id</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">id</span>)
+        <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">title</span> == <span class="hljs-identifier">other</span>.<span class="hljs-identifier">title</span>)
+        <span class="hljs-identifier">done</span>.<span class="hljs-identifier">merge</span>(<span class="hljs-identifier">other</span>.<span class="hljs-identifier">done</span>)
+    }
+}
+</code></pre>
+<p id="t-1601"><a data-pagefind-ignore href="?t=1601#t-1601" title="Play at 26:41">26:41</a> Using a counter, <code>LWW</code> keeps track of the number of mutations, and it chooses the value with the most recent timestamp when merging two instances. If they have equal times, a site ID is used to determine which value should win.</p>
+<p id="t-1649"><a data-pagefind-ignore href="?t=1649#t-1649" title="Play at 27:29">27:29</a> We use a <code>didSet</code> property observer to automatically increment the clock when the value is set. In <code>merge</code>, we check that the other <code>LWW</code> has a newer timestamp, or that the clocks are equal and the other <code>LWW</code> has a greater site ID, before continuing to merge:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">LWW</span>&lt;<span class="hljs-identifier">Value</span>&gt;: <span class="hljs-type">Mergable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">init</span>(<span class="hljs-identifier">siteID</span>: <span class="hljs-type">SiteID</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">siteID</span> = <span class="hljs-identifier">siteID</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">value</span>
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">siteID</span>: <span class="hljs-type">SiteID</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">clock</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Value</span> {
+        <span class="hljs-keyword">didSet</span> {
+            <span class="hljs-identifier">clock</span> += <span class="hljs-number">1</span>
+        }
+    }
+    
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">merge</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">LWW</span>&lt;<span class="hljs-type">Value</span>&gt;) {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">other</span>.<span class="hljs-identifier">clock</span> &gt; <span class="hljs-identifier">clock</span> || (<span class="hljs-identifier">other</span>.<span class="hljs-identifier">clock</span> == <span class="hljs-identifier">clock</span> &amp;&amp; <span class="hljs-identifier">other</span>.<span class="hljs-identifier">siteID</span> &gt; <span class="hljs-identifier">siteID</span>) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span>
+        }
+        <span class="hljs-identifier">value</span> = <span class="hljs-identifier">other</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-identifier">clock</span> = <span class="hljs-identifier">other</span>.<span class="hljs-identifier">clock</span>
+    }
+}
+</code></pre>
+<p id="t-1716"><a data-pagefind-ignore href="?t=1716#t-1716" title="Play at 28:36">28:36</a> <code>LWW</code> also needs to be <code>Codable</code> and <code>Equatable</code> to be synced over our <code>Session</code> infrastructure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">LWW</span>: <span class="hljs-type">Encodable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Value</span>: <span class="hljs-type">Encodable</span> { }
+<span class="hljs-keyword">extension</span> <span class="hljs-type">LWW</span>: <span class="hljs-type">Decodable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Value</span>: <span class="hljs-type">Decodable</span> { }
+<span class="hljs-keyword">extension</span> <span class="hljs-type">LWW</span>: <span class="hljs-type">Equatable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Value</span>: <span class="hljs-type">Equatable</span> { }
+<span class="hljs-keyword">extension</span> <span class="hljs-type">LWW</span>: <span class="hljs-type">Hashable</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Value</span>: <span class="hljs-type">Hashable</span> { }
+</code></pre>
+<p id="t-1759"><a data-pagefind-ignore href="?t=1759#t-1759" title="Play at 29:19">29:19</a> Our sequence type is now a <code>MutableCollection</code>, which means we can create bindings to its elements and their properties. So, we can finally check off some to-dos and have this state be synced between app instances:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">TodoList</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">LSeq</span>&lt;<span class="hljs-type">Todo</span>&gt;
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">newItem</span> = <span class="hljs-string">&quot;&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">online</span> = <span class="hljs-keyword">true</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-identifier">List</span>(<span class="hljs-identifier">$model</span>) { <span class="hljs-identifier">$todo</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">Toggle</span>(<span class="hljs-string">&quot;Done&quot;</span>, <span class="hljs-identifier">isOn</span>: <span class="hljs-identifier">$todo</span>.<span class="hljs-identifier">done</span>.<span class="hljs-identifier">value</span>)
+                        .<span class="hljs-identifier">toggleStyle</span>(.<span class="hljs-identifier">checkmark</span>)
+                    <span class="hljs-identifier">TextField</span>(<span class="hljs-string">&quot;Title&quot;</span>, <span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-identifier">todo</span>.<span class="hljs-identifier">title</span>))
+                }
+                .<span class="hljs-identifier">labelsHidden</span>()
+            }
+        }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1796"><a data-pagefind-ignore href="?t=1796#t-1796" title="Play at 29:56">29:56</a> There are still some bugs in our project. And we still want to make the text of a to-do item editable using an <code>LSeq</code>. But let's work on these things in another episode.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode301.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E301-crdts-collection-conformance" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E301-crdts-collection-conformance">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.6</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/experiments" aria-label="Experiments"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Experiments.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/experiments">Experiments</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">51 Episodes<span class="ph---">·</span>20h38min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></span><span class="flex-none pl- pv- color-gray-70">34:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></span><span class="flex-none pl- pv- color-gray-70">23:48</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></span><span class="flex-none pl- pv- color-gray-70">15:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">38:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E492-building-a-language-model-neural-nets">Building a Language Model: Neural Nets</a></span><span class="flex-none pl- pv- color-gray-70">30:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E491-building-a-language-model-tokenization">Building a Language Model: Tokenization</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E490-building-a-language-model-n-grams">Building a Language Model: N-grams</a></span><span class="flex-none pl- pv- color-gray-70">21:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E489-rewriting-recursive-expressions">Rewriting Recursive Expressions</a></span><span class="flex-none pl- pv- color-gray-70">29:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E480-building-a-coding-agent-part-2">Building a Coding Agent (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E479-building-a-coding-agent-part-1">Building a Coding Agent (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">29:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E396-pretty-printing-annotations">Pretty Printing: Annotations</a></span><span class="flex-none pl- pv- color-gray-70">16:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E395-pretty-printing-indentation">Pretty Printing: Indentation</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E394-pretty-printing-choices">Pretty Printing: Choices</a></span><span class="flex-none pl- pv- color-gray-70">16:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E393-pretty-printing-data-structure">Pretty Printing: Data Structure</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Swift, the Language: Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Swift, the Language: Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Swift, the Language: Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Swift, the Language: Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Swift, the Language: Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Swift, the Language: Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Swift, the Language: Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E361-git-under-the-hood-writing-trees-commits">Git Under the Hood: Writing Trees &amp; Commits</a></span><span class="flex-none pl- pv- color-gray-70">16:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E360-git-under-the-hood-writing-blobs">Git Under the Hood: Writing Blobs</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E359-git-under-the-hood-commits">Git Under the Hood: Commits</a></span><span class="flex-none pl- pv- color-gray-70">24:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E358-git-under-the-hood-trees">Git Under the Hood: Trees</a></span><span class="flex-none pl- pv- color-gray-70">21:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E357-git-under-the-hood-blobs">Git Under the Hood: Blobs</a></span><span class="flex-none pl- pv- color-gray-70">26:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E301-crdts-collection-conformance">CRDTs – Collection Conformance</a></span><span class="flex-none pl- pv- color-gray-70">30:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E300-crdts-deletion-in-sequences">CRDTs – Deletion in Sequences</a></span><span class="flex-none pl- pv- color-gray-70">15:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E299-crdts-array-based-sequences">CRDTs – Array-Based Sequences</a></span><span class="flex-none pl- pv- color-gray-70">32:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E298-crdts-merging-sequences">CRDTs – Merging Sequences</a></span><span class="flex-none pl- pv- color-gray-70">20:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E297-crdts-sequences">CRDTs – Sequences</a></span><span class="flex-none pl- pv- color-gray-70">25:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E296-crdts-testing-integration">CRDTs – Testing &amp; Integration</a></span><span class="flex-none pl- pv- color-gray-70">20:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E295-crdts-grow-only-counter">CRDTs – Grow-Only Counter</a></span><span class="flex-none pl- pv- color-gray-70">24:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E294-crdts-introduction">CRDTs – Introduction</a></span><span class="flex-none pl- pv- color-gray-70">24:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E277-static-site-generator-environment-property-wrapper">Static Site Generator: Environment Property Wrapper</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E276-static-site-generator-foreach-and-templates">Static Site Generator: ForEach and Templates</a></span><span class="flex-none pl- pv- color-gray-70">20:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E275-static-site-generator-result-builders">Static Site Generator: Result Builders</a></span><span class="flex-none pl- pv- color-gray-70">13:54</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E274-static-site-generator-the-environment">Static Site Generator: The Environment</a></span><span class="flex-none pl- pv- color-gray-70">21:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E273-static-site-generator-defining-rules">Static Site Generator: Defining Rules</a></span><span class="flex-none pl- pv- color-gray-70">12:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E224-drawing-trees-part-2">Drawing Trees (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E223-drawing-trees-part-1">Drawing Trees (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">21:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E172-a-parser-using-simd-and-bitwise-operations-part-2">A Parser Using SIMD and Bitwise Operations (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">33:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E171-a-parser-using-simd-and-bitwise-operations-part-1">A Parser Using SIMD and Bitwise Operations (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">40:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E100-100th-episode-live-q-a">100th Episode Live Q&amp;A</a></span><span class="flex-none pl- pv- color-gray-70">48:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">Architecture: View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">Architecture: View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E69-reactive-data-structures-arrays">Reactive Data Structures: Arrays</a></span><span class="flex-none pl- pv- color-gray-70">30:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E67-reactive-data-structures-linked-lists">Reactive Data Structures: Linked Lists</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E63-mutable-shared-structs-part-2">Mutable Shared Structs (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E61-mutable-shared-structs-part-1">Mutable Shared Structs (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">30:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">April 22, 2022</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

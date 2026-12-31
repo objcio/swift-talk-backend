@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Structured Concurrency (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We explore ways to bridge between the old and new concurrency worlds using tasks and continuations.">
+  <meta data-pagefind-meta="collection[content]" content="Swift, the Language"><meta data-pagefind-meta="date[content]" content="Nov 26, 2021"><meta data-pagefind-meta="duration[content]" content="22 min"><meta data-pagefind-meta="number[content]" content="282"><meta data-pagefind-meta="synopsis[content]" content="We explore ways to bridge between the old and new concurrency worlds using tasks and continuations."><meta data-pagefind-filter="collection[content]" content="swift-the-language"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1307906865-26f9f8929cdc01bb0e1b7ab3328bcdf1e718ea7eca41457b7_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E282-structured-concurrency-part-2">
+  <meta property="og:title" content="Structured Concurrency (Part 2)"><meta property="og:description" content="We explore ways to bridge between the old and new concurrency worlds using tasks and continuations.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E282-structured-concurrency-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1307906865-26f9f8929cdc01bb0e1b7ab3328bcdf1e718ea7eca41457b7_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 282</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Structured Concurrency (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/648989953?dnt=1" title="Structured Concurrency (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">22:25</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="17" href="?t=17#video"><span class="hover-cascade__underline">Assigning a Delegate</span><span class="ml-auto color-orange pl-">00:17</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="224" href="?t=224#video"><span class="hover-cascade__underline">Enabling Compiler Warnings</span><span class="ml-auto color-orange pl-">03:44</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="698" href="?t=698#video"><span class="hover-cascade__underline">Progress Reporting</span><span class="ml-auto color-orange pl-">11:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="866" href="?t=866#video"><span class="hover-cascade__underline">Cancel and Resume</span><span class="ml-auto color-orange pl-">14:26</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1307" href="?t=1307#video"><span class="hover-cascade__underline">Next</span><span class="ml-auto color-orange pl-">21:47</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We explore ways to bridge between the old and new concurrency worlds using tasks and continuations.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Let's continue experimenting with Swift's concurrency APIs. We're building a simple download manager for this purpose, and today, we want to show the progress of a download.</p>
+<h2>Assigning a Delegate</h2>
+<p id="t-17"><a data-pagefind-ignore href="?t=17#t-17" title="Play at 00:17">00:17</a> We start a download by calling <code>download(from:delegate:)</code> on the shared URL session, but we aren't passing in a delegate yet. This is fine for a download of a few kilobytes, but for larger files, it'd be nice to get some information about the download before it finishes.</p>
+<p id="t-41"><a data-pagefind-ignore href="?t=41#t-41" title="Play at 00:41">00:41</a> We pass in <code>self</code> as the delegate for the download task. We implement two delegate methods that receive updates about the number of bytes written and the location of the finished download. We first print this information to the console to see what we get:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DownloadModel</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-comment">// ...
+</span>
+    @<span class="hljs-type">MainActor</span> @<span class="hljs-type">Published</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span> = <span class="hljs-identifier">State</span>.<span class="hljs-identifier">notStarted</span>
+
+    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">inProgress</span>
+        <span class="hljs-keyword">let</span> (<span class="hljs-identifier">localURL</span>, <span class="hljs-keyword">_</span>) = <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">URLSession</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">downloadTask</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">url</span>, <span class="hljs-identifier">delegate</span>: <span class="hljs-keyword">nil</span>)
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">localURL</span>)
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">DownloadModel</span>: <span class="hljs-type">URLSessionDownloadDelegate</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didFinishDownloadingTo</span> <span class="hljs-identifier">location</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">location</span>)
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didWriteData</span> <span class="hljs-identifier">bytesWritten</span>: <span class="hljs-type">Int64</span>, <span class="hljs-identifier">totalBytesWritten</span>: <span class="hljs-type">Int64</span>, <span class="hljs-identifier">totalBytesExpectedToWrite</span>: <span class="hljs-type">Int64</span>) {
+        <span class="hljs-identifier">print</span>(<span class="hljs-identifier">totalBytesWritten</span>, <span class="hljs-identifier">totalBytesExpectedToWrite</span>)
+    }
+}
+</code></pre>
+<p id="t-88"><a data-pagefind-ignore href="?t=88#t-88" title="Play at 01:28">01:28</a> When we try to download a file, the delegate doesn't seem to get any calls. It looks like setting a delegate through the new asynchronous <code>download</code> method is broken. Let's try using the old, synchronous API instead:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DownloadModel</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">ObservableObject</span> {
+    <span class="hljs-comment">// ...
+</span>
+    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">inProgress</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">task</span> = <span class="hljs-identifier">URLSession</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">downloadTask</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">url</span>)
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">resume</span>()
+    }
+}
+</code></pre>
+<p id="t-149"><a data-pagefind-ignore href="?t=149#t-149" title="Play at 02:29">02:29</a> Now the delegate is called with progress updates and with the download location. We can use this information to update the model's <code>state</code> property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">DownloadModel</span>: <span class="hljs-type">URLSessionDownloadDelegate</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didFinishDownloadingTo</span> <span class="hljs-identifier">location</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">location</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-172"><a data-pagefind-ignore href="?t=172#t-172" title="Play at 02:52">02:52</a> An error pops up saying the <code>state</code> property can't be mutated from the delegate method because this method isn't part of the <code>MainActor</code> context. This makes sense, because the delegate method can be called from anywhere. Let's try marking the method with <code>@MainActor</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">DownloadModel</span>: <span class="hljs-type">URLSessionDownloadDelegate</span> {
+    @<span class="hljs-type">MainActor</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didFinishDownloadingTo</span> <span class="hljs-identifier">location</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">location</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-197"><a data-pagefind-ignore href="?t=197#t-197" title="Play at 03:17">03:17</a> This makes the compiler error go away, but when we run the app and try to download a file, we still get a runtime warning about <code>state</code> being mutated from a background thread. This shows us that just marking the method as <code>@MainActor</code> doesn't have an effect on how it gets called.</p>
+<h2>Enabling Compiler Warnings</h2>
+<p id="t-224"><a data-pagefind-ignore href="?t=224#t-224" title="Play at 03:44">03:44</a> <code>URLSession</code> calls the delegate method from the background thread it's working on. The fact that the delegate method isn't asynchronous means Swift is unable to suspend it to make a context switch onto the main thread — it would have to either dispatch the results to the main thread, meaning the delegate method would, rather confusingly, return before its code is executed, or it would have to do a synchronous dispatch, which is a bad idea because it would cause deadlocks.</p>
+<p id="t-311"><a data-pagefind-ignore href="?t=311#t-311" title="Play at 05:11">05:11</a> So there's nothing Swift can do except show a compiler warning. We can set a flag in Xcode — <code>-Xfrontend -warn-concurrency</code> — to opt in to compiler warnings about concurrency.</p>
+<p id="t-332"><a data-pagefind-ignore href="?t=332#t-332" title="Play at 05:32">05:32</a> After doing so, we get a warning about a different issue: we're capturing <code>self</code> in the action closure of the button that starts a download. We fix this by capturing the <code>model</code> instead, thus breaking the retain cycle:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DownloadView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">DownloadModel</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">url</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">state</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">notStarted</span>:
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Start&quot;</span>) {
+                    <span class="hljs-identifier">Task</span> { [<span class="hljs-identifier">model</span>] <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">start</span>()
+                    }
+                }
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">inProgress</span>:
+                <span class="hljs-identifier">ProgressView</span>()
+                        .<span class="hljs-identifier">progressViewStyle</span>(.<span class="hljs-identifier">linear</span>)
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">url</span>):
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Done: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">url</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-363"><a data-pagefind-ignore href="?t=363#t-363" title="Play at 06:03">06:03</a> Once we remove the <code>@MainActor</code> attribute from our delegate method, we get the error about mutating <code>state</code> again. We can fix this by pushing the mutation onto the <code>MainActor</code>. We have to further wrap this work in a <code>Task</code> because <code>MainActor.run</code> is asynchronous:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">DownloadModel</span>: <span class="hljs-type">URLSessionDownloadDelegate</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didFinishDownloadingTo</span> <span class="hljs-identifier">location</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-identifier">Task</span> {
+            <span class="hljs-keyword">await</span> <span class="hljs-identifier">MainActor</span>.<span class="hljs-identifier">run</span> {
+                <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">location</span>)
+            }
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-426"><a data-pagefind-ignore href="?t=426#t-426" title="Play at 07:06">07:06</a> Then the compiler gives us a warning about <code>location</code> being non-sendable. This suggests <code>URL</code> isn't thread-safe, but that seems to be a mistake, as <code>URL</code> is a value type. Perhaps it just hasn't been conformed to <code>Sendable</code> yet, but it probably should be. So, we'll ignore this warning for now.</p>
+<p id="t-495"><a data-pagefind-ignore href="?t=495#t-495" title="Play at 08:15">08:15</a> Another warning states that <code>self</code> is non-sendable, referring to the <code>DownloadModel</code> class not being thread-safe. Guided by this warning, we decide to mark the entire model with <code>@MainActor</code>. That way, all methods and properties will be accessed on the main thread — as long as these accesses originate from an asynchronous context. And it makes sense for <code>DownloadModel</code> to be isolated to the main thread, because it's more or less a view model, and it uses <code>URLSession</code> to do any actual work:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">MainActor</span>
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DownloadModel</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">ObservableObject</span>, <span class="hljs-type">Sendable</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">url</span> = <span class="hljs-identifier">url</span>
+    }
+
+    <span class="hljs-keyword">enum</span> <span class="hljs-identifier">State</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">notStarted</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">inProgress</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">done</span>(<span class="hljs-type">URL</span>)
+    }
+
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span> = <span class="hljs-identifier">State</span>.<span class="hljs-identifier">notStarted</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">inProgress</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">task</span> = <span class="hljs-identifier">URLSession</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">downloadTask</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">url</span>)
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">resume</span>()
+    }
+}
+</code></pre>
+<p id="t-604"><a data-pagefind-ignore href="?t=604#t-604" title="Play at 10:04">10:04</a> We no longer need to call <code>MainActor.run</code> to mutate <code>state</code>, because the task that executes this mutation now automatically inherits the <code>MainActor</code> execution context from the <code>DownloadModel</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">DownloadModel</span>: <span class="hljs-type">URLSessionDownloadDelegate</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didFinishDownloadingTo</span> <span class="hljs-identifier">location</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-identifier">Task</span> {
+            <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">location</span>)
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Progress Reporting</h2>
+<p id="t-698"><a data-pagefind-ignore href="?t=698#t-698" title="Play at 11:38">11:38</a> We add two cases to the <code>DownloadModel.State</code> enum: one to indicate a download has started but we haven't received any updates about its progress yet, and one for when we do have information about the progress. We then set <code>state</code> to the appropriate values from the <code>start</code> method and the delegate methods:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">MainActor</span>
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DownloadModel</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">ObservableObject</span>, <span class="hljs-type">Sendable</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">url</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">url</span> = <span class="hljs-identifier">url</span>
+    }
+
+    <span class="hljs-keyword">enum</span> <span class="hljs-identifier">State</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">notStarted</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">started</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">inProgress</span>(<span class="hljs-identifier">bytesWritten</span>: <span class="hljs-type">UInt64</span>, <span class="hljs-identifier">bytesExpected</span>: <span class="hljs-type">UInt64</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">done</span>(<span class="hljs-type">URL</span>)
+    }
+
+    @<span class="hljs-type">Published</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">state</span> = <span class="hljs-identifier">State</span>.<span class="hljs-identifier">notStarted</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">started</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">task</span> = <span class="hljs-identifier">URLSession</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">downloadTask</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">url</span>)
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">resume</span>()
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">DownloadModel</span>: <span class="hljs-type">URLSessionDownloadDelegate</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didFinishDownloadingTo</span> <span class="hljs-identifier">location</span>: <span class="hljs-type">URL</span>) {
+        <span class="hljs-identifier">Task</span> {
+            <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">location</span>)
+        }
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">urlSession</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">session</span>: <span class="hljs-type">URLSession</span>, <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>, <span class="hljs-identifier">didWriteData</span> <span class="hljs-identifier">bytesWritten</span>: <span class="hljs-type">Int64</span>, <span class="hljs-identifier">totalBytesWritten</span>: <span class="hljs-type">Int64</span>, <span class="hljs-identifier">totalBytesExpectedToWrite</span>: <span class="hljs-type">Int64</span>) {
+        <span class="hljs-identifier">Task</span> {
+            <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">inProgress</span>(<span class="hljs-identifier">bytesWritten</span>: <span class="hljs-identifier">totalBytesWritten</span>, <span class="hljs-identifier">bytesExpected</span>: <span class="hljs-identifier">totalBytesExpectedToWrite</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-794"><a data-pagefind-ignore href="?t=794#t-794" title="Play at 13:14">13:14</a> In <code>DownloadView</code>, we handle the new <code>DownloadModel.State</code> cases by showing an indeterminate progress view for the <code>.started</code> case, and a determinate progress view for the <code>.inProgress</code> case:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DownloadView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">DownloadModel</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">url</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">state</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">notStarted</span>:
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Start&quot;</span>) {
+                    <span class="hljs-identifier">Task</span> { [<span class="hljs-identifier">model</span>] <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">start</span>()
+                    }
+                }
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">started</span>:
+                <span class="hljs-identifier">ProgressView</span>()
+                    .<span class="hljs-identifier">progressViewStyle</span>(.<span class="hljs-identifier">linear</span>)
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">inProgress</span>(<span class="hljs-identifier">bytesWritten</span>, <span class="hljs-identifier">bytesExpected</span>):
+                <span class="hljs-identifier">ProgressView</span>(<span class="hljs-string">&quot;Progress&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bytesWritten</span>), <span class="hljs-identifier">total</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bytesExpected</span>))
+                    .<span class="hljs-identifier">progressViewStyle</span>(.<span class="hljs-identifier">linear</span>)
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">url</span>):
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Done: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">url</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Cancel and Resume</h2>
+<p id="t-866"><a data-pagefind-ignore href="?t=866#t-866" title="Play at 14:26">14:26</a> Next, we'd like to be able to cancel an in-progress download, so we add a cancel button next to the progress view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DownloadView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">DownloadModel</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">url</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">state</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">inProgress</span>(<span class="hljs-identifier">bytesWritten</span>, <span class="hljs-identifier">bytesExpected</span>):
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">ProgressView</span>(<span class="hljs-string">&quot;Progress&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bytesWritten</span>), <span class="hljs-identifier">total</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bytesExpected</span>))
+                        .<span class="hljs-identifier">progressViewStyle</span>(.<span class="hljs-identifier">linear</span>)
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Cancel&quot;</span>) {
+                        <span class="hljs-identifier">model</span>.<span class="hljs-identifier">cancel</span>()
+                    }
+                }
+            <span class="hljs-comment">// ...
+</span>            }
+        }
+    }
+}
+</code></pre>
+<p id="t-939"><a data-pagefind-ignore href="?t=939#t-939" title="Play at 15:39">15:39</a> When <code>DownloadModel</code> starts a download task, we store the task to a property, and we add a method to cancel it:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">MainActor</span>
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DownloadModel</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">ObservableObject</span>, <span class="hljs-type">Sendable</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">downloadTask</span>: <span class="hljs-type">URLSessionDownloadTask</span>?
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">start</span>() <span class="hljs-keyword">async</span> <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">started</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">task</span> = <span class="hljs-identifier">URLSession</span>.<span class="hljs-identifier">shared</span>.<span class="hljs-identifier">downloadTask</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">url</span>)
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">delegate</span> = <span class="hljs-keyword">self</span>
+        <span class="hljs-identifier">task</span>.<span class="hljs-identifier">resume</span>()
+        <span class="hljs-identifier">downloadTask</span> = <span class="hljs-identifier">task</span>
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">cancel</span>() {
+        <span class="hljs-identifier">downloadTask</span>?.<span class="hljs-identifier">cancel</span>()
+    }
+}
+</code></pre>
+<p id="t-996"><a data-pagefind-ignore href="?t=996#t-996" title="Play at 16:36">16:36</a> That seems to work: when we start a large download and, after a while, click the cancel button, the progress bar stops moving.</p>
+<p id="t-1013"><a data-pagefind-ignore href="?t=1013#t-1013" title="Play at 16:53">16:53</a> There's also an API to cancel a download task with the option to resume it. This variant takes a closure that receives the downloaded data, which may be used to resume the task at a later point. But if we'd try to store this data in the model's <code>state</code> from the callback closure, we'd get a now-familiar runtime warning about <code>state</code> being mutated from a background thread:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">MainActor</span>
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DownloadModel</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">ObservableObject</span>, <span class="hljs-type">Sendable</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">enum</span> <span class="hljs-identifier">State</span> {
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">notStarted</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">started</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">inProgress</span>(<span class="hljs-identifier">bytesWritten</span>: <span class="hljs-type">UInt64</span>, <span class="hljs-identifier">bytesExpected</span>: <span class="hljs-type">UInt64</span>)
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">paused</span>(<span class="hljs-identifier">resumeData</span>: <span class="hljs-type">Data</span>?)
+        <span class="hljs-keyword">case</span> <span class="hljs-identifier">done</span>(<span class="hljs-type">URL</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">cancel</span>() {
+        <span class="hljs-identifier">downloadTask</span>?.<span class="hljs-identifier">cancel</span>(<span class="hljs-identifier">byProducingResumeData</span>: { <span class="hljs-identifier">resumeData</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">state</span> = .<span class="hljs-identifier">paused</span>(<span class="hljs-identifier">resumeData</span>: <span class="hljs-identifier">resumeData</span>)
+        })
+    }
+}
+</code></pre>
+<p id="t-1084"><a data-pagefind-ignore href="?t=1084#t-1084" title="Play at 18:04">18:04</a> As we've learned, we should only access the model's properties from an asynchronous context to allow the concurrency system to switch to the <code>MainActor</code>.</p>
+<p>We could do the same thing as in the delegate methods and wrap the mutation in a task. That would mean the model's <code>cancel</code> button remains synchronous, and it lets the task update the model's state whenever it's ready to do so.</p>
+<p>But we prefer to make the model's <code>cancel</code> method asynchronous, so that we can be sure the cancellation is done when the method returns:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">MainActor</span>
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">DownloadModel</span>: <span class="hljs-type">NSObject</span>, <span class="hljs-type">ObservableObject</span>, <span class="hljs-type">Sendable</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">cancel</span>() <span class="hljs-keyword">async</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-keyword">await</span> <span class="hljs-identifier">downloadTask</span>?.<span class="hljs-identifier">cancel</span>()
+        <span class="hljs-identifier">state</span> = .<span class="hljs-identifier">paused</span>(<span class="hljs-identifier">resumeData</span>: <span class="hljs-identifier">data</span>)
+    }
+}
+</code></pre>
+<p id="t-1175"><a data-pagefind-ignore href="?t=1175#t-1175" title="Play at 19:35">19:35</a> For this to work, we need to turn the task's callback-based cancellation API into an asynchronous task. For cases like this — where we have to interface between synchronous and asynchronous code — we can use <code>withCheckedContinuation</code>. This executes a closure that receives a continuation. Within this closure, we can hit a callback-based API and let the callback call <code>resume</code> on the continuation to resume the asynchronous task. The compiler checks that we call <code>resume</code> exactly once (we can skip this check by using <code>withUnsafeContinuation</code>):</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">URLSessionDownloadTask</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">cancel</span>() <span class="hljs-keyword">async</span> -&gt; <span class="hljs-type">Data</span>? {
+        <span class="hljs-keyword">await</span> <span class="hljs-identifier">withCheckedContinuation</span> { <span class="hljs-identifier">cont</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">cancel</span>(<span class="hljs-identifier">byProducingResumeData</span>: { <span class="hljs-identifier">data</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">cont</span>.<span class="hljs-identifier">resume</span>(<span class="hljs-identifier">returning</span>: <span class="hljs-identifier">data</span>)
+            })
+        }
+    }
+}
+</code></pre>
+<p id="t-1246"><a data-pagefind-ignore href="?t=1246#t-1246" title="Play at 20:46">20:46</a> In <code>DownloadView</code>, we add the new <code>.paused</code> case to the switch statement. Also, now that the method is asynchronous, we have to wrap the <code>model.cancel()</code> call in a task, making sure to capture <code>model</code> instead of <code>self</code> in the task's closure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DownloadView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">ObservedObject</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">model</span>: <span class="hljs-type">DownloadModel</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">VStack</span> {
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">model</span>.<span class="hljs-identifier">url</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-keyword">switch</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">state</span> {
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">notStarted</span>:
+                <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Start&quot;</span>) {
+                    <span class="hljs-identifier">Task</span> { [<span class="hljs-identifier">model</span>] <span class="hljs-keyword">in</span>
+                        <span class="hljs-keyword">try</span> <span class="hljs-keyword">await</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">start</span>()
+                    }
+                }
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">started</span>:
+                <span class="hljs-identifier">ProgressView</span>()
+                    .<span class="hljs-identifier">progressViewStyle</span>(.<span class="hljs-identifier">linear</span>)
+            <span class="hljs-keyword">case</span> .<span class="hljs-identifier">paused</span>(<span class="hljs-identifier">resumeData</span>: <span class="hljs-keyword">_</span>):
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Paused...&quot;</span>)
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">inProgress</span>(<span class="hljs-identifier">bytesWritten</span>, <span class="hljs-identifier">bytesExpected</span>):
+                <span class="hljs-identifier">HStack</span> {
+                    <span class="hljs-identifier">ProgressView</span>(<span class="hljs-string">&quot;Progress&quot;</span>, <span class="hljs-identifier">value</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bytesWritten</span>), <span class="hljs-identifier">total</span>: <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">bytesExpected</span>))
+                        .<span class="hljs-identifier">progressViewStyle</span>(.<span class="hljs-identifier">linear</span>)
+                    <span class="hljs-identifier">Button</span>(<span class="hljs-string">&quot;Cancel&quot;</span>) {
+                        <span class="hljs-identifier">Task</span> { [<span class="hljs-identifier">model</span>] <span class="hljs-keyword">in</span>
+                            <span class="hljs-keyword">await</span> <span class="hljs-identifier">model</span>.<span class="hljs-identifier">cancel</span>()
+                        }
+                    }
+                }
+            <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">done</span>(<span class="hljs-identifier">url</span>):
+                <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Done: </span>\<span class="hljs-string">(</span><span class="hljs-identifier">url</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-1296"><a data-pagefind-ignore href="?t=1296#t-1296" title="Play at 21:36">21:36</a> The next step would be to show a resume button if a download is paused, but it should be pretty straightforward to do so now.</p>
+<h2>Next</h2>
+<p id="t-1307"><a data-pagefind-ignore href="?t=1307#t-1307" title="Play at 21:47">21:47</a> We're not yet content about the fact that we create a <code>Task</code> instance in every delegate method. Next time, we can experiment with using an <code>AsyncStream</code> to see if that makes our code better or worse.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode282.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E282-structured-concurrency-part-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E282-structured-concurrency-part-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swift-the-language" aria-label="Swift, the Language"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Swift,%20the%20Language.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swift-the-language">Swift, the Language</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">63 Episodes<span class="ph---">·</span>22h21min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E488-the-formatstyle-api">The FormatStyle API</a></span><span class="flex-none pl- pv- color-gray-70">22:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E428-swift-6-concurrency-part-5">Swift 6 Concurrency (Part 5)</a></span><span class="flex-none pl- pv- color-gray-70">30:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E427-swift-6-concurrency-part-4">Swift 6 Concurrency (Part 4)</a></span><span class="flex-none pl- pv- color-gray-70">23:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E426-swift-6-concurrency-part-3">Swift 6 Concurrency (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">18:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E425-swift-6-concurrency-part-2">Swift 6 Concurrency (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">18:24</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E424-swift-6-concurrency-part-1">Swift 6 Concurrency (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">22:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E384-structural-programming-generating-random-values">Structural Programming: Generating Random Values</a></span><span class="flex-none pl- pv- color-gray-70">20:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E383-structural-programming-more-macros">Structural Programming: More Macros</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E382-structural-programming-separating-structure-and-values">Structural Programming: Separating Structure and Values</a></span><span class="flex-none pl- pv- color-gray-70">25:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E381-structural-programming-enums">Structural Programming: Enums</a></span><span class="flex-none pl- pv- color-gray-70">37:34</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E380-structural-programming-generating-forms">Structural Programming: Generating Forms</a></span><span class="flex-none pl- pv- color-gray-70">22:33</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E379-structural-programming-macros">Structural Programming: Macros</a></span><span class="flex-none pl- pv- color-gray-70">32:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E378-structural-programming-introduction">Structural Programming: Introduction</a></span><span class="flex-none pl- pv- color-gray-70">12:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E365-swift-observation-observable-macro-part-2">Swift Observation: Observable Macro (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">11:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E364-swift-observation-observable-macro-part-1">Swift Observation: Observable Macro (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">27:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E363-swift-observation-calling-observers">Swift Observation: Calling Observers</a></span><span class="flex-none pl- pv- color-gray-70">17:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E362-swift-observation-access-tracking">Swift Observation: Access Tracking</a></span><span class="flex-none pl- pv- color-gray-70">22:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E342-attributed-string-builder-part-6">Attributed String Builder (Part 6)</a></span><span class="flex-none pl- pv- color-gray-70">17:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E341-attributed-string-builder-part-5">Attributed String Builder (Part 5)</a></span><span class="flex-none pl- pv- color-gray-70">20:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E340-attributed-string-builder-part-4">Attributed String Builder (Part 4)</a></span><span class="flex-none pl- pv- color-gray-70">23:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E339-attributed-string-builder-part-3">Attributed String Builder (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">16:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E338-attributed-string-builder-part-2">Attributed String Builder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">19:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E337-attributed-string-builder-part-1">Attributed String Builder (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:32</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E307-visualizing-async-algorithms-ui-for-combining-algorithms">SwiftUI: Visualizing Async Algorithms: UI for Combining Algorithms</a></span><span class="flex-none pl- pv- color-gray-70">24:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E306-visualizing-async-algorithms-combining-algorithms">SwiftUI: Visualizing Async Algorithms: Combining Algorithms</a></span><span class="flex-none pl- pv- color-gray-70">23:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E305-visualizing-async-algorithms-supporting-more-algorithms">SwiftUI: Visualizing Async Algorithms: Supporting More Algorithms</a></span><span class="flex-none pl- pv- color-gray-70">13:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E304-visualizing-async-algorithms-interactive-inputs">SwiftUI: Visualizing Async Algorithms: Interactive Inputs</a></span><span class="flex-none pl- pv- color-gray-70">26:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E303-visualizing-async-algorithms-merging-async-streams">SwiftUI: Visualizing Async Algorithms: Merging Async Streams</a></span><span class="flex-none pl- pv- color-gray-70">18:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E302-visualizing-async-algorithms-timeline-view">SwiftUI: Visualizing Async Algorithms: Timeline View</a></span><span class="flex-none pl- pv- color-gray-70">18:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E290-asyncstream-cancelation">AsyncStream &amp; Cancelation</a></span><span class="flex-none pl- pv- color-gray-70">18:44</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E289-reporting-results-with-asyncstream">Reporting Results with AsyncStream</a></span><span class="flex-none pl- pv- color-gray-70">16:55</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E288-manual-continuations">Manual Continuations</a></span><span class="flex-none pl- pv- color-gray-70">18:10</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E287-concurrent-web-crawler-part-2">Concurrent Web Crawler (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E286-concurrent-web-crawler">Concurrent Web Crawler</a></span><span class="flex-none pl- pv- color-gray-70">25:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E284-async-delegates">Async Delegates</a></span><span class="flex-none pl- pv- color-gray-70">27:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E283-delegates-and-asyncstream">Delegates and AsyncStream</a></span><span class="flex-none pl- pv- color-gray-70">27:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E282-structured-concurrency-part-2">Structured Concurrency (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E281-structured-concurrency-part-1">Structured Concurrency (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">22:35</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E272-swift-concurrency-async-streams">Swift Concurrency: Async Streams</a></span><span class="flex-none pl- pv- color-gray-70">19:01</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E271-swift-concurrency-async-sequences-part-3">Swift Concurrency: Async Sequences (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">24:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E270-swift-concurrency-async-sequences-part-2">Swift Concurrency: Async Sequences (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">20:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E269-swift-concurrency-async-sequences-part-1">Swift Concurrency: Async Sequences (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">23:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E170-parsing-with-mutating-methods">Parsing with Mutating Methods</a></span><span class="flex-none pl- pv- color-gray-70">33:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E144-string-interpolation-in-swift-5-part-2">String Interpolation in Swift 5 (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">14:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E143-string-interpolation-in-swift-5">String Interpolation in Swift 5</a></span><span class="flex-none pl- pv- color-gray-70">16:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E116-building-a-custom-xml-decoder-part-2">Server-Side Swift: Building a Custom XML Decoder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E115-building-a-custom-xml-decoder">Server-Side Swift: Building a Custom XML Decoder</a></span><span class="flex-none pl- pv- color-gray-70">24:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E114-reflection-with-mirror-and-decodable">Server-Side Swift: Reflection with Mirror and Decodable</a></span><span class="flex-none pl- pv- color-gray-70">23:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E93-handling-optionals">Handling Optionals</a></span><span class="flex-none pl- pv- color-gray-70">22:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E92-practicing-with-pointers">Practicing with Pointers</a></span><span class="flex-none pl- pv- color-gray-70">22:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E90-concurrent-map">Concurrent Map</a></span><span class="flex-none pl- pv- color-gray-70">21:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E80-swift-string-vs-nsstring">Swift String vs. NSString</a></span><span class="flex-none pl- pv- color-gray-70">13:22</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E79-string-parsing-performance">String Parsing Performance</a></span><span class="flex-none pl- pv- color-gray-70">25:08</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E78-swift-strings-and-substrings">Swift Strings and Substrings</a></span><span class="flex-none pl- pv- color-gray-70">28:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E75-auto-layout-with-key-paths">Auto Layout with Key Paths</a></span><span class="flex-none pl- pv- color-gray-70">17:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E71-type-safe-file-paths-with-phantom-types">Type-Safe File Paths with Phantom Types</a></span><span class="flex-none pl- pv- color-gray-70">24:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E52-deleting-code-with-swift-4">Deleting Code with Swift 4</a></span><span class="flex-none pl- pv- color-gray-70">11:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E46-combined-class-and-protocol-requirements">Combined Class and Protocol Requirements</a></span><span class="flex-none pl- pv- color-gray-70">15:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E31-mutating-untyped-dictionaries">Mutating Untyped Dictionaries</a></span><span class="flex-none pl- pv- color-gray-70">15:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E29-protocols-class-hierarchies">Protocols &amp; Class Hierarchies</a></span><span class="flex-none pl- pv- color-gray-70">16:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E23-splitting-arrays">Splitting Arrays</a></span><span class="flex-none pl- pv- color-gray-70">24:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E21-structs-and-mutation">Structs and Mutation</a></span><span class="flex-none pl- pv- color-gray-70">16:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E20-understanding-value-type-performance">Understanding Value Type Performance</a></span><span class="flex-none pl- pv- color-gray-70">18:51</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 26, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

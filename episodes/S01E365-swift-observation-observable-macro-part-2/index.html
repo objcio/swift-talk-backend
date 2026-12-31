@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swift Observation: Observable Macro (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We continue the macro implementation with generating getters and setters for the observed properties.">
+  <meta data-pagefind-meta="collection[content]" content="Swift, the Language · SwiftUI"><meta data-pagefind-meta="date[content]" content="Jul 28, 2023"><meta data-pagefind-meta="duration[content]" content="12 min"><meta data-pagefind-meta="number[content]" content="365"><meta data-pagefind-meta="synopsis[content]" content="We continue the macro implementation with generating getters and setters for the observed properties."><meta data-pagefind-filter="collection[content]" content="swift-the-language"><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1691507118-56125f28aaab20e3f7562d437d1e7fc42615d02de88def78c45955d995ab28fc-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E365-swift-observation-observable-macro-part-2">
+  <meta property="og:title" content="Swift Observation: Observable Macro (Part 2)"><meta property="og:description" content="We continue the macro implementation with generating getters and setters for the observed properties.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E365-swift-observation-observable-macro-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1691507118-56125f28aaab20e3f7562d437d1e7fc42615d02de88def78c45955d995ab28fc-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 365</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Swift Observation: Observable Macro (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/841179656?dnt=1" title="Swift Observation: Observable Macro (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">11:38</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="67" href="?t=67#video"><span class="hover-cascade__underline">Inserting Attributes</span><span class="ml-auto color-orange pl-">01:07</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="235" href="?t=235#video"><span class="hover-cascade__underline">MyObservedProperty Macro</span><span class="ml-auto color-orange pl-">03:55</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="466" href="?t=466#video"><span class="hover-cascade__underline">Using Macros</span><span class="ml-auto color-orange pl-">07:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="591" href="?t=591#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">09:51</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We continue the macro implementation with generating getters and setters for the observed properties.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Last week, we started implementing the <code>@MyObservable</code> macro for our observation mechanism. We managed to let it insert new properties into our model class: a <code>_registrar</code> property, and an underscored storage property for each of the object's original properties. But we're still missing getter and setter implementations to actually make the properties observable.</p>
+<p id="t-50"><a data-pagefind-ignore href="?t=50#t-50" title="Play at 00:50">00:50</a> We used a member macro to insert the new properties, but this macro won't let us rewrite existing members. So we need to take a different approach today. However, what a member macro can do is add attributes to existing properties. This attribute can be another macro, which we could use to rewrite the implementation of the property it's applied to.</p>
+<h2>Inserting Attributes</h2>
+<p id="t-67"><a data-pagefind-ignore href="?t=67#t-67" title="Play at 01:07">01:07</a> We extend <code>MyObservableMacro</code> to also conform to <code>MemberAttributeMacro</code>. This allows us to implement the <code>expansion</code> method overload that returns <code>[AttributeSyntax]</code>. Inside this method, we check that we're working with a stored property using the helper we wrote in the previous episode. For this to work, we need to slightly change the helper so that it works on <code>DeclSyntaxProtocol</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyObservableMacro</span>: <span class="hljs-type">MemberAttributeMacro</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">expansion</span>(<span class="hljs-identifier">of</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">AttributeSyntax</span>, <span class="hljs-identifier">attachedTo</span> <span class="hljs-identifier">declaration</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">DeclGroupSyntax</span>, <span class="hljs-identifier">providingAttributesFor</span> <span class="hljs-identifier">member</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">DeclSyntaxProtocol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">MacroExpansionContext</span>) <span class="hljs-keyword">throws</span> -&gt; [<span class="hljs-type">AttributeSyntax</span>] {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">member</span>.<span class="hljs-identifier">storedProperty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+    }
+}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">DeclSyntaxProtocol</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">storedProperty</span>: (<span class="hljs-type">TokenSyntax</span>, <span class="hljs-type">ExprSyntax</span>)? {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-134"><a data-pagefind-ignore href="?t=134#t-134" title="Play at 02:14">02:14</a> Our <code>storedProperty</code> helper also checks that the property's name starts with an underscore. Excluding properties without an underscore is specific to our use case — this is how we decided to distinguish between observed and unobserved properties in our implementation. The actual Observation framework offers a special attribute that can be used to exclude a property from observation, which might be useful for cached properties, for example.</p>
+<p id="t-165"><a data-pagefind-ignore href="?t=165#t-165" title="Play at 02:45">02:45</a> When we know we're dealing with a stored property, we can return the attribute we want to add to it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">MyObservableMacro</span>: <span class="hljs-type">MemberAttributeMacro</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">expansion</span>(<span class="hljs-identifier">of</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">AttributeSyntax</span>, <span class="hljs-identifier">attachedTo</span> <span class="hljs-identifier">declaration</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">DeclGroupSyntax</span>, <span class="hljs-identifier">providingAttributesFor</span> <span class="hljs-identifier">member</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">DeclSyntaxProtocol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">MacroExpansionContext</span>) <span class="hljs-keyword">throws</span> -&gt; [<span class="hljs-type">AttributeSyntax</span>] {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">member</span>.<span class="hljs-identifier">storedProperty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+        <span class="hljs-keyword">return</span> [<span class="hljs-string">&quot;@MyObservedProperty&quot;</span>]
+    }
+}
+</code></pre>
+<p id="t-178"><a data-pagefind-ignore href="?t=178#t-178" title="Play at 02:58">02:58</a> Conforming <code>MyObservableMacro</code> to the new protocol isn't enough to make it work. We also have to update our definition of the macro so that it gets attached to all members of the declaration:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@attached(member, names: named(_registrar), arbitrary)</span>
+<span class="hljs-keyword">@attached(memberAttribute)</span>
+<span class="hljs-keyword">macro</span> <span class="hljs-identifier">MyObservable</span>() = #<span class="hljs-identifier">externalMacro</span>(<span class="hljs-identifier">module</span>: <span class="hljs-string">&quot;MyObservationMacros&quot;</span>, <span class="hljs-identifier">type</span>: <span class="hljs-string">&quot;MyObservableMacro&quot;</span>)
+
+</code></pre>
+<p id="t-215"><a data-pagefind-ignore href="?t=215#t-215" title="Play at 03:35">03:35</a> Now, when we run our tests, we get an error saying &quot;Unknown attribute 'MyObservedProperty'.&quot; This is to be expected — we've used our member attribute macro to attach a new macro to each member, but that macro doesn't yet exist.</p>
+<h2>MyObservedProperty Macro</h2>
+<p id="t-235"><a data-pagefind-ignore href="?t=235#t-235" title="Play at 03:55">03:55</a> We write the <code>MyObservedProperty</code> macro, and we conform it to <code>AccessorMacro</code>. This allows us to add accessors like a getter and a setter. But we first check that we're dealing with a stored property. If not, we return an empty array:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyObservedPropertyMacro</span>: <span class="hljs-type">AccessorMacro</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">expansion</span>(<span class="hljs-identifier">of</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">AttributeSyntax</span>, <span class="hljs-identifier">providingAccessorsOf</span> <span class="hljs-identifier">declaration</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">DeclSyntaxProtocol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">MacroExpansionContext</span>) <span class="hljs-keyword">throws</span> -&gt; [<span class="hljs-type">AccessorDeclSyntax</span>] {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-keyword">_</span> = <span class="hljs-identifier">declaration</span>.<span class="hljs-identifier">storedProperty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+
+    }
+}
+</code></pre>
+<p id="t-301"><a data-pagefind-ignore href="?t=301#t-301" title="Play at 05:01">05:01</a> Otherwise, we return an array containing the code we want to add. For this, we need to know the name of the property, because we have to use it in the getter and in the setter. The <code>storedProperty</code> helper returns the property's name as the first element of the tuple, so we can take it from there:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">MyObservedPropertyMacro</span>: <span class="hljs-type">AccessorMacro</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">expansion</span>(<span class="hljs-identifier">of</span> <span class="hljs-identifier">node</span>: <span class="hljs-type">AttributeSyntax</span>, <span class="hljs-identifier">providingAccessorsOf</span> <span class="hljs-identifier">declaration</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">DeclSyntaxProtocol</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">context</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">MacroExpansionContext</span>) <span class="hljs-keyword">throws</span> -&gt; [<span class="hljs-type">AccessorDeclSyntax</span>] {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">id</span>, <span class="hljs-keyword">_</span>) = <span class="hljs-identifier">declaration</span>.<span class="hljs-identifier">storedProperty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+        <span class="hljs-keyword">return</span> [
+            <span class="hljs-string">&quot;&quot;&quot;
+            get {
+                _registrar.access(self, \\.</span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string">)
+                return _</span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string">
+            }
+            set {
+                _registrar.willSet(self, \\.</span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string">)
+                _</span>\<span class="hljs-string">(</span><span class="hljs-identifier">id</span><span class="hljs-string">)</span><span class="hljs-string"> = newValue
+            }
+            &quot;&quot;&quot;</span>
+        ]
+    }
+}
+</code></pre>
+<p>Note that we have to escape the key path's backslash character in the string literal.</p>
+<p id="t-413"><a data-pagefind-ignore href="?t=413#t-413" title="Play at 06:53">06:53</a> Then, we have to expose the new macro in the <code>providingMacros</code> variable of our plugin:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@main</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Plugin</span>: <span class="hljs-type">CompilerPlugin</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">providingMacros</span>: [<span class="hljs-type">Macro</span>.<span class="hljs-identifier">Type</span>] = [
+        <span class="hljs-identifier">MyObservableMacro</span>.<span class="hljs-keyword">self</span>,
+        <span class="hljs-identifier">MyObservedPropertyMacro</span>.<span class="hljs-keyword">self</span>
+    ]
+}
+</code></pre>
+<p id="t-430"><a data-pagefind-ignore href="?t=430#t-430" title="Play at 07:10">07:10</a> And back in the main library target, we have to import the macro and create an attribute for it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@attached(accessor)</span>
+<span class="hljs-keyword">macro</span> <span class="hljs-identifier">MyObservedProperty</span>() = #<span class="hljs-identifier">externalMacro</span>(<span class="hljs-identifier">module</span>: <span class="hljs-string">&quot;MyObservationMacros&quot;</span>, <span class="hljs-identifier">type</span>: <span class="hljs-string">&quot;MyObservedPropertyMacro&quot;</span>)
+</code></pre>
+<h2>Using Macros</h2>
+<p id="t-466"><a data-pagefind-ignore href="?t=466#t-466" title="Play at 07:46">07:46</a> Our tests are now passing, so the macros must be working. We can take a look at the code they generated by expanding the macro. Sometimes, this expansion doesn't work, but restarting Xcode can help:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/365-1.png" alt="" /></p>
+<p id="t-512"><a data-pagefind-ignore href="?t=512#t-512" title="Play at 08:32">08:32</a> With the <code>@MyObservable</code> macro expanded, we see the inserted members and attributes. When we also expand the <code>@MyObservedProperty</code> macro, we can see the inserted getter and setter:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/365-2.png" alt="" /></p>
+<p id="t-529"><a data-pagefind-ignore href="?t=529#t-529" title="Play at 08:49">08:49</a> Going back to the folded version of the code, we can see that we were able to hide a lot of infrastructure in our macros:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">MyObservable</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">Person</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">name</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;Tom&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">age</span>: <span class="hljs-type">Int</span> = <span class="hljs-number">25</span>
+}
+</code></pre>
+<p id="t-540"><a data-pagefind-ignore href="?t=540#t-540" title="Play at 09:00">09:00</a> Obviously, it doesn't make much sense to write a macro for a single example or a single use case, but when a company like Apple does it and it maintains the code generated by the macro, then it can save us from writing lots of code.</p>
+<p id="t-556"><a data-pagefind-ignore href="?t=556#t-556" title="Play at 09:16">09:16</a> On the other hand, we also feel macros have the potential to introduce a lot of complexity. They hide code, and we work on a meta level to write them. As with every tool, we should watch out for overusing macros, or even underusing them. It may take some time to find the sweet spot.</p>
+<h2>Conclusion</h2>
+<p id="t-591"><a data-pagefind-ignore href="?t=591#t-591" title="Play at 09:51">09:51</a> We've now implemented the essential part of the Observation framework. One missing part is the integration with SwiftUI, and another part is thread safety, but a clean integration with SwiftUI can only be done by Apple. It's possible to give it a try, but we'll always have to rely on some wrappers for it. For those interested, we demonstrated how we'd integrate this very library into SwiftUI in our <a href="https://www.youtube.com/watch?v=H4sSC7scvRw&amp;t=1534s">Q&amp;A for Thinking in SwiftUI</a>.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode365.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E365-swift-observation-observable-macro-part-2" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E365-swift-observation-observable-macro-part-2">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.9</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 28, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

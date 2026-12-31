@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attributed String Builder (Part 5) - Swift Talk - objc.io</title>
+  <meta name="description" content="We add support for Markdown and make it styleable using a custom stylesheet.">
+  <meta data-pagefind-meta="collection[content]" content="Swift, the Language · SwiftUI"><meta data-pagefind-meta="date[content]" content="Feb 3, 2023"><meta data-pagefind-meta="duration[content]" content="21 min"><meta data-pagefind-meta="number[content]" content="341"><meta data-pagefind-meta="synopsis[content]" content="We add support for Markdown and make it styleable using a custom stylesheet."><meta data-pagefind-filter="collection[content]" content="swift-the-language"><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1601489737-af53aa7d1c3a5c6230f5140402bf21f0fc71ecd6145fa0a988a01d2bca5f8f3e-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E341-attributed-string-builder-part-5">
+  <meta property="og:title" content="Attributed String Builder (Part 5)"><meta property="og:description" content="We add support for Markdown and make it styleable using a custom stylesheet.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E341-attributed-string-builder-part-5">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1601489737-af53aa7d1c3a5c6230f5140402bf21f0fc71ecd6145fa0a988a01d2bca5f8f3e-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 341</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Attributed String Builder (Part 5)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/795160819?dnt=1" title="Attributed String Builder (Part 5) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:41</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="88" href="?t=88#video"><span class="hover-cascade__underline">Writing a Markup Walker</span><span class="ml-auto color-orange pl-">01:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="286" href="?t=286#video"><span class="hover-cascade__underline">Using the Walker</span><span class="ml-auto color-orange pl-">04:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="541" href="?t=541#video"><span class="hover-cascade__underline">Emphasis</span><span class="ml-auto color-orange pl-">09:01</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="643" href="?t=643#video"><span class="hover-cascade__underline">Paragraphs</span><span class="ml-auto color-orange pl-">10:43</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="962" href="?t=962#video"><span class="hover-cascade__underline">Stylesheet</span><span class="ml-auto color-orange pl-">16:02</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add support for Markdown and make it styleable using a custom stylesheet.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we want to improve the Markdown support of our attributed string builder. We're currently using the <code>Text.init(markdown:)</code> initializer to incorporate Markdown strings, but <code>Text</code> views don't use our custom attributes, nor do they render paragraphs as separate blocks.</p>
+<p id="t-43"><a data-pagefind-ignore href="?t=43#t-43" title="Play at 00:43">00:43</a> To get more control over this, we'll build up the attributed string ourselves using Apple's <a href="https://github.com/apple/swift-markdown">Swift Markdown</a> package to parse the Markdown.</p>
+<h2>Writing a Markup Walker</h2>
+<p id="t-88"><a data-pagefind-ignore href="?t=88#t-88" title="Play at 01:28">01:28</a> We import the library, and we create a <code>MarkupWalker</code>. A walker can implement a method for each of the node types found in a parsed Markdown tree. When the walker visits the document and it encounters, say, a <code>Strong</code> node, it'll call its <code>visitStrong</code> method with that node. The visit methods of <code>MarkupWalker</code> have a <code>Void</code> return type, which means the walker doesn't rewrite the Markdown document; it only reads from it.</p>
+<p id="t-159"><a data-pagefind-ignore href="?t=159#t-159" title="Play at 02:39">02:39</a> As we walk through the Markdown document, we'll create attributed strings from the nodes we visit, and we'll append those strings to an <code>NSMutableAttributedString</code>. When the walker is finished, this string will contain the entire Markdown document, attributed with values from the <code>Attributes</code> we pass into the walker:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">Foundation</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">Markdown</span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">AttributedStringWalker</span>: <span class="hljs-type">MarkupWalker</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">NSMutableAttributedString</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">attributes</span>: <span class="hljs-type">Attributes</span>
+    
+
+}
+</code></pre>
+<p id="t-181"><a data-pagefind-ignore href="?t=181#t-181" title="Play at 03:01">03:01</a> A good first method to implement is <code>visitText</code>, which is called with the leaf text nodes of the document:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AttributedStringWalker</span>: <span class="hljs-type">MarkupWalker</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">NSMutableAttributedString</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">attributes</span>: <span class="hljs-type">Attributes</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitText</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">Text</span>) -&gt; () {
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-identifier">text</span>.<span class="hljs-identifier">string</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">dict</span>))
+    }
+}
+</code></pre>
+<p id="t-217"><a data-pagefind-ignore href="?t=217#t-217" title="Play at 03:37">03:37</a> We can also implement <code>visitStrong</code>, in which we set the <code>bold</code> attribute to <code>true</code>. After appending the bold string to the result, we want to reset the attributes to their states at the start of the method, so we save a local copy of <code>attributes</code>, and we assign it back in a <code>defer</code> block, which gets executed just before we leave the scope of the method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AttributedStringWalker</span>: <span class="hljs-type">MarkupWalker</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">NSMutableAttributedString</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">attributes</span>: <span class="hljs-type">Attributes</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitText</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">Text</span>) -&gt; () {
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-identifier">text</span>.<span class="hljs-identifier">string</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">dict</span>))
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitStrong</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">strong</span>: <span class="hljs-type">Strong</span>) -&gt; () {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">attributes</span>
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">attributes</span> = <span class="hljs-identifier">copy</span> }
+        <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">bold</span> = <span class="hljs-keyword">true</span>
+        <span class="hljs-identifier">descendInto</span>(<span class="hljs-identifier">strong</span>)
+    }
+}
+</code></pre>
+<p id="t-268"><a data-pagefind-ignore href="?t=268#t-268" title="Play at 04:28">04:28</a> We visit the children by calling <code>descendInto</code>, which is a method with a default implementation provided by the <code>MarkupWalker</code> protocol — it loops over all the children of the node passed in, visiting each of them.</p>
+<h2>Using the Walker</h2>
+<p id="t-286"><a data-pagefind-ignore href="?t=286#t-286" title="Play at 04:46">04:46</a> Next, we write a <code>Markdown</code> wrapper that conforms to <code>AttributedStringConvertible</code>. We also extend <code>String</code> with a helper method to create one of these wrappers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Markdown</span>: <span class="hljs-type">AttributedStringConvertible</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">String</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">attributedString</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">Environment</span>) -&gt; [<span class="hljs-type">NSAttributedString</span>] {
+        
+
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">markdown</span>() -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">AttributedStringConvertible</span> {
+        <span class="hljs-identifier">Markdown</span>(<span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>)
+    }
+}
+</code></pre>
+<p id="t-366"><a data-pagefind-ignore href="?t=366#t-366" title="Play at 06:06">06:06</a> In the <code>attributedString</code> method, we parse a <code>Document</code> from the Markdown string, we create an <code>AttributedStringWalker</code>, we let the walker visit the document, and finally, we return the walker's <code>result</code> string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Markdown</span>: <span class="hljs-type">AttributedStringConvertible</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">String</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">attributedString</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">Environment</span>) -&gt; [<span class="hljs-type">NSAttributedString</span>] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">doc</span> = <span class="hljs-identifier">Document</span>(<span class="hljs-identifier">parsing</span>: <span class="hljs-identifier">content</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">walker</span> = <span class="hljs-identifier">AttributedStringWalker</span>(<span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">environment</span>.<span class="hljs-identifier">attributes</span>)
+        <span class="hljs-identifier">walker</span>.<span class="hljs-identifier">visit</span>(<span class="hljs-identifier">doc</span>)
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">walker</span>.<span class="hljs-identifier">result</span>]
+    }
+}
+</code></pre>
+<p id="t-478"><a data-pagefind-ignore href="?t=478#t-478" title="Play at 07:58">07:58</a> When we add a multiline Markdown string to the preview and call <code>markdown</code> on it, we see that it gets rendered with the font and size we defined in the environment attributes:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/341-1.png" alt="" /></p>
+<p id="t-524"><a data-pagefind-ignore href="?t=524#t-524" title="Play at 08:44">08:44</a> The Markdown styling works nicely with the other modifiers we wrote, so we could — for example — change the text color by calling <code>foregroundColor</code>:</p>
+<pre class="highlight"><code class="swift language-swift">@<span class="hljs-type">AttributedStringBuilder</span>
+<span class="hljs-keyword">var</span> <span class="hljs-identifier">example</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">AttributedStringConvertible</span> {
+    <span class="hljs-string">&quot;Hello, World!&quot;</span>
+        .<span class="hljs-identifier">bold</span>()
+
+    <span class="hljs-string">&quot;&quot;&quot;
+    This is some markdown with **strong** text.
+    &quot;&quot;&quot;</span>
+        .<span class="hljs-identifier">markdown</span>()
+        .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">green</span>)
+
+    <span class="hljs-identifier">NSImage</span>(<span class="hljs-identifier">systemSymbolName</span>: <span class="hljs-string">&quot;hand.wave&quot;</span>, <span class="hljs-identifier">accessibilityDescription</span>: <span class="hljs-keyword">nil</span>)!
+
+    <span class="hljs-identifier">Embed</span>(<span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">200</span>, <span class="hljs-identifier">height</span>: <span class="hljs-keyword">nil</span>)) {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;hand.wave&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello from SwiftUI&quot;</span>)
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+        }
+    }
+}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/341-2.png" alt="" /></p>
+<h2>Emphasis</h2>
+<p id="t-541"><a data-pagefind-ignore href="?t=541#t-541" title="Play at 09:01">09:01</a> When we try adding another paragraph to the Markdown string, we see it gets appended as an inline string. Adding emphasis to a part of the string also has no effect yet, because the walker doesn't yet modify any attributes to emphasize text.</p>
+<p id="t-578"><a data-pagefind-ignore href="?t=578#t-578" title="Play at 09:38">09:38</a> The latter is easily fixed. Adding emphasis by making the font italic is similar to making strong text bold:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AttributedStringWalker</span>: <span class="hljs-type">MarkupWalker</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">NSMutableAttributedString</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">attributes</span>: <span class="hljs-type">Attributes</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitText</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">Text</span>) -&gt; () {
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-identifier">text</span>.<span class="hljs-identifier">string</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">dict</span>))
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitStrong</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">strong</span>: <span class="hljs-type">Strong</span>) -&gt; () {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">attributes</span>
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">attributes</span> = <span class="hljs-identifier">copy</span> }
+        <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">bold</span> = <span class="hljs-keyword">true</span>
+        <span class="hljs-identifier">descendInto</span>(<span class="hljs-identifier">strong</span>)
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitEmphasis</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">emphasis</span>: <span class="hljs-type">Emphasis</span>) -&gt; () {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">attributes</span>
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">attributes</span> = <span class="hljs-identifier">copy</span> }
+        <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">italic</span> = <span class="hljs-keyword">true</span>
+        <span class="hljs-identifier">descendInto</span>(<span class="hljs-identifier">emphasis</span>)
+    }
+}
+</code></pre>
+<p id="t-603"><a data-pagefind-ignore href="?t=603#t-603" title="Play at 10:03">10:03</a> For this to work, we have to add an <code>italic</code> property to <code>Attributes</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Attributes</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">family</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;Helvetica&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">14</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">traits</span>: <span class="hljs-type">NSFontTraitMask</span> = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">weight</span> = <span class="hljs-number">5</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">foregroundColor</span>: <span class="hljs-type">NSColor</span> = .<span class="hljs-identifier">black</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">bold</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">traits</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">boldFontMask</span>) }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">newValue</span> {
+                <span class="hljs-identifier">traits</span>.<span class="hljs-identifier">insert</span>(.<span class="hljs-identifier">boldFontMask</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">traits</span>.<span class="hljs-identifier">remove</span>(.<span class="hljs-identifier">boldFontMask</span>)
+            }
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">italic</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">get</span> { <span class="hljs-identifier">traits</span>.<span class="hljs-identifier">contains</span>(.<span class="hljs-identifier">italicFontMask</span>) }
+        <span class="hljs-keyword">set</span> {
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">newValue</span> {
+                <span class="hljs-identifier">traits</span>.<span class="hljs-identifier">insert</span>(.<span class="hljs-identifier">italicFontMask</span>)
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">traits</span>.<span class="hljs-identifier">remove</span>(.<span class="hljs-identifier">italicFontMask</span>)
+            }
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">dict</span>: [<span class="hljs-type">NSAttributedString</span>.<span class="hljs-type">Key</span>: <span class="hljs-keyword">Any</span>] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">fm</span> = <span class="hljs-identifier">NSFontManager</span>.<span class="hljs-identifier">shared</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">font</span> = <span class="hljs-identifier">fm</span>.<span class="hljs-identifier">font</span>(<span class="hljs-identifier">withFamily</span>: <span class="hljs-identifier">family</span>, <span class="hljs-identifier">traits</span>: <span class="hljs-identifier">traits</span>, <span class="hljs-identifier">weight</span>: <span class="hljs-identifier">weight</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)!
+        <span class="hljs-keyword">return</span> [
+            .<span class="hljs-identifier">font</span>: <span class="hljs-identifier">font</span>,
+            .<span class="hljs-identifier">foregroundColor</span>: <span class="hljs-identifier">foregroundColor</span>
+        ]
+    }
+}
+</code></pre>
+<h2>Paragraphs</h2>
+<p id="t-643"><a data-pagefind-ignore href="?t=643#t-643" title="Play at 10:43">10:43</a> To properly render paragraphs, we can visit the document node and insert newlines between its children — i.e. the top-level block elements. More specifically, we loop over the children, and we append a newline to <code>result</code> before visiting each child. To skip inserting a newline before the first child, we check if <code>result</code> is non-empty:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AttributedStringWalker</span>: <span class="hljs-type">MarkupWalker</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">NSMutableAttributedString</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">attributes</span>: <span class="hljs-type">Attributes</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitText</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">Text</span>) -&gt; () {
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-identifier">text</span>.<span class="hljs-identifier">string</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">dict</span>))
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitDocument</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">document</span>: <span class="hljs-type">Document</span>) -&gt; () {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">document</span>.<span class="hljs-identifier">children</span> {
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">result</span>.<span class="hljs-identifier">string</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-string">&quot;\n&quot;</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">dict</span>))
+            }
+            <span class="hljs-identifier">visit</span>(<span class="hljs-identifier">child</span>)
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-748"><a data-pagefind-ignore href="?t=748#t-748" title="Play at 12:28">12:28</a> In the preview, we see that the second paragraph is now rendered below the first one. To create more spacing between paragraphs, we could insert multiple newlines, but it'd be neater and more flexible to use the paragraph style attribute, which allows us to specify a paragraph spacing in points.</p>
+<p id="t-770"><a data-pagefind-ignore href="?t=770#t-770" title="Play at 12:50">12:50</a> In <code>Attributes</code>, we create an <code>NSParagraphStyle</code>, and we add it to the dictionary of attributes. We also add properties for <code>lineHeightMultiple</code> and <code>paragraphSpacing</code>, we give them sensible default values, and we pass them on to the corresponding properties of the paragraph style:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Attributes</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">family</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;Helvetica&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">14</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">traits</span>: <span class="hljs-type">NSFontTraitMask</span> = []
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">weight</span> = <span class="hljs-number">5</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">foregroundColor</span>: <span class="hljs-type">NSColor</span> = .<span class="hljs-identifier">black</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lineHeightMultiple</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">1.2</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">paragraphSpacing</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">10</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">bold</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">italic</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">dict</span>: [<span class="hljs-type">NSAttributedString</span>.<span class="hljs-type">Key</span>: <span class="hljs-keyword">Any</span>] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">fm</span> = <span class="hljs-identifier">NSFontManager</span>.<span class="hljs-identifier">shared</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">font</span> = <span class="hljs-identifier">fm</span>.<span class="hljs-identifier">font</span>(<span class="hljs-identifier">withFamily</span>: <span class="hljs-identifier">family</span>, <span class="hljs-identifier">traits</span>: <span class="hljs-identifier">traits</span>, <span class="hljs-identifier">weight</span>: <span class="hljs-identifier">weight</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)!
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">ps</span> = <span class="hljs-identifier">NSMutableParagraphStyle</span>()
+        <span class="hljs-identifier">ps</span>.<span class="hljs-identifier">lineHeightMultiple</span> = <span class="hljs-identifier">lineHeightMultiple</span>
+        <span class="hljs-identifier">ps</span>.<span class="hljs-identifier">paragraphSpacing</span> = <span class="hljs-identifier">paragraphSpacing</span>
+        <span class="hljs-keyword">return</span> [
+            .<span class="hljs-identifier">font</span>: <span class="hljs-identifier">font</span>,
+            .<span class="hljs-identifier">foregroundColor</span>: <span class="hljs-identifier">foregroundColor</span>,
+            .<span class="hljs-identifier">paragraphStyle</span>: <span class="hljs-identifier">ps</span>
+        ]
+    }
+}
+</code></pre>
+<p id="t-869"><a data-pagefind-ignore href="?t=869#t-869" title="Play at 14:29">14:29</a> We immediately see the result in the preview because we've defined default values for the new properties. The paragraph spacing even shows up between the &quot;Hello, World!&quot; line and the Markdown string, because those two are also joined together with a newline character.</p>
+<p id="t-885"><a data-pagefind-ignore href="?t=885#t-885" title="Play at 14:45">14:45</a> When we add enough words to make the sentence wrap over multiple lines, we can see how the <code>lineHeightMultiple</code> attribute multiplies the natural line height of the text:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/341-3.png" alt="" /></p>
+<h2>Stylesheet</h2>
+<p id="t-962"><a data-pagefind-ignore href="?t=962#t-962" title="Play at 16:02">16:02</a> To make our Markdown walker more flexible, we could pull the styling out into a stylesheet. If we wanted to render Markdown strings differently, we could then create a custom stylesheet, and we wouldn't have to worry about the details of the walker, e.g. copying and resetting attributes.</p>
+<p id="t-1024"><a data-pagefind-ignore href="?t=1024#t-1024" title="Play at 17:04">17:04</a> We define a protocol <code>Stylesheet</code> with methods that can mutate an <code>Attributes</code> value for different node types. We can provide default implementations for these methods:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">Stylesheet</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">strong</span>(<span class="hljs-identifier">attributes</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Attributes</span>)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">emphasis</span>(<span class="hljs-identifier">attributes</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Attributes</span>)
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Stylesheet</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">strong</span>(<span class="hljs-identifier">attributes</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Attributes</span>) {
+        <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">bold</span> = <span class="hljs-keyword">true</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">emphasis</span>(<span class="hljs-identifier">attributes</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Attributes</span>) {
+        <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">italic</span> = <span class="hljs-keyword">true</span>
+    }
+}
+</code></pre>
+<p id="t-1073"><a data-pagefind-ignore href="?t=1073#t-1073" title="Play at 17:53">17:53</a> We also define a <code>DefaultStylesheet</code> that uses all the default implementations of the protocol's methods:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">DefaultStylesheet</span>: <span class="hljs-type">Stylesheet</span> { }
+</code></pre>
+<p id="t-1073-2"><a data-pagefind-ignore href="?t=1073#t-1073-2" title="Play at 17:53">17:53</a> Then, we add a stylesheet property to <code>AttributedStringWalker</code>, and we use it to modify the attributes in the visit methods:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">AttributedStringWalker</span>: <span class="hljs-type">MarkupWalker</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">NSMutableAttributedString</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">attributes</span>: <span class="hljs-type">Attributes</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">stylesheet</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">Stylesheet</span> = <span class="hljs-identifier">DefaultStylesheet</span>()
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitText</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">text</span>: <span class="hljs-type">Text</span>) -&gt; () {
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-identifier">text</span>.<span class="hljs-identifier">string</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">dict</span>))
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitDocument</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">document</span>: <span class="hljs-type">Document</span>) -&gt; () {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">document</span>.<span class="hljs-identifier">children</span> {
+            <span class="hljs-keyword">if</span> !<span class="hljs-identifier">result</span>.<span class="hljs-identifier">string</span>.<span class="hljs-identifier">isEmpty</span> {
+                <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">string</span>: <span class="hljs-string">&quot;\n&quot;</span>, <span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">dict</span>))
+            }
+            <span class="hljs-identifier">visit</span>(<span class="hljs-identifier">child</span>)
+        }
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitStrong</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">strong</span>: <span class="hljs-type">Strong</span>) -&gt; () {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">attributes</span>
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">attributes</span> = <span class="hljs-identifier">copy</span> }
+        <span class="hljs-identifier">stylesheet</span>.<span class="hljs-identifier">strong</span>(<span class="hljs-identifier">attributes</span>: &amp;<span class="hljs-identifier">attributes</span>)
+        <span class="hljs-identifier">descendInto</span>(<span class="hljs-identifier">strong</span>)
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">visitEmphasis</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">emphasis</span>: <span class="hljs-type">Emphasis</span>) -&gt; () {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">copy</span> = <span class="hljs-identifier">attributes</span>
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">attributes</span> = <span class="hljs-identifier">copy</span> }
+        <span class="hljs-identifier">stylesheet</span>.<span class="hljs-identifier">emphasis</span>(<span class="hljs-identifier">attributes</span>: &amp;<span class="hljs-identifier">attributes</span>)
+        <span class="hljs-identifier">descendInto</span>(<span class="hljs-identifier">emphasis</span>)
+    }
+}
+</code></pre>
+<p id="t-1135"><a data-pagefind-ignore href="?t=1135#t-1135" title="Play at 18:55">18:55</a> Custom stylesheets may be passed into the walker via the <code>markdown</code> method on <code>String</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">fileprivate</span> <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Markdown</span>: <span class="hljs-type">AttributedStringConvertible</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">String</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">stylesheet</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">Stylesheet</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">attributedString</span>(<span class="hljs-identifier">environment</span>: <span class="hljs-type">Environment</span>) -&gt; [<span class="hljs-type">NSAttributedString</span>] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">doc</span> = <span class="hljs-identifier">Document</span>(<span class="hljs-identifier">parsing</span>: <span class="hljs-identifier">content</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">walker</span> = <span class="hljs-identifier">AttributedStringWalker</span>(<span class="hljs-identifier">attributes</span>: <span class="hljs-identifier">environment</span>.<span class="hljs-identifier">attributes</span>, <span class="hljs-identifier">stylesheet</span>: <span class="hljs-identifier">stylesheet</span>)
+        <span class="hljs-identifier">walker</span>.<span class="hljs-identifier">visit</span>(<span class="hljs-identifier">doc</span>)
+        <span class="hljs-keyword">return</span> [<span class="hljs-identifier">walker</span>.<span class="hljs-identifier">result</span>]
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">markdown</span>(<span class="hljs-identifier">stylesheet</span>: <span class="hljs-keyword">any</span> <span class="hljs-type">Stylesheet</span> = <span class="hljs-identifier">DefaultStylesheet</span>()) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">AttributedStringConvertible</span> {
+        <span class="hljs-identifier">Markdown</span>(<span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>, <span class="hljs-identifier">stylesheet</span>: <span class="hljs-identifier">stylesheet</span>)
+    }
+}
+</code></pre>
+<p id="t-1184"><a data-pagefind-ignore href="?t=1184#t-1184" title="Play at 19:44">19:44</a> We test it out by creating a custom stylesheet that doesn't use the <code>bold</code> attribute, but instead changes the foreground color for strong nodes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CustomStylesheet</span>: <span class="hljs-type">Stylesheet</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">strong</span>(<span class="hljs-identifier">attributes</span>: <span class="hljs-keyword">inout</span> <span class="hljs-type">Attributes</span>) {
+        <span class="hljs-identifier">attributes</span>.<span class="hljs-identifier">foregroundColor</span> = .<span class="hljs-identifier">red</span>
+    }
+}
+
+
+@<span class="hljs-type">AttributedStringBuilder</span>
+<span class="hljs-keyword">var</span> <span class="hljs-identifier">example</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">AttributedStringConvertible</span> {
+    <span class="hljs-string">&quot;Hello, World!&quot;</span>
+        .<span class="hljs-identifier">bold</span>()
+    <span class="hljs-string">&quot;&quot;&quot;
+    This is some markdown with **strong** text. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas tempus, tortor eu maximus gravida, ante diam fermentum magna, in gravida ex tellus ac purus.
+
+    Another *paragraph*.
+    &quot;&quot;&quot;</span>
+        .<span class="hljs-identifier">markdown</span>(<span class="hljs-identifier">stylesheet</span>: <span class="hljs-identifier">CustomStylesheet</span>())
+    <span class="hljs-identifier">NSImage</span>(<span class="hljs-identifier">systemSymbolName</span>: <span class="hljs-string">&quot;hand.wave&quot;</span>, <span class="hljs-identifier">accessibilityDescription</span>: <span class="hljs-keyword">nil</span>)!
+    <span class="hljs-identifier">Embed</span>(<span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">200</span>, <span class="hljs-identifier">height</span>: <span class="hljs-keyword">nil</span>)) {
+        <span class="hljs-identifier">HStack</span> {
+            <span class="hljs-identifier">Image</span>(<span class="hljs-identifier">systemName</span>: <span class="hljs-string">&quot;hand.wave&quot;</span>)
+            <span class="hljs-identifier">Text</span>(<span class="hljs-string">&quot;Hello from SwiftUI&quot;</span>)
+            <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">red</span>.<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">50</span>)
+        }
+    }    
+}
+</code></pre>
+<p id="t-1225"><a data-pagefind-ignore href="?t=1225#t-1225" title="Play at 20:25">20:25</a> From here on, it should be straightforward to add more attributes and methods to the walker and to the stylesheet.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode341.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E341-attributed-string-builder-part-5" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E341-attributed-string-builder-part-5">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.7</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">February 3, 2023</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI Path Builder: More Gestures - Swift Talk - objc.io</title>
+  <meta name="description" content="We add more gestures, like double-clicks and dragging with modifiers, to allow editing control points.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI Path Builder"><meta data-pagefind-meta="date[content]" content="Mar 26, 2021"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="247"><meta data-pagefind-meta="synopsis[content]" content="We add more gestures, like double-clicks and dragging with modifiers, to allow editing control points."><meta data-pagefind-filter="collection[content]" content="swiftui-path-builder"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1078767284-6e0b55174e2619cab60691d31dcd725df0345a1687ce9364f6da6cec0ea57c5a-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E247-more-gestures">
+  <meta property="og:title" content="SwiftUI Path Builder: More Gestures"><meta property="og:description" content="We add more gestures, like double-clicks and dragging with modifiers, to allow editing control points.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E247-more-gestures">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1078767284-6e0b55174e2619cab60691d31dcd725df0345a1687ce9364f6da6cec0ea57c5a-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 247</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI Path Builder: More Gestures</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/520825454?dnt=1" title="SwiftUI Path Builder: More Gestures — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">26:30</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="87" href="?t=87#video"><span class="hover-cascade__underline">Cleaning Up</span><span class="ml-auto color-orange pl-">01:27</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="300" href="?t=300#video"><span class="hover-cascade__underline">Preparing the Model</span><span class="ml-auto color-orange pl-">05:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="722" href="?t=722#video"><span class="hover-cascade__underline">Decoupling Control Points</span><span class="ml-auto color-orange pl-">12:02</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1140" href="?t=1140#video"><span class="hover-cascade__underline">Resetting Control Points</span><span class="ml-auto color-orange pl-">19:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1289" href="?t=1289#video"><span class="hover-cascade__underline">Recreating Coupled Control Points</span><span class="ml-auto color-orange pl-">21:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1580" href="?t=1580#video"><span class="hover-cascade__underline">Next</span><span class="ml-auto color-orange pl-">26:20</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add more gestures, like double-clicks and dragging with modifiers, to allow editing control points.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today, we'll improve our vector drawing app by adding the ability to decouple control points. So far, we've only supported path points without control points and path points that have two mirrored control points. The two mirrored control points make sure that the curve through the path point is smooth.</p>
+<p id="t-50"><a data-pagefind-ignore href="?t=50#t-50" title="Play at 00:50">00:50</a> By making it possible to edit the control points individually, other kinds of paths can be drawn. We have to add a few new gestures to edit, remove, and recreate control points of an existing path point.</p>
+<h2>Cleaning Up</h2>
+<p id="t-87"><a data-pagefind-ignore href="?t=87#t-87" title="Play at 01:27">01:27</a> But before we get started, let's clean up some stuff. Now that we're no longer using <code>Path</code> as our model, we don't need the <code>elements</code> array or the conformance of <code>Path.Element</code> to <code>Identifiable</code> anymore, so we can remove both these things:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Path</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">elements</span>: [<span class="hljs-type">Element</span>] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">Element</span>] = []
+        <span class="hljs-identifier">forEach</span> { <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">$0</span>) }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Path</span>.<span class="hljs-type">Element</span>: <span class="hljs-type">Identifiable</span> { <span class="hljs-comment">// hack
+</span>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">String</span> { <span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-keyword">self</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span> }
+}
+</code></pre>
+<p id="t-104"><a data-pagefind-ignore href="?t=104#t-104" title="Play at 01:44">01:44</a> We'll be combining gestures later on, so it's a good idea to already pull the <code>DragGesture</code> value of the path point view out to a variable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathPoint</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">element</span>: <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">gesture</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">element</span>.<span class="hljs-identifier">move</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>)
+            }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Circle</span>()
+            .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Circle</span>().<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>))
+            .<span class="hljs-identifier">padding</span>(<span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">14</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">14</span>)
+            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">x</span>-<span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">y</span>-<span class="hljs-number">7</span>)
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">gesture</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-132"><a data-pagefind-ignore href="?t=132#t-132" title="Play at 02:12">02:12</a> And we apply each control point view's <code>DragGesture</code> inside the function that creates the views, passing the gesture's callback into the function as a parameter:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathPoint</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">element</span>: <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">controlPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>, <span class="hljs-identifier">onDrag</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">CGPoint</span>) -&gt; ()) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">onDrag</span>(<span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>)
+            }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">2</span>).<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>))
+            .<span class="hljs-identifier">padding</span>(<span class="hljs-number">4</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">14</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">14</span>)
+            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">x</span>-<span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">y</span>-<span class="hljs-number">7</span>)
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">drag</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">cp</span> = <span class="hljs-identifier">element</span>.<span class="hljs-identifier">controlPoints</span> {
+            <span class="hljs-identifier">Path</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">p</span>.<span class="hljs-identifier">move</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">0</span>)
+                <span class="hljs-identifier">p</span>.<span class="hljs-identifier">addLine</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">element</span>.<span class="hljs-identifier">point</span>)
+                <span class="hljs-identifier">p</span>.<span class="hljs-identifier">addLine</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">1</span>)
+            }.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+            <span class="hljs-identifier">controlPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">onDrag</span>: { <span class="hljs-identifier">element</span>.<span class="hljs-identifier">moveControlPoint1</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">$0</span>) })
+            <span class="hljs-identifier">controlPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">1</span>, <span class="hljs-identifier">onDrag</span>: { <span class="hljs-identifier">element</span>.<span class="hljs-identifier">moveControlPoint2</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">$0</span>) })
+        }
+        <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">element</span>.<span class="hljs-identifier">point</span>)
+    }
+}
+</code></pre>
+<h2>Preparing the Model</h2>
+<p id="t-300"><a data-pagefind-ignore href="?t=300#t-300" title="Play at 05:00">05:00</a> Let's think about how we want to decouple control points. We want to keep the default behavior of creating mirrored control points, but if we hold down the option key while dragging one of the control points, the control points should be decoupled and moved individually. And once they're decoupled, control points can be moved independently, also without us holding down the option key.</p>
+<p id="t-374"><a data-pagefind-ignore href="?t=374#t-374" title="Play at 06:14">06:14</a> The <code>secondaryPoint</code> property of <code>Drawing.Element</code> is the outgoing control point, i.e. the element's second control point when following the direction of the path. To allow for decoupled control points, we now also need to store an optional primary point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Drawing</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">elements</span>: [<span class="hljs-type">Element</span>] = []
+    
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">point</span>: <span class="hljs-type">CGPoint</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">primaryPoint</span>: <span class="hljs-type">CGPoint</span>?
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">secondaryPoint</span>: <span class="hljs-type">CGPoint</span>?
+    }
+}
+</code></pre>
+<p id="t-434"><a data-pagefind-ignore href="?t=434#t-434" title="Play at 07:14">07:14</a> As long as the control points are coupled, the <code>primaryPoint</code> remains set to <code>nil</code>, and we default to using a mirrored version of the secondary point instead. We can keep this logic inside the model by implementing <code>primaryPoint</code> as a computed property and by using a &quot;private&quot; property to store the primary control point if it's decoupled from the secondary one:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Drawing</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">elements</span>: [<span class="hljs-type">Element</span>] = []
+    
+    <span class="hljs-keyword">struct</span> <span class="hljs-identifier">Element</span>: <span class="hljs-type">Identifiable</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">point</span>: <span class="hljs-type">CGPoint</span>
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">_primaryPoint</span>: <span class="hljs-type">CGPoint</span>?
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">secondaryPoint</span>: <span class="hljs-type">CGPoint</span>?
+
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">primaryPoint</span>: <span class="hljs-type">CGPoint</span>? {
+            <span class="hljs-identifier">_primaryPoint</span> ?? <span class="hljs-identifier">secondaryPoint</span>?.<span class="hljs-identifier">mirrored</span>(<span class="hljs-identifier">relativeTo</span>: <span class="hljs-identifier">point</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-534"><a data-pagefind-ignore href="?t=534#t-534" title="Play at 08:54">08:54</a> We update the <code>controlPoints</code> property to unwrap and include <code>primaryPoint</code> in the returned tuple:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">controlPoints</span>: (<span class="hljs-type">CGPoint</span>, <span class="hljs-type">CGPoint</span>)? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">secondaryPoint</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">p</span> = <span class="hljs-identifier">primaryPoint</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> (<span class="hljs-identifier">p</span>, <span class="hljs-identifier">s</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-553"><a data-pagefind-ignore href="?t=553#t-553" title="Play at 09:13">09:13</a> Technically, this model allows for a primary point, but no secondary point, to exist. Perhaps it'd be better to have a data model that makes this unsupported situation impossible, but we can also avoid it by making sure to only access the control points through the <code>controlPoints</code> tuple.</p>
+<p id="t-571"><a data-pagefind-ignore href="?t=571#t-571" title="Play at 09:31">09:31</a> Let's go through the other mutating methods on <code>Drawing.Element</code> to see what we need to change. In <code>move(to:)</code>, we have to move the primary point if it exists:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">move</span>(<span class="hljs-identifier">to</span>: <span class="hljs-type">CGPoint</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">diff</span> = <span class="hljs-identifier">to</span> - <span class="hljs-identifier">point</span>
+        <span class="hljs-identifier">point</span> = <span class="hljs-identifier">to</span>
+        <span class="hljs-identifier">_primaryPoint</span> = <span class="hljs-identifier">_primaryPoint</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> + <span class="hljs-identifier">diff</span> }
+        <span class="hljs-identifier">secondaryPoint</span> = <span class="hljs-identifier">secondaryPoint</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> + <span class="hljs-identifier">diff</span> }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-606"><a data-pagefind-ignore href="?t=606#t-606" title="Play at 10:06">10:06</a> In <code>moveControlPoint1(to:)</code>, we also need to move the primary point if it exists. But if we don't have a primary point, it means that the control points are coupled and we need to change the secondary point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">moveControlPoint1</span>(<span class="hljs-identifier">to</span>: <span class="hljs-type">CGPoint</span>) {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">_primaryPoint</span> != <span class="hljs-keyword">nil</span> {
+            <span class="hljs-identifier">_primaryPoint</span> = <span class="hljs-identifier">to</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">secondaryPoint</span> = <span class="hljs-identifier">to</span>.<span class="hljs-identifier">mirrored</span>(<span class="hljs-identifier">relativeTo</span>: <span class="hljs-identifier">point</span>)
+        }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-666"><a data-pagefind-ignore href="?t=666#t-666" title="Play at 11:06">11:06</a> <code>moveControlPoint2(to:)</code> doesn't need any changes. We don't have to do anything with <code>_primaryPoint</code> here, because either it has a value and we shouldn't mutate it, or it's <code>nil</code>, in which case the <code>controlPoints</code> property automatically returns the mirrored version of the secondary point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">moveControlPoint2</span>(<span class="hljs-identifier">to</span>: <span class="hljs-type">CGPoint</span>) {
+        <span class="hljs-identifier">secondaryPoint</span> = <span class="hljs-identifier">to</span>
+    }
+}
+</code></pre>
+<h2>Decoupling Control Points</h2>
+<p id="t-722"><a data-pagefind-ignore href="?t=722#t-722" title="Play at 12:02">12:02</a> Our model can now store decoupled control points; we just need a new gesture to actually decouple them: dragging while holding down the option key. We first add a Boolean parameter to <code>moveControlPoint1</code> to indicate the press of the option key. If option is pressed or if the control points are already decoupled, this method needs to set <code>_primaryPoint</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">moveControlPoint1</span>(<span class="hljs-identifier">to</span>: <span class="hljs-type">CGPoint</span>, <span class="hljs-identifier">option</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">option</span> || <span class="hljs-identifier">_primaryPoint</span> != <span class="hljs-keyword">nil</span> {
+            <span class="hljs-identifier">_primaryPoint</span> = <span class="hljs-identifier">to</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">secondaryPoint</span> = <span class="hljs-identifier">to</span>.<span class="hljs-identifier">mirrored</span>(<span class="hljs-identifier">relativeTo</span>: <span class="hljs-identifier">point</span>)
+        }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-858"><a data-pagefind-ignore href="?t=858#t-858" title="Play at 14:18">14:18</a> We add the same parameter to <code>moveControlPoint2</code>. If it's set to <code>true</code> and we don't yet have a primary point, we need to store the current value of the primary control point to decouple the control points:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">moveControlPoint2</span>(<span class="hljs-identifier">to</span>: <span class="hljs-type">CGPoint</span>, <span class="hljs-identifier">option</span>: <span class="hljs-type">Bool</span>) {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">option</span> &amp;&amp; <span class="hljs-identifier">_primaryPoint</span> == <span class="hljs-keyword">nil</span> {
+            <span class="hljs-identifier">_primaryPoint</span> = <span class="hljs-identifier">primaryPoint</span>
+        }
+        <span class="hljs-identifier">secondaryPoint</span> = <span class="hljs-identifier">to</span>
+    }
+}
+</code></pre>
+<p id="t-919"><a data-pagefind-ignore href="?t=919#t-919" title="Play at 15:19">15:19</a> Then we create a new drag gesture with the <code>.option</code> modifier, and we combine it with the plain drag gesture before adding it to the view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathPoint</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">element</span>: <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">controlPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>, <span class="hljs-identifier">onDrag</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">CGPoint</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">option</span>: <span class="hljs-type">Bool</span>) -&gt; ()) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">onDrag</span>(<span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>, <span class="hljs-keyword">false</span>)
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">optionDrag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">onDrag</span>(<span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>, <span class="hljs-keyword">true</span>)
+            }
+            .<span class="hljs-identifier">modifiers</span>(.<span class="hljs-identifier">option</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">gesture</span> = <span class="hljs-identifier">optionDrag</span>.<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">drag</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">RoundedRectangle</span>(<span class="hljs-identifier">cornerRadius</span>: <span class="hljs-number">2</span>).<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>))
+            .<span class="hljs-identifier">padding</span>(<span class="hljs-number">4</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">14</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">14</span>)
+            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">x</span>-<span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">y</span>-<span class="hljs-number">7</span>)
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">gesture</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">cp</span> = <span class="hljs-identifier">element</span>.<span class="hljs-identifier">controlPoints</span> {
+            <span class="hljs-identifier">Path</span> { <span class="hljs-identifier">p</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">p</span>.<span class="hljs-identifier">move</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">0</span>)
+                <span class="hljs-identifier">p</span>.<span class="hljs-identifier">addLine</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">element</span>.<span class="hljs-identifier">point</span>)
+                <span class="hljs-identifier">p</span>.<span class="hljs-identifier">addLine</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">1</span>)
+            }.<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">gray</span>)
+            <span class="hljs-identifier">controlPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">0</span>, <span class="hljs-identifier">onDrag</span>: { <span class="hljs-identifier">element</span>.<span class="hljs-identifier">moveControlPoint1</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">$0</span>, <span class="hljs-identifier">option</span>: <span class="hljs-identifier">$1</span>) })
+            <span class="hljs-identifier">controlPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">cp</span>.<span class="hljs-number">1</span>, <span class="hljs-identifier">onDrag</span>: { <span class="hljs-identifier">element</span>.<span class="hljs-identifier">moveControlPoint2</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">$0</span>, <span class="hljs-identifier">option</span>: <span class="hljs-identifier">$1</span>) })
+        }
+        <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">element</span>.<span class="hljs-identifier">point</span>)
+    }
+}
+</code></pre>
+<p id="t-974"><a data-pagefind-ignore href="?t=974#t-974" title="Play at 16:14">16:14</a> Something is wrong with the code above, and we can see that when we run the app and drag a control point around; the control points get decoupled without us holding down the option key. This happens because we've defined the <code>onChanged</code> block before adding the <code>.option</code> modifier. The modifier actually creates a new gesture, and we need to attach our callback to this modified gesture instead:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">optionDrag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+    .<span class="hljs-identifier">modifiers</span>(.<span class="hljs-identifier">option</span>)
+    .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">onDrag</span>(<span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>, <span class="hljs-keyword">true</span>)
+    }
+</code></pre>
+<p id="t-1031"><a data-pagefind-ignore href="?t=1031#t-1031" title="Play at 17:11">17:11</a> Now the control points only get decoupled when we press the option key while dragging. Next, we want to think about how we can convert points back to having coupled control points, or no control points at all.</p>
+<h2>Resetting Control Points</h2>
+<p id="t-1140"><a data-pagefind-ignore href="?t=1140#t-1140" title="Play at 19:00">19:00</a> We want to add the ability to reset the control points of a path point by double-clicking on the path point. In the <code>PathPoint</code> view, we define a tap gesture with a count of two taps to detect double-clicks. In this gesture's <code>onEnded</code> callback, we call a method on the <code>Drawing.Element</code> to reset its control points. Then we combine the double-click and drag gestures:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathPoint</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">element</span>: <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">element</span>.<span class="hljs-identifier">move</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>)
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">doubleClick</span> = <span class="hljs-identifier">TapGesture</span>(<span class="hljs-identifier">count</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">onEnded</span> {
+                <span class="hljs-identifier">element</span>.<span class="hljs-identifier">resetControlPoints</span>()
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">gesture</span> = <span class="hljs-identifier">doubleClick</span>.<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">drag</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Circle</span>()
+            .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Circle</span>().<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>))
+            .<span class="hljs-identifier">padding</span>(<span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">14</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">14</span>)
+            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">x</span>-<span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">y</span>-<span class="hljs-number">7</span>)
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">gesture</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1224"><a data-pagefind-ignore href="?t=1224#t-1224" title="Play at 20:24">20:24</a> And we implement the mutating method that removes the control points:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">resetControlPoints</span>() {
+        <span class="hljs-identifier">_primaryPoint</span> = <span class="hljs-keyword">nil</span>
+        <span class="hljs-identifier">secondaryPoint</span> = <span class="hljs-keyword">nil</span>
+    }
+}
+</code></pre>
+<p id="t-1244"><a data-pagefind-ignore href="?t=1244#t-1244" title="Play at 20:44">20:44</a> Double-clicking a path point now removes the control points, but we notice that it sometimes also moves the point a tiny bit, because the drag gesture is active at the same time. We can avoid this unwanted effect by specifying a minimum distance of one point for the drag gesture:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+    .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">element</span>.<span class="hljs-identifier">move</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>)
+    }
+</code></pre>
+<h2>Recreating Coupled Control Points</h2>
+<p id="t-1289"><a data-pagefind-ignore href="?t=1289#t-1289" title="Play at 21:29">21:29</a> Finally, we want to be able to recreate coupled control points by option-dragging from a path point. We create another drag gesture with the <code>.option</code> modifier, and we combine it with the existing gestures:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathPoint</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">Binding</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">element</span>: <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span>
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">pathPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">element</span>.<span class="hljs-identifier">move</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>)
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">optionDrag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">1</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">modifiers</span>(.<span class="hljs-identifier">option</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">element</span>.<span class="hljs-identifier">setCoupledControlPoints</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>)
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">doubleClick</span> = <span class="hljs-identifier">TapGesture</span>(<span class="hljs-identifier">count</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">onEnded</span> {
+                <span class="hljs-identifier">element</span>.<span class="hljs-identifier">resetControlPoints</span>()
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">gesture</span> = <span class="hljs-identifier">doubleClick</span>.<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">optionDrag</span>.<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">before</span>: <span class="hljs-identifier">drag</span>))
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">Circle</span>()
+            .<span class="hljs-identifier">stroke</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>)
+            .<span class="hljs-identifier">background</span>(<span class="hljs-identifier">Circle</span>().<span class="hljs-identifier">fill</span>(<span class="hljs-identifier">Color</span>.<span class="hljs-identifier">white</span>))
+            .<span class="hljs-identifier">padding</span>(<span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">14</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">14</span>)
+            .<span class="hljs-identifier">offset</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">x</span>-<span class="hljs-number">7</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">at</span>.<span class="hljs-identifier">y</span>-<span class="hljs-number">7</span>)
+            .<span class="hljs-identifier">gesture</span>(<span class="hljs-identifier">gesture</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1361"><a data-pagefind-ignore href="?t=1361#t-1361" title="Play at 22:41">22:41</a> In <code>Drawing.Element</code>, we write the method that's called by the option-drag gesture. In it, we store the secondary control point, and we set the primary point to <code>nil</code> to let it be computed from the secondary point:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Drawing</span>.<span class="hljs-type">Element</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">setCoupledControlPoints</span>(<span class="hljs-identifier">to</span>: <span class="hljs-type">CGPoint</span>) {
+        <span class="hljs-identifier">_primaryPoint</span> = <span class="hljs-keyword">nil</span>
+        <span class="hljs-identifier">secondaryPoint</span> = <span class="hljs-identifier">to</span>
+    }
+}
+</code></pre>
+<p id="t-1394"><a data-pagefind-ignore href="?t=1394#t-1394" title="Play at 23:14">23:14</a> We run the app, and we try to convert a normal path point into one with coupled control points by option-dragging, but we only manage to move the path point as if we weren't holding down the option key. This has to do with how we combine the two different drag gestures. We can tell SwiftUI that the option-drag is more important than the normal drag by combining the two gestures with <code>exclusively(before:)</code> instead of <code>simultaneously(with:)</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">gesture</span> = <span class="hljs-identifier">doubleClick</span>.<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">optionDrag</span>.<span class="hljs-identifier">exclusively</span>(<span class="hljs-identifier">before</span>: <span class="hljs-identifier">drag</span>))
+</code></pre>
+<p id="t-1461"><a data-pagefind-ignore href="?t=1461#t-1461" title="Play at 24:21">24:21</a> We also combined the two drag gestures of the control point views using <code>simultaneously(with:)</code>, so we're curious to see how that works. We print a message in each gesture's callback:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">PathPoint</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">controlPoint</span>(<span class="hljs-identifier">at</span>: <span class="hljs-type">CGPoint</span>, <span class="hljs-identifier">onDrag</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">CGPoint</span>, <span class="hljs-keyword">_</span> <span class="hljs-identifier">option</span>: <span class="hljs-type">Bool</span>) -&gt; ()) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">drag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;regular drag&quot;</span>)
+                <span class="hljs-identifier">onDrag</span>(<span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>, <span class="hljs-keyword">false</span>)
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">optionDrag</span> = <span class="hljs-identifier">DragGesture</span>(<span class="hljs-identifier">minimumDistance</span>: <span class="hljs-number">0</span>, <span class="hljs-identifier">coordinateSpace</span>: .<span class="hljs-identifier">local</span>)
+            .<span class="hljs-identifier">modifiers</span>(.<span class="hljs-identifier">option</span>)
+            .<span class="hljs-identifier">onChanged</span> { <span class="hljs-identifier">state</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">print</span>(<span class="hljs-string">&quot;option drag&quot;</span>)
+                <span class="hljs-identifier">onDrag</span>(<span class="hljs-identifier">state</span>.<span class="hljs-identifier">location</span>, <span class="hljs-keyword">true</span>)
+            }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">gesture</span> = <span class="hljs-identifier">optionDrag</span>.<span class="hljs-identifier">simultaneously</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">drag</span>)
+        <span class="hljs-comment">// ...
+</span>    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1522"><a data-pagefind-ignore href="?t=1522#t-1522" title="Play at 25:22">25:22</a> When we option-drag a control point, we get printed messages from both callbacks, which means they're both being executed. Apparently, we've just been lucky that the gestures' actions were run in the correct order and the option-drag's callback overwrites the effects of the normal drag gesture. We use <code>exclusively(before:)</code> again to make only one of the two gestures be recognized at a time:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">gesture</span> = <span class="hljs-identifier">optionDrag</span>.<span class="hljs-identifier">exclusively</span>(<span class="hljs-identifier">before</span>: <span class="hljs-identifier">drag</span>)
+</code></pre>
+<h2>Next</h2>
+<p id="t-1580"><a data-pagefind-ignore href="?t=1580#t-1580" title="Play at 26:20">26:20</a> We've now implemented all the gestures our path drawing app needs. In the next episode, we can look at generating SwiftUI code from the drawn path.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode247.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E247-more-gestures" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E247-more-gestures">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swiftui-path-builder" aria-label="SwiftUI Path Builder"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/SwiftUI%20Path%20Builder.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swiftui-path-builder">SwiftUI Path Builder</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">9 Episodes<span class="ph---">·</span>3h15min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E244-detecting-taps">Detecting Taps</a></span><span class="flex-none pl- pv- color-gray-70">13:13</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E245-drawing-curves">Drawing Curves</a></span><span class="flex-none pl- pv- color-gray-70">23:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E246-moving-points">Moving Points</a></span><span class="flex-none pl- pv- color-gray-70">25:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E247-more-gestures">More Gestures</a></span><span class="flex-none pl- pv- color-gray-70">26:30</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E248-generating-code">Generating Code</a></span><span class="flex-none pl- pv- color-gray-70">19:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E249-selection">Selection</a></span><span class="flex-none pl- pv- color-gray-70">25:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E250-keyboard-commands">Keyboard Commands</a></span><span class="flex-none pl- pv- color-gray-70">22:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E251-grid-snapping">Grid Snapping</a></span><span class="flex-none pl- pv- color-gray-70">22:49</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E252-app-lifecycle">App Lifecycle</a></span><span class="flex-none pl- pv- color-gray-70">16:22</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">March 26, 2021</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

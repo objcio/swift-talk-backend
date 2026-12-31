@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Open: Optimizing Performance - Swift Talk - objc.io</title>
+  <meta name="description" content="We improve the performance of the fuzzy search algorithm by using better data types and avoiding unnecessary work.">
+  <meta data-pagefind-meta="collection[content]" content="Quick Open"><meta data-pagefind-meta="date[content]" content="Aug 7, 2020"><meta data-pagefind-meta="duration[content]" content="32 min"><meta data-pagefind-meta="number[content]" content="215"><meta data-pagefind-meta="synopsis[content]" content="We improve the performance of the fuzzy search algorithm by using better data types and avoiding unnecessary work."><meta data-pagefind-filter="collection[content]" content="quick-open"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/924665968-4417237b11dbcee31dba30b410ee99de8fd5081a424d1f95c0046055b6ca1773-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E215-optimizing-performance">
+  <meta property="og:title" content="Quick Open: Optimizing Performance"><meta property="og:description" content="We improve the performance of the fuzzy search algorithm by using better data types and avoiding unnecessary work.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E215-optimizing-performance">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/924665968-4417237b11dbcee31dba30b410ee99de8fd5081a424d1f95c0046055b6ca1773-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 215</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Quick Open: Optimizing Performance</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/438505683?dnt=1" title="Quick Open: Optimizing Performance — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">32:18</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="41" href="?t=41#video"><span class="hover-cascade__underline">Performance Test</span><span class="ml-auto color-orange pl-">00:41</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="290" href="?t=290#video"><span class="hover-cascade__underline">Working with UTF-8 Views</span><span class="ml-auto color-orange pl-">04:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="514" href="?t=514#video"><span class="hover-cascade__underline">Working with Collection</span><span class="ml-auto color-orange pl-">08:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1106" href="?t=1106#video"><span class="hover-cascade__underline">Optimizing the Algorithm</span><span class="ml-auto color-orange pl-">18:26</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1307" href="?t=1307#video"><span class="hover-cascade__underline">Computing Score</span><span class="ml-auto color-orange pl-">21:47</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1572" href="?t=1572#video"><span class="hover-cascade__underline">Working with Array Indices</span><span class="ml-auto color-orange pl-">26:12</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1854" href="?t=1854#video"><span class="hover-cascade__underline">More Optimizations</span><span class="ml-auto color-orange pl-">30:54</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We improve the performance of the fuzzy search algorithm by using better data types and avoiding unnecessary work.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We're going to continue working on our matrix-based fuzzy matching algorithm, and it's time to make it fast!</p>
+<p id="t-20"><a data-pagefind-ignore href="?t=20#t-20" title="Play at 00:20">00:20</a> At the end of the <a href="https://talk.objc.io/episodes/S01E214-quick-open-from-recursion-to-loops">previous episode</a>, we took an initial benchmark: it took around 400 ms to search for the word &quot;string&quot; in the list of 20,000 file names from the Swift file base. Let's see what we can do to improve upon this.</p>
+<h2>Performance Test</h2>
+<p id="t-41"><a data-pagefind-ignore href="?t=41#t-41" title="Play at 00:41">00:41</a> Rather than having to launch Instruments and find the signpost measurement, we'll use a performance test to measure and keep track of our optimizations.</p>
+<p id="t-72"><a data-pagefind-ignore href="?t=72#t-72" title="Play at 01:12">01:12</a> We don't include the sorting of the results in our test because we don't control the code behind that operation. We also don't have to construct a tuple inside the <code>compactMap</code>, so we just return the optional match itself. And we use a constant needle to search:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">import</span> <span class="hljs-identifier">XCTest</span>
+<span class="hljs-keyword">import</span> <span class="hljs-identifier">QuickOpen</span>
+
+<span class="hljs-keyword">var</span> <span class="hljs-identifier">options</span>: <span class="hljs-type">XCTMeasureOptions</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">o</span> = <span class="hljs-identifier">XCTMeasureOptions</span>()
+    <span class="hljs-identifier">o</span>.<span class="hljs-identifier">iterationCount</span> = <span class="hljs-number">10</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">o</span>
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">QuickOpenTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testPerformance</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">needle</span> = <span class="hljs-string">&quot;string&quot;</span>
+        <span class="hljs-identifier">measure</span>(<span class="hljs-identifier">options</span>: <span class="hljs-identifier">options</span>) {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">files</span>.<span class="hljs-identifier">compactMap</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">needle</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-78"><a data-pagefind-ignore href="?t=78#t-78" title="Play at 01:18">01:18</a> The file names array, the <code>fuzzyMatch3</code> function, and the <code>Matrix</code> type all have to be accessible from the test module, so we make them public to make the test compile.</p>
+<p id="t-183"><a data-pagefind-ignore href="?t=183#t-183" title="Play at 03:03">03:03</a> On a side note: we aren't yet testing for correctness. It'd be smart to have those kinds of tests in place, but to save some time, we'll just hope our algorithm keeps working correctly with the refactoring we're about to do.</p>
+<p id="t-205"><a data-pagefind-ignore href="?t=205#t-205" title="Play at 03:25">03:25</a> When we first run the test, we notice it takes a long time to execute, and that's because we're running in debug mode. But we should be measuring the performance in release mode, so we change the scheme and we run the test again. Now the test finishes in five seconds, and we accept the result as our baseline.</p>
+<p id="t-277"><a data-pagefind-ignore href="?t=277#t-277" title="Play at 04:37">04:37</a> The test currently runs 10 iterations. Once the algorithm gets faster, we can increase the number of iterations to get more reliable results.</p>
+<h2>Working with UTF-8 Views</h2>
+<p id="t-290"><a data-pagefind-ignore href="?t=290#t-290" title="Play at 04:50">04:50</a> The first thing we'll do is move the fuzzy match method from <code>String</code> to <code>String.UTF8View</code>. And we'll update the test to use the UTF-8 views of both the needle and the string we're matching on:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span>.<span class="hljs-type">UTF8View</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>.<span class="hljs-type">UTF8View</span>) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">QuickOpenTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testPerformance</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">needle</span> = <span class="hljs-string">&quot;string&quot;</span>
+        <span class="hljs-identifier">measure</span>(<span class="hljs-identifier">options</span>: <span class="hljs-identifier">options</span>) {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">files</span>.<span class="hljs-identifier">compactMap</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">utf8</span>.<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">utf8</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-338"><a data-pagefind-ignore href="?t=338#t-338" title="Play at 05:38">05:38</a> Now that we're working with this new data type, the compiler gets confused about which <code>max</code> function we intend to call, so we have to make the Swift namespace explicit by calling <code>Swift.max</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">maxPrevious</span> = <span class="hljs-identifier">Swift</span>.<span class="hljs-identifier">max</span>(<span class="hljs-identifier">maxPrevious</span>, <span class="hljs-identifier">s</span> - <span class="hljs-identifier">gapPenalty</span>)
+</code></pre>
+<p id="t-410"><a data-pagefind-ignore href="?t=410#t-410" title="Play at 06:50">06:50</a> The test now has mixed results: it's gotten 71 percent faster, which is good, but the standard deviation exceeds the allowed maximum of 10 percent. We've seen this before and we're not sure what causes it, but it might have to do with recording the screen for this episode. After we increase the maximum to 20 percent, we're able to accept a new baseline of 100 ms.</p>
+<p id="t-475"><a data-pagefind-ignore href="?t=475#t-475" title="Play at 07:55">07:55</a> By extracting the needle's UTF-8 view outside the measure block, we speed up by another 7 percent:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">QuickOpenTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testPerformance</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">needle</span> = <span class="hljs-string">&quot;string&quot;</span>.<span class="hljs-identifier">utf8</span>
+        <span class="hljs-identifier">measure</span>(<span class="hljs-identifier">options</span>: <span class="hljs-identifier">options</span>) {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">files</span>.<span class="hljs-identifier">compactMap</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">utf8</span>.<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">needle</span>)
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-493"><a data-pagefind-ignore href="?t=493#t-493" title="Play at 08:13">08:13</a> However, that last improvement could also be a measuring error due to the high standard deviation. There's simply no way of telling until our algorithm is fast enough to increase the number of iterations of the performance test.</p>
+<h2>Working with Collection</h2>
+<p id="t-514"><a data-pagefind-ignore href="?t=514#t-514" title="Play at 08:34">08:34</a> Another thing we can try to increase efficiency is to switch from working on <code>String.UTF8View</code>s to working on <code>Collection</code>s of UTF-8 code units. We can, in fact, go even more generic and only constrain the collection's element type to be <code>Equatable</code>. The needle's type then needs to be a collection with the same element type:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Collection</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>&lt;<span class="hljs-identifier">N</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">N</span>) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? <span class="hljs-keyword">where</span> <span class="hljs-type">N</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">N</span>.<span class="hljs-type">Element</span> == <span class="hljs-type">Element</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-622"><a data-pagefind-ignore href="?t=622#t-622" title="Play at 10:22">10:22</a> We don't need to change anything inside the function; the build already succeeds. We only have to update the test to work with an array of UTF-8 code units:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">QuickOpenTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testPerformance</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">needle</span> = <span class="hljs-identifier">Array</span>(<span class="hljs-string">&quot;string&quot;</span>.<span class="hljs-identifier">utf8</span>)
+        <span class="hljs-identifier">measure</span>(<span class="hljs-identifier">options</span>: <span class="hljs-identifier">options</span>) {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">files</span>.<span class="hljs-identifier">compactMap</span> {
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">utf8</span>).<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">needle</span>)
+            }
+        }
+    }
+}
+
+</code></pre>
+<p id="t-651"><a data-pagefind-ignore href="?t=651#t-651" title="Play at 10:51">10:51</a> We run the test again, but it fails to return in a reasonable time. We might be hitting an issue that exists in Swift with the specialization of generic functions across module boundaries: <code>fuzzyMatch3</code> is not specialized for arrays of UTF-8 units, and calling it from the test module causes too much indirection in the compiler.</p>
+<p>We can work around this issue by either pulling the generic function into the test module or moving the specialization into the <code>QuickOpen</code> module. We choose to do the latter, and we write a function that runs the code we want to measure:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [(<span class="hljs-type">String</span>, <span class="hljs-type">Int</span>)] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">Array</span>&lt;<span class="hljs-type">UInt8</span>&gt;(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">utf8</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">compactMap</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">match</span> = <span class="hljs-identifier">Array</span>&lt;<span class="hljs-type">UInt8</span>&gt;(<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">utf8</span>).<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">n</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">match</span>.<span class="hljs-identifier">score</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-861"><a data-pagefind-ignore href="?t=861#t-861" title="Play at 14:21">14:21</a> Back in the test module, we call the above function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">QuickOpenTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testPerformance</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-identifier">measure</span>(<span class="hljs-identifier">options</span>: <span class="hljs-identifier">options</span>) {
+            <span class="hljs-identifier">files</span>.<span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-string">&quot;string&quot;</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-891"><a data-pagefind-ignore href="?t=891#t-891" title="Play at 14:51">14:51</a> The performance is now 26 percent better. We accept this as the new baseline, and we can also up the iteration count to 50 times.</p>
+<p id="t-952"><a data-pagefind-ignore href="?t=952#t-952" title="Play at 15:52">15:52</a> One more optimization of how we run the test is to convert the entire array of strings to UTF-8 code units before we do the fuzzy matching. This isn't exactly an optimization of the algorithm itself, but preparing the data in the most efficient way is definitely a more realistic scenario:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">utf8Files</span> = <span class="hljs-identifier">files</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Array</span>(<span class="hljs-identifier">$0</span>.<span class="hljs-identifier">utf8</span>) }
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span> == [<span class="hljs-type">UInt8</span>] {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">testFuzzyMatch</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span>) -&gt; [([<span class="hljs-type">UInt8</span>], <span class="hljs-type">Int</span>)] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">n</span> = <span class="hljs-identifier">Array</span>&lt;<span class="hljs-type">UInt8</span>&gt;(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">utf8</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">compactMap</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">match</span> = <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-identifier">n</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">match</span>.<span class="hljs-identifier">score</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-1043"><a data-pagefind-ignore href="?t=1043#t-1043" title="Play at 17:23">17:23</a> When we think about it, it makes sense to minimize the amount of work we do in the performance test of the algorithm. Converting the results back into strings and highlighting the matching characters really isn't part of the matching algorithm; we don't want to do this work for all matches, but only for the top few results we display in our UI.</p>
+<h2>Optimizing the Algorithm</h2>
+<p id="t-1106"><a data-pagefind-ignore href="?t=1106#t-1106" title="Play at 18:26">18:26</a> Having optimized the data we're working with, let's now look at the matching algorithm itself. There are quite a few possibilities for improvement.</p>
+<p id="t-1114"><a data-pagefind-ignore href="?t=1114#t-1114" title="Play at 18:34">18:34</a> For each row of the matrix, we compute the previous match index — i.e. the first match in the row above — by using a subscript on the matrix, which constructs a new array of values from the previous row. We then loop over the columns and set <code>didMatch</code> to <code>true</code> when we find the row's first match:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Collection</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>&lt;<span class="hljs-identifier">N</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">N</span>) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? <span class="hljs-keyword">where</span> <span class="hljs-type">N</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">N</span>.<span class="hljs-type">Element</span> == <span class="hljs-type">Element</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">row</span>, <span class="hljs-identifier">needleChar</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">enumerated</span>() {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">didMatch</span> = <span class="hljs-keyword">false</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">prevMatchIdx</span>: <span class="hljs-type">Int</span>
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">row</span> == <span class="hljs-number">0</span> {
+                <span class="hljs-identifier">prevMatchIdx</span> = <span class="hljs-number">-1</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">prevMatchIdx</span> = <span class="hljs-identifier">matrix</span>[<span class="hljs-identifier">row</span>: <span class="hljs-identifier">row</span>-<span class="hljs-number">1</span>].<span class="hljs-identifier">firstIndex</span> { <span class="hljs-identifier">$0</span> != <span class="hljs-keyword">nil</span> }
+            }
+            <span class="hljs-keyword">for</span> (<span class="hljs-identifier">column</span>, <span class="hljs-identifier">char</span>) <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">dropFirst</span>(<span class="hljs-identifier">prevMatchIdx</span> + <span class="hljs-number">1</span>) {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">needleChar</span> == <span class="hljs-identifier">char</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">continue</span>
+                }
+                <span class="hljs-identifier">didMatch</span> = <span class="hljs-keyword">true</span>
+                <span class="hljs-comment">// ...
+</span>            }
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">didMatch</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1133"><a data-pagefind-ignore href="?t=1133#t-1133" title="Play at 18:53">18:53</a> But we can do these things all at once. When we find the first match, we can store its index for the next iteration. This way, we don't have to allocate an array, and we avoid a repeated iteration over the columns:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Collection</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>&lt;<span class="hljs-identifier">N</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">N</span>) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? <span class="hljs-keyword">where</span> <span class="hljs-type">N</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">N</span>.<span class="hljs-type">Element</span> == <span class="hljs-type">Element</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">prevMatchIdx</span>: <span class="hljs-type">Int</span> = <span class="hljs-number">-1</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">row</span>, <span class="hljs-identifier">needleChar</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">enumerated</span>() {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">didMatch</span> = <span class="hljs-keyword">false</span>
+            <span class="hljs-keyword">for</span> (<span class="hljs-identifier">column</span>, <span class="hljs-identifier">char</span>) <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">dropFirst</span>(<span class="hljs-identifier">prevMatchIdx</span> + <span class="hljs-number">1</span>) {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">needleChar</span> == <span class="hljs-identifier">char</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">continue</span>
+                }
+                <span class="hljs-keyword">if</span> !<span class="hljs-identifier">didMatch</span> {
+                    <span class="hljs-identifier">didMatch</span> = <span class="hljs-keyword">true</span>
+                    <span class="hljs-identifier">prevMatchIdx</span> = <span class="hljs-identifier">column</span>
+                }
+                <span class="hljs-comment">// ...
+</span>            }
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">didMatch</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1269"><a data-pagefind-ignore href="?t=1269#t-1269" title="Play at 21:09">21:09</a> Performance is now 43 percent better, which shows we were doing a lot of unnecessary work before.</p>
+<h2>Computing Score</h2>
+<p id="t-1307"><a data-pagefind-ignore href="?t=1307#t-1307" title="Play at 21:47">21:47</a> When we find a match in a certain row, we loop over the preceding columns of the previous row to find the highest score we can add to the current match. This innermost for loop is the part that gets executed the most:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Collection</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>&lt;<span class="hljs-identifier">N</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">N</span>) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? <span class="hljs-keyword">where</span> <span class="hljs-type">N</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">N</span>.<span class="hljs-type">Element</span> == <span class="hljs-type">Element</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">prevMatchIdx</span>: <span class="hljs-type">Int</span> = <span class="hljs-number">-1</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">row</span>, <span class="hljs-identifier">needleChar</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">enumerated</span>() {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">didMatch</span> = <span class="hljs-keyword">false</span>
+            <span class="hljs-keyword">for</span> (<span class="hljs-identifier">column</span>, <span class="hljs-identifier">char</span>) <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">dropFirst</span>(<span class="hljs-identifier">prevMatchIdx</span> + <span class="hljs-number">1</span>) {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">needleChar</span> == <span class="hljs-identifier">char</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">continue</span>
+                }
+                <span class="hljs-keyword">if</span> !<span class="hljs-identifier">didMatch</span> {
+                    <span class="hljs-identifier">didMatch</span> = <span class="hljs-keyword">true</span>
+                    <span class="hljs-identifier">prevMatchIdx</span> = <span class="hljs-identifier">column</span>
+                }
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">score</span> = <span class="hljs-number">1</span>
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">row</span> &gt; <span class="hljs-number">0</span> {
+                    <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxPrevious</span> = <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">min</span>
+                    <span class="hljs-keyword">for</span> <span class="hljs-identifier">prevColumn</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">column</span> {
+                        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">matrix</span>[<span class="hljs-identifier">prevColumn</span>, <span class="hljs-identifier">row</span>-<span class="hljs-number">1</span>] <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">gapPenalty</span> = (<span class="hljs-identifier">column</span>-<span class="hljs-identifier">prevColumn</span>) - <span class="hljs-number">1</span>
+                        <span class="hljs-identifier">maxPrevious</span> = <span class="hljs-identifier">Swift</span>.<span class="hljs-identifier">max</span>(<span class="hljs-identifier">maxPrevious</span>, <span class="hljs-identifier">s</span> - <span class="hljs-identifier">gapPenalty</span>)
+                    }
+                    <span class="hljs-identifier">score</span> += <span class="hljs-identifier">maxPrevious</span>
+                }
+                <span class="hljs-identifier">matrix</span>[<span class="hljs-identifier">column</span>, <span class="hljs-identifier">row</span>] = <span class="hljs-identifier">score</span>
+            }
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">didMatch</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1345"><a data-pagefind-ignore href="?t=1345#t-1345" title="Play at 22:25">22:25</a> Instead of looking at all columns to the left of the current one, we can actually ignore the columns to the left of the previous row's first match. We can't use the <code>prevMatchIdx</code> variable to determine which column to start with because it might be overwritten with the index of a match in the current row. So instead we create a new variable in the outer for loop that holds an optional index of the first match in the current row. This optional index replaces the <code>didMatch</code> Boolean:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Collection</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>&lt;<span class="hljs-identifier">N</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">N</span>) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? <span class="hljs-keyword">where</span> <span class="hljs-type">N</span>: <span class="hljs-type">Collection</span>, <span class="hljs-type">N</span>.<span class="hljs-type">Element</span> == <span class="hljs-type">Element</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">var</span> <span class="hljs-identifier">prevMatchIdx</span>: <span class="hljs-type">Int</span> = <span class="hljs-number">-1</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">row</span>, <span class="hljs-identifier">needleChar</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">enumerated</span>() {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">firstMatchIdx</span>: <span class="hljs-type">Int</span>? = <span class="hljs-keyword">nil</span>
+            <span class="hljs-keyword">for</span> (<span class="hljs-identifier">column</span>, <span class="hljs-identifier">char</span>) <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">enumerated</span>().<span class="hljs-identifier">dropFirst</span>(<span class="hljs-identifier">prevMatchIdx</span> + <span class="hljs-number">1</span>) {
+                <span class="hljs-keyword">guard</span> <span class="hljs-identifier">needleChar</span> == <span class="hljs-identifier">char</span> <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">continue</span>
+                }
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">firstMatchIdx</span> == <span class="hljs-keyword">nil</span> {
+                    <span class="hljs-identifier">firstMatchIdx</span> = <span class="hljs-identifier">column</span>
+                }
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">score</span> = <span class="hljs-number">1</span>
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">row</span> &gt; <span class="hljs-number">0</span> {
+                    <span class="hljs-keyword">var</span> <span class="hljs-identifier">maxPrevious</span> = <span class="hljs-identifier">Int</span>.<span class="hljs-identifier">min</span>
+                    <span class="hljs-keyword">for</span> <span class="hljs-identifier">prevColumn</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">prevMatchIdx</span>..&lt;<span class="hljs-identifier">column</span> {
+                        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">matrix</span>[<span class="hljs-identifier">prevColumn</span>, <span class="hljs-identifier">row</span>-<span class="hljs-number">1</span>] <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+                        <span class="hljs-keyword">let</span> <span class="hljs-identifier">gapPenalty</span> = (<span class="hljs-identifier">column</span>-<span class="hljs-identifier">prevColumn</span>) - <span class="hljs-number">1</span>
+                        <span class="hljs-identifier">maxPrevious</span> = <span class="hljs-identifier">Swift</span>.<span class="hljs-identifier">max</span>(<span class="hljs-identifier">maxPrevious</span>, <span class="hljs-identifier">s</span> - <span class="hljs-identifier">gapPenalty</span>)
+                    }
+                    <span class="hljs-identifier">score</span> += <span class="hljs-identifier">maxPrevious</span>
+                }
+                <span class="hljs-identifier">matrix</span>[<span class="hljs-identifier">column</span>, <span class="hljs-identifier">row</span>] = <span class="hljs-identifier">score</span>
+            }
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">firstIx</span> = <span class="hljs-identifier">firstMatchIdx</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-identifier">prevMatchIdx</span> = <span class="hljs-identifier">firstIx</span>
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1462"><a data-pagefind-ignore href="?t=1462#t-1462" title="Play at 24:22">24:22</a> After the loop, we no longer check <code>didMatch</code>. Instead, we unwrap the first match index, and if it's non-<code>nil</code>, we assign it to the previous match index for the next row's iteration.</p>
+<p id="t-1514"><a data-pagefind-ignore href="?t=1514#t-1514" title="Play at 25:14">25:14</a> The performance test tells us we're doing 4 percent worse (the search now takes 47 ms on average), but we actually don't believe that result. Based on prior experimentation, we're confident we've improved performance. And the algorithm is definitely doing less work than before. We suspect that the high standard deviation of our measurements led us to accept the result of an incidentally fast iteration as the baseline.</p>
+<h2>Working with Array Indices</h2>
+<p id="t-1572"><a data-pagefind-ignore href="?t=1572#t-1572" title="Play at 26:12">26:12</a> As a last quick improvement, we want to see what we can do about our use of <code>dropFirst</code> and determine if that makes a difference in performance. If we move <code>fuzzyMatch3</code> to an extension on <code>Array</code> rather than <code>Collection</code>, we know the index type is an integer. This allows us to loop over index ranges instead of enumerating and calling <code>dropFirst</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: [<span class="hljs-type">Element</span>]) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">for</span> <span class="hljs-identifier">row</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">count</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">needleChar</span> = <span class="hljs-identifier">needle</span>[<span class="hljs-identifier">row</span>]
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">firstMatchIdx</span>: <span class="hljs-type">Int</span>? = <span class="hljs-keyword">nil</span>
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">column</span> <span class="hljs-keyword">in</span> (<span class="hljs-identifier">prevMatchIdx</span>+<span class="hljs-number">1</span>)..&lt;<span class="hljs-identifier">count</span> {
+                <span class="hljs-keyword">let</span> <span class="hljs-identifier">char</span> = <span class="hljs-keyword">self</span>[<span class="hljs-identifier">column</span>]
+                <span class="hljs-comment">// ...
+</span>            }
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">firstIx</span> = <span class="hljs-identifier">firstMatchIdx</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-identifier">prevMatchIdx</span> = <span class="hljs-identifier">firstIx</span>
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1710"><a data-pagefind-ignore href="?t=1710#t-1710" title="Play at 28:30">28:30</a> While we're at it, we can eliminate some more columns at the end of the range. For example, if the remainder of the needle is five characters, we can ignore the last five columns:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Array</span> <span class="hljs-keyword">where</span> <span class="hljs-type">Element</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch3</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: [<span class="hljs-type">Element</span>]) -&gt; (<span class="hljs-identifier">score</span>: <span class="hljs-type">Int</span>, <span class="hljs-identifier">matrix</span>: <span class="hljs-type">Matrix</span>&lt;<span class="hljs-type">Int</span>?&gt;)? {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">for</span> <span class="hljs-identifier">row</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">count</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">needleChar</span> = <span class="hljs-identifier">needle</span>[<span class="hljs-identifier">row</span>]
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">firstMatchIdx</span>: <span class="hljs-type">Int</span>? = <span class="hljs-keyword">nil</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">remainderLength</span> = <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">count</span> - <span class="hljs-identifier">row</span> - <span class="hljs-number">1</span>
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">column</span> <span class="hljs-keyword">in</span> (<span class="hljs-identifier">prevMatchIdx</span>+<span class="hljs-number">1</span>)..&lt;(<span class="hljs-identifier">count</span>-<span class="hljs-identifier">remainderLength</span>) {
+                <span class="hljs-comment">// ...
+</span>            }
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">firstIx</span> = <span class="hljs-identifier">firstMatchIdx</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-identifier">prevMatchIdx</span> = <span class="hljs-identifier">firstIx</span>
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-1826"><a data-pagefind-ignore href="?t=1826#t-1826" title="Play at 30:26">30:26</a> The last two changes made the test 14 percent and 5 percent faster, respectively. Ultimately this dropped the average duration to 37 ms.</p>
+<h2>More Optimizations</h2>
+<p id="t-1854"><a data-pagefind-ignore href="?t=1854#t-1854" title="Play at 30:54">30:54</a> Earlier, we said we wanted to get down to roughly 16 ms, so we have another factor of two to go. We might be able to use the fact that a lot of strings have large chunks in common. If we look at a random section of our input array, we see that adjacent elements often have the same prefix. If we know that a part of the string is equal to a string we already analyzed, we can reuse part of the matrix that we built up for that previous string.</p>
+<p id="t-1899"><a data-pagefind-ignore href="?t=1899#t-1899" title="Play at 31:39">31:39</a> Other things we haven't looked at yet are parallelization and some excess index math happening inside the <code>Matrix</code> type. We also allocate a <code>Matrix</code> value each time we call <code>fuzzyMatch3</code>. In short, there are still some possibilities for improving the algorithm's performance.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode215.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E215-quick-open-optimizing-performance" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E215-quick-open-optimizing-performance">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/quick-open" aria-label="Quick Open"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Quick%20Open.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/quick-open">Quick Open</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>2h21min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E211-simple-fuzzy-matching">Simple Fuzzy Matching</a></span><span class="flex-none pl- pv- color-gray-70">19:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E212-scoring-results">Scoring Results</a></span><span class="flex-none pl- pv- color-gray-70">17:53</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E213-complete-matching">Complete Matching</a></span><span class="flex-none pl- pv- color-gray-70">21:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E214-from-recursion-to-loops">From Recursion to Loops</a></span><span class="flex-none pl- pv- color-gray-70">32:19</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E215-optimizing-performance">Optimizing Performance</a></span><span class="flex-none pl- pv- color-gray-70">32:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E216-optimizing-performance-part-2">Optimizing Performance (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">17:51</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">August 7, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

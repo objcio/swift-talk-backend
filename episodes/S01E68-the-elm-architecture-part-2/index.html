@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Elm Architecture (Part 2) - Swift Talk - objc.io</title>
+  <meta name="description" content="We extend our Elm-style app with a more dynamic view hierarchy by adding a navigation controller and a table view.">
+  <meta data-pagefind-meta="collection[content]" content="Architecture"><meta data-pagefind-meta="date[content]" content="Sep 22, 2017"><meta data-pagefind-meta="duration[content]" content="25 min"><meta data-pagefind-meta="number[content]" content="68"><meta data-pagefind-meta="synopsis[content]" content="We extend our Elm-style app with a more dynamic view hierarchy by adding a navigation controller and a table view."><meta data-pagefind-filter="collection[content]" content="architecture"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731750218-f2f896133e73f76f11b414c8dcad56018ce38dea54333d6ac456b7323e0dea40-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E68-the-elm-architecture-part-2">
+  <meta property="og:title" content="The Elm Architecture (Part 2)"><meta property="og:description" content="We extend our Elm-style app with a more dynamic view hierarchy by adding a navigation controller and a table view.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E68-the-elm-architecture-part-2">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731750218-f2f896133e73f76f11b414c8dcad56018ce38dea54333d6ac456b7323e0dea40-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 68</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">The Elm Architecture (Part 2)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294576453?dnt=1" title="The Elm Architecture (Part 2) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">24:59</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="41" href="?t=41#video"><span class="hover-cascade__underline">Adding a Table View Controller</span><span class="ml-auto color-orange pl-">00:41</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="364" href="?t=364#video"><span class="hover-cascade__underline">Root Navigation Controller</span><span class="ml-auto color-orange pl-">06:04</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="540" href="?t=540#video"><span class="hover-cascade__underline">A Dedicated State for Converter</span><span class="ml-auto color-orange pl-">09:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1229" href="?t=1229#video"><span class="hover-cascade__underline">Reload Button</span><span class="ml-auto color-orange pl-">20:29</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1352" href="?t=1352#video"><span class="hover-cascade__underline">Discussion</span><span class="ml-auto color-orange pl-">22:32</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We extend our Elm-style app with a more dynamic view hierarchy by adding a navigation controller and a table view.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We're going to continue working on our currency converter app using The Elm Architecture. We'll see how the framework deals with a more dynamic view hierarchy by adding some functionality, like choosing a currency from a table.</p>
+<h2>Adding a Table View Controller</h2>
+<p id="t-41"><a data-pagefind-ignore href="?t=41#t-41" title="Play at 00:41">00:41</a> Instead of the converter view controller, we set up a table view controller. The table view needs data, for which we add a dictionary of conversion rates as a property to <code>State</code>. This dictionary is optional, because we need to be able to express the state where no conversion rates have been loaded yet — for example, when the app was just launched. If the <code>rates</code> dictionary is <code>nil</code>, we adjust the UI accordingly:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>: <span class="hljs-type">RootComponent</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">rates</span>: [<span class="hljs-type">String</span>: <span class="hljs-type">Double</span>]?
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-107"><a data-pagefind-ignore href="?t=107#t-107" title="Play at 01:47">01:47</a> Previously, we took the USD rate out of the loaded data where we handle the <code>dataReceived</code> message, but now we'll store the entire dictionary:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">message</span>: <span class="hljs-type">Message</span>) -&gt; [<span class="hljs-type">Command</span>&lt;<span class="hljs-type">Message</span>&gt;] {
+    <span class="hljs-keyword">switch</span> <span class="hljs-identifier">message</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">dataReceived</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span>):
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">data</span> = <span class="hljs-identifier">data</span>,
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">json</span> = <span class="hljs-keyword">try</span>? <span class="hljs-identifier">JSONSerialization</span>.<span class="hljs-identifier">jsonObject</span>(<span class="hljs-identifier">with</span>: <span class="hljs-identifier">data</span>, <span class="hljs-identifier">options</span>: []),
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">dict</span> = <span class="hljs-identifier">json</span> <span class="hljs-keyword">as</span>? [<span class="hljs-type">String</span>:<span class="hljs-keyword">Any</span>],
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">dataDict</span> = <span class="hljs-identifier">dict</span>[<span class="hljs-string">&quot;rates&quot;</span>] <span class="hljs-keyword">as</span>? [<span class="hljs-type">String</span>:<span class="hljs-type">Double</span>] <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> [] }
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">rates</span> = <span class="hljs-identifier">dataDict</span>
+        <span class="hljs-keyword">return</span> []
+    <span class="hljs-comment">// ...
+</span>    }
+}
+</code></pre>
+<p id="t-131"><a data-pagefind-ignore href="?t=131#t-131" title="Play at 02:11">02:11</a> Now we have to change the virtual view controller we return into a table view controller. It's instantiated with an array of cells, for which we use the rates. But the rates might not yet be loaded, so we check for them first, and if we don't have rates, we return a simple view controller with a label:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">viewController</span>: <span class="hljs-type">ViewController</span>&lt;<span class="hljs-type">State</span>.<span class="hljs-type">Message</span>&gt; {
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span> = <span class="hljs-identifier">rates</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cells</span> = <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewController</span>.<span class="hljs-identifier">tableViewController</span>(<span class="hljs-identifier">TableView</span>(<span class="hljs-identifier">items</span>: <span class="hljs-identifier">cells</span>)
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewController</span>.<span class="hljs-identifier">viewController</span>(<span class="hljs-identifier">View</span>.<span class="hljs-identifier">label</span>(<span class="hljs-identifier">text</span>: <span class="hljs-string">&quot;Loading rates&quot;</span>, <span class="hljs-identifier">font</span>: <span class="hljs-identifier">UIFont</span>.<span class="hljs-identifier">systemFont</span>(<span class="hljs-identifier">ofSize</span>: <span class="hljs-number">20</span>)))
+    }
+}
+</code></pre>
+<p id="t-226"><a data-pagefind-ignore href="?t=226#t-226" title="Play at 03:46">03:46</a> The virtual table view cells are generic over the message type they use for actions like selection and deletion. We create the array of cells by mapping over the rates dictionary's keys, which are currency strings. We have to define an &quot;identity&quot; for each cell, and the framework uses this hash to differentiate between cells. We can use the currency string for this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">cells</span>: [<span class="hljs-type">TableViewCell</span>&lt;<span class="hljs-type">Message</span>&gt;] = <span class="hljs-identifier">r</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>().<span class="hljs-identifier">map</span> { <span class="hljs-identifier">currency</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">TableViewCell</span>(<span class="hljs-identifier">identity</span>: <span class="hljs-identifier">currency</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">currency</span>, <span class="hljs-identifier">onSelect</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">onDelete</span>: <span class="hljs-keyword">nil</span>)
+}
+</code></pre>
+<p id="t-338"><a data-pagefind-ignore href="?t=338#t-338" title="Play at 05:38">05:38</a> We'll send the reload message immediately when the app launches in order to load the data we need:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-comment">// ...
+</span><span class="hljs-identifier">driver</span> = <span class="hljs-identifier">Driver</span>(<span class="hljs-identifier">State</span>())
+<span class="hljs-identifier">driver</span>?.<span class="hljs-identifier">send</span>(<span class="hljs-identifier">action</span>: .<span class="hljs-identifier">reload</span>)
+<span class="hljs-identifier">window</span>?.<span class="hljs-identifier">rootViewController</span> = <span class="hljs-identifier">driver</span>?.<span class="hljs-identifier">viewController</span>
+<span class="hljs-comment">// ...
+</span></code></pre>
+<h2>Root Navigation Controller</h2>
+<p id="t-364"><a data-pagefind-ignore href="?t=364#t-364" title="Play at 06:04">06:04</a> When we run the app, we see the loading message, but nothing else happens. The framework is limited in the sense that it can't swap out the root view controller. We're not actually stuck in the loading state; it's just that the new view controller doesn't get displayed. We fix this by wrapping the view controllers in a navigation controller, which we'll be needing soon anyway.</p>
+<p id="t-398"><a data-pagefind-ignore href="?t=398#t-398" title="Play at 06:38">06:38</a> We have to feed the navigation controller an array of navigation items. This is the other way around when compared to UIKit, where view controllers can supply a navigation item to a navigation controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">viewController</span>: <span class="hljs-type">ViewController</span>&lt;<span class="hljs-type">State</span>.<span class="hljs-type">Message</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">viewController</span>: <span class="hljs-type">ViewController</span>&lt;<span class="hljs-type">Message</span>&gt;
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">r</span> = <span class="hljs-identifier">rates</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">cells</span>: [<span class="hljs-type">TableViewCell</span>&lt;<span class="hljs-type">Message</span>&gt;] = <span class="hljs-identifier">r</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>().<span class="hljs-identifier">map</span> { <span class="hljs-identifier">currency</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-identifier">TableViewCell</span>(<span class="hljs-identifier">identity</span>: <span class="hljs-identifier">currency</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">currency</span>, <span class="hljs-identifier">onSelect</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">onDelete</span>: <span class="hljs-keyword">nil</span>)
+        }
+        <span class="hljs-identifier">viewController</span> = .<span class="hljs-identifier">tableViewController</span>(<span class="hljs-identifier">TableView</span>(<span class="hljs-identifier">items</span>: <span class="hljs-identifier">cells</span>))
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-identifier">viewController</span> = .<span class="hljs-identifier">viewController</span>(<span class="hljs-identifier">View</span>.<span class="hljs-identifier">label</span>(<span class="hljs-identifier">text</span>: <span class="hljs-string">&quot;Loading rates&quot;</span>, <span class="hljs-identifier">font</span>: <span class="hljs-identifier">UIFont</span>.<span class="hljs-identifier">systemFont</span>(<span class="hljs-identifier">ofSize</span>: <span class="hljs-number">20</span>)))
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewController</span>.<span class="hljs-identifier">navigationController</span>(<span class="hljs-identifier">viewControllers</span>: [
+        <span class="hljs-identifier">NavigationItem</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Rates&quot;</span>, <span class="hljs-identifier">leftBarButtonItem</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">rightBarButtonItems</span>: [], <span class="hljs-identifier">leftItemSupplementsBackButton</span>: <span class="hljs-keyword">false</span>, <span class="hljs-identifier">viewController</span>: <span class="hljs-identifier">viewController</span>)
+    ])
+}
+</code></pre>
+<p id="t-511"><a data-pagefind-ignore href="?t=511#t-511" title="Play at 08:31">08:31</a> Now we see the loading message, immediately followed by the table with currencies. After we select a currency, we want to switch back to the original screen and use the selected conversion rate.</p>
+<h2>A Dedicated State for Converter</h2>
+<p id="t-540"><a data-pagefind-ignore href="?t=540#t-540" title="Play at 09:00">09:00</a> It's a good idea to split up our state struct in order to keep things compact and easy to read. We create a separate struct, <code>Converter</code>, for the second screen. We move the properties we need into the new struct and add a property called <code>currency</code>. Because we'll only use the <code>Converter</code> state struct in the second screen — where a rate is already selected — the <code>rate</code> property no longer has to be optional:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">inputText</span>: <span class="hljs-type">String</span>? = <span class="hljs-string">&quot;100&quot;</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">rate</span>: <span class="hljs-type">Double</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currency</span>: <span class="hljs-type">String</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">inputAmount</span>: <span class="hljs-type">Double</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">text</span> = <span class="hljs-identifier">inputText</span>, <span class="hljs-keyword">let</span> <span class="hljs-identifier">number</span> = <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">text</span>) <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">number</span>
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">outputAmount</span>: <span class="hljs-type">Double</span>? {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-identifier">inputAmount</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span>  <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">input</span> * <span class="hljs-identifier">rate</span>
+    }
+
+    
+}
+</code></pre>
+<p id="t-626"><a data-pagefind-ignore href="?t=626#t-626" title="Play at 10:26">10:26</a> <code>Converter</code> also needs to return a virtual view controller, generic over <code>State.Message</code> — the type of message it'll send. We paste in the code we had earlier and make some adjustments. We can remove the refresh button here, because its functionality is now handled by the rates view controller, and in the label text, we replace the hardcoded &quot;USD&quot; with the actual selected currency:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">viewController</span>: <span class="hljs-type">ViewController</span>&lt;<span class="hljs-type">State</span>.<span class="hljs-type">Message</span>&gt; {
+        <span class="hljs-keyword">return</span> .<span class="hljs-identifier">viewController</span>(<span class="hljs-identifier">View</span>.<span class="hljs-identifier">stackView</span>(<span class="hljs-identifier">views</span>: [
+            <span class="hljs-identifier">View</span>.<span class="hljs-identifier">textField</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">inputText</span> ?? <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-identifier">backgroundColor</span>: <span class="hljs-identifier">inputAmount</span> == <span class="hljs-keyword">nil</span> ? .<span class="hljs-identifier">red</span> : .<span class="hljs-identifier">white</span>, <span class="hljs-identifier">onChange</span>: <span class="hljs-identifier">State</span>.<span class="hljs-identifier">Message</span>.<span class="hljs-identifier">setInputText</span>),
+            <span class="hljs-identifier">View</span>.<span class="hljs-identifier">label</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">outputAmount</span>.<span class="hljs-identifier">map</span> { <span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">$0</span><span class="hljs-string">)</span><span class="hljs-string"> </span>\<span class="hljs-string">(</span><span class="hljs-identifier">currency</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span> } ?? <span class="hljs-string">&quot;...&quot;</span>, <span class="hljs-identifier">font</span>: <span class="hljs-identifier">UIFont</span>.<span class="hljs-identifier">systemFont</span>(<span class="hljs-identifier">ofSize</span>: <span class="hljs-number">20</span>))
+            ]))
+    }
+}
+</code></pre>
+<p id="t-738"><a data-pagefind-ignore href="?t=738#t-738" title="Play at 12:18">12:18</a> Now we can use a <code>Converter</code> in the <code>State</code> struct, and we add an optional property to hold a converter. If it's <code>nil</code>, it means we're in the root view controller. Otherwise, we should be seeing the converter view controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>: <span class="hljs-type">RootComponent</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">rates</span>: [<span class="hljs-type">String</span>: <span class="hljs-type">Double</span>]?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">converter</span>: <span class="hljs-type">Converter</span>? = <span class="hljs-keyword">nil</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-768"><a data-pagefind-ignore href="?t=768#t-768" title="Play at 12:48">12:48</a> The compiler now complains about <code>State</code> not conforming to <code>Codable</code>, which is caused by <code>Converter</code> not conforming. <code>State</code> has to be <code>Codable</code> because this protocol is inherited by the <code>RootComponent</code> so that the framework can serialize and reload the state. We get the conformance for free from Swift:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Converter</span>: <span class="hljs-type">Codable</span> {<span class="hljs-comment">/*...*/</span>}
+</code></pre>
+<p id="t-810"><a data-pagefind-ignore href="?t=810#t-810" title="Play at 13:30">13:30</a> In the place where we handle the <code>setInputText</code> message in <code>State</code>, we also have to update the converter's input text, which can't be private anymore. If there's no converter, we disregard the message. We could decide to log an error or show a warning, but instead we treat this situation the same way as we do an asynchronous web request from a view controller that went away — by ignoring the result:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">State</span>: <span class="hljs-type">RootComponent</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">message</span>: <span class="hljs-type">Message</span>) -&gt; [<span class="hljs-type">Command</span>&lt;<span class="hljs-type">Message</span>&gt;] {
+        <span class="hljs-keyword">switch</span> <span class="hljs-identifier">message</span> {
+        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">setInputText</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">text</span>):
+            <span class="hljs-identifier">converter</span>?.<span class="hljs-identifier">inputText</span> = <span class="hljs-identifier">text</span>
+            <span class="hljs-keyword">return</span> []
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-912"><a data-pagefind-ignore href="?t=912#t-912" title="Play at 15:12">15:12</a> We're now ready to create a <code>Converter</code> struct when we select a currency in the rates table view. We need a new message for this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">Message</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">case</span> <span class="hljs-identifier">currencySelected</span>(<span class="hljs-type">String</span>)
+}
+</code></pre>
+<p>And where we create the table view cells, we use the new message for <code>onTap</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">cells</span>: [<span class="hljs-type">TableViewCell</span>&lt;<span class="hljs-type">Message</span>&gt;] = <span class="hljs-identifier">r</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">sorted</span>().<span class="hljs-identifier">map</span> { <span class="hljs-identifier">currency</span> <span class="hljs-keyword">in</span>
+    <span class="hljs-identifier">TableViewCell</span>(<span class="hljs-identifier">identity</span>: <span class="hljs-identifier">currency</span>, <span class="hljs-identifier">text</span>: <span class="hljs-identifier">currency</span>, <span class="hljs-identifier">onSelect</span>: <span class="hljs-identifier">Message</span>.<span class="hljs-identifier">currencySelected</span>(<span class="hljs-identifier">currency</span>), <span class="hljs-identifier">onDelete</span>: <span class="hljs-keyword">nil</span>)
+}
+</code></pre>
+<p id="t-989"><a data-pagefind-ignore href="?t=989#t-989" title="Play at 16:29">16:29</a> The compiler says we have to deal with the new message in the <code>send</code> method. We create a <code>Converter</code> using the given currency, and we look up the rate from the rates dictionary. The dictionary is an optional, and so is the value we look up, but we know for sure they are present, so we can force-unwrap both:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">send</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">message</span>: <span class="hljs-type">Message</span>) -&gt; [<span class="hljs-type">Command</span>&lt;<span class="hljs-type">Message</span>&gt;] {
+    <span class="hljs-keyword">switch</span> <span class="hljs-identifier">message</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">case</span> .<span class="hljs-identifier">currencySelected</span>(<span class="hljs-keyword">let</span> <span class="hljs-identifier">currency</span>):
+        <span class="hljs-identifier">converter</span> = <span class="hljs-identifier">Converter</span>(<span class="hljs-identifier">inputText</span>: <span class="hljs-string">&quot;100&quot;</span>, <span class="hljs-identifier">rate</span>: <span class="hljs-identifier">rates</span>![<span class="hljs-identifier">currency</span>]!, <span class="hljs-identifier">currency</span>: <span class="hljs-identifier">currency</span>)
+        <span class="hljs-keyword">return</span> []
+    }
+}
+</code></pre>
+<p id="t-1083"><a data-pagefind-ignore href="?t=1083#t-1083" title="Play at 18:03">18:03</a> We're now changing the state when we select a currency, but the state doesn't return a different view hierarchy yet. If we have a converter, we have to append a view controller to the navigation controller:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">viewController</span>: <span class="hljs-type">ViewController</span>&lt;<span class="hljs-type">State</span>.<span class="hljs-type">Message</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">viewController</span>: <span class="hljs-type">ViewController</span>&lt;<span class="hljs-type">Message</span>&gt;
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">viewControllers</span> = [
+        <span class="hljs-identifier">NavigationItem</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Rates&quot;</span>, <span class="hljs-identifier">leftBarButtonItem</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">rightBarButtonItems</span>: [
+            <span class="hljs-identifier">BarButtonItem</span>.<span class="hljs-identifier">system</span>(.<span class="hljs-identifier">refresh</span>, <span class="hljs-identifier">action</span>: .<span class="hljs-identifier">reload</span>)
+            ], <span class="hljs-identifier">leftItemsSupplementsBackButton</span>: <span class="hljs-keyword">false</span>, <span class="hljs-identifier">viewController</span>: <span class="hljs-identifier">viewController</span>)
+    ]
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">c</span> = <span class="hljs-identifier">converter</span> {
+        <span class="hljs-identifier">viewControllers</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">NavigationItem</span>(<span class="hljs-identifier">title</span>: <span class="hljs-identifier">c</span>.<span class="hljs-identifier">currency</span>, <span class="hljs-identifier">leftBarButtonItem</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">rightBarButtonItems</span>: [], <span class="hljs-identifier">leftItemsSupplementsBackButton</span>: <span class="hljs-keyword">false</span>, <span class="hljs-identifier">viewController</span>: <span class="hljs-identifier">c</span>.<span class="hljs-identifier">viewController</span>))
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">ViewController</span>.<span class="hljs-identifier">navigationController</span>(<span class="hljs-identifier">viewControllers</span>: <span class="hljs-identifier">viewControllers</span>)
+}
+</code></pre>
+<p id="t-1205"><a data-pagefind-ignore href="?t=1205#t-1205" title="Play at 20:05">20:05</a> By appending the converter view controller, we're not actually pushing it onto the navigation stack. Rather we're declaring the entire view hierarchy, and the framework figures out there's a new virtual view controller and that it should push an actual view controller to the navigation stack.</p>
+<h2>Reload Button</h2>
+<p id="t-1229"><a data-pagefind-ignore href="?t=1229#t-1229" title="Play at 20:29">20:29</a> An odd detail of our implementation is that we're not removing the converter when the user navigates back to the rates table. This isn't causing any problems in this case, but if we wanted to be correct, we'd catch that back navigation and update the state accordingly.</p>
+<p id="t-1270"><a data-pagefind-ignore href="?t=1270#t-1270" title="Play at 21:10">21:10</a> Finally, we add a reload button to the rates table view controller. We won't send the reload message at launch anymore; instead, we add the message to a bar button item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">NavigationItem</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;Rates&quot;</span>, <span class="hljs-identifier">leftBarButtonItem</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">rightBarButtonItems</span>: [
+    <span class="hljs-identifier">BarButtonItem</span>.<span class="hljs-identifier">system</span>(.<span class="hljs-identifier">refresh</span>, <span class="hljs-identifier">action</span>: .<span class="hljs-identifier">reload</span>)
+    ], <span class="hljs-identifier">leftItemsSupplementsBackButton</span>: <span class="hljs-keyword">false</span>, <span class="hljs-identifier">viewController</span>: <span class="hljs-identifier">viewController</span>)
+</code></pre>
+<p id="t-1332"><a data-pagefind-ignore href="?t=1332#t-1332" title="Play at 22:12">22:12</a> When we don't yet have rates, we show the label &quot;Loading rates&quot; — we should change this to a more accurate description: &quot;No rates loaded.&quot;</p>
+<h2>Discussion</h2>
+<p id="t-1352"><a data-pagefind-ignore href="?t=1352#t-1352" title="Play at 22:32">22:32</a> The Elm Architecture gives us a very flexible way to create our views. From the code we wrote, we can estimate how much work must be done by the framework. We're not working with actual views or view controllers, but with shadow entities in the form of enum values. The framework translates everything to UIKit, and it does the diffing between the view hierarchies of two states.</p>
+<p id="t-1401"><a data-pagefind-ignore href="?t=1401#t-1401" title="Play at 23:21">23:21</a> Diffing can be expensive, as the operation scales up with the size of the view hierarchy. People already use this approach in React and Elm on the web. It might also work well for iOS, but it depends entirely on the application.</p>
+<p id="t-1431"><a data-pagefind-ignore href="?t=1431#t-1431" title="Play at 23:51">23:51</a> By writing regular UIKit code, we have a very efficient way of changing the UI. If we want to push a view controller, we push it. If we want to add a row to a table view, we add an element to the model and tell the table view what changed. The Elm Architecture, on the other hand, is more declarative: we don't have to keep the state and the UI in sync; we only declare our state, and the framework takes care of the rest. Each approach has its own overhead.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode68.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E68-the-elm-architecture-part-2" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E68-the-elm-architecture-part-2">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/architecture" aria-label="Architecture"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Architecture.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/architecture">Architecture</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">20 Episodes<span class="ph---">·</span>7h25min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E108-extracting-view-code">Refactoring Large View Controllers: Extracting View Code</a></span><span class="flex-none pl- pv- color-gray-70">27:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E107-child-view-controllers-2">Refactoring Large View Controllers: Child View Controllers (2)</a></span><span class="flex-none pl- pv- color-gray-70">29:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E106-child-view-controllers">Refactoring Large View Controllers: Child View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">26:26</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E105-extracting-networking-code">Refactoring Large View Controllers: Extracting Networking Code</a></span><span class="flex-none pl- pv- color-gray-70">27:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E104-extracting-model-code">Refactoring Large View Controllers: Extracting Model Code</a></span><span class="flex-none pl- pv- color-gray-70">18:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E103-extracting-pure-functions">Refactoring Large View Controllers: Extracting Pure Functions</a></span><span class="flex-none pl- pv- color-gray-70">26:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E87-sharing-state-between-view-controllers-in-mvc-part-2">Sharing State between View Controllers in MVC (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E86-sharing-state-between-view-controllers-in-mvc-part-1">Sharing State between View Controllers in MVC (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">19:25</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E84-introducing-our-new-book-app-architecture">Introducing Our New Book: App Architecture</a></span><span class="flex-none pl- pv- color-gray-70">04:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E74-view-bindings-in-pure-swift-part-2">View Bindings in Pure Swift (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">21:09</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E73-view-bindings-in-pure-swift">View Bindings in Pure Swift</a></span><span class="flex-none pl- pv- color-gray-70">22:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E72-adding-a-custom-view-to-a-view-state-driven-app">Adding a Custom View to a View-State Driven App</a></span><span class="flex-none pl- pv- color-gray-70">33:31</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E68-the-elm-architecture-part-2">The Elm Architecture (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">24:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E66-the-elm-architecture-part-1">The Elm Architecture (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">16:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E62-testable-view-controllers-with-reducers">Testable View Controllers with Reducers</a></span><span class="flex-none pl- pv- color-gray-70">31:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E54-ui-elements-with-callbacks">UI Elements with Callbacks</a></span><span class="flex-none pl- pv- color-gray-70">16:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E43-view-controller-refactoring">View Controller Refactoring</a></span><span class="flex-none pl- pv- color-gray-70">16:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E24-delegates-callbacks">Delegates &amp; Callbacks</a></span><span class="flex-none pl- pv- color-gray-70">15:29</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E7-stack-views-with-enums">Stack Views with Enums</a></span><span class="flex-none pl- pv- color-gray-70">21:43</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E5-connecting-view-controllers">Connecting View Controllers</a></span><span class="flex-none pl- pv- color-gray-70">20:14</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">September 22, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

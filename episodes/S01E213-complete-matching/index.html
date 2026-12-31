@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Open: Complete Matching - Swift Talk - objc.io</title>
+  <meta name="description" content="We switch to a recursive algorithm to perform a complete fuzzy match.">
+  <meta data-pagefind-meta="collection[content]" content="Quick Open"><meta data-pagefind-meta="date[content]" content="Jul 24, 2020"><meta data-pagefind-meta="duration[content]" content="22 min"><meta data-pagefind-meta="number[content]" content="213"><meta data-pagefind-meta="synopsis[content]" content="We switch to a recursive algorithm to perform a complete fuzzy match."><meta data-pagefind-filter="collection[content]" content="quick-open"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/918705390-3010ac220d8f905f35d216746887e0ac7bfdba496c61a01b015daf3ec5eacb3f-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E213-complete-matching">
+  <meta property="og:title" content="Quick Open: Complete Matching"><meta property="og:description" content="We switch to a recursive algorithm to perform a complete fuzzy match.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E213-complete-matching">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/918705390-3010ac220d8f905f35d216746887e0ac7bfdba496c61a01b015daf3ec5eacb3f-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 213</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Quick Open: Complete Matching</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/435030810?dnt=1" title="Quick Open: Complete Matching — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">21:42</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="125" href="?t=125#video"><span class="hover-cascade__underline">Recursion</span><span class="ml-auto color-orange pl-">02:05</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="511" href="?t=511#video"><span class="hover-cascade__underline">Counting Gaps</span><span class="ml-auto color-orange pl-">08:31</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="669" href="?t=669#video"><span class="hover-cascade__underline">Ignoring Leading Gaps</span><span class="ml-auto color-orange pl-">11:09</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="771" href="?t=771#video"><span class="hover-cascade__underline">Skipping the Matching Character</span><span class="ml-auto color-orange pl-">12:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1183" href="?t=1183#video"><span class="hover-cascade__underline">Searching the File List</span><span class="ml-auto color-orange pl-">19:43</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We switch to a recursive algorithm to perform a complete fuzzy match.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In the last episode, we started scoring the results of our fuzzy matching algorithm, but it had a rather significant shortcoming. Here's what happens if we search for &quot;string&quot; in a small set of three strings:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/213-1.png" alt="" /></p>
+<p id="t-32"><a data-pagefind-ignore href="?t=32#t-32" title="Play at 00:32">00:32</a> The first result is a perfectly fine match, but the last result should score better than the second one because it contains a complete match of the &quot;string&quot; needle. The reason for this is that we aren't yet looking for all the possible ways a string can match the needle, and in this case, our algorithm currently only finds the match with a gap, even though a gapless match could also be found.</p>
+<p id="t-70"><a data-pagefind-ignore href="?t=70#t-70" title="Play at 01:10">01:10</a> So we need to find all possible matches in a string and pick the one that has the highest score. We'll need to make our algorithm recursive so that we can compute and compare the scores of a string in the cases where we either accept or skip a matching character.</p>
+<p id="t-107"><a data-pagefind-ignore href="?t=107#t-107" title="Play at 01:47">01:47</a> As a disclaimer, we want to mention we won't worry about performance yet. Once our algorithm produces good results — probably in the next episode — we'll work on speeding it up.</p>
+<h2>Recursion</h2>
+<p id="t-125"><a data-pagefind-ignore href="?t=125#t-125" title="Play at 02:05">02:05</a> We add a variant of the fuzzy matching function that we can call recursively. And for the time being, we leave the indices for highlighting out of the return value, just to make things simpler.</p>
+<p id="t-160"><a data-pagefind-ignore href="?t=160#t-160" title="Play at 02:40">02:40</a> Inside this function, <code>fuzzyMatch2</code>, we first check that the needle isn't empty — if it is, we've found a match and we return a score of zero. Secondly, if the needle isn't empty but the string itself is, it means the string isn't a match because it doesn't contain the needle completely, so we return <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">need</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        
+    }
+}
+</code></pre>
+<p id="t-242"><a data-pagefind-ignore href="?t=242#t-242" title="Play at 04:02">04:02</a> After passing the above preconditions, we compare the first character of the string to the first character of the needle. If they're not equal, we remove the string's first character and make a recursive call, which results in our iteration over the string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">need</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-304"><a data-pagefind-ignore href="?t=304#t-304" title="Play at 05:04">05:04</a> Since <code>dropFirst</code> returns a <code>Substring</code>, we need to make our recursive function work on that type rather than on <code>String</code>. This will also have a positive effect on performance, so we probably would've switched to working with <code>Substring</code> in the end anyway.</p>
+<p id="t-332"><a data-pagefind-ignore href="?t=332#t-332" title="Play at 05:32">05:32</a> If the characters match, we create a score of one, and we recursively get the score of the rest of the needle:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">acceptScore</span> = <span class="hljs-identifier">Score</span>()
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Match </span>\<span class="hljs-string">(</span><span class="hljs-identifier">first</span>!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">dropFirst</span>()))
+            
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-429"><a data-pagefind-ignore href="?t=429#t-429" title="Play at 07:09">07:09</a> But the recursive call will fail if the string doesn't contain all characters of the needle, so we guard against a <code>nil</code> score, and we only add up the scores if there's an actual match:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">acceptScore</span> = <span class="hljs-identifier">Score</span>()
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Match </span>\<span class="hljs-string">(</span><span class="hljs-identifier">first</span>!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">dropFirst</span>())
+                <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">s</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">acceptScore</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-456"><a data-pagefind-ignore href="?t=456#t-456" title="Play at 07:36">07:36</a> Note that we also need to change the needle's type to <code>Substring</code> to make a recursive call with the result from dropping the needle's first character.</p>
+<p id="t-478"><a data-pagefind-ignore href="?t=478#t-478" title="Play at 07:58">07:58</a> And we need a version of <code>add</code> on the <code>Score</code> struct that accepts another <code>Score</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Score</span> {
+    <span class="hljs-keyword">private(set)</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">value</span>: <span class="hljs-type">Int</span> = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">log</span>: [(<span class="hljs-type">Int</span>, <span class="hljs-type">String</span>)] = []
+
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">add</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">other</span>: <span class="hljs-type">Score</span>) {
+        <span class="hljs-identifier">value</span> += <span class="hljs-identifier">other</span>.<span class="hljs-identifier">value</span>
+        <span class="hljs-identifier">log</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">other</span>.<span class="hljs-identifier">log</span>)
+    }
+}
+</code></pre>
+<h2>Counting Gaps</h2>
+<p id="t-511"><a data-pagefind-ignore href="?t=511#t-511" title="Play at 08:31">08:31</a> To replicate the behavior of our old algorithm, we also have to take gaps into account. We add a gap parameter to the function so that we can keep track of it across recursive calls. In case of a non-matching character, we increase the gap with one. And when we find a matching character, we subtract the gap from the score and we pass on a gap of zero:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">acceptScore</span> = <span class="hljs-identifier">Score</span>()
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">gap</span> &gt; <span class="hljs-number">0</span> {
+                <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(-<span class="hljs-identifier">gap</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Gap </span>\<span class="hljs-string">(</span><span class="hljs-identifier">gap</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Match </span>\<span class="hljs-string">(</span><span class="hljs-identifier">first</span>!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">dropFirst</span>(), <span class="hljs-identifier">gap</span>: <span class="hljs-number">0</span>)
+                <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">s</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">acceptScore</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-identifier">gap</span> + <span class="hljs-number">1</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-598"><a data-pagefind-ignore href="?t=598#t-598" title="Play at 09:58">09:58</a> The guard statement that computes the rest of the needle's score can be moved to the top of the if statement, because if the rest of the needle doesn't match, we don't have to do the work of adding scores:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-type">Int</span>) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">dropFirst</span>(), <span class="hljs-identifier">gap</span>: <span class="hljs-number">0</span>)
+                <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">acceptScore</span> = <span class="hljs-identifier">Score</span>()
+            <span class="hljs-keyword">if</span> <span class="hljs-identifier">gap</span> &gt; <span class="hljs-number">0</span> {
+                <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(-<span class="hljs-identifier">gap</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Gap </span>\<span class="hljs-string">(</span><span class="hljs-identifier">gap</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Match </span>\<span class="hljs-string">(</span><span class="hljs-identifier">first</span>!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">s</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">acceptScore</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-identifier">gap</span> + <span class="hljs-number">1</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-613"><a data-pagefind-ignore href="?t=613#t-613" title="Play at 10:13">10:13</a> Now we should be able to use the new algorithm and see if it works. Since <code>fuzzyMatch2</code> only returns a score and no matching indices, we just pass on an empty array, which means the results won't have highlighted characters:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">String</span> = <span class="hljs-string">&quot;&quot;</span>
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">filtered</span>: [(<span class="hljs-identifier">string</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">score</span>: <span class="hljs-type">Score</span>, <span class="hljs-identifier">indices</span>: [<span class="hljs-type">String</span>.<span class="hljs-type">Index</span>])] {
+        <span class="hljs-identifier">os_signpost</span>(.<span class="hljs-identifier">begin</span>, <span class="hljs-identifier">log</span>: <span class="hljs-identifier">log</span>, <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Search&quot;</span>, <span class="hljs-string">&quot;%@&quot;</span>, <span class="hljs-identifier">needle</span>)
+        <span class="hljs-keyword">defer</span> { <span class="hljs-identifier">os_signpost</span>(.<span class="hljs-identifier">end</span>, <span class="hljs-identifier">log</span>: <span class="hljs-identifier">log</span>, <span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Search&quot;</span>, <span class="hljs-string">&quot;%@&quot;</span>, <span class="hljs-identifier">needle</span>) }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">needleS</span> = <span class="hljs-identifier">needle</span>[...]
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">demoFiles</span>.<span class="hljs-identifier">compactMap</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">match</span> = <span class="hljs-identifier">$0</span>[...].<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needleS</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-keyword">nil</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">return</span> (<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">match</span>, [])
+        }.<span class="hljs-identifier">sorted</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">score</span>.<span class="hljs-identifier">value</span> &gt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">score</span>.<span class="hljs-identifier">value</span> }
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Ignoring Leading Gaps</h2>
+<p id="t-669"><a data-pagefind-ignore href="?t=669#t-669" title="Play at 11:09">11:09</a> When we search for the word &quot;string&quot; again, we see the scores are much lower than before, because the characters before the first matching character are counted as a gap, instead of ignored like in our previous algorithm:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/213-2.png" alt="" /></p>
+<p id="t-697"><a data-pagefind-ignore href="?t=697#t-697" title="Play at 11:37">11:37</a> In the moment we find a matching character, we don't know about what happened before because our algorithm is recursive. But we can pass a Boolean value around that tells us whether or not we're in the starting gap. Or even better, we can make the gap optional and have it be <code>nil</code> at the start of the string. We then only add to the gap if it's non-<code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-type">Int</span>?) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">dropFirst</span>(), <span class="hljs-identifier">gap</span>: <span class="hljs-number">0</span>)
+                <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">acceptScore</span> = <span class="hljs-identifier">Score</span>()
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">g</span> = <span class="hljs-identifier">gap</span>, <span class="hljs-identifier">g</span> &gt; <span class="hljs-number">0</span> {
+                <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(-<span class="hljs-identifier">g</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Gap </span>\<span class="hljs-string">(</span><span class="hljs-identifier">g</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Match </span>\<span class="hljs-string">(</span><span class="hljs-identifier">first</span>!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">s</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">acceptScore</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-identifier">gap</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> + <span class="hljs-number">1</span> })
+        }
+    }
+}
+</code></pre>
+<p id="t-756"><a data-pagefind-ignore href="?t=756#t-756" title="Play at 12:36">12:36</a> Now we see exactly the same behavior as before (except for the highlighted characters):</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/213-3.png" alt="" /></p>
+<h2>Skipping the Matching Character</h2>
+<p id="t-771"><a data-pagefind-ignore href="?t=771#t-771" title="Play at 12:51">12:51</a> Our algorithm is now a more complicated version of what we were doing before. But we're well prepared to look for all possible matches.</p>
+<p id="t-786"><a data-pagefind-ignore href="?t=786#t-786" title="Play at 13:06">13:06</a> If we find a matching character, we face the choice of accepting it or skipping it. So we also need to calculate the score after skipping the character, compare it to the score we get if we accept the character, and return the higher score.</p>
+<p id="t-833"><a data-pagefind-ignore href="?t=833#t-833" title="Play at 13:53">13:53</a> The score we get from skipping a matching character is the same as what we calculate if we don't have a matching character, so we can pull that line out of the <code>else</code> part:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-type">Int</span>?) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">skipScore</span> = <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-identifier">gap</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> + <span class="hljs-number">1</span> })
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-comment">// ...
+</span>        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">skipScore</span>
+        }
+    }
+}
+</code></pre>
+<p id="t-846"><a data-pagefind-ignore href="?t=846#t-846" title="Play at 14:06">14:06</a> And we wrap this calculation in a closure so that it only gets evaluated if we need it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-type">Int</span>?) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">skipScore</span> = { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-identifier">gap</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> + <span class="hljs-number">1</span> }) }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-comment">// ...
+</span>        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">skipScore</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-887"><a data-pagefind-ignore href="?t=887#t-887" title="Play at 14:47">14:47</a> Now we can compare <code>skipScore</code> and <code>acceptScore</code> and return the higher one. Or if <code>skipScore</code> is <code>nil</code>, we just return <code>acceptScore</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-type">Int</span>?) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">skipScore</span> = { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-identifier">gap</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> + <span class="hljs-number">1</span> }) }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">s</span> = <span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">dropFirst</span>(), <span class="hljs-identifier">gap</span>: <span class="hljs-number">0</span>)
+                <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+            <span class="hljs-keyword">var</span> <span class="hljs-identifier">acceptScore</span> = <span class="hljs-identifier">Score</span>()
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">g</span> = <span class="hljs-identifier">gap</span>, <span class="hljs-identifier">g</span> &gt; <span class="hljs-number">0</span> {
+                <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(-<span class="hljs-identifier">g</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Gap </span>\<span class="hljs-string">(</span><span class="hljs-identifier">g</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            }
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">1</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Match </span>\<span class="hljs-string">(</span><span class="hljs-identifier">first</span>!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+            <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">add</span>(<span class="hljs-identifier">s</span>)
+            
+            <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">skip</span> = <span class="hljs-identifier">skipScore</span>() <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">acceptScore</span> }
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">Swift</span>.<span class="hljs-identifier">max</span>(<span class="hljs-identifier">skip</span>, <span class="hljs-identifier">acceptScore</span>)
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">skipScore</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-978"><a data-pagefind-ignore href="?t=978#t-978" title="Play at 16:18">16:18</a> To make the above work, we conform <code>Score</code> to <code>Comparable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Score</span>: <span class="hljs-type">Comparable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> &lt; (<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Score</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Score</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">value</span> &lt; <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">value</span>
+    }
+    
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> == (<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Score</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">Score</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">value</span> == <span class="hljs-identifier">rhs</span>.<span class="hljs-identifier">value</span>
+    }
+}
+</code></pre>
+<p id="t-1032"><a data-pagefind-ignore href="?t=1032#t-1032" title="Play at 17:12">17:12</a> We search for &quot;string&quot; once more:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/213-4.png" alt="" /></p>
+<p id="t-1038"><a data-pagefind-ignore href="?t=1038#t-1038" title="Play at 17:18">17:18</a> Our new algorithm seems to work because the result that was previously ranked third now comes in second place, as it no longer contains a needless gap. To better see what's going on, we can temporarily log the choice between accepting or skipping a matching character:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">needle</span>: <span class="hljs-type">Substring</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-type">Int</span>?) -&gt; <span class="hljs-type">Score</span>? {
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">needle</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">Score</span>() }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-keyword">self</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">skipScore</span> = { <span class="hljs-keyword">self</span>.<span class="hljs-identifier">dropFirst</span>().<span class="hljs-identifier">fuzzyMatch2</span>(<span class="hljs-identifier">needle</span>, <span class="hljs-identifier">gap</span>: <span class="hljs-identifier">gap</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> + <span class="hljs-number">1</span> }) }
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">first</span> == <span class="hljs-identifier">needle</span>.<span class="hljs-identifier">first</span> {
+            <span class="hljs-comment">// ...
+</span>            <span class="hljs-keyword">if</span> <span class="hljs-identifier">skip</span>.<span class="hljs-identifier">value</span> &gt; <span class="hljs-identifier">acceptScore</span>.<span class="hljs-identifier">value</span> {
+                <span class="hljs-identifier">skip</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Skipped </span>\<span class="hljs-string">(</span><span class="hljs-identifier">first</span>!<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>)
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">skip</span>
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">skip</span>.<span class="hljs-identifier">add</span>(<span class="hljs-number">0</span>, <span class="hljs-identifier">reason</span>: <span class="hljs-string">&quot;Accepted&quot;</span>)
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">acceptScore</span>
+            }
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">skipScore</span>()
+        }
+    }
+}
+</code></pre>
+<p id="t-1154"><a data-pagefind-ignore href="?t=1154#t-1154" title="Play at 19:14">19:14</a> And now we see that an &quot;s&quot; was indeed skipped:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/213-5.png" alt="" /></p>
+<h2>Searching the File List</h2>
+<p id="t-1183"><a data-pagefind-ignore href="?t=1183#t-1183" title="Play at 19:43">19:43</a> Searching the file list of approximately 20,000 files is very slow, as we expected. But we can see that the matched results are quite good. We could get even more results by making the algorithm case-insensitive.</p>
+<p id="t-1249"><a data-pagefind-ignore href="?t=1249#t-1249" title="Play at 20:49">20:49</a> And to make it faster, we could try working with the UTF-8 views of the strings. But it would still be too slow, because our recursive algorithm is actually doing more work than it needs to. Next time, we can make it more efficient by translating the logic to a non-recursive version.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode213.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E213-quick-open-complete-matching" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E213-quick-open-complete-matching">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/quick-open" aria-label="Quick Open"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Quick%20Open.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/quick-open">Quick Open</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">6 Episodes<span class="ph---">·</span>2h21min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E211-simple-fuzzy-matching">Simple Fuzzy Matching</a></span><span class="flex-none pl- pv- color-gray-70">19:00</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E212-scoring-results">Scoring Results</a></span><span class="flex-none pl- pv- color-gray-70">17:53</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E213-complete-matching">Complete Matching</a></span><span class="flex-none pl- pv- color-gray-70">21:42</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E214-from-recursion-to-loops">From Recursion to Loops</a></span><span class="flex-none pl- pv- color-gray-70">32:19</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E215-optimizing-performance">Optimizing Performance</a></span><span class="flex-none pl- pv- color-gray-70">32:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E216-optimizing-performance-part-2">Optimizing Performance (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">17:51</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 24, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

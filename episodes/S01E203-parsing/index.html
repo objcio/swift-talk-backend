@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a Template Language: Parsing - Swift Talk - objc.io</title>
+  <meta name="description" content="We start building an HTML template language, implementing the parser in a test-driven way.">
+  <meta data-pagefind-meta="collection[content]" content="Building a Template Language"><meta data-pagefind-meta="date[content]" content="May 15, 2020"><meta data-pagefind-meta="duration[content]" content="32 min"><meta data-pagefind-meta="number[content]" content="203"><meta data-pagefind-meta="synopsis[content]" content="We start building an HTML template language, implementing the parser in a test-driven way."><meta data-pagefind-filter="collection[content]" content="template-language"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/892482987-6b755c039bc98bfefd996bdffdc0f9ed27f9c3ac34c94851e4ffb063c35f4027-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E203-parsing">
+  <meta property="og:title" content="Building a Template Language: Parsing"><meta property="og:description" content="We start building an HTML template language, implementing the parser in a test-driven way.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E203-parsing">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/892482987-6b755c039bc98bfefd996bdffdc0f9ed27f9c3ac34c94851e4ffb063c35f4027-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 203</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Building a Template Language: Parsing</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/418047137?dnt=1" title="Building a Template Language: Parsing — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">31:37</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="166" href="?t=166#video"><span class="hover-cascade__underline">Input Sample</span><span class="ml-auto color-orange pl-">02:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="355" href="?t=355#video"><span class="hover-cascade__underline">Parsing Variables</span><span class="ml-auto color-orange pl-">05:55</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1197" href="?t=1197#video"><span class="hover-cascade__underline">Parsing Tags</span><span class="ml-auto color-orange pl-">19:57</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1679" href="?t=1679#video"><span class="hover-cascade__underline">Nested Tags</span><span class="ml-auto color-orange pl-">27:59</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We start building an HTML template language, implementing the parser in a test-driven way.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we start working on a new project. We recently needed an HTML template language for something we were working on, and we thought it might be interesting to build this language together.</p>
+<p id="t-45"><a data-pagefind-ignore href="?t=45#t-45" title="Play at 00:45">00:45</a> Building a custom template language is usually a bad idea because many ready-to-use solutions already exist, and it takes a lot of work to get the whole process right: from parsing input strings and evaluating the results, to making sure useful error messages are generated whenever anything goes wrong.</p>
+<p id="t-85"><a data-pagefind-ignore href="?t=85#t-85" title="Play at 01:25">01:25</a> But sometimes you just can't avoid it. In our case, we want to ship a simple template language along with an app because we don't want to ask our users to know Swift, and because we want control over the error messaging.</p>
+<p id="t-109"><a data-pagefind-ignore href="?t=109#t-109" title="Play at 01:49">01:49</a> More specifically, we want to use variables in an HTML template, and depending on where a variable is used, its value needs to be escaped differently: inside body text, we need to escape ampersands and angle brackets, but inside an attribute, we only need to escape quote characters. Because of these specific requirements, we can't use existing template languages like <a href="https://stencil.fuller.li/">Stencil</a> or <a href="https://mustache.github.io">Mustache</a>.</p>
+<h2>Input Sample</h2>
+<p id="t-166"><a data-pagefind-ignore href="?t=166#t-166" title="Play at 02:46">02:46</a> To start things off, let's look at a sample of what we want to parse at the end of this project. In a test function — which we prefix with an underscore because we won't be able to make it pass for a while — we write an HTML string that includes statements such as variables, loops, and conditions:</p>
+<pre><code>final class ParserTests: XCTestCase {
+    func _testSyntax() {
+        let input = &quot;&quot;&quot;
+        &lt;head&gt;&lt;title&gt;{ title }&lt;/title&gt;&lt;/head&gt;
+        &lt;body&gt;
+          &lt;ul&gt;
+            { for post in posts }
+              { if post.published }
+                &lt;li&gt;{ post.title }&lt;/li&gt;
+              { end }
+            { end }
+          &lt;/ul&gt;
+        &lt;/body&gt;
+        &quot;&quot;&quot;
+    }
+}
+</code></pre>
+<p id="t-312"><a data-pagefind-ignore href="?t=312#t-312" title="Play at 05:12">05:12</a> In a later step, we'll also cover the evaluation logic that's needed to support dynamic values for attributes, such as the following URL that's used in an <code>a</code> tag:</p>
+<pre><code>&lt;li&gt;&lt;a href={post.url}&gt;{ post.title }&lt;/a&gt;&lt;/li&gt;
+</code></pre>
+<h2>Parsing Variables</h2>
+<p id="t-355"><a data-pagefind-ignore href="?t=355#t-355" title="Play at 05:55">05:55</a> The above sample requires a lot of features, but we won't build them all at once. As a first step, we want to parse a single variable:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testVariable</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;{ foo }&quot;</span>
+        
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-409"><a data-pagefind-ignore href="?t=409#t-409" title="Play at 06:49">06:49</a> We define an enum for the various types of expressions that we parse. This enum will have more cases later, but for now, its only case is a variable expression:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">enum</span> <span class="hljs-identifier">Expression</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>)
+}
+</code></pre>
+<p id="t-427"><a data-pagefind-ignore href="?t=427#t-427" title="Play at 07:07">07:07</a> In an extension of <code>String</code>, we write a parsing method that returns an expression:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        
+    }
+}
+</code></pre>
+<p id="t-451"><a data-pagefind-ignore href="?t=451#t-451" title="Play at 07:31">07:31</a> In order to avoid expensive string copying while we're parsing, we will actually work with the <code>Substring</code> type, which is basically a view on the base string defined by a start index and an end index. Because of this representation, removing a character from the beginning of the substring comes down to mutating the start index — which is a very lightweight operation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainder</span> = <span class="hljs-keyword">self</span>[...]
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">parse</span>()
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        
+    }
+}
+</code></pre>
+<p>We'll implement proper error throwing in a later phase, but for now, we'll just call <code>fatalError</code> wherever an error should be thrown.</p>
+<p id="t-530"><a data-pagefind-ignore href="?t=530#t-530" title="Play at 08:50">08:50</a> In order to make our first test pass, we check that the string starts with an opening curly brace, and if it does, we remove the first character and continue parsing the rest of the string:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">f</span> = <span class="hljs-identifier">first</span> <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;TODO&quot;</span>) }
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">f</span> == <span class="hljs-string">&quot;{&quot;</span> {
+            
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-586"><a data-pagefind-ignore href="?t=586#t-586" title="Play at 09:46">09:46</a> After the curly brace, we want to skip over any whitespace that follows, and then we want to parse an identifier:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">f</span> = <span class="hljs-identifier">first</span> <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;TODO&quot;</span>) }
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">f</span> == <span class="hljs-string">&quot;{&quot;</span> {
+            <span class="hljs-identifier">removeFirst</span>()
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseIdentifier</span>()
+            
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-619"><a data-pagefind-ignore href="?t=619#t-619" title="Play at 10:19">10:19</a> We also need to make sure that the variable is followed by a closing curly brace, possibly after more whitespace characters. We're already seeing a pattern of inspecting the beginning of the string and removing it if it's a match, so what if we could use a helper like this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;{&quot;</span>) {
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseIdentifier</span>()
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;}&quot;</span>) <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">fatalError</span>()
+            }
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">name</span>)
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-753"><a data-pagefind-ignore href="?t=753#t-753" title="Play at 12:33">12:33</a> That looks much better, so let's go ahead and write the helper method that checks whether or not the substring starts with the given prefix, and if it does, removes the prefix:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-type">String</span>) -&gt; <span class="hljs-type">Bool</span> {
+        <span class="hljs-keyword">guard</span> <span class="hljs-identifier">hasPrefix</span>(<span class="hljs-identifier">prefix</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span> }
+        <span class="hljs-identifier">removeFirst</span>(<span class="hljs-identifier">prefix</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-890"><a data-pagefind-ignore href="?t=890#t-890" title="Play at 14:50">14:50</a> We also need the helper that removes characters off the string's start as long as they're whitespace characters:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">skipWS</span>() {
+        <span class="hljs-keyword">while</span> <span class="hljs-identifier">first</span>?.<span class="hljs-identifier">isWhitespace</span> == <span class="hljs-keyword">true</span> {
+            <span class="hljs-identifier">removeFirst</span>()
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-946"><a data-pagefind-ignore href="?t=946#t-946" title="Play at 15:46">15:46</a> The last missing piece is the <code>parseIdentifier</code> method, which returns a string of letter characters:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseIdentifier</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseTagName</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-string">&quot;&quot;</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-identifier">first</span>?.<span class="hljs-identifier">isIdentifier</span> == <span class="hljs-keyword">true</span> {
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">removeFirst</span>())
+        }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">result</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>() }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">String</span>(<span class="hljs-identifier">result</span>)
+    }
+    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Character</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isIdentifier</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">isLetter</span>
+    }
+}
+</code></pre>
+<p>By writing a separate <code>isIdentifier</code> property, we can later change our definition of an identifier without having to change the <code>parseIdentifier</code> method. Using this property also makes it easier to read our parsing method.</p>
+<p id="t-1057"><a data-pagefind-ignore href="?t=1057#t-1057" title="Play at 17:37">17:37</a> The <code>parse</code> method is now ready to be used in our test:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testVariable</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;{ foo }&quot;</span>
+        <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">input</span>.<span class="hljs-identifier">parse</span>(), .<span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;foo&quot;</span>))
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1082"><a data-pagefind-ignore href="?t=1082#t-1082" title="Play at 18:02">18:02</a> In order to test, the <code>String.parse</code> function and the <code>Expression</code> enum need to be public. It will also be useful to conform <code>Expression</code> to <code>Hashable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Expression</span>: <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>)
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainder</span> = <span class="hljs-keyword">self</span>[...]
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">try</span> <span class="hljs-identifier">remainder</span>.<span class="hljs-identifier">parse</span>()
+    }
+}
+</code></pre>
+<p id="t-1123"><a data-pagefind-ignore href="?t=1123#t-1123" title="Play at 18:43">18:43</a> We run the test and see that it passes. We can also add variants with different chunks of whitespace, which should all be parsed with the same result:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">ParserTests</span>: <span class="hljs-type">XCTestCase</span> {
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">testVariable</span>() <span class="hljs-keyword">throws</span> {
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">input</span> <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;{ foo }&quot;</span>, <span class="hljs-string">&quot;{foo}&quot;</span>] {
+            <span class="hljs-identifier">XCTAssertEqual</span>(<span class="hljs-keyword">try</span> <span class="hljs-identifier">input</span>.<span class="hljs-identifier">parse</span>(), .<span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;foo&quot;</span>))
+        }
+    }
+
+    <span class="hljs-comment">// TODO: test that identifier is not an empty string
+</span>    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1164"><a data-pagefind-ignore href="?t=1164#t-1164" title="Play at 19:24">19:24</a> We add a note that we should still test that the parsing fails if the input string doesn't contain an identifier. We wrote our parser that way but — because of the fatal errors — we can't yet verify that it works correctly.</p>
+<h2>Parsing Tags</h2>
+<p id="t-1197"><a data-pagefind-ignore href="?t=1197#t-1197" title="Play at 19:57">19:57</a> Next, let's work on parsing tags:</p>
+<pre><code>final class ParserTests: XCTestCase {
+    // ...
+
+    func testTag() throws {
+        let input = &quot;&lt;p&gt;&lt;/p&gt;&quot;
+        XCTAssertEqual(try input.parse(), .tag(name: &quot;p&quot;))
+    }
+
+    // ...
+}
+</code></pre>
+<p id="t-1236"><a data-pagefind-ignore href="?t=1236#t-1236" title="Play at 20:36">20:36</a> We add an <code>Expression.tag</code> case with associated values to hold the tag's name, its attributes, and its body. Because the attributes and body values are themselves <code>Expression</code>s, we need to make the enum recursive by marking it as <code>indirect</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">indirect</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Expression</span>: <span class="hljs-type">Hashable</span> {
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>)
+    <span class="hljs-keyword">case</span> <span class="hljs-identifier">tag</span>(<span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>, <span class="hljs-identifier">attributes</span>: [<span class="hljs-type">String</span>:<span class="hljs-type">Expression</span>] = [:], <span class="hljs-identifier">body</span>: [<span class="hljs-type">Expression</span>] = [])
+}
+</code></pre>
+<p id="t-1288"><a data-pagefind-ignore href="?t=1288#t-1288" title="Play at 21:28">21:28</a> Now we can extend the <code>parse</code> method to look for an opening angle bracket:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;{&quot;</span>) {
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseIdentifier</span>()
+            <span class="hljs-identifier">skipWS</span>()
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;}&quot;</span>) <span class="hljs-keyword">else</span> {
+                <span class="hljs-identifier">fatalError</span>()
+            }
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">variable</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">name</span>)
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&lt;&quot;</span>) {
+            
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+</code></pre>
+<p id="t-1331"><a data-pagefind-ignore href="?t=1331#t-1331" title="Play at 22:11">22:11</a> In order to parse the tag name, we copy the identifier parsing method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;{&quot;</span>) {
+            <span class="hljs-comment">// ...
+</span>        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&lt;&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseTagName</span>()
+            
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseTagName</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-string">&quot;&quot;</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-identifier">first</span>?.<span class="hljs-identifier">isTagName</span> == <span class="hljs-keyword">true</span> {
+            <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">removeFirst</span>())
+        }
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">result</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>() }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">String</span>(<span class="hljs-identifier">result</span>)
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseIdentifier</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+        <span class="hljs-comment">// ...
+</span>    }
+}
+
+<span class="hljs-keyword">extension</span> <span class="hljs-type">Character</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isIdentifier</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">isLetter</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">isTagName</span>: <span class="hljs-type">Bool</span> {
+        <span class="hljs-identifier">isLetter</span>
+    }
+}
+</code></pre>
+<p id="t-1384"><a data-pagefind-ignore href="?t=1384#t-1384" title="Play at 23:04">23:04</a> After the tag name, we expect to see a closing angle bracket, followed by a closing tag. Finally, we can return the parsed tag:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parse</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">Expression</span> {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;{&quot;</span>) {
+            <span class="hljs-comment">// ...
+</span>        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&lt;&quot;</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">name</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">parseTagName</span>()
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-string">&quot;&gt;&quot;</span>) <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>() }
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">closingTag</span> = <span class="hljs-string">&quot;&lt;/</span>\<span class="hljs-string">(</span><span class="hljs-identifier">name</span><span class="hljs-string">)</span><span class="hljs-string">&gt;&quot;</span>
+            <span class="hljs-keyword">guard</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">prefix</span>: <span class="hljs-identifier">closingTag</span>) <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>() }
+            <span class="hljs-keyword">return</span> .<span class="hljs-identifier">tag</span>(<span class="hljs-identifier">name</span>: <span class="hljs-identifier">name</span>)
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-identifier">fatalError</span>(<span class="hljs-string">&quot;Unexpected token&quot;</span>)
+        }
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1472"><a data-pagefind-ignore href="?t=1472#t-1472" title="Play at 24:32">24:32</a> We can refactor one piece of this in order to remove some duplication from the parsing of tag names and identifiers. This is done by writing a method that removes leading characters as long as a given condition is met.</p>
+<p>We can write this method in such a way that it works not only for substrings, but for any type of collection, by incrementing the collection's start index for each leading element that satisfies the given condition:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span> <span class="hljs-identifier">cond</span>: (<span class="hljs-type">Element</span>) -&gt; <span class="hljs-type">Bool</span>) -&gt; <span class="hljs-type">SubSequence</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span> = <span class="hljs-identifier">startIndex</span>
+        <span class="hljs-keyword">while</span> <span class="hljs-identifier">current</span> &lt; <span class="hljs-identifier">endIndex</span>, <span class="hljs-identifier">cond</span>(<span class="hljs-keyword">self</span>[<span class="hljs-identifier">current</span>]) {
+            <span class="hljs-identifier">formIndex</span>(<span class="hljs-identifier">after</span>: &amp;<span class="hljs-identifier">current</span>)
+        }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-keyword">self</span>[<span class="hljs-identifier">startIndex</span>..&lt;<span class="hljs-identifier">current</span>]
+        <span class="hljs-keyword">self</span> = <span class="hljs-keyword">self</span>[<span class="hljs-identifier">current</span>...]
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+    }
+}
+</code></pre>
+<p id="t-1630"><a data-pagefind-ignore href="?t=1630#t-1630" title="Play at 27:10">27:10</a> Now we can update <code>parseTagName</code> and <code>parseIdentifier</code> to make use of this method:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Substring</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseTagName</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">isTagName</span> })
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">result</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>() }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">String</span>(<span class="hljs-identifier">result</span>)
+    }
+
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">parseIdentifier</span>() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">String</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">result</span> = <span class="hljs-identifier">remove</span>(<span class="hljs-identifier">while</span>: { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">isIdentifier</span> })
+        <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">result</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-identifier">fatalError</span>() }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">String</span>(<span class="hljs-identifier">result</span>)
+    }
+}
+</code></pre>
+<h2>Nested Tags</h2>
+<p id="t-1679"><a data-pagefind-ignore href="?t=1679#t-1679" title="Play at 27:59">27:59</a> Next, we want to be able to parse a tag with a body so that we can have nested expressions:</p>
+<pre><code>final class ParserTests: XCTestCase {
+    // ...
+    func testTagBody() throws {
+        let input = &quot;&lt;p&gt;&lt;span&gt;{ foo }&lt;/span&gt;&lt;/p&gt;&quot;
+        XCTAssertEqual(try input.parse(), .tag(name: &quot;p&quot;, body: [
+            .tag(name: &quot;span&quot;, body: [
+                .variable(name: &quot;foo&quot;)
+            ])
+        ]))
+    }
+    // ...
+}
+</code></pre>
+<p id="t-1766"><a data-pagefind-ignore href="?t=1766#t-1766" title="Play at 29:26">29:26</a> In the <code>parse</code> method, we now need to try parsing an expression in between the opening and closing tags. We can do this by recursively calling <code>parse</code> inside a <code>while</code> loop that is repeated until we encounter the closing tag:</p>
+<pre><code>extension Substring {
+    // ...
+    mutating func parse() throws -&gt; Expression {
+        if remove(prefix: &quot;{&quot;) {
+            skipWS()
+            let name = try parseIdentifier()
+            skipWS()
+            guard remove(prefix: &quot;}&quot;) else {
+                fatalError()
+            }
+            return .variable(name: name)
+        } else if remove(prefix: &quot;&lt;&quot;) {
+            let name = try parseTagName()
+            guard remove(prefix: &quot;&gt;&quot;) else { fatalError() }
+            let closingTag = &quot;&lt;/\(name)&gt;&quot;
+            var body: [Expression] = []
+            while !remove(prefix: closingTag)  {
+                body.append(try parse())
+            }
+            return .tag(name: name, body: body)
+        } else {
+            fatalError(&quot;Unexpected token&quot;)
+        }
+    }
+    // ...
+}
+</code></pre>
+<p id="t-1839"><a data-pagefind-ignore href="?t=1839#t-1839" title="Play at 30:39">30:39</a> And that's all we need to do to make the test pass. We can even make it more interesting by having multiple expressions inside the outer tag:</p>
+<pre><code>final class ParserTests: XCTestCase {
+    // ...
+    func testTagBody() throws {
+        let input = &quot;&lt;p&gt;&lt;span&gt;{ foo }&lt;/span&gt;&lt;div&gt;&lt;/div&gt;&lt;/p&gt;&quot;
+        XCTAssertEqual(try input.parse(), .tag(name: &quot;p&quot;, body: [
+            .tag(name: &quot;span&quot;, body: [
+                .variable(name: &quot;foo&quot;)
+            ]),
+            .tag(name: &quot;div&quot;)
+        ]))
+    }
+    // ...
+}
+</code></pre>
+<p id="t-1870"><a data-pagefind-ignore href="?t=1870#t-1870" title="Play at 31:10">31:10</a> The next step is making sure we report proper errors. As it is now, we hit a fatal error inside the parser's code whenever something unexpected happens, and this makes it difficult to see what's wrong with the input string.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode203.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E203-building-a-template-language-parsing" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E203-building-a-template-language-parsing">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/template-language" aria-label="Building a Template Language"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Building%20a%20Template%20Language.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/template-language">Building a Template Language</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">8 Episodes<span class="ph---">·</span>3h02min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E203-parsing">Parsing</a></span><span class="flex-none pl- pv- color-gray-70">31:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E204-parse-errors">Parse Errors</a></span><span class="flex-none pl- pv- color-gray-70">20:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E205-evaluation">Evaluation</a></span><span class="flex-none pl- pv- color-gray-70">23:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E206-evaluation-errors">Evaluation Errors</a></span><span class="flex-none pl- pv- color-gray-70">22:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E207-attribute-escaping">Attribute Escaping</a></span><span class="flex-none pl- pv- color-gray-70">22:16</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E208-parsing-for-loops">Parsing For Loops</a></span><span class="flex-none pl- pv- color-gray-70">21:51</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E209-evaluating-for-loops">Evaluating For Loops</a></span><span class="flex-none pl- pv- color-gray-70">16:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E210-member-expressions">Member Expressions</a></span><span class="flex-none pl- pv- color-gray-70">24:58</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">May 15, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

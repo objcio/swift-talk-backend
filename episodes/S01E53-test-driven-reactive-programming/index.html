@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iOS at Kickstarter: Test-Driven Reactive Programming - Swift Talk - objc.io</title>
+  <meta name="description" content="Lisa from Kickstarter shows us their test-driven development process to reactive programming.">
+  <meta data-pagefind-meta="collection[content]" content="iOS at Kickstarter · Reactive Programming"><meta data-pagefind-meta="date[content]" content="Jun 9, 2017"><meta data-pagefind-meta="duration[content]" content="39 min"><meta data-pagefind-meta="number[content]" content="53"><meta data-pagefind-meta="synopsis[content]" content="Lisa from Kickstarter shows us their test-driven development process to reactive programming."><meta data-pagefind-filter="collection[content]" content="ios-at-kickstarter"><meta data-pagefind-filter="collection[content]" content="reactive-programming"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/731751022-3e647cee44f93a8236de6b4087d3de8fba0b9af68ca224bc33d9fff9e6920852-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E53-test-driven-reactive-programming">
+  <meta property="og:title" content="iOS at Kickstarter: Test-Driven Reactive Programming"><meta property="og:description" content="Lisa from Kickstarter shows us their test-driven development process to reactive programming.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E53-test-driven-reactive-programming">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/731751022-3e647cee44f93a8236de6b4087d3de8fba0b9af68ca224bc33d9fff9e6920852-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 53</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">iOS at Kickstarter: Test-Driven Reactive Programming</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/294566400?dnt=1" title="iOS at Kickstarter: Test-Driven Reactive Programming — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">38:47</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="31" href="?t=31#video"><span class="hover-cascade__underline">Setting Up</span><span class="ml-auto color-orange pl-">00:31</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="108" href="?t=108#video"><span class="hover-cascade__underline">Defining Inputs</span><span class="ml-auto color-orange pl-">01:48</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="358" href="?t=358#video"><span class="hover-cascade__underline">Defining Outputs</span><span class="ml-auto color-orange pl-">05:58</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="546" href="?t=546#video"><span class="hover-cascade__underline">Writing Tests</span><span class="ml-auto color-orange pl-">09:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1168" href="?t=1168#video"><span class="hover-cascade__underline">Implementing Logic with Signals</span><span class="ml-auto color-orange pl-">19:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1898" href="?t=1898#video"><span class="hover-cascade__underline">Using the View Model in the View Controller</span><span class="ml-auto color-orange pl-">31:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="2184" href="?t=2184#video"><span class="hover-cascade__underline">Running the App</span><span class="ml-auto color-orange pl-">36:24</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>Lisa from Kickstarter shows us their test-driven development process to reactive programming.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We're joined by Lisa from Kickstarter today. Together we're going to use test-driven reactive programming to implement the logic of a signup form. A view model will hold all of the logic.</p>
+<h2>Setting Up</h2>
+<p id="t-31"><a data-pagefind-ignore href="?t=31#t-31" title="Play at 00:31">00:31</a> We'll first take a look at the plain view controller we've prepared. It has four UI components: three text fields and a submit button. We've added a target to each component inside <code>viewDidLoad</code>. Later in this episode, we'll implement the methods called by the components:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">MyViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">emailTextField</span> = <span class="hljs-identifier">UITextField</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">nameTextField</span> = <span class="hljs-identifier">UITextField</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">passwordTextField</span> = <span class="hljs-identifier">UITextField</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">submitButton</span> = <span class="hljs-identifier">UIButton</span>()
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+        
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">emailTextField</span>.<span class="hljs-identifier">addTarget</span>(<span class="hljs-keyword">self</span>,
+                                      <span class="hljs-identifier">action</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">emailChanged</span>),
+                                      <span class="hljs-identifier">for</span>: .<span class="hljs-identifier">editingChanged</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">nameTextField</span>.<span class="hljs-identifier">addTarget</span>(<span class="hljs-keyword">self</span>,
+                                     <span class="hljs-identifier">action</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">nameChanged</span>),
+                                     <span class="hljs-identifier">for</span>: .<span class="hljs-identifier">editingChanged</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">passwordTextField</span>.<span class="hljs-identifier">addTarget</span>(<span class="hljs-keyword">self</span>,
+                                         <span class="hljs-identifier">action</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">passwordChanged</span>),
+                                         <span class="hljs-identifier">for</span>: .<span class="hljs-identifier">editingChanged</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButton</span>.<span class="hljs-identifier">addTarget</span>(<span class="hljs-keyword">self</span>,
+                                    <span class="hljs-identifier">action</span>: <span class="hljs-keyword">#selector</span>(<span class="hljs-identifier">submitButtonPressed</span>),
+                                    <span class="hljs-identifier">for</span>: .<span class="hljs-identifier">touchUpInside</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">submitButtonPressed</span>() {
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">emailChanged</span>() {
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">nameChanged</span>() {
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">passwordChanged</span>() {
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-63"><a data-pagefind-ignore href="?t=63#t-63" title="Play at 01:03">01:03</a> The view model we use conforms to three protocols. Kickstarter organizes its code with view models that have protocols for their <code>inputs</code> and their <code>outputs</code> and a <code>ViewModelType</code> that provides the interface to the inputs and outputs:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">MyViewModelInputs</span> {
+}
+
+<span class="hljs-keyword">protocol</span> <span class="hljs-identifier">MyViewModelOutputs</span> {
+}
+
+<span class="hljs-keyword">protocol</span> <span class="hljs-identifier">MyViewModelType</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">inputs</span>: <span class="hljs-type">MyViewModelInputs</span> { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">outputs</span>: <span class="hljs-type">MyViewModelOutputs</span> { <span class="hljs-keyword">get</span> }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">MyViewModel</span>: <span class="hljs-type">MyViewModelType</span>, <span class="hljs-type">MyViewModelInputs</span>, <span class="hljs-type">MyViewModelOutputs</span> {
+    
+    <span class="hljs-keyword">init</span>() {
+    }
+    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">inputs</span>: <span class="hljs-type">MyViewModelInputs</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">outputs</span>: <span class="hljs-type">MyViewModelOutputs</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span> }
+}
+</code></pre>
+<p id="t-90"><a data-pagefind-ignore href="?t=90#t-90" title="Play at 01:30">01:30</a> When we first looked at Kickstarter's actual codebase, this pattern seemed overly complicated, but soon we saw the same architecture can be used everywhere. Once you're familiar with this separation, the code becomes very easy to read and everything starts to make sense.</p>
+<h2>Defining Inputs</h2>
+<p id="t-108"><a data-pagefind-ignore href="?t=108#t-108" title="Play at 01:48">01:48</a> Before we start implementing the logic, we need to define the rules the submit form should follow:</p>
+<ol start="0">
+<li>
+<p>The submit button is only enabled when all of the form fields are present — i.e. they contain text.</p>
+</li>
+<li>
+<p>The signup is successful if the email address is valid.</p>
+</li>
+<li>
+<p>As a security measure, the submit button is disabled forever after three unsuccessful signup attempts.</p>
+</li>
+</ol>
+<p id="t-176"><a data-pagefind-ignore href="?t=176#t-176" title="Play at 02:56">02:56</a> We have four UI components that accept input, so it makes sense to base the view model's inputs on these components. Text fields can be empty, so we use optional strings for the input values of the three text field components. There's also a method for when the submit button is pressed. We define a fifth input that describes the initial state of the view, which is called from <code>viewDidLoad</code> — that way, the view model ties in with the view controller life cycle:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">MyViewModelInputs</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>?)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-type">String</span>?)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">passwordChanged</span>(<span class="hljs-identifier">password</span>: <span class="hljs-type">String</span>?)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">submitButtonPressed</span>()
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>()
+}
+</code></pre>
+<p id="t-253"><a data-pagefind-ignore href="?t=253#t-253" title="Play at 04:13">04:13</a> Now we have to implement these methods in the view model class.</p>
+<p id="t-267"><a data-pagefind-ignore href="?t=267#t-267" title="Play at 04:27">04:27</a> The Kickstarter team uses <code>MutableProperty</code> to bridge between the imperative and the functional world. This allows the members to set a property's value through a method from the view controller and to use the value reactively as a signal. <code>MutableProperty</code> is generic over its underlying type and the initializer takes an initial value. We follow Kickstarter's naming convention:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">nameChangedProperty</span> = <span class="hljs-identifier">MutableProperty</span>&lt;<span class="hljs-type">String</span>?&gt;(<span class="hljs-keyword">nil</span>)
+</code></pre>
+<p>In the view model's <code>nameChanged</code> method, we pass the new value to the above property. The other three text fields use the same pattern:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">MyViewModel</span>: <span class="hljs-type">MyViewModelType</span>, <span class="hljs-type">MyViewModelInputs</span>, <span class="hljs-type">MyViewModelOutputs</span> {
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">nameChangedProperty</span> = <span class="hljs-identifier">MutableProperty</span>&lt;<span class="hljs-type">String</span>?&gt;(<span class="hljs-keyword">nil</span>)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-type">String</span>?) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">nameChangedProperty</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">name</span>
+    }
+    
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">emailChangedProperty</span> = <span class="hljs-identifier">MutableProperty</span>&lt;<span class="hljs-type">String</span>?&gt;(<span class="hljs-keyword">nil</span>)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-type">String</span>?) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">emailChangedProperty</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">email</span>
+    }
+    
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">passwordChangedProperty</span> = <span class="hljs-identifier">MutableProperty</span>&lt;<span class="hljs-type">String</span>?&gt;(<span class="hljs-keyword">nil</span>)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">passwordChanged</span>(<span class="hljs-identifier">password</span>: <span class="hljs-type">String</span>?) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">passwordChangedProperty</span>.<span class="hljs-identifier">value</span> = <span class="hljs-identifier">password</span>
+    }
+}
+</code></pre>
+<p id="t-334"><a data-pagefind-ignore href="?t=334#t-334" title="Play at 05:34">05:34</a> The other two inputs — <code>submitButtonPressed</code> and <code>viewDidLoad</code> — don't have a value to store. We still &quot;ping&quot; the property by passing in <code>()</code>, a void value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">MyViewModel</span>: <span class="hljs-type">MyViewModelType</span>, <span class="hljs-type">MyViewModelInputs</span>, <span class="hljs-type">MyViewModelOutputs</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">submitButtonPressedProperty</span> = <span class="hljs-identifier">MutableProperty</span>()
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">submitButtonPressed</span>() {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonPressedProperty</span>.<span class="hljs-identifier">value</span> = ()
+    }
+    
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">viewDidLoadProperty</span> = <span class="hljs-identifier">MutableProperty</span>()
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewDidLoadProperty</span>.<span class="hljs-identifier">value</span> = ()
+    }
+}
+</code></pre>
+<h2>Defining Outputs</h2>
+<p id="t-358"><a data-pagefind-ignore href="?t=358#t-358" title="Play at 05:58">05:58</a> The next step is to think of our app's outputs, such as displaying an alert message to the user upon submitting the form. Another output is whether or not the submit button is enabled.</p>
+<p id="t-408"><a data-pagefind-ignore href="?t=408#t-408" title="Play at 06:48">06:48</a> In the outputs protocol, we specify two signals, which are generic over both their value's type and an error type, <code>NoError</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">MyViewModelOutputs</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">alertMessage</span>: <span class="hljs-type">Signal</span>&lt;<span class="hljs-type">String</span>, <span class="hljs-type">NoError</span>&gt; { <span class="hljs-keyword">get</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">submitButtonEnabled</span>: <span class="hljs-type">Signal</span>&lt;<span class="hljs-type">Bool</span>, <span class="hljs-type">NoError</span>&gt; { <span class="hljs-keyword">get</span> }
+}
+</code></pre>
+<p id="t-458"><a data-pagefind-ignore href="?t=458#t-458" title="Play at 07:38">07:38</a> We then implement these signals in the view model, declared with <code>let</code>, because they can be immutable. We'll properly define the signals later, but we can start by instantiating them as empty signals:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">MyViewModel</span>: <span class="hljs-type">MyViewModelType</span>, <span class="hljs-type">MyViewModelInputs</span>, <span class="hljs-type">MyViewModelOutputs</span> {
+    
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">alertMessage</span> = .<span class="hljs-identifier">empty</span>
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span> = .<span class="hljs-identifier">empty</span>
+    }
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">alertMessage</span>: <span class="hljs-type">Signal</span>&lt;<span class="hljs-type">String</span>, <span class="hljs-type">NoError</span>&gt;
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">submitButtonEnabled</span>: <span class="hljs-type">Signal</span>&lt;<span class="hljs-type">Bool</span>, <span class="hljs-type">NoError</span>&gt;
+}
+</code></pre>
+<p id="t-525"><a data-pagefind-ignore href="?t=525#t-525" title="Play at 08:45">08:45</a> We've defined the inputs and outputs. But before connecting the two with functionality, we'll write the tests.</p>
+<h2>Writing Tests</h2>
+<p id="t-546"><a data-pagefind-ignore href="?t=546#t-546" title="Play at 09:06">09:06</a> These tests will model the rules we defined for the interface's behavior. We'll cover all edge cases with our tests and then work on our implementation until all tests succeed.</p>
+<p id="t-576"><a data-pagefind-ignore href="?t=576#t-576" title="Play at 09:36">09:36</a> In our test suite, we create a <a href="https://github.com/kickstarter/Kickstarter-ReactiveExtensions/blob/master/ReactiveExtensions/test-helpers/TestObserver.swift"><code>TestObserver</code></a> for each output — this is a class, written by Kickstarter, that gives access to the history of a property's values:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewModelTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">vm</span>: <span class="hljs-type">MyViewModelType</span> = <span class="hljs-identifier">MyViewModel</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">alertMessage</span> = <span class="hljs-identifier">TestObserver</span>&lt;<span class="hljs-type">String</span>, <span class="hljs-type">NoError</span>&gt;()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">submitButtonEnabled</span> = <span class="hljs-identifier">TestObserver</span>&lt;<span class="hljs-type">Bool</span>, <span class="hljs-type">NoError</span>&gt;()
+}
+</code></pre>
+<p id="t-653"><a data-pagefind-ignore href="?t=653#t-653" title="Play at 10:53">10:53</a> We hook up the view model outputs to the corresponding observers:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewModelTests</span>: <span class="hljs-type">XCTestCase</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">vm</span>: <span class="hljs-type">MyViewModelType</span> = <span class="hljs-identifier">MyViewModel</span>()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">alertMessage</span> = <span class="hljs-identifier">TestObserver</span>&lt;<span class="hljs-type">String</span>, <span class="hljs-type">NoError</span>&gt;()
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">submitButtonEnabled</span> = <span class="hljs-identifier">TestObserver</span>&lt;<span class="hljs-type">Bool</span>, <span class="hljs-type">NoError</span>&gt;()
+    
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">setUp</span>() {
+        <span class="hljs-keyword">super</span>.<span class="hljs-identifier">setUp</span>()
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">alertMessage</span>.<span class="hljs-identifier">observe</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">alertMessage</span>.<span class="hljs-identifier">observer</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">observe</span>(<span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">observer</span>)
+    }
+}
+</code></pre>
+<p id="t-673"><a data-pagefind-ignore href="?t=673#t-673" title="Play at 11:13">11:13</a> We're now ready to write some tests. We walk through possible scenarios and check the history of an output's values to see whether our rules are being followed. We start with testing the <code>submitButtonEnabled</code> state. In this test, we first call <code>viewDidLoad</code>, which sets up the view. Then we check that the submit button is disabled, following the rule that the form is only valid if all fields contain a value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testSubmitButtonEnabled</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">viewDidLoad</span>()
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>])
+}
+</code></pre>
+<p id="t-739"><a data-pagefind-ignore href="?t=739#t-739" title="Play at 12:19">12:19</a> We assert the property's values as an array instead of a single value because we're checking the entire history of the property. As we go through the scenario, the history is collected by the observer.</p>
+<p id="t-795"><a data-pagefind-ignore href="?t=795#t-795" title="Play at 13:15">13:15</a> Next, we simulate the user entering their name in the name text field. The submit button should still be disabled, because not all fields are valid yet:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testSubmitButtonEnabled</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">viewDidLoad</span>()
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>])
+    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Chris&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>])
+}
+</code></pre>
+<p id="t-815"><a data-pagefind-ignore href="?t=815#t-815" title="Play at 13:35">13:35</a> We then enter an email address and a password. After entering the password, <code>submitButtonEnabled</code> should go from <code>false</code> to <code>true</code>. We check the property's history, which should now have a second boolean, <code>true</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testSubmitButtonEnabled</span>() {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-string">&quot;chris@gmail.com&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>])
+    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">passwordChanged</span>(<span class="hljs-identifier">password</span>: <span class="hljs-string">&quot;secret123&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>, <span class="hljs-keyword">true</span>])
+}
+</code></pre>
+<p id="t-885"><a data-pagefind-ignore href="?t=885#t-885" title="Play at 14:45">14:45</a> By testing the history of a property, we not only check that the value changed, but we also check all the changes the property went through. When we clear the name field, the submit button should go back to being disabled:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testSubmitButtonEnabled</span>() {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>, <span class="hljs-keyword">true</span>, <span class="hljs-keyword">false</span>])
+}
+</code></pre>
+<p id="t-942"><a data-pagefind-ignore href="?t=942#t-942" title="Play at 15:42">15:42</a> We write a second test for a successful signup. After filling out the form and pressing the submit button, we check the alert message property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testSuccessfulSignup</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">viewDidLoad</span>()
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Lisa&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-string">&quot;lisa@rules.com&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">passwordChanged</span>(<span class="hljs-identifier">password</span>: <span class="hljs-string">&quot;password123&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">submitButtonPressed</span>()
+    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">alertMessage</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-string">&quot;Successful&quot;</span>])
+}
+</code></pre>
+<p id="t-1022"><a data-pagefind-ignore href="?t=1022#t-1022" title="Play at 17:02">17:02</a> We can copy this test and adjust it slightly in order to test how an invalid email address is handled:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testUnsuccessfulSignup</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">viewDidLoad</span>()
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Lisa&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-string">&quot;lisa@rules&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">passwordChanged</span>(<span class="hljs-identifier">password</span>: <span class="hljs-string">&quot;password123&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">submitButtonPressed</span>()
+    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">alertMessage</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-string">&quot;Unsuccessful&quot;</span>])
+}
+</code></pre>
+<p id="t-1044"><a data-pagefind-ignore href="?t=1044#t-1044" title="Play at 17:24">17:24</a> We also test the last rule defined for our form: after three unsuccessful attempts, the form should disable itself. We enter an invalid email address and hit the submit button three times, after which we check the alert message's history:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testTooManyAttempts</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">viewDidLoad</span>()
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-string">&quot;Lisa&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-string">&quot;lisa@rules&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">passwordChanged</span>(<span class="hljs-identifier">password</span>: <span class="hljs-string">&quot;password123&quot;</span>)
+    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">submitButtonPressed</span>()
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">submitButtonPressed</span>()
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">submitButtonPressed</span>()
+    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">alertMessage</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-string">&quot;Unsuccessful&quot;</span>, <span class="hljs-string">&quot;Unsuccessful&quot;</span>, <span class="hljs-string">&quot;Too Many Attempts&quot;</span>])
+    
+}
+</code></pre>
+<p id="t-1107"><a data-pagefind-ignore href="?t=1107#t-1107" title="Play at 18:27">18:27</a> We also check the submit button's enabled state in this scenario. The button should start out disabled when the view loads, become enabled when all the fields are filled out, and finally become disabled after the third submit attempt:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testTooManyAttempts</span>() {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>, <span class="hljs-keyword">true</span>, <span class="hljs-keyword">false</span>])
+
+}
+</code></pre>
+<p id="t-1123"><a data-pagefind-ignore href="?t=1123#t-1123" title="Play at 18:43">18:43</a> To strongly test our security rule, we make sure the button stays disabled, even after we fix the invalid email address:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testTooManyAttempts</span>() {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-string">&quot;lisa@rules.com&quot;</span>)
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span>.<span class="hljs-identifier">assertValues</span>([<span class="hljs-keyword">false</span>, <span class="hljs-keyword">true</span>, <span class="hljs-keyword">false</span>])
+}
+</code></pre>
+<p id="t-1153"><a data-pagefind-ignore href="?t=1153#t-1153" title="Play at 19:13">19:13</a> We're ready to write the logic and make our tests pass.</p>
+<h2>Implementing Logic with Signals</h2>
+<p id="t-1168"><a data-pagefind-ignore href="?t=1168#t-1168" title="Play at 19:28">19:28</a> Back in the view model's initializer, we can make our outputs stay expressive and concise by creating some helper signals. For instance, we know our form data consists of three fields — name, email, and password — so we can combine these three signals into one signal:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">MyViewModel</span>: <span class="hljs-type">MyViewModelType</span>, <span class="hljs-type">MyViewModelInputs</span>, <span class="hljs-type">MyViewModelOutputs</span> {
+    
+    <span class="hljs-keyword">init</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">formData</span> = <span class="hljs-identifier">Signal</span>.<span class="hljs-identifier">combineLatest</span>(
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">emailChangedProperty</span>.<span class="hljs-identifier">signal</span>,
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">nameChangedProperty</span>.<span class="hljs-identifier">signal</span>,
+            <span class="hljs-keyword">self</span>.<span class="hljs-identifier">passwordChangedProperty</span>.<span class="hljs-identifier">signal</span>
+        )
+        
+        <span class="hljs-comment">// ...
+</span>    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1217"><a data-pagefind-ignore href="?t=1217#t-1217" title="Play at 20:17">20:17</a> This <code>formData</code> is a new signal that combines the signals from our three properties. Therefore, the type of this signal is a tuple of three <code>String?</code>s, along with the <code>NoError</code>.</p>
+<p id="t-1233"><a data-pagefind-ignore href="?t=1233#t-1233" title="Play at 20:33">20:33</a> Using <code>formData</code>, we can create a signal for the successful signup message. We can sample the <code>formData</code> signal when the signal of <code>submitButtonPressedProperty</code> fires — in other words, each time the submit button is pressed, this new signal emits the latest value of the form data:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">successfulSignupMessage</span> = <span class="hljs-identifier">formData</span>
+    .<span class="hljs-identifier">sample</span>(<span class="hljs-identifier">on</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonPressedProperty</span>.<span class="hljs-identifier">signal</span>)
+</code></pre>
+<p id="t-1274"><a data-pagefind-ignore href="?t=1274#t-1274" title="Play at 21:14">21:14</a> Since the signal is meant for the successful signup message, we filter using a helper that checks if all form data is valid:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">successfulSignupMessage</span> = <span class="hljs-identifier">formData</span>
+    .<span class="hljs-identifier">sample</span>(<span class="hljs-identifier">on</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonPressedProperty</span>.<span class="hljs-identifier">signal</span>)
+    .<span class="hljs-identifier">filter</span>(<span class="hljs-identifier">isValid</span>(<span class="hljs-identifier">email</span>:<span class="hljs-identifier">name</span>:<span class="hljs-identifier">password</span>:))
+</code></pre>
+<p id="t-1295"><a data-pagefind-ignore href="?t=1295#t-1295" title="Play at 21:35">21:35</a> The filter line uses syntax called point-free style, which comes from functional programming. This allows us to compose functions without having to explicitly pass in the values — or points.</p>
+<p id="t-1326"><a data-pagefind-ignore href="?t=1326#t-1326" title="Play at 22:06">22:06</a> Finally, we have to map the boolean we receive to a message:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">successfulSignupMessage</span> = <span class="hljs-identifier">formData</span>
+    .<span class="hljs-identifier">sample</span>(<span class="hljs-identifier">on</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonPressedProperty</span>.<span class="hljs-identifier">signal</span>)
+    .<span class="hljs-identifier">filter</span>(<span class="hljs-identifier">isValid</span>(<span class="hljs-identifier">email</span>:<span class="hljs-identifier">name</span>:<span class="hljs-identifier">password</span>:))
+    .<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;Successful&quot;</span> }
+</code></pre>
+<p id="t-1344"><a data-pagefind-ignore href="?t=1344#t-1344" title="Play at 22:24">22:24</a> If we assign this signal to <code>alertMessage</code>, we can check that a first test, <code>testSuccessfulSignup</code>, passes.</p>
+<p id="t-1366"><a data-pagefind-ignore href="?t=1366#t-1366" title="Play at 22:46">22:46</a> It's easy to make <code>testUnsuccessfulSignup</code> pass as well. We create a signal for the unsuccessful signup by again sampling the <code>formData</code> helper signal, this time filtering invalid form data.</p>
+<p id="t-1392"><a data-pagefind-ignore href="?t=1392#t-1392" title="Play at 23:12">23:12</a> We take another in-between step and create a signal for when the submit button is pressed with invalid form data. From this we can derive both an unsuccessful message signal and a signal for too many signup attempts:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">submittedFormDataInvalid</span> = <span class="hljs-identifier">formData</span>
+    .<span class="hljs-identifier">sample</span>(<span class="hljs-identifier">on</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonPressedProperty</span>.<span class="hljs-identifier">signal</span>)
+    .<span class="hljs-identifier">filter</span> { !<span class="hljs-identifier">isValid</span>(<span class="hljs-identifier">email</span>: <span class="hljs-identifier">$0</span>, <span class="hljs-identifier">name</span>: <span class="hljs-identifier">$1</span>, <span class="hljs-identifier">password</span>: <span class="hljs-identifier">$2</span>) }
+</code></pre>
+<p id="t-1435"><a data-pagefind-ignore href="?t=1435#t-1435" title="Play at 23:55">23:55</a> Because we're performing a negation of <code>isValid</code> in a closure, we unfortunately can't use the same point-free style, so we manually pass in the values from the form data tuple.</p>
+<p id="t-1453"><a data-pagefind-ignore href="?t=1453#t-1453" title="Play at 24:13">24:13</a> This new signal pings when the user enters invalid form data and submits it. We then map over the signal to create a signal for the unsuccessful message:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">unsuccessfulSignupMessage</span> = <span class="hljs-identifier">submittedFormDataInvalid</span>
+    .<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;Unsuccessful&quot;</span> }
+</code></pre>
+<p id="t-1487"><a data-pagefind-ignore href="?t=1487#t-1487" title="Play at 24:47">24:47</a> To create the <code>alertMessage</code> signal, we merge two sources: the successful and unsuccessful message signals. We can use a helper method to create a signal that takes other signals of the same type and emits when any of those signals ping:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">self</span>.<span class="hljs-identifier">alertMessage</span> = <span class="hljs-identifier">Signal</span>.<span class="hljs-identifier">merge</span>(
+    <span class="hljs-identifier">successfulSignupMessage</span>,
+    <span class="hljs-identifier">unsuccessfulSignupMessage</span>
+)
+</code></pre>
+<p id="t-1527"><a data-pagefind-ignore href="?t=1527#t-1527" title="Play at 25:27">25:27</a> The third alert message we have to write is the case where the user has attempted to submit the form three times with invalid data. Again, we <code>take</code> the <code>submittedFormDataInvalid</code> signal, but we ignore it the first two times:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">tooManyAttemptsMessage</span> = <span class="hljs-identifier">submittedFormDataInvalid</span>
+    .<span class="hljs-identifier">skip</span>(<span class="hljs-identifier">first</span>: <span class="hljs-number">2</span>)
+    .<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;Too Many Attempts&quot;</span> }
+</code></pre>
+<p id="t-1585"><a data-pagefind-ignore href="?t=1585#t-1585" title="Play at 26:25">26:25</a> This allows invalid form data to be submitted twice, but only on the third attempt does this signal emit.</p>
+<p id="t-1595"><a data-pagefind-ignore href="?t=1595#t-1595" title="Play at 26:35">26:35</a> We add this signal to the alert message:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">self</span>.<span class="hljs-identifier">alertMessage</span> = <span class="hljs-identifier">Signal</span>.<span class="hljs-identifier">merge</span>(
+    <span class="hljs-identifier">successfulSignupMessage</span>,
+    <span class="hljs-identifier">unsuccessfulSignupMessage</span>,
+    <span class="hljs-identifier">tooManyAttemptsMessage</span>
+)
+</code></pre>
+<p id="t-1603"><a data-pagefind-ignore href="?t=1603#t-1603" title="Play at 26:43">26:43</a> It looks like we forgot something because our tests aren't passing yet. When inspecting the alert message history, we see that we receive an &quot;Unsuccessful&quot; value one time too many. This comes from the unsuccessful signup message signal, which should stop emitting after two times. We fix it by only taking the first two pings of the invalid form data signal:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">unsuccessfulSignupMessage</span> = <span class="hljs-identifier">submittedFormDataInvalid</span>
+    .<span class="hljs-identifier">take</span>(<span class="hljs-identifier">first</span>: <span class="hljs-number">2</span>)
+    .<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;Unsuccessful&quot;</span> }
+</code></pre>
+<p id="t-1649"><a data-pagefind-ignore href="?t=1649#t-1649" title="Play at 27:29">27:29</a> Now the test passes.</p>
+<p id="t-1664"><a data-pagefind-ignore href="?t=1664#t-1664" title="Play at 27:44">27:44</a> Just as we merged a few signals to create the alert message, we'll also use a few sources and combine them to define the output for the submit button's enabled state. We know that when the view loads, the button should start out disabled:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span> = <span class="hljs-identifier">Signal</span>.<span class="hljs-identifier">merge</span>(
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewDidLoadProperty</span>.<span class="hljs-identifier">signal</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">false</span> }
+    
+}
+</code></pre>
+<p id="t-1720"><a data-pagefind-ignore href="?t=1720#t-1720" title="Play at 28:40">28:40</a> We want to enable the button once the form fields are present (i.e. they have data). We use the <code>isPresent</code> helper, which checks the character count of the given inputs:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span> = <span class="hljs-identifier">Signal</span>.<span class="hljs-identifier">merge</span>(
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewDidLoadProperty</span>.<span class="hljs-identifier">signal</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">false</span> },
+    <span class="hljs-identifier">formData</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">isPresent</span>(<span class="hljs-identifier">email</span>:<span class="hljs-identifier">name</span>:<span class="hljs-identifier">password</span>:))
+
+}
+</code></pre>
+<p id="t-1752"><a data-pagefind-ignore href="?t=1752#t-1752" title="Play at 29:12">29:12</a> Finally, we want the submit button's enabled state to be <code>false</code> after too many attempts:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span> = <span class="hljs-identifier">Signal</span>.<span class="hljs-identifier">merge</span>(
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewDidLoadProperty</span>.<span class="hljs-identifier">signal</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">false</span> },
+    <span class="hljs-identifier">formData</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">isPresent</span>(<span class="hljs-identifier">email</span>:<span class="hljs-identifier">name</span>:<span class="hljs-identifier">password</span>:),
+    <span class="hljs-identifier">tooManyAttemptsMessage</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">false</span> }
+}
+</code></pre>
+<p id="t-1783"><a data-pagefind-ignore href="?t=1783#t-1783" title="Play at 29:43">29:43</a> Only one test still isn't passing. After too many signup attempts, the submit button doesn't stay disabled forever. When we fix the invalid email address, the <code>formData</code> signal emits, causing <code>submitButtonEnabled</code> to emit again as well. We have to make <code>submitButtonEnabled</code> stop emitting after too many attempts:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">self</span>.<span class="hljs-identifier">submitButtonEnabled</span> = <span class="hljs-identifier">Signal</span>.<span class="hljs-identifier">merge</span>(
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">viewDidLoadProperty</span>.<span class="hljs-identifier">signal</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">false</span> },
+    <span class="hljs-identifier">formData</span>.<span class="hljs-identifier">map</span>(<span class="hljs-identifier">isPresent</span>(<span class="hljs-identifier">email</span>:<span class="hljs-identifier">name</span>:<span class="hljs-identifier">password</span>:)),
+    <span class="hljs-identifier">tooManyAttemptsMessage</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">false</span> }
+)
+    .<span class="hljs-identifier">take</span>(<span class="hljs-identifier">until</span>: <span class="hljs-identifier">tooManyAttemptsMessage</span>.<span class="hljs-identifier">map</span> { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span> () } )
+</code></pre>
+<p id="t-1872"><a data-pagefind-ignore href="?t=1872#t-1872" title="Play at 31:12">31:12</a> Once too many attempts occur, the submit button signal will stop emitting forever. All our tests are now passing!</p>
+<h2>Using the View Model in the View Controller</h2>
+<p id="t-1898"><a data-pagefind-ignore href="?t=1898#t-1898" title="Play at 31:38">31:38</a> Judging from the tests we wrote, we already have a working app. But we're missing one step: we have to implement the view model in the view controller. To do this, we create an instance of our view model:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">MyViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">vm</span>: <span class="hljs-type">MyViewModelType</span> = <span class="hljs-identifier">MyViewModel</span>()
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1942"><a data-pagefind-ignore href="?t=1942#t-1942" title="Play at 32:22">32:22</a> Now we can use the view model's inputs and outputs in the view controller's methods. The view model's interface is so concise that it's immediately obvious how we should use it. We start with the inputs:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+    <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">viewDidLoad</span>()
+}
+
+<span class="hljs-keyword">func</span> <span class="hljs-identifier">submitButtonPressed</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">submitButtonPressed</span>()
+}
+
+<span class="hljs-keyword">func</span> <span class="hljs-identifier">emailChanged</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">emailChanged</span>(<span class="hljs-identifier">email</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">emailTextField</span>.<span class="hljs-identifier">text</span>)
+}
+
+<span class="hljs-keyword">func</span> <span class="hljs-identifier">nameChanged</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">nameChanged</span>(<span class="hljs-identifier">name</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">nameTextField</span>.<span class="hljs-identifier">text</span>)
+}
+
+<span class="hljs-keyword">func</span> <span class="hljs-identifier">passwordChanged</span>() {
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">inputs</span>.<span class="hljs-identifier">passwordChanged</span>(<span class="hljs-identifier">password</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">passwordTextField</span>.<span class="hljs-identifier">text</span>)
+}
+</code></pre>
+<p id="t-2054"><a data-pagefind-ignore href="?t=2054#t-2054" title="Play at 34:14">34:14</a> And we finish by using the view model's two outputs. We observe the output signals on a <code>UIScheduler</code>, which makes sure all work is performed on the main queue. With <code>observeValues</code>, we specify a closure that receives new values from the signal and uses them to update the interface:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+    <span class="hljs-keyword">super</span>.<span class="hljs-identifier">viewDidLoad</span>()
+    
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">alertMessage</span>
+        .<span class="hljs-identifier">observe</span>(<span class="hljs-identifier">on</span>: <span class="hljs-identifier">UIScheduler</span>())
+        .<span class="hljs-identifier">observeValues</span> { [<span class="hljs-keyword">weak</span> <span class="hljs-keyword">self</span>] <span class="hljs-identifier">message</span> <span class="hljs-keyword">in</span>
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">alert</span> = <span class="hljs-identifier">UIAlertController</span>(<span class="hljs-identifier">title</span>: <span class="hljs-keyword">nil</span>,
+                                          <span class="hljs-identifier">message</span>: <span class="hljs-identifier">message</span>,
+                                          <span class="hljs-identifier">preferredStyle</span>: .<span class="hljs-identifier">alert</span>)
+            <span class="hljs-identifier">alert</span>.<span class="hljs-identifier">addAction</span>(.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">title</span>: <span class="hljs-string">&quot;OK&quot;</span>, <span class="hljs-identifier">style</span>: .<span class="hljs-identifier">default</span>, <span class="hljs-identifier">handler</span>: <span class="hljs-keyword">nil</span>))
+            <span class="hljs-keyword">self</span>?.<span class="hljs-identifier">present</span>(<span class="hljs-identifier">alert</span>, <span class="hljs-identifier">animated</span>: <span class="hljs-keyword">true</span>, <span class="hljs-identifier">completion</span>: <span class="hljs-keyword">nil</span>)
+    }
+
+    <span class="hljs-keyword">self</span>.<span class="hljs-identifier">vm</span>.<span class="hljs-identifier">outputs</span>.<span class="hljs-identifier">submitButtonEnabled</span>
+        .<span class="hljs-identifier">observe</span>(<span class="hljs-identifier">on</span>: <span class="hljs-identifier">UIScheduler</span>())
+        .<span class="hljs-identifier">observeValues</span> { [<span class="hljs-keyword">weak</span> <span class="hljs-keyword">self</span>] <span class="hljs-identifier">enabled</span> <span class="hljs-keyword">in</span> <span class="hljs-keyword">self</span>?.<span class="hljs-identifier">submitButton</span>.<span class="hljs-identifier">isEnabled</span> = <span class="hljs-identifier">enabled</span> }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<h2>Running the App</h2>
+<p id="t-2184"><a data-pagefind-ignore href="?t=2184#t-2184" title="Play at 36:24">36:24</a> We can finally run our app and see how it works in an interactive Playground tab. We enter form data and get a successful signup. If we enter an invalid email address and submit, we get the unsuccessful message, and when repeatedly pressing the submit button, the form gets disabled and stays that way. Great!</p>
+<p id="t-2270"><a data-pagefind-ignore href="?t=2270#t-2270" title="Play at 37:50">37:50</a> It's impressive how we could write the whole test suite before writing the logic or even looking at or touching the interface.</p>
+<p id="t-2297"><a data-pagefind-ignore href="?t=2297#t-2297" title="Play at 38:17">38:17</a> Throughout Kickstarter's codebase, we've seen the same pattern of separating inputs and outputs, writing clear tests, and combining signals. Once you have a basic knowledge of how this works, the code becomes very easy to understand.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode53.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E53-test-driven-reactive-programming-at-kickstarer" aria-label="Playground"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E53-test-driven-reactive-programming-at-kickstarer">Playground</a></h3><p class="color-gray-50">Written in Swift 3.1</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/ios-at-kickstarter" aria-label="iOS at Kickstarter"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/iOS%20at%20Kickstarter.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/ios-at-kickstarter">iOS at Kickstarter</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">4 Episodes<span class="ph---">·</span>2h01min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E47-view-models">View Models</a></span><span class="flex-none pl- pv- color-gray-70">33:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E49-deep-linking">Deep Linking</a></span><span class="flex-none pl- pv- color-gray-70">27:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E51-playground-driven-development">Playground-Driven Development</a></span><span class="flex-none pl- pv- color-gray-70">21:23</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E53-test-driven-reactive-programming">Test-Driven Reactive Programming</a></span><span class="flex-none pl- pv- color-gray-70">38:47</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">June 9, 2017</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Guest Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/luoser">Lisa Luo</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

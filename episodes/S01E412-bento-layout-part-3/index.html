@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bento Layout (Part 3) - Swift Talk - objc.io</title>
+  <meta name="description" content="We reimplement our bento layout on top of SwiftUI&#39;s layout protocol.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Jul 5, 2024"><meta data-pagefind-meta="duration[content]" content="27 min"><meta data-pagefind-meta="number[content]" content="412"><meta data-pagefind-meta="synopsis[content]" content="We reimplement our bento layout on top of SwiftUI&#39;s layout protocol."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/1887963956-45c491f90ae6d65d43daa3d2c976e0780727bfa8bc09114adb0f6da674b35213-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E412-bento-layout-part-3">
+  <meta property="og:title" content="Bento Layout (Part 3)"><meta property="og:description" content="We reimplement our bento layout on top of SwiftUI&#39;s layout protocol.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E412-bento-layout-part-3">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/1887963956-45c491f90ae6d65d43daa3d2c976e0780727bfa8bc09114adb0f6da674b35213-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 412</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Bento Layout (Part 3)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/973758795?dnt=1" title="Bento Layout (Part 3) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">27:25</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="50" href="?t=50#video"><span class="hover-cascade__underline">Removing a View</span><span class="ml-auto color-orange pl-">00:50</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="194" href="?t=194#video"><span class="hover-cascade__underline">Bento Layout</span><span class="ml-auto color-orange pl-">03:14</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="909" href="?t=909#video"><span class="hover-cascade__underline">Modifying the Origin</span><span class="ml-auto color-orange pl-">15:09</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1200" href="?t=1200#video"><span class="hover-cascade__underline">Flipping the Axis</span><span class="ml-auto color-orange pl-">20:00</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1572" href="?t=1572#video"><span class="hover-cascade__underline">Still to Do</span><span class="ml-auto color-orange pl-">26:12</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We reimplement our bento layout on top of SwiftUI's layout protocol.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> We built our bento box layout in the previous episodes by making a composition of <code>VStack</code> and <code>HStack</code> layouts. That's been working fine, but it also comes with some problems, as we'll see when we try to add animations to our view.</p>
+<p id="t-24"><a data-pagefind-ignore href="?t=24#t-24" title="Play at 00:24">00:24</a> The identities of the views in our layout are based on their positions in the view tree. If a mutation changes anything in the structure of the view tree, e.g. we remove one of the views, the other subviews get new identities, and SwiftUI doesn't know how to animate a view to its new location — they're simply seen as new views.</p>
+<h2>Removing a View</h2>
+<p id="t-50"><a data-pagefind-ignore href="?t=50#t-50" title="Play at 00:50">00:50</a> We can quickly see this in action after we make some changes to our view. First, we pull the colors out to an array, and we write an <code>Item</code> wrapper that conforms to <code>Identifiable</code> and <code>Equatable</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">sampleColors</span> = [
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">green</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">yellow</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">teal</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">blue</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">green</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">yellow</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">teal</span>,
+    <span class="hljs-identifier">Color</span>.<span class="hljs-identifier">black</span>,
+]
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">Item</span>: <span class="hljs-type">Identifiable</span>, <span class="hljs-type">Equatable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span> = <span class="hljs-identifier">UUID</span>()
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">color</span>: <span class="hljs-type">Color</span>
+}
+</code></pre>
+<p id="t-85"><a data-pagefind-ignore href="?t=85#t-85" title="Play at 01:25">01:25</a> Then, we initialize a state property with the array, mapping each color to an <code>Item</code>, so that we can iterate over them using a <code>ForEach</code>. We also add a tap gesture to remove individual views at runtime:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span> = <span class="hljs-identifier">sampleColors</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">color</span>: <span class="hljs-identifier">$0</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Bento</span>(<span class="hljs-identifier">split</span>: <span class="hljs-identifier">sample</span>) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">item</span>.<span class="hljs-identifier">color</span>
+                    .<span class="hljs-identifier">onTapGesture</span> {
+                        <span class="hljs-identifier">items</span>.<span class="hljs-identifier">removeAll</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">id</span> == <span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span> }
+                    }
+            }
+        }
+    }
+}
+</code></pre>
+<p id="t-126"><a data-pagefind-ignore href="?t=126#t-126" title="Play at 02:06">02:06</a> When we run this and we tap a colored rectangle, it disappears without any animations; the view is removed instantly, and the remaining views jump to their new positions in the layout. Adding an implicit animation doesn't change this:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span> = <span class="hljs-identifier">sampleColors</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">color</span>: <span class="hljs-identifier">$0</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">Bento</span>(<span class="hljs-identifier">split</span>: <span class="hljs-identifier">sample</span>) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">item</span>.<span class="hljs-identifier">color</span>
+                    .<span class="hljs-identifier">onTapGesture</span> {
+                        <span class="hljs-identifier">items</span>.<span class="hljs-identifier">removeAll</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">id</span> == <span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span> }
+                    }
+            }
+        }
+        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">speed</span>(<span class="hljs-number">0.2</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">items</span>)
+    }
+}
+</code></pre>
+<p id="t-156"><a data-pagefind-ignore href="?t=156#t-156" title="Play at 02:36">02:36</a> And lacking animations isn't the only issue. When a view is taken out of the view hierarchy and inserted elsewhere, SwiftUI considers it to be a brand-new view, and any state connected to the view gets reset.</p>
+<h2>Bento Layout</h2>
+<p id="t-194"><a data-pagefind-ignore href="?t=194#t-194" title="Play at 03:14">03:14</a> To fix these problems, we want to replace the nested stack views with a custom layout by using the <code>Layout</code> protocol. This should give us a stable list of views, which enables us to modify the list of views, or even switch between different layouts entirely, all without losing the identities of the subviews.</p>
+<p id="t-259"><a data-pagefind-ignore href="?t=259#t-259" title="Play at 04:19">04:19</a> We name our new layout <code>BentoLayout</code>, and it needs to implement the two required methods of the <code>Layout</code> protocol:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">BentoLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">split</span>: <span class="hljs-type">SplitItem</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+}
+</code></pre>
+<p id="t-304"><a data-pagefind-ignore href="?t=304#t-304" title="Play at 05:04">05:04</a> In both methods, we need to calculate an array of <code>CGRect</code>s — i.e. one rect per subview. We can put this calculation in a method of our layout struct, but since we'll be going through the split item recursively and we don't want to be confused with the struct's <code>split</code> property, we choose to write a global function instead.</p>
+<p id="t-357"><a data-pagefind-ignore href="?t=357#t-357" title="Play at 05:57">05:57</a> This function, <code>rects</code>, needs parameters for a <code>SplitItem</code>, a slice of a subviews sequence, a proposed size, and an axis. Inside, we'll build up an array of <code>CGRect</code>s by iterating over the direct children of the split item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGRect</span>] = []
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span> {
+
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-492"><a data-pagefind-ignore href="?t=492#t-492" title="Play at 08:12">08:12</a> The children of the <code>SplitItem</code> represent the number of splits we have to create at this level of recursion — e.g. our sample layout, at its root level, splits the available space into three parts. For now, we'll just assume we're only dealing with the <code>.vertical</code> axis, so we divide the height of the proposed size by the number of children. And because the <code>height</code> of the proposal is optional, we perform this division in a <code>map</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGRect</span>] = []
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rowHeight</span> = <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">height</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>) }
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span> {
+
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-568"><a data-pagefind-ignore href="?t=568#t-568" title="Play at 09:28">09:28</a> Inside the for loop, we recursively call <code>rects</code> with each child split item, passing in a proposal of the height we calculated above. For this recursive call, we take a slice out of the subviews sequence. This slice starts at the previous end index, and it spans the number of leaf nodes of each child split item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGRect</span>] = []
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rowHeight</span> = <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">height</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>) }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingSubviews</span> = <span class="hljs-identifier">subviews</span>
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>..&lt;<span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>+<span class="hljs-identifier">child</span>.<span class="hljs-identifier">numberOfChildren</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">rowHeight</span>), <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">childSubviews</span>, <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>)
+
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-698"><a data-pagefind-ignore href="?t=698#t-698" title="Play at 11:38">11:38</a> Then we add the computed child rects to the result array, and, to modify the <code>remainingSubviews</code> for the next iteration, we pull the calculation of the end index out to a variable and use it as the new start index:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGRect</span>] = []
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rowHeight</span> = <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">height</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>) }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingSubviews</span> = <span class="hljs-identifier">subviews</span>
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">endIndex</span> = <span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>+<span class="hljs-identifier">child</span>.<span class="hljs-identifier">numberOfChildren</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>..&lt;<span class="hljs-identifier">endIndex</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">rowHeight</span>), <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">childSubviews</span>, <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">childRects</span>)
+        <span class="hljs-identifier">remainingSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">endIndex</span>...]
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-741"><a data-pagefind-ignore href="?t=741#t-741" title="Play at 12:21">12:21</a> What's still missing is the case of the leaf node — if the split item has no children, we're dealing with a subview, and we want to return a single <code>CGRect</code>. So, we ask the first subview — and there should be exactly one subview in this case — for a size that fits the proposal:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-keyword">if</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+        <span class="hljs-keyword">return</span> [.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">origin</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>))]
+    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGRect</span>] = []
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rowHeight</span> = <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">height</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>) }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingSubviews</span> = <span class="hljs-identifier">subviews</span>
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">endIndex</span> = <span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>+<span class="hljs-identifier">child</span>.<span class="hljs-identifier">numberOfChildren</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>..&lt;<span class="hljs-identifier">endIndex</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">rowHeight</span>), <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">childSubviews</span>, <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">childRects</span>)
+        <span class="hljs-identifier">remainingSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">endIndex</span>...]
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-782"><a data-pagefind-ignore href="?t=782#t-782" title="Play at 13:02">13:02</a> Currently, we're using <code>.zero</code> for the rect's origin, but we should pass this value in as a parameter. Later on, we'll be modifying the origin as we iterate over the children of the split item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-keyword">if</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+        <span class="hljs-keyword">return</span> [.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>))]
+    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-807"><a data-pagefind-ignore href="?t=807#t-807" title="Play at 13:27">13:27</a> The <code>sizeThatFits</code> method of <code>BentoLayout</code> needs to return a size. For this, we call <code>rects</code> to compute the rects for the entire subviews collection, and then we create a union of these rects to find out the size of the layout:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">BentoLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">split</span>: <span class="hljs-type">SplitItem</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">allRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">split</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>[...], <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>, <span class="hljs-identifier">origin</span>: .<span class="hljs-identifier">zero</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">allRects</span>.<span class="hljs-identifier">reduce</span>(<span class="hljs-identifier">CGRect</span>.<span class="hljs-identifier">null</span>, { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">union</span>(<span class="hljs-identifier">$1</span>) }).<span class="hljs-identifier">size</span>
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+}
+</code></pre>
+<p id="t-854"><a data-pagefind-ignore href="?t=854#t-854" title="Play at 14:14">14:14</a> In <code>placeSubviews</code>, we call <code>rects</code> again. We make sure to use the origin from the passed-in <code>bounds</code> rect this time. Then, we zip the subviews and the computed rects, so that we can place each subview in a rect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">BentoLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">allRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">split</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>[...], <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-identifier">bounds</span>.<span class="hljs-identifier">origin</span>)
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">view</span>, <span class="hljs-identifier">rect</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">subviews</span>, <span class="hljs-identifier">allRects</span>) {
+            <span class="hljs-identifier">view</span>.<span class="hljs-identifier">place</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">origin</span>, <span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">size</span>))
+        }
+    }
+}
+</code></pre>
+<h2>Modifying the Origin</h2>
+<p id="t-909"><a data-pagefind-ignore href="?t=909#t-909" title="Play at 15:09">15:09</a> The subviews should now have the correct sizes, but they'll all be placed at the same location, because we're never modifying the origin we pass around. We're also not paying attention to the axis yet, but let's first focus on the origins.</p>
+<p id="t-940"><a data-pagefind-ignore href="?t=940#t-940" title="Play at 15:40">15:40</a> Before the for loop, we assign the origin to a <code>currentPosition</code> variable. At the end of each iteration, we move the <code>currentPosition</code> down by the height of the current row, which we get by taking the maximum height of the computed rects:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-keyword">if</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">isEmpty</span> {
+        <span class="hljs-keyword">return</span> [.<span class="hljs-identifier">init</span>(<span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">subviews</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">sizeThatFits</span>(<span class="hljs-identifier">proposal</span>))]
+    }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">CGRect</span>] = []
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rowHeight</span> = <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">height</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>) }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">remainingSubviews</span> = <span class="hljs-identifier">subviews</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">currentPosition</span> = <span class="hljs-identifier">origin</span>
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">endIndex</span> = <span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>+<span class="hljs-identifier">child</span>.<span class="hljs-identifier">numberOfChildren</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>..&lt;<span class="hljs-identifier">endIndex</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">rowHeight</span>), <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">childSubviews</span>, <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-identifier">origin</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">childRects</span>)
+        <span class="hljs-identifier">remainingSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">endIndex</span>...]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">actualHeight</span> = <span class="hljs-identifier">childRects</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">height</span> }.<span class="hljs-identifier">max</span>() ?? .<span class="hljs-identifier">zero</span>
+        <span class="hljs-identifier">currentPosition</span>.<span class="hljs-identifier">y</span> += <span class="hljs-identifier">actualHeight</span>
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-975"><a data-pagefind-ignore href="?t=975#t-975" title="Play at 16:15">16:15</a> We calculate the actual height from the rects instead of reusing the proposed <code>rowHeight</code>, because we can't assume we're always dealing with flexible views, and so the actual size can be different from the proposed size.</p>
+<p id="t-1003"><a data-pagefind-ignore href="?t=1003#t-1003" title="Play at 16:43">16:43</a> Let's see what happens if we put <code>BentoLayout</code> to use:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">items</span> = <span class="hljs-identifier">sampleColors</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Item</span>(<span class="hljs-identifier">color</span>: <span class="hljs-identifier">$0</span>) }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">BentoLayout</span>(<span class="hljs-identifier">split</span>: <span class="hljs-identifier">sample</span>) {
+            <span class="hljs-identifier">ForEach</span>(<span class="hljs-identifier">items</span>) { <span class="hljs-identifier">item</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">item</span>.<span class="hljs-identifier">color</span>
+                    .<span class="hljs-identifier">onTapGesture</span> {
+                        <span class="hljs-identifier">items</span>.<span class="hljs-identifier">removeAll</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">id</span> == <span class="hljs-identifier">item</span>.<span class="hljs-identifier">id</span> }
+                    }
+            }
+        }
+        .<span class="hljs-identifier">animation</span>(.<span class="hljs-identifier">default</span>.<span class="hljs-identifier">speed</span>(<span class="hljs-number">0.2</span>), <span class="hljs-identifier">value</span>: <span class="hljs-identifier">items</span>)
+    }
+}
+</code></pre>
+<p id="t-1043"><a data-pagefind-ignore href="?t=1043#t-1043" title="Play at 17:23">17:23</a> Our code crashes where we update the <code>remainingSubviews</code> slice, because subscripting with a range doesn't work if the slice is empty. Instead, we should call <code>removeFirst</code> with the number of views we've handled in the current iteration:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">removeFirst</span>(<span class="hljs-identifier">child</span>.<span class="hljs-identifier">numberOfChildren</span>)
+</code></pre>
+<p id="t-1075"><a data-pagefind-ignore href="?t=1075#t-1075" title="Play at 17:55">17:55</a> Interestingly, we now see a black rectangle covering the entire view. The problem is that we're not placing every subview, because there are more views than slots in our layout:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/412-1.jpeg" alt="" /></p>
+<p id="t-1094"><a data-pagefind-ignore href="?t=1094#t-1094" title="Play at 18:14">18:14</a> We comment out the last colors one by one, until we stop seeing a fullscreen color. At that point, we only see a green rectangle that's a third of the screen high. This is a position problem, and we notice that we're still using <code>origin</code> instead of <code>currentPosition</code> for the child rects:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">childRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">childProposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">childSubviews</span>, <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-identifier">currentPosition</span>)
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/412-2.jpeg" alt="" /></p>
+<p id="t-1127"><a data-pagefind-ignore href="?t=1127#t-1127" title="Play at 18:47">18:47</a> Now we see some blue, green, and teal, but the other colors are missing, and the colors we do see aren't laid out correctly. Perhaps it's time to move on to handling more than one layout axis.</p>
+<h2>Flipping the Axis</h2>
+<p id="t-1200"><a data-pagefind-ignore href="?t=1200#t-1200" title="Play at 20:00">20:00</a> For the recursive call of <code>rects</code>, we use our previously written helper, <code>axis.other</code>, to flip the axis for the children of the current split item:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">childRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">childProposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">childSubviews</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-identifier">axis</span>.<span class="hljs-identifier">other</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-identifier">currentPosition</span>)
+</code></pre>
+<p id="t-1219"><a data-pagefind-ignore href="?t=1219#t-1219" title="Play at 20:19">20:19</a> And instead of only computing the current row's height proposal, we want to divide both components of the proposed size by the number of children. For this, we write a division method in an extension of <code>ProposedViewSize</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">ProposedViewSize</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">func</span> /(<span class="hljs-identifier">lhs</span>: <span class="hljs-type">Self</span>, <span class="hljs-identifier">rhs</span>: <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-type">Self</span> {
+        .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">width</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / <span class="hljs-identifier">rhs</span> }, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">lhs</span>.<span class="hljs-identifier">height</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> / <span class="hljs-identifier">rhs</span> })
+    }
+}
+</code></pre>
+<p id="t-1274"><a data-pagefind-ignore href="?t=1274#t-1274" title="Play at 21:14">21:14</a> Now we can divide the proposed size by the number of children in the split item and compute the proposal for the children by looking at the axis and taking either the width or the height from the divided size:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">let</span> <span class="hljs-identifier">dividedProposal</span> = <span class="hljs-identifier">proposal</span> / .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span>.<span class="hljs-identifier">count</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">childProposal</span> = <span class="hljs-identifier">axis</span> == .<span class="hljs-identifier">vertical</span> ? <span class="hljs-identifier">ProposedViewSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">dividedProposal</span>.<span class="hljs-identifier">height</span>) : .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">dividedProposal</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">proposal</span>.<span class="hljs-identifier">height</span>)
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1393"><a data-pagefind-ignore href="?t=1393#t-1393" title="Play at 23:13">23:13</a> We also have to change the way we modify the <code>currentPosition</code> origin, depending on the axis. If the axis is vertical, we move the origin down by the height of the tallest child rect. If the axis is horizontal, we move the origin to the right by the width of the widest child rect:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-type">SplitItem</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Layout</span>.<span class="hljs-type">Subviews</span>.<span class="hljs-type">SubSequence</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-type">Axis</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-type">CGPoint</span>) -&gt; [<span class="hljs-type">CGRect</span>] {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">for</span> <span class="hljs-identifier">child</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">item</span>.<span class="hljs-identifier">children</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">endIndex</span> = <span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>+<span class="hljs-identifier">child</span>.<span class="hljs-identifier">numberOfChildren</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSubviews</span> = <span class="hljs-identifier">remainingSubviews</span>[<span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">startIndex</span>..&lt;<span class="hljs-identifier">endIndex</span>]
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">child</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">childProposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">childSubviews</span>, <span class="hljs-identifier">axis</span>: <span class="hljs-identifier">axis</span>.<span class="hljs-identifier">other</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-identifier">currentPosition</span>)
+        <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">contentsOf</span>: <span class="hljs-identifier">childRects</span>)
+        <span class="hljs-identifier">remainingSubviews</span>.<span class="hljs-identifier">removeFirst</span>(<span class="hljs-identifier">child</span>.<span class="hljs-identifier">numberOfChildren</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">axis</span> == .<span class="hljs-identifier">vertical</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">actualHeight</span> = <span class="hljs-identifier">childRects</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">height</span> }.<span class="hljs-identifier">max</span>() ?? .<span class="hljs-identifier">zero</span>
+            <span class="hljs-identifier">currentPosition</span>.<span class="hljs-identifier">y</span> += <span class="hljs-identifier">actualHeight</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">actualWidth</span> = <span class="hljs-identifier">childRects</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">width</span> }.<span class="hljs-identifier">max</span>() ?? .<span class="hljs-identifier">zero</span>
+            <span class="hljs-identifier">currentPosition</span>.<span class="hljs-identifier">x</span> += <span class="hljs-identifier">actualWidth</span>
+        }
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>
+}
+</code></pre>
+<p id="t-1456"><a data-pagefind-ignore href="?t=1456#t-1456" title="Play at 24:16">24:16</a> Now things are looking much better:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/412-3.jpeg" alt="" /></p>
+<p id="t-1469"><a data-pagefind-ignore href="?t=1469#t-1469" title="Play at 24:29">24:29</a> The tap gesture to remove a view is still in place, but if we try tapping a view, we get another crash. This happens when there aren't enough subviews to fill the layout. Let's bring back the colors we commented out before.</p>
+<p id="t-1508"><a data-pagefind-ignore href="?t=1508#t-1508" title="Play at 25:08">25:08</a> Now we see the array's last color overlaid on everything else, because it doesn't get placed by <code>BentoLayout</code>. After going through the layout, we should do something with the extra views that are still in <code>remainingSubview</code>. For example, we could place them at the origin with a proposed size of <code>.zero</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">BentoLayout</span>: <span class="hljs-type">Layout</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">split</span>: <span class="hljs-type">SplitItem</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">placeSubviews</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">bounds</span>: <span class="hljs-type">CGRect</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-type">ProposedViewSize</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-type">Subviews</span>, <span class="hljs-identifier">cache</span>: <span class="hljs-keyword">inout</span> ()) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">allRects</span> = <span class="hljs-identifier">rects</span>(<span class="hljs-identifier">item</span>: <span class="hljs-identifier">split</span>, <span class="hljs-identifier">proposal</span>: <span class="hljs-identifier">proposal</span>, <span class="hljs-identifier">subviews</span>: <span class="hljs-identifier">subviews</span>[...], <span class="hljs-identifier">axis</span>: .<span class="hljs-identifier">vertical</span>, <span class="hljs-identifier">origin</span>: <span class="hljs-identifier">bounds</span>.<span class="hljs-identifier">origin</span>)
+        <span class="hljs-keyword">for</span> (<span class="hljs-identifier">view</span>, <span class="hljs-identifier">rect</span>) <span class="hljs-keyword">in</span> <span class="hljs-identifier">zip</span>(<span class="hljs-identifier">subviews</span>, <span class="hljs-identifier">allRects</span>) {
+            <span class="hljs-identifier">view</span>.<span class="hljs-identifier">place</span>(<span class="hljs-identifier">at</span>: <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">origin</span>, <span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(<span class="hljs-identifier">rect</span>.<span class="hljs-identifier">size</span>))
+        }
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">view</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">subviews</span>.<span class="hljs-identifier">dropFirst</span>(<span class="hljs-identifier">split</span>.<span class="hljs-identifier">numberOfChildren</span>) {
+            <span class="hljs-identifier">view</span>.<span class="hljs-identifier">place</span>(<span class="hljs-identifier">at</span>: .<span class="hljs-identifier">zero</span>, <span class="hljs-identifier">proposal</span>: .<span class="hljs-identifier">init</span>(.<span class="hljs-identifier">zero</span>))
+        }
+    }
+}
+</code></pre>
+<p id="t-1544"><a data-pagefind-ignore href="?t=1544#t-1544" title="Play at 25:44">25:44</a> This will work fine for our current setup, because colors are infinitely flexible views, and they'll shrink down to a size of zero, but less flexible views will still show up at the origin.</p>
+<p id="t-1560"><a data-pagefind-ignore href="?t=1560#t-1560" title="Play at 26:00">26:00</a> But at least the views now animate when we tap to remove one of the colors. We can also see that this opens up a spot in the layout for the next color, which comes flying in from the top-left corner, because that's where we've placed the extra views.</p>
+<h2>Still to Do</h2>
+<p id="t-1572"><a data-pagefind-ignore href="?t=1572#t-1572" title="Play at 26:12">26:12</a> There's still the issue that we may not have enough views for the layout, because when we keep removing colors, we get another crash. That's something we have to fix.</p>
+<p id="t-1578"><a data-pagefind-ignore href="?t=1578#t-1578" title="Play at 26:18">26:18</a> Besides fixing the crash, there are still many possible improvements. We might want to add spacing, for example. It'd also be interesting to see what happens if we can modify the <code>SplitItem</code> to move the subviews around. Or, we could swap out the <code>BentoLayout</code> entirely and switch to a <code>VStackLayout</code>, and we should get the animation for free. Let's take a stab at some of these things next time.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode412.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E412-bento-layout-part-3" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E412-bento-layout-part-3">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">July 5, 2024</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

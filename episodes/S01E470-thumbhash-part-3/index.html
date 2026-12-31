@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThumbHash (Part 3) - Swift Talk - objc.io</title>
+  <meta name="description" content="We extend our discrete cosine transform to work in two dimensions to be able to apply it to image data.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI"><meta data-pagefind-meta="date[content]" content="Nov 28, 2025"><meta data-pagefind-meta="duration[content]" content="21 min"><meta data-pagefind-meta="number[content]" content="470"><meta data-pagefind-meta="synopsis[content]" content="We extend our discrete cosine transform to work in two dimensions to be able to apply it to image data."><meta data-pagefind-filter="collection[content]" content="swiftui"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/2084233967-ec983bc523f5968ef56215b90eac9ac697f65dce7c62507d90bd3b2644d6faf4-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E470-thumbhash-part-3">
+  <meta property="og:title" content="ThumbHash (Part 3)"><meta property="og:description" content="We extend our discrete cosine transform to work in two dimensions to be able to apply it to image data.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E470-thumbhash-part-3">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/2084233967-ec983bc523f5968ef56215b90eac9ac697f65dce7c62507d90bd3b2644d6faf4-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 470</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">ThumbHash (Part 3)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/1141090603?dnt=1" title="ThumbHash (Part 3) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">21:19</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="41" href="?t=41#video"><span class="hover-cascade__underline">Setting Up</span><span class="ml-auto color-orange pl-">00:41</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="133" href="?t=133#video"><span class="hover-cascade__underline">Encoding in 2D</span><span class="ml-auto color-orange pl-">02:13</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="555" href="?t=555#video"><span class="hover-cascade__underline">Decoding the 2D Matrix</span><span class="ml-auto color-orange pl-">09:15</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="842" href="?t=842#video"><span class="hover-cascade__underline">Discarding High Frequencies</span><span class="ml-auto color-orange pl-">14:02</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We extend our discrete cosine transform to work in two dimensions to be able to apply it to image data.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p>Sorry for the bad audio in this episode — we screwed up the audio recording of this episode and had to use camera audio for backup. 😬</p>
+<p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we want to make our discrete cosine transform 2D. We start by making it work on a matrix of numbers, and later we'll try applying it to image pixels, which is the reason for making this work for 2D data. We already have encode/decode functions for the 1D case, so now we need to adapt those to work across two axes.</p>
+<h2>Setting Up</h2>
+<p id="t-41"><a data-pagefind-ignore href="?t=41#t-41" title="Play at 00:41">00:41</a> Let's set up a new content view for this, using a state property to define a simple, square matrix as our input:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;1,2,3,4\n5,6,7,8\n9,10,11,12\n15,16,17,18&quot;</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        
+    }
+}
+</code></pre>
+<p id="t-76"><a data-pagefind-ignore href="?t=76#t-76" title="Play at 01:16">01:16</a> In the <code>matrix</code> property, we parse the text input into an array of arrays of numbers: we first split on newline characters, and then we split each line on commas, and finally, we convert each substring to a number. It's easiest if we parse everything as <code>Double</code> upfront to avoid repeated conversions later on:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;1,2,3,4\n5,6,7,8\n9,10,11,12\n15,16,17,18&quot;</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">matrix</span>: [[<span class="hljs-type">Double</span>]] {
+        <span class="hljs-identifier">input</span>.<span class="hljs-identifier">split</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;\n&quot;</span>).<span class="hljs-identifier">map</span> {
+            <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">split</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;,&quot;</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">$0</span>)! }
+        }
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-108"><a data-pagefind-ignore href="?t=108#t-108" title="Play at 01:48">01:48</a> With that in place, we can use one text editor for editing the input string, and one text editor to show the parsed matrix in the UI:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">$input</span>)
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">matrix</span><span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+    }
+}
+</code></pre>
+<h2>Encoding in 2D</h2>
+<p id="t-133"><a data-pagefind-ignore href="?t=133#t-133" title="Play at 02:13">02:13</a> Now we need to implement encoding and decoding and verify that decoding returns the original result. We've written our 1D functions as top-level functions, so we can write a <code>dctEncode2D</code> function that uses them. We begin by mapping over the rows of the matrix, encoding each row. That gives us a matrix of coefficients:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">dctEncode2D</span>(<span class="hljs-identifier">input</span>: [[<span class="hljs-type">Double</span>]]) -&gt; [[<span class="hljs-type">Double</span>]] {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">dctEncode</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">$0</span>) }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">output</span>
+}
+</code></pre>
+<p id="t-198"><a data-pagefind-ignore href="?t=198#t-198" title="Play at 03:18">03:18</a> This is incomplete, because we're only encoding along the rows. This would work as a transform of each row independently, but it's less efficient and harder to discard higher-frequency data. So, to complete the 2D transform, we chain the encoding of the columns of coefficients.</p>
+<p id="t-252"><a data-pagefind-ignore href="?t=252#t-252" title="Play at 04:12">04:12</a> To keep things simple, we assert that the input matrix is square and non-empty. That simplifies indexing and avoids edge cases:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">dctEncode2D</span>(<span class="hljs-identifier">input</span>: [[<span class="hljs-type">Double</span>]]) -&gt; [[<span class="hljs-type">Double</span>]] {
+    <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">input</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">input</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">dctEncode</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">$0</span>) }
+    <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">input</span>.<span class="hljs-identifier">count</span> == <span class="hljs-identifier">input</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">count</span>) <span class="hljs-comment">// for now assume square matrix
+</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">output</span>
+}
+</code></pre>
+<p id="t-278"><a data-pagefind-ignore href="?t=278#t-278" title="Play at 04:38">04:38</a> For each column, we construct an array by taking the element at that column index from every row. We encode that column array, and then we write the resulting column coefficients back into the appropriate positions in the output matrix:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">dctEncode2D</span>(<span class="hljs-identifier">input</span>: [[<span class="hljs-type">Double</span>]]) -&gt; [[<span class="hljs-type">Double</span>]] {
+    <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">input</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">input</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">dctEncode</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">$0</span>) }
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">columns</span> = <span class="hljs-identifier">input</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">count</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rows</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">count</span>
+    <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">columns</span> == <span class="hljs-identifier">rows</span>) <span class="hljs-comment">// for now assume square matrix
+</span>    <span class="hljs-keyword">for</span> <span class="hljs-identifier">column</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">columns</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">columnData</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">row</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">row</span>[<span class="hljs-identifier">column</span>] }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">newColumnData</span> = <span class="hljs-identifier">dctEncode</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">columnData</span>)
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">row</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">rows</span> {
+            <span class="hljs-identifier">output</span>[<span class="hljs-identifier">row</span>][<span class="hljs-identifier">column</span>] = <span class="hljs-identifier">newColumnData</span>[<span class="hljs-identifier">row</span>]
+        }
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">output</span>
+}
+</code></pre>
+<p id="t-404"><a data-pagefind-ignore href="?t=404#t-404" title="Play at 06:44">06:44</a> The outer loop iterates over the columns, building and encoding each column array. In the inner loop, we store the values of each encoded column back into their rows to get a fully encoded matrix.</p>
+<p id="t-427"><a data-pagefind-ignore href="?t=427#t-427" title="Play at 07:07">07:07</a> Now we can encode the matrix and see the resulting coefficients:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">$input</span>)
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">dctEncode2D</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">matrix</span>)<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-446"><a data-pagefind-ignore href="?t=446#t-446" title="Play at 07:26">07:26</a> The output shows larger values in the beginning and smaller ones toward the bottom. To make it easier to read, we can round or truncate the coefficients for display:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">$input</span>)
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">dctEncode2D</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">matrix</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">rounded</span>() }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-510"><a data-pagefind-ignore href="?t=510#t-510" title="Play at 08:30">08:30</a> We can now see that the last two rows get close to zero for low-frequency inputs. If we input values with a higher frequency, it produces larger numbers in the bottom of the matrix.</p>
+<h2>Decoding the 2D Matrix</h2>
+<p id="t-555"><a data-pagefind-ignore href="?t=555#t-555" title="Play at 09:15">09:15</a> Next, we implement the inverse transform. This should probably mirror the steps of the encoding: first decode the columns, and then decode the rows. But we can start by copying the function and simply replacing the encodes with decodes, so that we can test our assumption:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">dctDecode2D</span>(<span class="hljs-identifier">input</span>: [[<span class="hljs-type">Double</span>]]) -&gt; [[<span class="hljs-type">Double</span>]] {
+    <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">input</span>.<span class="hljs-identifier">isEmpty</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-identifier">input</span> }
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">output</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">dctDecode</span>(<span class="hljs-identifier">coefficients</span>: <span class="hljs-identifier">$0</span>) }
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">columns</span> = <span class="hljs-identifier">input</span>[<span class="hljs-number">0</span>].<span class="hljs-identifier">count</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">rows</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">count</span>
+    <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">columns</span> == <span class="hljs-identifier">rows</span>) <span class="hljs-comment">// for now assume square matrix
+</span>    <span class="hljs-keyword">for</span> <span class="hljs-identifier">column</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">columns</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">columnData</span> = <span class="hljs-identifier">input</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">row</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">row</span>[<span class="hljs-identifier">column</span>] }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">newColumnData</span> = <span class="hljs-identifier">dctDecode</span>(<span class="hljs-identifier">coefficients</span>: <span class="hljs-identifier">columnData</span>)
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">row</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">rows</span> {
+            <span class="hljs-identifier">output</span>[<span class="hljs-identifier">row</span>][<span class="hljs-identifier">column</span>] = <span class="hljs-identifier">newColumnData</span>[<span class="hljs-identifier">row</span>]
+        }
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-identifier">output</span>
+}
+</code></pre>
+<p id="t-655"><a data-pagefind-ignore href="?t=655#t-655" title="Play at 10:55">10:55</a> Then we want to display the decoded output in our content view. We pull a computed <code>encoded</code> property out, and we decode and display it in another text view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;1,2,3,4\n5,6,7,8\n9,10,11,12\n15,16,17,18&quot;</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">encoded</span>: [[<span class="hljs-type">Double</span>]] {
+        <span class="hljs-identifier">dctEncode2D</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">matrix</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">matrix</span>: [[<span class="hljs-type">Double</span>]] {
+        <span class="hljs-identifier">input</span>.<span class="hljs-identifier">split</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;\n&quot;</span>).<span class="hljs-identifier">map</span> {
+            <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">split</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;,&quot;</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">$0</span>)! }
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">$input</span>)
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">encoded</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">rounded</span>() }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">dctDecode2D</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">encoded</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-710"><a data-pagefind-ignore href="?t=710#t-710" title="Play at 11:50">11:50</a> Surprisingly, the decoded values look correct already. If we change some input values, the roundtrip still reconstructs the input reasonably well. The result suggests that the transform and the inverse are working, even though the order in which we decode the rows and columns feels unintuitive.</p>
+<p id="t-764"><a data-pagefind-ignore href="?t=764#t-764" title="Play at 12:44">12:44</a> If we get rid of the rounding, we see small fractional errors due to numeric precision. Those small errors become more noticeable when the input contains high-frequency content. If we add random large values, the reconstruction deviates more visibly. That isn't surprising though — it's impossible to 100 percent accurately depict high-frequency data with a few cosine curves.</p>
+<h2>Discarding High Frequencies</h2>
+<p id="t-842"><a data-pagefind-ignore href="?t=842#t-842" title="Play at 14:02">14:02</a> Next, we want to experiment with zeroing out some coefficients to simulate lossy compression, like we did in 1D. We can see how setting selected coefficients to zero affects the decoded result.</p>
+<p id="t-872"><a data-pagefind-ignore href="?t=872#t-872" title="Play at 14:32">14:32</a> To do that, we compute a <code>lossyEncoded</code> matrix derived from <code>encoded</code>, where we replace some values with zeros. Typically, we should discard values starting at the bottom-right corner and moving diagonally to the top-left corner, but perhaps we can start by simply throwing away a number of columns and rows at once.</p>
+<p id="t-931"><a data-pagefind-ignore href="?t=931#t-931" title="Play at 15:31">15:31</a> We add a state property for the number of coefficients to keep, and we expose it with a slider. For simplicity, we type the number as a <code>Double</code>, so that we can quickly use a slider to control it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;1,2,3,4\n5,6,7,8\n9,10,11,12\n15,16,17,18&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">keep</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">4</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">$input</span>)
+        <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$keep</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">4</span>)
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">encoded</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">rounded</span>() }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">dctDecode2D</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">encoded</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-1010"><a data-pagefind-ignore href="?t=1010#t-1010" title="Play at 16:50">16:50</a> We implement a computed property that loops over the rows and columns of a copy of <code>encoded</code>, and for each element decides whether to keep it or set it to zero based on the <code>throwAway</code> threshold. This zeros out a block of coefficients near the high-frequency corner — not perfectly diagonal, but close enough for experimentation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">input</span> = <span class="hljs-string">&quot;1,2,3,4\n5,6,7,8\n9,10,11,12\n15,16,17,18&quot;</span>
+    @<span class="hljs-type">State</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">keep</span>: <span class="hljs-type">Double</span> = <span class="hljs-number">4</span>
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">encoded</span>: [[<span class="hljs-type">Double</span>]] {
+        <span class="hljs-identifier">dctEncode2D</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">matrix</span>)
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">lossyEncoded</span>: [[<span class="hljs-type">Double</span>]] {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">enc</span> = <span class="hljs-identifier">encoded</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-identifier">row</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">enc</span>.<span class="hljs-identifier">count</span> {
+            <span class="hljs-keyword">for</span> <span class="hljs-identifier">column</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..&lt;<span class="hljs-identifier">enc</span>[<span class="hljs-identifier">row</span>].<span class="hljs-identifier">count</span> {
+                <span class="hljs-keyword">if</span> <span class="hljs-identifier">column</span> &gt;= <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">keep</span>) || <span class="hljs-identifier">row</span> &gt;= <span class="hljs-identifier">Int</span>(<span class="hljs-identifier">keep</span>) {
+                    <span class="hljs-identifier">enc</span>[<span class="hljs-identifier">row</span>][<span class="hljs-identifier">column</span>] = <span class="hljs-number">0</span>
+                }
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">enc</span>
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">matrix</span>: [[<span class="hljs-type">Double</span>]] {
+        <span class="hljs-identifier">input</span>.<span class="hljs-identifier">split</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;\n&quot;</span>).<span class="hljs-identifier">map</span> {
+            <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">split</span>(<span class="hljs-identifier">separator</span>: <span class="hljs-string">&quot;,&quot;</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">Double</span>(<span class="hljs-identifier">$0</span>)! }
+        }
+    }
+
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">body</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: <span class="hljs-identifier">$input</span>)
+        <span class="hljs-identifier">Slider</span>(<span class="hljs-identifier">value</span>: <span class="hljs-identifier">$keep</span>, <span class="hljs-identifier">in</span>: <span class="hljs-number">0</span>...<span class="hljs-number">4</span>)
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">encoded</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">rounded</span>() }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">lossyEncoded</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">rounded</span>() }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+        <span class="hljs-identifier">TextEditor</span>(<span class="hljs-identifier">text</span>: .<span class="hljs-identifier">constant</span>(<span class="hljs-string">&quot;</span>\<span class="hljs-string">(</span><span class="hljs-identifier">dctDecode2D</span>(<span class="hljs-identifier">input</span>: <span class="hljs-identifier">lossyEncoded</span>).<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">$0</span> }}<span class="hljs-string">)</span><span class="hljs-string">&quot;</span>))
+    }
+}
+</code></pre>
+<p id="t-1203"><a data-pagefind-ignore href="?t=1203#t-1203" title="Play at 20:03">20:03</a> As we play with the slider, we can see values being replaced with zeros at the ends of our rows and columns. If we move the slider back up, the values come back.</p>
+<p id="t-1223"><a data-pagefind-ignore href="?t=1223#t-1223" title="Play at 20:23">20:23</a> When we remove one level of the coefficients, we can see zeros appearing in the decoded output. We're not sure if that's because the chosen elimination pattern is incorrect — diagonal removal from the lower-right corner may be more appropriate — or if there's an issue in the decoding. Next time, we can experiment with better removal patterns, and then maybe render some actual image data.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode470.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E470-thumbhash-part-3" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E470-thumbhash-part-3">Sample Code</a></h3><p class="color-gray-50">Written in Swift 6.0</p></div></li></ul></section>
+        
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">November 28, 2025</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

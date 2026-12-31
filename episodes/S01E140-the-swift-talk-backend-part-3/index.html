@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Swift Talk Backend (Part 3) - Swift Talk - objc.io</title>
+  <meta name="description" content="To finish up the team member signup, we use a CSRF-validated POST request and then write a test for what we&#39;ve built.">
+  <meta data-pagefind-meta="collection[content]" content="Server-Side Swift"><meta data-pagefind-meta="date[content]" content="Feb 22, 2019"><meta data-pagefind-meta="duration[content]" content="21 min"><meta data-pagefind-meta="number[content]" content="140"><meta data-pagefind-meta="synopsis[content]" content="To finish up the team member signup, we use a CSRF-validated POST request and then write a test for what we&#39;ve built."><meta data-pagefind-filter="collection[content]" content="server-side-swift"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/758836751-c41ea8e479f4dd3f24d02d5f510bbaff3c1e23e4d405039d94f84003c149e07d-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E140-the-swift-talk-backend-part-3">
+  <meta property="og:title" content="The Swift Talk Backend (Part 3)"><meta property="og:description" content="To finish up the team member signup, we use a CSRF-validated POST request and then write a test for what we&#39;ve built.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E140-the-swift-talk-backend-part-3">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/758836751-c41ea8e479f4dd3f24d02d5f510bbaff3c1e23e4d405039d94f84003c149e07d-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 140</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">The Swift Talk Backend (Part 3)</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/316753315?dnt=1" title="The Swift Talk Backend (Part 3) — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">20:59</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="38" href="?t=38#video"><span class="hover-cascade__underline">Invalidating Signup Links</span><span class="ml-auto color-orange pl-">00:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="282" href="?t=282#video"><span class="hover-cascade__underline">CSRF</span><span class="ml-auto color-orange pl-">04:42</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="444" href="?t=444#video"><span class="hover-cascade__underline">Resetting the Team Token</span><span class="ml-auto color-orange pl-">07:24</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="568" href="?t=568#video"><span class="hover-cascade__underline">Testing the Signup Flow</span><span class="ml-auto color-orange pl-">09:28</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="791" href="?t=791#video"><span class="hover-cascade__underline">Testing with a Non-Subscribed User</span><span class="ml-auto color-orange pl-">13:11</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1066" href="?t=1066#video"><span class="hover-cascade__underline">About Testing</span><span class="ml-auto color-orange pl-">17:46</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1188" href="?t=1188#video"><span class="hover-cascade__underline">Conclusion</span><span class="ml-auto color-orange pl-">19:48</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>To finish up the team member signup, we use a CSRF-validated POST request and then write a test for what we've built.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> In this episode, we're going to first add the functionality to invalidate signup links for team members, which can be useful if, for example, the link has been shared too many times. And second, we'll write a test for signing up as a team member.</p>
+<h2>Invalidating Signup Links</h2>
+<p id="t-38"><a data-pagefind-ignore href="?t=38#t-38" title="Play at 00:38">00:38</a> A user can find a signup link on their team members page, which they can then share with people who may join their team. Next to this link, we want to add a button that invalidates the link by generating a new token.</p>
+<p id="t-51"><a data-pagefind-ignore href="?t=51#t-51" title="Play at 00:51">00:51</a> We use the <code>button</code> helper to add a link in the view code. This helper takes a few parameters: the route to open (which we'll create in a bit), a text child node for the title, and a string with CSS classes. It also offers the possibility to ask the user to confirm the action. This is useful for warning the user that the current link will be invalidated and for offering them a chance to cancel:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">Node</span>.<span class="hljs-identifier">button</span>(<span class="hljs-identifier">to</span>: .<span class="hljs-identifier">account</span>(.<span class="hljs-identifier">invalidateTeamToken</span>), [<span class="hljs-string">&quot;Generate New Signup Link&quot;</span>], <span class="hljs-identifier">classes</span>: <span class="hljs-identifier">blueButtonClasses</span>, <span class="hljs-identifier">confirm</span>: <span class="hljs-string">&quot;This invalidates the current signup link. Do you want to proceed?&quot;</span>)
+</code></pre>
+<p id="t-155"><a data-pagefind-ignore href="?t=155#t-155" title="Play at 02:35">02:35</a> Then we create the new route that the button points to by adding a case to the <code>Route.Account</code> enum:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">indirect</span> <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Route</span>: <span class="hljs-type">Equatable</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">case</span> <span class="hljs-identifier">account</span>(<span class="hljs-type">Account</span>)
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">enum</span> <span class="hljs-identifier">Account</span>: <span class="hljs-type">Equatable</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> <span class="hljs-identifier">invalidateTeamToken</span>
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-187"><a data-pagefind-ignore href="?t=187#t-187" title="Play at 03:07">03:07</a> And we have to add the route to the router. Before, we had to provide transform functions for parameters, but this route doesn't have any parameters, so we only need to specify the constant for the routing library to do its job:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">private</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">accountRoutes</span>: <span class="hljs-type">Router</span>&lt;<span class="hljs-type">Route</span>&gt; = [
+    .<span class="hljs-identifier">c</span>(<span class="hljs-string">&quot;account&quot;</span>) / [
+        <span class="hljs-comment">// ...
+</span>        .<span class="hljs-identifier">c</span>(<span class="hljs-string">&quot;invalidate_team_token&quot;</span>, .<span class="hljs-identifier">invalidateTeamToken</span>),
+        <span class="hljs-comment">// ...
+</span>    ].<span class="hljs-identifier">choice</span>(),
+     <span class="hljs-identifier">register</span>,
+    ].<span class="hljs-identifier">choice</span>().<span class="hljs-identifier">transform</span>(<span class="hljs-identifier">Route</span>.<span class="hljs-identifier">account</span>, { <span class="hljs-identifier">r</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-keyword">guard</span> <span class="hljs-keyword">case</span> <span class="hljs-keyword">let</span> .<span class="hljs-identifier">account</span>(<span class="hljs-identifier">x</span>) = <span class="hljs-identifier">r</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">x</span>
+    })
+</code></pre>
+<p id="t-243"><a data-pagefind-ignore href="?t=243#t-243" title="Play at 04:03">04:03</a> We get a compiler error saying we have to handle the new route in the interpreter, but we just add a fatal error so that we can at least test the button:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Route</span>.<span class="hljs-type">Account</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpret</span>&lt;<span class="hljs-identifier">I</span>: <span class="hljs-type">Interp</span>&gt;() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">I</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">requireSession</span> { <span class="hljs-keyword">try</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">interpret2</span>(<span class="hljs-identifier">session</span>: <span class="hljs-identifier">$0</span>)}
+    }
+    
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpret2</span>&lt;<span class="hljs-identifier">I</span>: <span class="hljs-type">Interp</span>&gt;(<span class="hljs-identifier">session</span> <span class="hljs-identifier">sess</span>: <span class="hljs-type">Session</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">I</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">invalidateTeamToken</span>:
+            <span class="hljs-identifier">fatalError</span>()
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-269"><a data-pagefind-ignore href="?t=269#t-269" title="Play at 04:29">04:29</a> We build the server and refresh the page to see the button. If we click it, a confirmation dialog pops up asking if we wish to continue or cancel.</p>
+<h2>CSRF</h2>
+<p id="t-282"><a data-pagefind-ignore href="?t=282#t-282" title="Play at 04:42">04:42</a> When we inspect the button element in the browser, we see that it's part of a form that also includes a cross-site request forgery (CSRF) token:</p>
+<pre><code class="language-html">&lt;form accept-charset=&quot;UTF-8&quot; class=&quot; button_to&quot; action=&quot;/account/invalidate_team_token&quot; method=&quot;POST&quot;&gt;
+  &lt;input type=&quot;hidden&quot; value=&quot;48b27d02-706b-476b-8343-4fe33f800536&quot; id=&quot;csrf&quot; name=&quot;csrf&quot;&gt;
+  &lt;button data-confirm=&quot;This invalidates the current signup link. Do you want to proceed?&quot; class=&quot; c-button c-button--blue&quot; type=&quot;submit&quot;&gt; Generate New Signup Link &lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<p id="t-296"><a data-pagefind-ignore href="?t=296#t-296" title="Play at 04:56">04:56</a> With this token, we can check that a received POST request actually comes from the user. Otherwise, a third party could send a link pointing to the route that invalidates our team token and, if we're logged in and open the link, it would do just that. By checking the CSRF token, we confirm that the request actually originates from the logged-in user.</p>
+<p id="t-333"><a data-pagefind-ignore href="?t=333#t-333" title="Play at 05:33">05:33</a> The <code>button</code> helper we used automatically inserted this token, and in the interpreter, we use another helper to validate the request:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Route</span>.<span class="hljs-type">Account</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpret</span>&lt;<span class="hljs-identifier">I</span>: <span class="hljs-type">Interp</span>&gt;() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">I</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">requireSession</span> { <span class="hljs-keyword">try</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">interpret2</span>(<span class="hljs-identifier">session</span>: <span class="hljs-identifier">$0</span>)}
+    }
+    
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpret2</span>&lt;<span class="hljs-identifier">I</span>: <span class="hljs-type">Interp</span>&gt;(<span class="hljs-identifier">session</span> <span class="hljs-identifier">sess</span>: <span class="hljs-type">Session</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">I</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">invalidateTeamToken</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">verifiedPost</span>(<span class="hljs-identifier">do</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">write</span>(<span class="hljs-string">&quot;TODO&quot;</span>)
+            })
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-374"><a data-pagefind-ignore href="?t=374#t-374" title="Play at 06:14">06:14</a> When we click the button, we end up on the invalidate route, which says &quot;TODO.&quot; If we tamper with the CSRF token in the browser inspector by changing a character, and if we then click the button, we don't reach the same route, but instead we end up with an error message saying something went wrong.</p>
+<p id="t-425"><a data-pagefind-ignore href="?t=425#t-425" title="Play at 07:05">07:05</a> The <code>verifiedPost</code> helper does this security check for us by looking for the CSRF token in the POST data of the request and comparing this received token to the user's token.</p>
+<h2>Resetting the Team Token</h2>
+<p id="t-444"><a data-pagefind-ignore href="?t=444#t-444" title="Play at 07:24">07:24</a> Now that we know we have a verified POST request, we can take the next step and update the user's team token to invalidate the current signup link.</p>
+<p>We retrieve the user's data from the session in the form of a <code>Row&lt;UserData&gt;</code> — i.e. a <code>Row</code> struct that wraps an ID and a <code>UserData</code>. <code>UserData</code> is one of our structs whose fields correspond with a database table's columns, in order to be automatically inserted into and retrieved from the database. But it doesn't have an ID. The <code>Row</code> type stores the ID, and through its <code>data</code> property, we can access all other fields:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Row</span>&lt;<span class="hljs-identifier">Element</span>: <span class="hljs-type">Codable</span>&gt;: <span class="hljs-type">Codable</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">id</span>: <span class="hljs-type">UUID</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">data</span>: <span class="hljs-type">Element</span>
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-494"><a data-pagefind-ignore href="?t=494#t-494" title="Play at 08:14">08:14</a> We set a new team token:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">user</span> = <span class="hljs-identifier">sess</span>.<span class="hljs-identifier">user</span>
+<span class="hljs-identifier">user</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">teamToken</span> = <span class="hljs-identifier">UUID</span>()
+</code></pre>
+<p id="t-502"><a data-pagefind-ignore href="?t=502#t-502" title="Play at 08:22">08:22</a> This only updates the team token in our local copy of the user. To update the user in the database, we let <code>UserData</code> generate an update query:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">user</span>.<span class="hljs-identifier">update</span>()
+</code></pre>
+<p id="t-538"><a data-pagefind-ignore href="?t=538#t-538" title="Play at 08:58">08:58</a> After we run the query, we redirect back to the team members page:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Route</span>.<span class="hljs-type">Account</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpret</span>&lt;<span class="hljs-identifier">I</span>: <span class="hljs-type">Interp</span>&gt;() <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">I</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">requireSession</span> { <span class="hljs-keyword">try</span> <span class="hljs-keyword">self</span>.<span class="hljs-identifier">interpret2</span>(<span class="hljs-identifier">session</span>: <span class="hljs-identifier">$0</span>)}
+    }
+    
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">interpret2</span>&lt;<span class="hljs-identifier">I</span>: <span class="hljs-type">Interp</span>&gt;(<span class="hljs-identifier">session</span> <span class="hljs-identifier">sess</span>: <span class="hljs-type">Session</span>) <span class="hljs-keyword">throws</span> -&gt; <span class="hljs-type">I</span> {
+        <span class="hljs-keyword">switch</span> <span class="hljs-keyword">self</span> {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">case</span> .<span class="hljs-identifier">invalidateTeamToken</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">verifiedPost</span>(<span class="hljs-identifier">do</span>: { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-keyword">var</span> <span class="hljs-identifier">user</span> = <span class="hljs-identifier">sess</span>.<span class="hljs-identifier">user</span>
+                <span class="hljs-identifier">user</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">teamToken</span> = <span class="hljs-identifier">UUID</span>()
+                <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">query</span>(<span class="hljs-identifier">user</span>.<span class="hljs-identifier">update</span>()) { <span class="hljs-keyword">_</span> <span class="hljs-keyword">in</span>
+                    <span class="hljs-keyword">return</span> <span class="hljs-identifier">I</span>.<span class="hljs-identifier">redirect</span>(<span class="hljs-identifier">to</span>: .<span class="hljs-identifier">account</span>(.<span class="hljs-identifier">teamMembers</span>))
+                }
+            })
+        <span class="hljs-comment">// ...
+</span>        }
+    }
+}
+</code></pre>
+<p id="t-548"><a data-pagefind-ignore href="?t=548#t-548" title="Play at 09:08">09:08</a> We refresh the team members page, click the &quot;Generate New Signup Link&quot; button, confirm to proceed, and get a link with a newly generated token. That completes our first task.</p>
+<h2>Testing the Signup Flow</h2>
+<p id="t-568"><a data-pagefind-ignore href="?t=568#t-568" title="Play at 09:28">09:28</a> The second thing we want to do today is test the team member signup. More specifically, we want to test the flow, starting from entering on the landing page, and ending with being added as a team member and arriving on the homepage.</p>
+<p id="t-602"><a data-pagefind-ignore href="?t=602#t-602" title="Play at 10:02">10:02</a> It's not important how the pages look, but we want to check that each page in the signup flow is connected to the correct route — the landing page should contain a login link to GitHub with a continuation back to us — and if so, we test that the correct queries are executed.</p>
+<p id="t-637"><a data-pagefind-ignore href="?t=637#t-637" title="Play at 10:37">10:37</a> We add our first test and start with the team member signup landing page without a session (i.e. the user is not logged in). We need a team token for the team member signup route, and we take this token from a fake subscribed user:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testTeamMemberSignup</span>() <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">token</span> = <span class="hljs-identifier">subscribedUser</span>.<span class="hljs-identifier">user</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">teamToken</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">subscribeWithoutASession</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Flow</span>.<span class="hljs-identifier">landingPage</span>(<span class="hljs-identifier">session</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">Route</span>.<span class="hljs-identifier">teamMemberSignup</span>(<span class="hljs-identifier">token</span>: <span class="hljs-identifier">token</span>))
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-734"><a data-pagefind-ignore href="?t=734#t-734" title="Play at 12:14">12:14</a> Now we want to verify that this page links to the login route with the correct continuation:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">testTeamMemberSignup</span>() <span class="hljs-keyword">throws</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">token</span> = <span class="hljs-identifier">subscribedUser</span>.<span class="hljs-identifier">user</span>.<span class="hljs-identifier">data</span>.<span class="hljs-identifier">teamToken</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">subscribeWithoutASession</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Flow</span>.<span class="hljs-identifier">landingPage</span>(<span class="hljs-identifier">session</span>: <span class="hljs-keyword">nil</span>, <span class="hljs-identifier">Route</span>.<span class="hljs-identifier">teamMemberSignup</span>(<span class="hljs-identifier">token</span>: <span class="hljs-identifier">token</span>))
+    <span class="hljs-identifier">subscribeWithoutASession</span>.<span class="hljs-identifier">verify</span> { <span class="hljs-identifier">page</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">testLinksTo</span>(<span class="hljs-identifier">page</span>, <span class="hljs-identifier">route</span>: .<span class="hljs-identifier">login</span>(<span class="hljs-identifier">continue</span>: .<span class="hljs-identifier">account</span>(.<span class="hljs-identifier">joinTeam</span>(<span class="hljs-identifier">token</span>: <span class="hljs-identifier">token</span>))))
+    }
+}
+</code></pre>
+<p id="t-767"><a data-pagefind-ignore href="?t=767#t-767" title="Play at 12:47">12:47</a> This runs and the test succeeds. We check that this actually generates an error by changing the continuation to <code>.home</code>, and it fails like we expect.</p>
+<h2>Testing with a Non-Subscribed User</h2>
+<p id="t-791"><a data-pagefind-ignore href="?t=791#t-791" title="Play at 13:11">13:11</a> Next, we test the flow with an already logged-in user who doesn't have premium access and isn't yet a team member. We create another test landing page:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">notSubscribed</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Flow</span>.<span class="hljs-identifier">landingPage</span>(<span class="hljs-identifier">session</span>: <span class="hljs-identifier">nonSubscribedUser</span>, .<span class="hljs-identifier">account</span>(.<span class="hljs-identifier">joinTeam</span>(<span class="hljs-identifier">token</span>: <span class="hljs-identifier">token</span>)))
+</code></pre>
+<p id="t-847"><a data-pagefind-ignore href="?t=847#t-847" title="Play at 14:07">14:07</a> If we already run the test with this statement, we get a failure because of a missing query. This makes sense, because the chosen route tries to load the team manager from the database and the test session doesn't yet know how to handle this query.</p>
+<p>We add the query to the expected queries for this landing page, along with the result that the test session should use — i.e. the subscribed user from whom we took the token:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">notSubscribed</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Flow</span>.<span class="hljs-identifier">landingPage</span>(<span class="hljs-identifier">session</span>: <span class="hljs-identifier">nonSubscribedUser</span>, .<span class="hljs-identifier">account</span>(.<span class="hljs-identifier">joinTeam</span>(<span class="hljs-identifier">token</span>: <span class="hljs-identifier">token</span>)), <span class="hljs-identifier">queries</span>: [
+    <span class="hljs-identifier">QueryAndResult</span>(<span class="hljs-identifier">query</span>: <span class="hljs-identifier">Row</span>&lt;<span class="hljs-type">UserData</span>&gt;.<span class="hljs-identifier">select</span>(<span class="hljs-identifier">teamToken</span>: <span class="hljs-identifier">token</span>), <span class="hljs-identifier">response</span>: <span class="hljs-identifier">subscribedUser</span>.<span class="hljs-identifier">user</span>)
+])
+</code></pre>
+<p id="t-946"><a data-pagefind-ignore href="?t=946#t-946" title="Play at 15:46">15:46</a> The way queries are abstracted is almost the same as how we abstracted <a href="https://talk.objc.io/collections/networking">network requests</a>. And so the way we test queries is very similar to how we test networking code, as can be seen in the episode about <a href="https://talk.objc.io/episodes/S01E137-testing-networking-code">testing our tiny networking library</a>. In short, for each test, we list the queries we expect, together with the results that should be used for each query, and we verify that exactly these queries get executed.</p>
+<p id="t-980"><a data-pagefind-ignore href="?t=980#t-980" title="Play at 16:20">16:20</a> Our test still fails, because it's missing a query that adds the user to the team members. We add the expected query, which is the one we get from adding the non-subscribed user to the subscribed user's team members, and its result is void:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">let</span> <span class="hljs-identifier">notSubscribed</span> = <span class="hljs-keyword">try</span> <span class="hljs-identifier">Flow</span>.<span class="hljs-identifier">landingPage</span>(<span class="hljs-identifier">session</span>: <span class="hljs-identifier">nonSubscribedUser</span>, .<span class="hljs-identifier">account</span>(.<span class="hljs-identifier">joinTeam</span>(<span class="hljs-identifier">token</span>: <span class="hljs-identifier">token</span>)), <span class="hljs-identifier">queries</span>: [
+    <span class="hljs-identifier">QueryAndResult</span>(<span class="hljs-identifier">query</span>: <span class="hljs-identifier">Row</span>&lt;<span class="hljs-type">UserData</span>&gt;.<span class="hljs-identifier">select</span>(<span class="hljs-identifier">teamToken</span>: <span class="hljs-identifier">token</span>), <span class="hljs-identifier">response</span>: <span class="hljs-identifier">subscribedUser</span>.<span class="hljs-identifier">user</span>),
+    <span class="hljs-identifier">QueryAndResult</span>(<span class="hljs-identifier">query</span>: <span class="hljs-identifier">subscribedUser</span>.<span class="hljs-identifier">user</span>.<span class="hljs-identifier">addTeamMember</span>(<span class="hljs-identifier">id</span>: <span class="hljs-identifier">nonSubscribedUser</span>.<span class="hljs-identifier">user</span>.<span class="hljs-identifier">id</span>), <span class="hljs-identifier">response</span>: ())
+])
+</code></pre>
+<p id="t-1032"><a data-pagefind-ignore href="?t=1032#t-1032" title="Play at 17:12">17:12</a> Now the test succeeds. Finally, we can also verify that the page then redirects to <code>.home</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">try</span> <span class="hljs-identifier">notSubscribed</span>.<span class="hljs-identifier">verifyRedirect</span>(<span class="hljs-identifier">to</span>: .<span class="hljs-identifier">home</span>)
+</code></pre>
+<h2>About Testing</h2>
+<p id="t-1066"><a data-pagefind-ignore href="?t=1066#t-1066" title="Play at 17:46">17:46</a> We're able to write our tests this way because our interpreter never returns a raw HTML output string, but rather an abstraction layer that we can inspect — a tree of nodes built up by our Swift enum mirroring HTML.</p>
+<p id="t-1103"><a data-pagefind-ignore href="?t=1103#t-1103" title="Play at 18:23">18:23</a> The same goes for our queries. When we call <code>I.query(\*...*\)</code>, we only describe a query using the <code>Query</code> struct. It's up to the interpreter to do something with this query. The interpreter that's active in production actually executes the query, but a test interpreter can do something different, like look up a result from a predefined array.</p>
+<p id="t-1138"><a data-pagefind-ignore href="?t=1138#t-1138" title="Play at 18:58">18:58</a> It's nice and easy to test flows this way, but each approach has its pros and cons. There are definitely benefits to actually sending requests and generating responses and testing the integration of all parts of the application (including the database).</p>
+<p id="t-1164"><a data-pagefind-ignore href="?t=1164#t-1164" title="Play at 19:24">19:24</a> It would also be useful to test on the view level whether the HTML is rendered correctly and perhaps even do some snapshotting to see if the page looks right. But none of that is covered here; we're only checking whether our routes are connected correctly and that they perform the correct queries.</p>
+<h2>Conclusion</h2>
+<p id="t-1188"><a data-pagefind-ignore href="?t=1188#t-1188" title="Play at 19:48">19:48</a> Over the last three episodes, we saw a whole range of features of our backend. We added migrations, routes, view code, and interpret code, and we wrote tests. We've basically shown everything there is to know about our backend on a high level. Maybe we can do some more episodes in the future, and we'd be happy to answer questions regarding this topic.</p>
+<p id="t-1232"><a data-pagefind-ignore href="?t=1232#t-1232" title="Play at 20:32">20:32</a> If you want to take a closer look at the source code of the backend, it's <a href="https://github.com/objcio/swift-talk-backend">available on GitHub</a>.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode140.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/swift-talk-backend" aria-label="Swift Talk Backend"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/swift-talk-backend">Swift Talk Backend</a></h3><p class="color-gray-50">Open Source on GitHub</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/server-side-swift" aria-label="Server-Side Swift"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Server-Side%20Swift.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/server-side-swift">Server-Side Swift</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">21 Episodes<span class="ph---">·</span>7h57min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E349-routing-with-codable-decoding">Routing with Codable – Decoding</a></span><span class="flex-none pl- pv- color-gray-70">19:02</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E348-routing-with-codable-encoding">Routing with Codable – Encoding</a></span><span class="flex-none pl- pv- color-gray-70">19:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E347-swiftui-style-backend-library-rule-modifiers">SwiftUI-Style Backend Library – Rule Modifiers</a></span><span class="flex-none pl- pv- color-gray-70">19:58</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E346-swiftui-style-backend-library-async-await">SwiftUI-Style Backend Library – Async Await</a></span><span class="flex-none pl- pv- color-gray-70">20:12</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E345-swiftui-style-backend-library-environment">SwiftUI-Style Backend Library – Environment</a></span><span class="flex-none pl- pv- color-gray-70">25:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E344-swiftui-style-backend-library-paths">SwiftUI-Style Backend Library – Paths</a></span><span class="flex-none pl- pv- color-gray-70">26:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E343-swiftui-style-backend-library">SwiftUI-Style Backend Library</a></span><span class="flex-none pl- pv- color-gray-70">25:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E144-string-interpolation-in-swift-5-part-2">Swift, the Language: String Interpolation in Swift 5 (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">14:57</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E143-string-interpolation-in-swift-5">Swift, the Language: String Interpolation in Swift 5</a></span><span class="flex-none pl- pv- color-gray-70">16:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E142-flow-testing-with-protocols">Flow Testing with Protocols</a></span><span class="flex-none pl- pv- color-gray-70">18:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E141-functional-dependencies">Functional Dependencies</a></span><span class="flex-none pl- pv- color-gray-70">26:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E140-the-swift-talk-backend-part-3">The Swift Talk Backend (Part 3)</a></span><span class="flex-none pl- pv- color-gray-70">20:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E139-the-swift-talk-backend-part-2">The Swift Talk Backend (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:40</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E138-the-swift-talk-backend-part-1">The Swift Talk Backend (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">25:20</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E116-building-a-custom-xml-decoder-part-2">Building a Custom XML Decoder (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">22:18</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E115-building-a-custom-xml-decoder">Building a Custom XML Decoder</a></span><span class="flex-none pl- pv- color-gray-70">24:46</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E114-reflection-with-mirror-and-decodable">Reflection with Mirror and Decodable</a></span><span class="flex-none pl- pv- color-gray-70">23:28</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E50-interfacing-with-postgresql-part-2">Interfacing with PostgreSQL (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">25:14</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E48-interfacing-with-postgresql">Interfacing with PostgreSQL</a></span><span class="flex-none pl- pv- color-gray-70">28:50</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E45-routing">Routing</a></span><span class="flex-none pl- pv- color-gray-70">22:47</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E44-setting-up-a-server-side-swift-project">Setting Up a Server-Side Swift Project</a></span><span class="flex-none pl- pv- color-gray-70">24:33</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">February 22, 2019</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

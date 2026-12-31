@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map Routing: Dijkstra&#39;s Shortest Path Algorithm - Swift Talk - objc.io</title>
+  <meta name="description" content="We implement Dijkstra&#39;s algorithm to find the shortest path between any two points in the trail network.">
+  <meta data-pagefind-meta="collection[content]" content="Map Routing"><meta data-pagefind-meta="date[content]" content="Dec 21, 2018"><meta data-pagefind-meta="duration[content]" content="31 min"><meta data-pagefind-meta="number[content]" content="132"><meta data-pagefind-meta="synopsis[content]" content="We implement Dijkstra&#39;s algorithm to find the shortest path between any two points in the trail network."><meta data-pagefind-filter="collection[content]" content="map-routing"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/746110882-584e1176784c59da32e31fa7c3a448b284c01643ed6bc36b38ccd05e2b89c3a0-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E132-dijkstra-s-shortest-path-algorithm">
+  <meta property="og:title" content="Map Routing: Dijkstra&#39;s Shortest Path Algorithm"><meta property="og:description" content="We implement Dijkstra&#39;s algorithm to find the shortest path between any two points in the trail network.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E132-dijkstra-s-shortest-path-algorithm">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/746110882-584e1176784c59da32e31fa7c3a448b284c01643ed6bc36b38ccd05e2b89c3a0-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 132</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">Map Routing: Dijkstra&#39;s Shortest Path Algorithm</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/306367765?dnt=1" title="Map Routing: Dijkstra&#39;s Shortest Path Algorithm — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">30:46</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="82" href="?t=82#video"><span class="hover-cascade__underline">Finding a Path between Tapped Points</span><span class="ml-auto color-orange pl-">01:22</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="481" href="?t=481#video"><span class="hover-cascade__underline">Shortest Path Algorithm</span><span class="ml-auto color-orange pl-">08:01</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="777" href="?t=777#video"><span class="hover-cascade__underline">Processing the Queue</span><span class="ml-auto color-orange pl-">12:57</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1405" href="?t=1405#video"><span class="hover-cascade__underline">Creating the Path</span><span class="ml-auto color-orange pl-">23:25</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1538" href="?t=1538#video"><span class="hover-cascade__underline">Rendering the Path</span><span class="ml-auto color-orange pl-">25:38</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1704" href="?t=1704#video"><span class="hover-cascade__underline">Optimizing</span><span class="ml-auto color-orange pl-">28:24</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We implement Dijkstra's algorithm to find the shortest path between any two points in the trail network.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> It's time to wrap up our series about routing. In the previous episodes, we loaded running tracks from GPX files to build a graph, we implemented tapping on the map to select points in the graph, and we used a flood-fill algorithm to visualize the graph's reachability. Today, we're combining all of the above to implement pathfinding.</p>
+<p id="t-33"><a data-pagefind-ignore href="?t=33#t-33" title="Play at 00:33">00:33</a> In the current version of the app, we show the running tracks on the map as we build a graph from the tracks in the background. We can tap anywhere near a track and an annotation is added to the closest point on any of the tracks. When the graph is built, we take a random starting point in the graph and we trace all the edges that can be reached from that point.</p>
+<p id="t-67"><a data-pagefind-ignore href="?t=67#t-67" title="Play at 01:07">01:07</a> We added this visualization to demonstrate that the individual tracks are connected parts of a single graph. Now, we want to change things around and make it so that we can tap to select two (or more) points in the graph, after which point the app will draw the shortest path between the selected points.</p>
+<h2>Finding a Path between Tapped Points</h2>
+<p id="t-82"><a data-pagefind-ignore href="?t=82#t-82" title="Play at 01:22">01:22</a> In the view controller, we show a map annotation after a tap by asking the presenter for a point in the graph that's close enough to the tapped coordinate. We'll tweak the presenter's method to return a route based on the tapped points instead:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@objc</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tapped</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">recognizer</span>: <span class="hljs-type">UITapGestureRecognizer</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">tapLoc</span> = <span class="hljs-identifier">recognizer</span>.<span class="hljs-identifier">location</span>(<span class="hljs-identifier">in</span>: <span class="hljs-identifier">mapView</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">tapCoord</span> = <span class="hljs-identifier">mapView</span>.<span class="hljs-identifier">convert</span>(<span class="hljs-identifier">tapLoc</span>, <span class="hljs-identifier">toCoordinateFrom</span>: <span class="hljs-identifier">mapView</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">shortestPath</span> = <span class="hljs-identifier">presenter</span>.<span class="hljs-identifier">tapped</span>(<span class="hljs-identifier">tapCoord</span>) {
+        <span class="hljs-comment">// todo
+</span>    }
+}
+</code></pre>
+<p id="t-131"><a data-pagefind-ignore href="?t=131#t-131" title="Play at 02:11">02:11</a> We update the signature of <code>tapped(_:)</code> to return a <code>[Coordinate]?</code>. The result value is optional, because we might not yet have a graph or we might not be able to find a path:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">tapped</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">coord</span>: <span class="hljs-type">CLLocationCoordinate2D</span>) -&gt; [<span class="hljs-type">Coordinate</span>]? {
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-155"><a data-pagefind-ignore href="?t=155#t-155" title="Play at 02:35">02:35</a> When building a graph from the tracks, we slightly change the tracks' points in order to make connections between the individual tracks. To find the shortest path through the graph, the presenter needs access to the built graph, but we currently just store the running tracks. So we add a property for the graph and we let the view controller assign its built graph to that property:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Presenter</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">tracks</span>: [<span class="hljs-type">Track</span>:<span class="hljs-type">MKPolygon</span>] = [:]
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">graph</span>: <span class="hljs-type">Graph</span>?
+    
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">class</span> <span class="hljs-identifier">ViewController</span>: <span class="hljs-type">UIViewController</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">viewDidLoad</span>() {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">global</span>(<span class="hljs-identifier">qos</span>: .<span class="hljs-identifier">userInitiated</span>).<span class="hljs-identifier">async</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">graph</span> = <span class="hljs-identifier">buildGraph</span>(<span class="hljs-identifier">tracks</span>: <span class="hljs-identifier">tracks</span>)
+            <span class="hljs-identifier">DispatchQueue</span>.<span class="hljs-identifier">main</span>.<span class="hljs-identifier">async</span> {
+                <span class="hljs-keyword">self</span>.<span class="hljs-identifier">presenter</span>.<span class="hljs-identifier">graph</span> = <span class="hljs-identifier">graph</span>
+            }
+        }
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-213"><a data-pagefind-ignore href="?t=213#t-213" title="Play at 03:33">03:33</a> Then, in the presenter's <code>tapped</code> method, we can check whether or not we already have a graph:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">tapped</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">coord</span>: <span class="hljs-type">CLLocationCoordinate2D</span>) -&gt; [<span class="hljs-type">Coordinate</span>]? {
+    <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">g</span> = <span class="hljs-identifier">graph</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+    
+}
+</code></pre>
+<p id="t-223"><a data-pagefind-ignore href="?t=223#t-223" title="Play at 03:43">03:43</a> If we have a graph, we continue by finding the closest point to the tapped coordinate. For this, we have to convert the tapped <code>CLLocationCoordinate2D</code> into a <code>Coordinate</code>, which we do using our helper initializer:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">tapped</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">coord2d</span>: <span class="hljs-type">CLLocationCoordinate2D</span>) -&gt; [<span class="hljs-type">Coordinate</span>]? {
+    <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">g</span>  = <span class="hljs-identifier">graph</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">coord</span> = <span class="hljs-identifier">Coordinate</span>(<span class="hljs-identifier">coord2d</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">closest</span> = <span class="hljs-identifier">g</span>.<span class="hljs-identifier">edges</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">distance</span>: <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">distance</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">coord</span>)) }.<span class="hljs-identifier">min</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">c1</span>, <span class="hljs-identifier">c2</span> <span class="hljs-keyword">in</span>
+        <span class="hljs-identifier">c1</span>.<span class="hljs-identifier">distance</span> &lt; <span class="hljs-identifier">c2</span>.<span class="hljs-identifier">distance</span>
+    })!
+    
+}
+</code></pre>
+<p id="t-295"><a data-pagefind-ignore href="?t=295#t-295" title="Play at 04:55">04:55</a> In order to construct a path, the presenter has to keep track of the tapped points by appending them to an array. This requires us to mark the <code>tapped</code> method as mutating:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Presenter</span> {
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-keyword">var</span> <span class="hljs-identifier">tappedPoints</span>: [<span class="hljs-type">Coordinate</span>] = []
+    
+    <span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tapped</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">coord2d</span>: <span class="hljs-type">CLLocationCoordinate2D</span>) -&gt; [<span class="hljs-type">Coordinate</span>]? {
+        <span class="hljs-comment">// ...
+</span>        <span class="hljs-keyword">let</span> (<span class="hljs-identifier">closest</span>, <span class="hljs-keyword">_</span>) = <span class="hljs-identifier">g</span>.<span class="hljs-identifier">edges</span>.<span class="hljs-identifier">keys</span>.<span class="hljs-identifier">map</span> { (<span class="hljs-identifier">$0</span>, <span class="hljs-identifier">distance</span>: <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">distance</span>(<span class="hljs-identifier">to</span>: <span class="hljs-identifier">coord</span>)) }.<span class="hljs-identifier">min</span>(<span class="hljs-identifier">by</span>: { <span class="hljs-identifier">c1</span>, <span class="hljs-identifier">c2</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">c1</span>.<span class="hljs-identifier">distance</span> &lt; <span class="hljs-identifier">c2</span>.<span class="hljs-identifier">distance</span> })!
+        <span class="hljs-identifier">tappedPoints</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">closest</span>)
+        
+    }
+}
+</code></pre>
+<p id="t-419"><a data-pagefind-ignore href="?t=419#t-419" title="Play at 06:59">06:59</a> If we have at least two tapped points, we can take the last two for finding and returning a path:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">mutating</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tapped</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">coord2d</span>: <span class="hljs-type">CLLocationCoordinate2D</span>) -&gt; [<span class="hljs-type">Coordinate</span>]? {
+    <span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">g</span>  = <span class="hljs-identifier">graph</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span> }
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-identifier">tappedPoints</span>.<span class="hljs-identifier">count</span> &gt;= <span class="hljs-number">2</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">g</span>.<span class="hljs-identifier">shortestPath</span>(<span class="hljs-identifier">from</span>: <span class="hljs-identifier">tappedPoints</span>[<span class="hljs-identifier">tappedPoints</span>.<span class="hljs-identifier">endIndex</span>-<span class="hljs-number">2</span>], <span class="hljs-identifier">to</span>: <span class="hljs-identifier">tappedPoints</span>[<span class="hljs-identifier">tappedPoints</span>.<span class="hljs-identifier">endIndex</span>-<span class="hljs-number">1</span>])
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+}
+</code></pre>
+<h2>Shortest Path Algorithm</h2>
+<p id="t-481"><a data-pagefind-ignore href="?t=481#t-481" title="Play at 08:01">08:01</a> The graph's <code>shortestPath(from:to:)</code> method is where we implement the pathfinding algorithm. The method takes two coordinates and returns an optional array of coordinates that make up the shortest path between the two passed-in coordinates:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">Graph</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">shortestPath</span>(<span class="hljs-identifier">from</span>: <span class="hljs-type">Coordinate</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">Coordinate</span>) -&gt; [<span class="hljs-type">Coordinate</span>]? {
+
+    }
+}
+</code></pre>
+<p id="t-511"><a data-pagefind-ignore href="?t=511#t-511" title="Play at 08:31">08:31</a> In our case, we should be able to find a path between any two nodes because we're working with a connected graph, but that might not always be the case in the future. So, instead of assuming or requiring a connected graph, we return an optional result.</p>
+<p>We can, however, assert that the source and destination coordinates are indeed nodes in the graph, because if they aren't, it means we've made a mistake elsewhere in the code:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">func</span> <span class="hljs-identifier">shortestPath</span>(<span class="hljs-identifier">from</span>: <span class="hljs-type">Coordinate</span>, <span class="hljs-identifier">to</span>: <span class="hljs-type">Coordinate</span>) -&gt; [<span class="hljs-type">Coordinate</span>]? {
+    <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">edges</span>[<span class="hljs-identifier">from</span>] != <span class="hljs-keyword">nil</span>)
+    <span class="hljs-identifier">assert</span>(<span class="hljs-identifier">edges</span>[<span class="hljs-identifier">to</span>] != <span class="hljs-keyword">nil</span>)
+    
+}
+</code></pre>
+<p id="t-557"><a data-pagefind-ignore href="?t=557#t-557" title="Play at 09:17">09:17</a> We're going to implement <a href="https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm">Dijkstra's algorithm</a> for finding the shortest path. This is a well-known and widely used algorithm. A few different variations can be found, but the general principle is always the same.</p>
+<p>It works by taking the source node, <code>from</code>, and all its connected nodes, and putting them in a queue. The queue is then sorted by distance to the source point, and we keep repeating this process with the first node in the queue until we've found the destination node, <code>to</code>.</p>
+<p id="t-639"><a data-pagefind-ignore href="?t=639#t-639" title="Play at 10:39">10:39</a> We need to keep track of the nodes we've already seen, by which we mean that we've taken these nodes out of the queue and we've inspected all their connected nodes:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">seen</span>: <span class="hljs-type">Set</span>&lt;<span class="hljs-type">Coordinate</span>&gt; = []
+</code></pre>
+<p id="t-668"><a data-pagefind-ignore href="?t=668#t-668" title="Play at 11:08">11:08</a> We also need to store distances of seen nodes. Each time we look at a node, we store both its distance to the source point and the previous point from which we reached the node, so that we can build the entire path from source to destination by backtracking from the destination node:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">distances</span>: [<span class="hljs-type">Coordinate</span>:(<span class="hljs-identifier">distance</span>: <span class="hljs-type">CLLocationDistance</span>, <span class="hljs-identifier">previous</span>: <span class="hljs-type">Coordinate</span>)] = [:]
+</code></pre>
+<p id="t-741"><a data-pagefind-ignore href="?t=741#t-741" title="Play at 12:21">12:21</a> For our queue, we use an array containing coordinates and their distances to the source point. We create the array with the source point itself as the first element:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">queue</span>: [(<span class="hljs-identifier">coordinate</span>: <span class="hljs-type">Coordinate</span>, <span class="hljs-identifier">distance</span>: <span class="hljs-type">CLLocationDistance</span>)] = [(<span class="hljs-identifier">coordinate</span>: <span class="hljs-identifier">from</span>, <span class="hljs-identifier">distance</span>: <span class="hljs-number">0</span>)]
+</code></pre>
+<h2>Processing the Queue</h2>
+<p id="t-777"><a data-pagefind-ignore href="?t=777#t-777" title="Play at 12:57">12:57</a> Now we process the queue until it's empty. When we take a coordinate out of the queue, we add it to the set of seen coordinates. Then we have to go through all of the coordinate's connected nodes and add them to the queue if necessary, which we'll do in a bit.</p>
+<p>After we're done with a coordinate, we re-sort the queue from longest to shortest distance. We use a descending order because we're popping elements off the end of the queue and we always have to inspect the coordinate with the shortest distance first:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">while</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">coordinate</span>, <span class="hljs-identifier">distance</span>) = <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">popLast</span>() {
+    <span class="hljs-identifier">seen</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">coordinate</span>)
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sort</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">distance</span> &gt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">distance</span> }
+}
+</code></pre>
+<p>It's not very efficient to sort the entire array after appending just a few elements to it. It would be a big optimization to insert items at the correct place in the array — for example, by using a data structure like <code>SortedArray</code>, which we discussed in a <a href="https://talk.objc.io/collections/data-structures">number of episodes with Károly Lőrentey</a>.</p>
+<p id="t-936"><a data-pagefind-ignore href="?t=936#t-936" title="Play at 15:36">15:36</a> Before processing a coordinate from the queue, we check that we haven't already seen it. This is a choice we make: when we process a node, we add all of its connected nodes to the queue without checking if we've already seen them. Instead, we do this check when we take a node out of the queue. Since we keep the queue sorted by distance, we know that we can safely skip a coordinate if we've already seen it:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">while</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">coordinate</span>, <span class="hljs-identifier">dist</span>) = <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">popLast</span>() {
+    <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">seen</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">coordinate</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+    <span class="hljs-identifier">seen</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">coordinate</span>)
+    <span class="hljs-comment">// ...
+</span>    <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sort</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">distance</span> &gt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">distance</span> }
+}
+</code></pre>
+<p id="t-1011"><a data-pagefind-ignore href="?t=1011#t-1011" title="Play at 16:51">16:51</a> That completes the outer loop, and now we have to look up all the edges connected to the current coordinate, which gives us all the nodes that can be reached in one step from the current coordinate. These nodes have to be added to the queue.</p>
+<p>For that, we need to know each node's distance to the source point, which is equal to the currently processed coordinate's distance to the source point plus the distance from this current coordinate to the connected node.</p>
+<p>We check if we've already stored a distance in the <code>distances</code> dictionary — which is possible because multiple paths can lead to a node — and whether this stored distance is shorter than the current path's distance. If so, then we can ignore the node this time, because we've already found a shorter path to it. But if the stored distance is larger than the distance over the current path — or if there is no stored distance at all — then we store the new distance and we add the node to the queue:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">while</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">coordinate</span>, <span class="hljs-identifier">dist</span>) = <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">popLast</span>() {
+    <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">seen</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">coordinate</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+    <span class="hljs-identifier">seen</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">coordinate</span>)
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">dest</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">edges</span>[<span class="hljs-identifier">coordinate</span>] ?? [] {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">newDist</span> = <span class="hljs-identifier">dist</span> + <span class="hljs-identifier">dest</span>.<span class="hljs-identifier">distance</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">existingDist</span>, <span class="hljs-keyword">_</span>) = <span class="hljs-identifier">distances</span>[<span class="hljs-identifier">dest</span>.<span class="hljs-identifier">coordinate</span>], <span class="hljs-identifier">existingDistance</span> &lt; <span class="hljs-identifier">newDist</span> {
+            <span class="hljs-keyword">continue</span>
+        }
+        <span class="hljs-identifier">distances</span>[<span class="hljs-identifier">dest</span>.<span class="hljs-identifier">coordinate</span>] = (<span class="hljs-identifier">distance</span>: <span class="hljs-identifier">newDist</span>, <span class="hljs-identifier">previous</span>: <span class="hljs-identifier">coordinate</span>)
+        <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">append</span>((<span class="hljs-identifier">coordinate</span>: <span class="hljs-identifier">dest</span>.<span class="hljs-identifier">coordinate</span>, <span class="hljs-identifier">distance</span>: <span class="hljs-identifier">newDist</span>)
+    }
+    <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sort</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">distance</span> &gt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">distance</span> }
+}
+</code></pre>
+<p id="t-1361"><a data-pagefind-ignore href="?t=1361#t-1361" title="Play at 22:41">22:41</a> After the while loop, the destination coordinate should be in the <code>distances</code> dictionary, as long as it can be reached from the source coordinate. We return <code>nil</code> if we can't find the destination:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">guard</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">distance</span>, <span class="hljs-identifier">previous</span>) = <span class="hljs-identifier">distances</span>[<span class="hljs-identifier">to</span>] <span class="hljs-keyword">else</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+}
+</code></pre>
+<h2>Creating the Path</h2>
+<p id="t-1405"><a data-pagefind-ignore href="?t=1405#t-1405" title="Play at 23:25">23:25</a> At this point, we're no longer interested in the distance; we only need the previous node to construct the path back to the source node. So we rewrite the guard statement to only take the previous node from the dictionary value, and we assign it to a variable that we can use in another loop:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">guard</span> <span class="hljs-keyword">var</span> <span class="hljs-identifier">current</span> = <span class="hljs-identifier">distances</span>[<span class="hljs-identifier">to</span>]?.<span class="hljs-identifier">previous</span> <span class="hljs-keyword">else</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+}
+</code></pre>
+<p id="t-1459"><a data-pagefind-ignore href="?t=1459#t-1459" title="Play at 24:19">24:19</a> Then we create a result array to build up the path, starting with the destination. We keep appending the <code>current</code> coordinate to the path and continue with its preceding node until we find our way back to the source node:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">var</span> <span class="hljs-identifier">result</span>: [<span class="hljs-type">Coordinate</span>] = [<span class="hljs-identifier">to</span>]
+<span class="hljs-keyword">while</span> <span class="hljs-identifier">current</span> != <span class="hljs-identifier">from</span> {
+    <span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">current</span>)
+    <span class="hljs-identifier">current</span> = <span class="hljs-identifier">distances</span>[<span class="hljs-identifier">current</span>]!.<span class="hljs-identifier">previous</span>
+}
+</code></pre>
+<p id="t-1498"><a data-pagefind-ignore href="?t=1498#t-1498" title="Play at 24:58">24:58</a> The while loop stops when the <code>current</code> coordinate is the source node. To complete the path, we append the source node to the result array, and we reverse the array before returning it so that it's in the correct order from source to destination:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-identifier">result</span>.<span class="hljs-identifier">append</span>(<span class="hljs-identifier">from</span>)
+<span class="hljs-keyword">return</span> <span class="hljs-identifier">result</span>.<span class="hljs-identifier">reversed</span>()
+</code></pre>
+<h2>Rendering the Path</h2>
+<p id="t-1538"><a data-pagefind-ignore href="?t=1538#t-1538" title="Play at 25:38">25:38</a> In the view controller, we can now use the shortest path returned by the graph. We convert the path into an array of <code>CLLocationCoordinate2D</code>s in order to create an <code>MKPolyline</code> overlay:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">@objc</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">tapped</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">recognizer</span>: <span class="hljs-type">UITapGestureRecognizer</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">tapLoc</span> = <span class="hljs-identifier">recognizer</span>.<span class="hljs-identifier">location</span>(<span class="hljs-identifier">in</span>: <span class="hljs-identifier">mapView</span>)
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">tapCoord</span> = <span class="hljs-identifier">mapView</span>.<span class="hljs-identifier">convert</span>(<span class="hljs-identifier">tapLoc</span>, <span class="hljs-identifier">toCoordinateFrom</span>: <span class="hljs-identifier">mapView</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">shortestPath</span> = <span class="hljs-identifier">presenter</span>.<span class="hljs-identifier">tapped</span>(<span class="hljs-identifier">tapCoord</span>) {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">coords</span> = <span class="hljs-identifier">shortestPath</span>.<span class="hljs-identifier">map</span> { <span class="hljs-identifier">CLLocationCoordinate2D</span>(<span class="hljs-identifier">$0</span>) }
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">line</span> = <span class="hljs-identifier">MKPolyline</span>(<span class="hljs-identifier">coordinates</span>: <span class="hljs-identifier">coords</span>, <span class="hljs-identifier">count</span>: <span class="hljs-identifier">coords</span>.<span class="hljs-identifier">count</span>)
+        <span class="hljs-identifier">mapView</span>.<span class="hljs-identifier">addOverlay</span>(<span class="hljs-identifier">line</span>)
+    }
+}
+</code></pre>
+<p id="t-1593"><a data-pagefind-ignore href="?t=1593#t-1593" title="Play at 26:33">26:33</a> We run the app, but nothing happens when we tap on the map a few times. We pause the app and see that the app is stuck in the final while loop. We haven't made a mistake in the code of the while loop itself, so the problem must be caused by a cycle in the <code>distances</code> dictionary. We solve it by limiting the processing of connected nodes to the ones we haven't already seen:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">while</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">coordinate</span>, <span class="hljs-identifier">dist</span>) = <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">popLast</span>() {
+    <span class="hljs-keyword">guard</span> !<span class="hljs-identifier">seen</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">coordinate</span>) <span class="hljs-keyword">else</span> { <span class="hljs-keyword">continue</span> }
+    <span class="hljs-identifier">seen</span>.<span class="hljs-identifier">insert</span>(<span class="hljs-identifier">coordinate</span>)
+    <span class="hljs-keyword">for</span> <span class="hljs-identifier">dest</span> <span class="hljs-keyword">in</span> <span class="hljs-identifier">edges</span>[<span class="hljs-identifier">coordinate</span>] ?? [] <span class="hljs-keyword">where</span> !<span class="hljs-identifier">seen</span>.<span class="hljs-identifier">contains</span>(<span class="hljs-identifier">dest</span>.<span class="hljs-identifier">coordinate</span>) {
+        <span class="hljs-comment">// ...
+</span>    }
+    <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">sort</span> { <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">distance</span> &gt; <span class="hljs-identifier">$1</span>.<span class="hljs-identifier">distance</span> }
+}
+</code></pre>
+<p id="t-1662"><a data-pagefind-ignore href="?t=1662#t-1662" title="Play at 27:42">27:42</a> Now the shortest path between two tapped points is drawn on the map. In some cases, it can look as if there's a shorter path than the one drawn, but that's because the graph is directional, so any path we find follows the direction of the tracks:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/132-1.png" alt="" /></p>
+<h2>Optimizing</h2>
+<p id="t-1704"><a data-pagefind-ignore href="?t=1704#t-1704" title="Play at 28:24">28:24</a> There are a few things we can still do to improve the code. For one, we can stop processing the queue if we hit the destination:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">while</span> <span class="hljs-keyword">let</span> (<span class="hljs-identifier">coordinate</span>, <span class="hljs-identifier">dist</span>) = <span class="hljs-identifier">queue</span>.<span class="hljs-identifier">popLast</span>() {
+    <span class="hljs-keyword">guard</span> <span class="hljs-identifier">coordinate</span> != <span class="hljs-identifier">to</span> <span class="hljs-keyword">else</span> { <span class="hljs-keyword">break</span> }
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1736"><a data-pagefind-ignore href="?t=1736#t-1736" title="Play at 28:56">28:56</a> This makes the pathfinding faster for short paths especially. If we're looking for a long path, it's likely that we have to look at most points in the graph anyway, but for a shorter path, we probably stumble upon the destination before we finish the entire queue.</p>
+<p id="t-1765"><a data-pagefind-ignore href="?t=1765#t-1765" title="Play at 29:25">29:25</a> We could also still optimize the graph itself. We've blindly inserted all the coordinates from the GPX files, but there could be long, straight stretches without any intersections where we don't need all the in-between points.</p>
+<p id="t-1788"><a data-pagefind-ignore href="?t=1788#t-1788" title="Play at 29:48">29:48</a> Another idea is to store the built graph on disk and load it from there instead of rebuilding the graph each time the app launches.</p>
+<p id="t-1799"><a data-pagefind-ignore href="?t=1799#t-1799" title="Play at 29:59">29:59</a> Something we can't really optimize is the shortest path algorithm itself. We can't easily divide the work over multiple cores, because the queue has to be processed serially. Luckily, the algorithm works fast enough for our use case.</p>
+<p id="t-1833"><a data-pagefind-ignore href="?t=1833#t-1833" title="Play at 30:33">30:33</a> We've reached our goal for this series, for now! In the future, we might follow up with more features and optimizations.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode132.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E132-dijkstra-s-shortest-path-algorithm" aria-label="Sample Project"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E132-dijkstra-s-shortest-path-algorithm">Sample Project</a></h3><p class="color-gray-50">Written in Swift 4.2</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/map-routing" aria-label="Map Routing"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/Map%20Routing.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/map-routing">Map Routing</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">7 Episodes<span class="ph---">·</span>2h54min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E126-rendering-tracks">Rendering Tracks</a></span><span class="flex-none pl- pv- color-gray-70">19:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E127-selecting-points-on-tracks">Selecting Points on Tracks</a></span><span class="flex-none pl- pv- color-gray-70">25:41</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E128-shortest-distance-from-point-to-line">Shortest Distance from Point to Line</a></span><span class="flex-none pl- pv- color-gray-70">26:45</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E129-building-the-graph-part-1">Building the Graph (Part 1)</a></span><span class="flex-none pl- pv- color-gray-70">31:52</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E130-building-the-graph-part-2">Building the Graph (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">18:38</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E131-performance-optimizations">Performance Optimizations</a></span><span class="flex-none pl- pv- color-gray-70">21:15</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E132-dijkstra-s-shortest-path-algorithm">Dijkstra&#39;s Shortest Path Algorithm</a></span><span class="flex-none pl- pv- color-gray-70">30:46</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">December 21, 2018</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>

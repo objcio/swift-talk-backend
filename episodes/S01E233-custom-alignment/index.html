@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftUI Layout Explained: Custom Alignment - Swift Talk - objc.io</title>
+  <meta name="description" content="We add SwiftUI&#39;s custom alignment guide API and make it work with fixed frames.">
+  <meta data-pagefind-meta="collection[content]" content="SwiftUI Layout Explained"><meta data-pagefind-meta="date[content]" content="Dec 11, 2020"><meta data-pagefind-meta="duration[content]" content="35 min"><meta data-pagefind-meta="number[content]" content="233"><meta data-pagefind-meta="synopsis[content]" content="We add SwiftUI&#39;s custom alignment guide API and make it work with fixed frames."><meta data-pagefind-filter="collection[content]" content="swiftui-layout-explained"><meta data-pagefind-meta="image[content]" content="https://i.vimeocdn.com/video/993454908-fdecfd08f54dbc46fd6c152aef7389159c3fab0888fd7682c7ea6a31bdaef0e2-d_590x270">
+  <link rel="canonical" href="https://talk.objc.io/episodes/S01E233-custom-alignment">
+  <meta property="og:title" content="SwiftUI Layout Explained: Custom Alignment"><meta property="og:description" content="We add SwiftUI&#39;s custom alignment guide API and make it work with fixed frames.">
+  <meta property="og:type" content="video.episode"><meta property="og:url" content="https://talk.objc.io/episodes/S01E233-custom-alignment">
+  <meta property="og:image" content="https://i.vimeocdn.com/video/993454908-fdecfd08f54dbc46fd6c152aef7389159c3fab0888fd7682c7ea6a31bdaef0e2-d_1920x1080?r=pad">
+  <link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/rss+xml" title="Swift Talk RSS" href="/episodes.rss">
+  <link rel="stylesheet" href="/assets/stylesheets/application.css"><link rel="stylesheet" href="/assets/static-site.css">
+  <script defer src="https://player.vimeo.com/api/player.js"></script>
+  <script defer src="/assets/static-site.js"></script>
+</head><body class="theme-default">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bgcolor-white"><div class="height-3 flex scroller"><div class="container-h flex-grow flex">
+    <a class="flex-none mr++ flex" href="https://www.objc.io" aria-label="objc.io"><svg aria-hidden="true" class="block logo logo--themed height-auto" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+    <nav class="flex flex-grow" aria-label="Main navigation"><ul class="flex flex-auto"><li class="flex mr+"><a href="/" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Swift Talk</span></a></li><li class="flex mr+"><a href="https://www.objc.io/books" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Books</span></a></li><li class="flex mr+"><a href="https://www.objc.io/issues" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>Issues</span></a></li><li class="flex mr+"><a href="https://www.objc.io/workshops/swiftui" class="flex items-center fz-nav color-gray-30 color-theme-nav hover-color-theme-highlight no-decoration"><span>SwiftUI Workshop</span></a></li></ul></nav>
+  </div></div></header>
+  <main id="main"><div class="js-episode">
+  <div class="bgcolor-night-blue pattern-shade-darker"><div class="container l+|pb0 l+|n-mb++">
+    <header class="mb++ pb"><p class="color-orange ms1"><a class="color-inherit no-decoration bold hover-underline" href="/">Swift Talk</a> # 233</p><h1 data-pagefind-body data-pagefind-meta="title" class="ms5 color-white bold mt-- lh-110">SwiftUI Layout Explained: Custom Alignment</h1></header>
+    <div class="l+|flex static-watch"><div class="flex-110 order-2 static-player-column"><div id="video" class="ratio ratio--16/9"><div class="ratio__container"><iframe id="vimeo-player" class="static-video" src="https://player.vimeo.com/video/478464112?dnt=1" title="SwiftUI Layout Explained: Custom Alignment — full episode" width="1280" height="720" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></div></div>
+      <aside class="min-width-5 relative order-1 mt++ l+|mt0 l+|mr++ l+|mb++" aria-label="Video chapters"><div class="l+|absolute l+|position-stretch stretch width-full flex flex-column">
+        <h2 class="color-blue border-top border-2 pt mb+ flex-none flex items-baseline"><span class="smallcaps">In this episode</span><span class="ml-auto ms-1 bold">35:03</span></h2>
+        <div class="flex-auto overflow-auto border-color-lighten-10 border-1 border-top"><ol class="lh-125 ms-1 color-white"><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="6" href="?t=6#video"><span class="hover-cascade__underline">Introduction</span><span class="ml-auto color-orange pl-">00:06</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="154" href="?t=154#video"><span class="hover-cascade__underline">Getting a View&#39;s Custom Alignment Guide</span><span class="ml-auto color-orange pl-">02:34</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="393" href="?t=393#video"><span class="hover-cascade__underline">Updating Built-in Views</span><span class="ml-auto color-orange pl-">06:33</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1053" href="?t=1053#video"><span class="hover-cascade__underline">Specifying Custom Alignment Guides</span><span class="ml-auto color-orange pl-">17:33</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1611" href="?t=1611#video"><span class="hover-cascade__underline">Border Alignment</span><span class="ml-auto color-orange pl-">26:51</span></a></li><li class="border-bottom border-1 border-color-lighten-10"><a class="flex color-inherit pv items-baseline no-decoration hover-cascade" data-time="1902" href="?t=1902#video"><span class="hover-cascade__underline">Aligning Overlays</span><span class="ml-auto color-orange pl-">31:42</span></a></li></ol></div>
+      </div></aside>
+    </div>
+  </div></div>
+  <div class="bgcolor-white l+|pt++"><div class="container">
+    <p id="player-status" class="color-gray-40 lh-135 mb+" role="status" hidden></p>
+    <div class="l+|flex l-|stack+++ m-cols">
+      <article data-pagefind-body class="p-col l+|flex-auto l+|width-2/3 xl+|width-7/10 static-transcript-column"><div class="text-wrapper"><div data-pagefind-weight="2" class="lh-140 color-blue-darkest ms1 bold mb+"><p>We add SwiftUI's custom alignment guide API and make it work with fixed frames.</p>
+</div></div>
+        <section id="transcript" aria-label="Transcript"><div class="js-transcript"><div class="transcript c-text c-text--fit-code"><p id="t-6"><a data-pagefind-ignore href="?t=6#t-6" title="Play at 00:06">00:06</a> Today we'll look at custom alignment guides. It's quite a bit of work to implement these, so we'll only have time to make them work for frames and overlays. And we'll only talk about horizontal guides, which should save half the typing.</p>
+<p id="t-31"><a data-pagefind-ignore href="?t=31#t-31" title="Play at 00:31">00:31</a> To specify how a view should be aligned within superviews, we normally use one of the predefined alignment guides, such as <code>leading</code>, <code>center</code>, and <code>trailing</code>. These guides return a value within the view's dimensions. When we ask a view for its horizontal <code>center</code> alignment guide — the default alignment of most SwiftUI layouts — it usually returns the x coordinate that's half its width. Likewise, we get zero if we ask for its <code>leading</code> alignment guide, and we get the view's full width if we ask for its <code>trailing</code> alignment guide.</p>
+<p id="t-67"><a data-pagefind-ignore href="?t=67#t-67" title="Play at 01:07">01:07</a> But a view can also have a custom alignment guide that provides a different value within the view's dimensions. To implement this, we need to be able to ask a view whether or not it has a custom alignment guide when we're computing its alignment value. And to position a subview within a parent view, we need to convert the subview's alignment value into a value in the parent view's dimensions. Finally, we need a way to specify a custom alignment guide for a view.</p>
+<h2>Getting a View's Custom Alignment Guide</h2>
+<p id="t-154"><a data-pagefind-ignore href="?t=154#t-154" title="Play at 02:34">02:34</a> We add a method to the <code>BuiltinView</code> protocol to get a view's custom alignment guide, if it has one. It returns an optional value, which will be <code>nil</code> if no custom alignment guide is specified:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">protocol</span> <span class="hljs-identifier">BuiltinView</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">RenderingContext</span>, <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>)
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedSize</span>) -&gt; <span class="hljs-type">CGSize</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">typealias</span> <span class="hljs-identifier">Body</span> = <span class="hljs-type">Never</span>
+}
+</code></pre>
+<p id="t-307"><a data-pagefind-ignore href="?t=307#t-307" title="Play at 05:07">05:07</a> Just like we did for other methods of <code>BuiltinView</code>, we write a version of this method in an extension of <code>View_</code> that looks for a built-in implementation. If it's not there, it forwards the call to its body view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">builtin</span> = <span class="hljs-keyword">self</span> <span class="hljs-keyword">as</span>? <span class="hljs-type">BuiltinView</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">builtin</span>.<span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">return</span>  <span class="hljs-identifier">body</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+        }
+    }
+}
+</code></pre>
+<p id="t-373"><a data-pagefind-ignore href="?t=373#t-373" title="Play at 06:13">06:13</a> Now we have to implement the <code>customAlignment</code> method for all built-in views.</p>
+<h2>Updating Built-in Views</h2>
+<p id="t-393"><a data-pagefind-ignore href="?t=393#t-393" title="Play at 06:33">06:33</a> Leaf views such as <code>ShapeView</code> and <code>Text</code> don't have custom alignments themselves, nor do they contain any child views with a custom alignment. So these views return <code>nil</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ShapeView</span>&lt;<span class="hljs-identifier">S</span>: <span class="hljs-type">Shape_</span>&gt;: <span class="hljs-type">BuiltinView</span>, <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">shape</span>: <span class="hljs-type">S</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-447"><a data-pagefind-ignore href="?t=447#t-447" title="Play at 07:27">07:27</a> Views like <code>ForegroundColor</code> and <code>Border</code> only change the environment, without adding any layout behavior to their content. This is also true for <code>Overlay</code>, which may contain an overlay view with a custom alignment, but this doesn't affect the layout of the view it's overlaying. So, all these views simply return the custom alignment guide of their content:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ForegroundColor</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">color</span>: <span class="hljs-type">NSColor</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-503"><a data-pagefind-ignore href="?t=503#t-503" title="Play at 08:23">08:23</a> Geometry readers don't support custom alignments, so we can return <code>nil</code>; anything else would be too inefficient, since the geometry reader would have to execute its closure to determine the size of its content:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">GeometryReader_</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: (<span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">Content</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-537"><a data-pagefind-ignore href="?t=537#t-537" title="Play at 08:57">08:57</a> <code>FixedSize</code> returns its content view's custom alignment guide:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedSize</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">horizontal</span>: <span class="hljs-type">Bool</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">vertical</span>: <span class="hljs-type">Bool</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-556"><a data-pagefind-ignore href="?t=556#t-556" title="Play at 09:16">09:16</a> Both <code>AnyViewImpl</code> and <code>AnyView_</code> return the custom alignment guide of their respective wrapped view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">class</span> <span class="hljs-identifier">AnyViewBase</span>: <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-identifier">fatalError</span>()
+    }
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-identifier">AnyViewImpl</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">AnyViewBase</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">view</span>: <span class="hljs-type">V</span>
+
+    <span class="hljs-keyword">init</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">view</span>: <span class="hljs-type">V</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">view</span> = <span class="hljs-identifier">view</span>
+    }
+
+    <span class="hljs-keyword">override</span> <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-identifier">view</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+    }
+    <span class="hljs-comment">// ...
+</span>}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-identifier">AnyView_</span>: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">swiftUI</span>: <span class="hljs-type">AnyView</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">impl</span>: <span class="hljs-type">AnyViewBase</span>
+    
+    <span class="hljs-keyword">init</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View_</span>&gt;(<span class="hljs-keyword">_</span> <span class="hljs-identifier">view</span>: <span class="hljs-type">V</span>) {
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">swiftUI</span> = <span class="hljs-identifier">AnyView</span>(<span class="hljs-identifier">view</span>.<span class="hljs-identifier">swiftUI</span>)
+        <span class="hljs-keyword">self</span>.<span class="hljs-identifier">impl</span> = <span class="hljs-identifier">AnyViewImpl</span>(<span class="hljs-identifier">view</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-identifier">impl</span>.<span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-610"><a data-pagefind-ignore href="?t=610#t-610" title="Play at 10:10">10:10</a> <code>FixedFrame</code> is a modifier that might be translating the context to draw its child. But if the child has a custom alignment guide, it needs to consider this when computing the translation.</p>
+<p id="t-711"><a data-pagefind-ignore href="?t=711#t-711" title="Play at 11:51">11:51</a> Currently, the <code>render</code> method calls the <code>align</code> helper, which both computes the translation based on the frame's alignment and translates the context. However, we need to separate these actions. We write a method on <code>View_</code> that calculates the translation for a child view by using the child's custom alignment guide if it has one. Otherwise, it calculates the translation using the default value for the given alignment guide:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">translation</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View_</span>&gt;(<span class="hljs-identifier">for</span> <span class="hljs-identifier">childView</span>: <span class="hljs-type">V</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">parentSize</span>: <span class="hljs-type">CGSize</span>, <span class="hljs-identifier">childSize</span>: <span class="hljs-type">CGSize</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span>) -&gt; <span class="hljs-type">CGPoint</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">parentPoint</span> = <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">parentSize</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">childPoint</span> = <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">childSize</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">customX</span>  = <span class="hljs-identifier">childView</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">horizontal</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">childSize</span>) {
+            <span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">x</span> = <span class="hljs-identifier">customX</span>
+        }
+        <span class="hljs-comment">// TODO vertical axis
+</span>        <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">parentPoint</span>.<span class="hljs-identifier">x</span>-<span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">parentPoint</span>.<span class="hljs-identifier">y</span>-<span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">y</span>)
+    }
+}
+</code></pre>
+<p id="t-942"><a data-pagefind-ignore href="?t=942#t-942" title="Play at 15:42">15:42</a> The <code>align</code> helper should no longer be used because it doesn't take the custom alignment guide into account, so we remove it.</p>
+<p id="t-959"><a data-pagefind-ignore href="?t=959#t-959" title="Play at 15:59">15:59</a> In the <code>render</code> method of <code>FixedFrame</code>, we use the new helper to get the translation for the content view, and we translate the rendering context with the resulting value:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">RenderingContext</span>, <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) {
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">saveGState</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">size</span>))
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">translation</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">content</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>, <span class="hljs-identifier">childSize</span>: <span class="hljs-identifier">childSize</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">alignment</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">translateBy</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">t</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">t</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">childSize</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">restoreGState</span>()
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-996"><a data-pagefind-ignore href="?t=996#t-996" title="Play at 16:36">16:36</a> We replace calls to the old <code>align</code> helper with fatal errors in <code>Overlay</code>, <code>GeometryReader_</code>, and <code>FlexibleFrame</code> — we'll fix these views later on.</p>
+<h2>Specifying Custom Alignment Guides</h2>
+<p id="t-1053"><a data-pagefind-ignore href="?t=1053#t-1053" title="Play at 17:33">17:33</a> Next, we want to be able to specify a custom alignment guide for a view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">computeValue</span>: <span class="hljs-keyword">@escaping</span> (<span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">CustomHAlignmentGuide</span>(<span class="hljs-identifier">content</span>: <span class="hljs-keyword">self</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">computeValue</span>: <span class="hljs-identifier">computeValue</span>)
+    }
+}
+</code></pre>
+<p id="t-1122"><a data-pagefind-ignore href="?t=1122#t-1122" title="Play at 18:42">18:42</a> For this, we need a wrapper view that stores the wrapped content view, the alignment guide the wrapper modifies, and a <code>computeValue</code> function that provides a new value for the alignment guide:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CustomHAlignmentGuide</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">computeValue</span>: (<span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1195"><a data-pagefind-ignore href="?t=1195#t-1195" title="Play at 19:55">19:55</a> For the wrapper's <code>swiftUI</code> view, we first convert its content view to a SwiftUI view, and then we set an alignment guide on it using the wrapper's parameters:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CustomHAlignmentGuide</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">swiftUI</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View</span> {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">swiftUI</span>.<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">swiftUI</span>, <span class="hljs-identifier">computeValue</span>: {
+            <span class="hljs-identifier">computeValue</span>(<span class="hljs-identifier">CGSize</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">width</span>, <span class="hljs-identifier">height</span>: <span class="hljs-identifier">$0</span>.<span class="hljs-identifier">height</span>))
+        })
+    }
+}
+</code></pre>
+<p id="t-1231"><a data-pagefind-ignore href="?t=1231#t-1231" title="Play at 20:31">20:31</a> The <code>render</code> and <code>size</code> methods simply forward to the content view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CustomHAlignmentGuide</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">RenderingContext</span>, <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+    }
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-type">ProposedSize</span>) -&gt; <span class="hljs-type">CGSize</span> {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">proposed</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1243"><a data-pagefind-ignore href="?t=1243#t-1243" title="Play at 20:43">20:43</a> In the <code>customAlignment</code> method, we also forward the call to the content view in most cases, except when the requested alignment guide is the one the wrapper is customizing — in that case, we compute a value with the stored <code>computeValue</code> function:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">CustomHAlignmentGuide</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">computeValue</span>: (<span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>
+    
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-keyword">if</span> <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">alignmentID</span> == <span class="hljs-keyword">self</span>.<span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">alignmentID</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">computeValue</span>(<span class="hljs-identifier">size</span>)
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1329"><a data-pagefind-ignore href="?t=1329#t-1329" title="Play at 22:09">22:09</a> We still have to finish the implementation of custom alignment guides in the <code>FixedFrame</code> modifier, but let's see if <code>CustomHAlignmentGuide</code> works for a simpler sample view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">Rectangle_</span>()
+            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">gray</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">200</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">200</span>)
+            .<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">for</span>: .<span class="hljs-identifier">center</span>) { <span class="hljs-identifier">size</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>
+            }
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>.<span class="hljs-identifier">rounded</span>(), <span class="hljs-identifier">height</span>: <span class="hljs-number">300</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">center</span>)
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1426"><a data-pagefind-ignore href="?t=1426#t-1426" title="Play at 23:46">23:46</a> The outer frame centers its content view (the gray rectangle), and we modify the rectangle's <code>center</code> alignment guide to return its trailing edge. When we run the app, we confirm that the rectangle's right edge gets centered within the fixed frame:</p>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/233-1.png" alt="" /></p>
+<p id="t-1475"><a data-pagefind-ignore href="?t=1475#t-1475" title="Play at 24:35">24:35</a> When we change the outer frame's alignment to <code>leading</code>, we run into the code path we haven't yet implemented: <code>FixedFrame</code> still needs to return its custom alignment value. This value is calculated by adding up the content view's custom alignment value and the translation needed to align the view within the frame:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">FixedFrame</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">height</span>: <span class="hljs-type">CGFloat</span>?
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span>
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">customAlignment</span>(<span class="hljs-identifier">for</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">HorizontalAlignment_</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) -&gt; <span class="hljs-type">CGFloat</span>? {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">size</span>))
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">customX</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">childSize</span>) {
+            <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">translation</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">content</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>, <span class="hljs-identifier">childSize</span>: <span class="hljs-identifier">childSize</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-keyword">self</span>.<span class="hljs-identifier">alignment</span>)
+            <span class="hljs-keyword">return</span> <span class="hljs-identifier">t</span>.<span class="hljs-identifier">x</span> + <span class="hljs-identifier">customX</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">nil</span>
+    }
+
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-1565"><a data-pagefind-ignore href="?t=1565#t-1565" title="Play at 26:05">26:05</a> By adding together the translation computed by the content view's custom alignment guide and the translation for the alignment of the <code>FixedFrame</code> itself, we're converting the translation from the nested view's coordinate system into the parent's coordinate system.</p>
+<h2>Border Alignment</h2>
+<p id="t-1611"><a data-pagefind-ignore href="?t=1611#t-1611" title="Play at 26:51">26:51</a> The rectangle is now positioned correctly according to SwiftUI, but we get some interesting behavior if we draw a border around the rectangle:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">ContentView</span>: <span class="hljs-type">View</span> {
+    <span class="hljs-comment">// ...
+</span>    
+    <span class="hljs-keyword">var</span> <span class="hljs-identifier">sample</span>: <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">Rectangle_</span>()
+            .<span class="hljs-identifier">foregroundColor</span>(.<span class="hljs-identifier">gray</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-number">100</span>, <span class="hljs-identifier">height</span>: <span class="hljs-number">100</span>)
+            .<span class="hljs-identifier">alignmentGuide</span>(<span class="hljs-identifier">for</span>: .<span class="hljs-identifier">center</span>) { <span class="hljs-identifier">size</span> <span class="hljs-keyword">in</span>
+                <span class="hljs-identifier">size</span>.<span class="hljs-identifier">width</span>
+            }
+            .<span class="hljs-identifier">border</span>(.<span class="hljs-identifier">red</span>, <span class="hljs-identifier">width</span>: <span class="hljs-number">2</span>)
+            .<span class="hljs-identifier">frame</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>.<span class="hljs-identifier">rounded</span>(), <span class="hljs-identifier">height</span>: <span class="hljs-number">300</span>, <span class="hljs-identifier">alignment</span>: .<span class="hljs-identifier">center</span>)
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p><img src="https://d2sazdeahkz1yk.cloudfront.net/images/233-2.png" alt="" /></p>
+<p id="t-1645"><a data-pagefind-ignore href="?t=1645#t-1645" title="Play at 27:25">27:25</a> We render the border directly around the rectangle, but interestingly, SwiftUI renders it around the rectangle's alignment guide. If we were to inspect SwiftUI's view tree, we'd see that a border is actually an overlay on top of its content view. And overlays have an alignment, which, for borders, is always set to <code>center</code>. We customized the center alignment guide of the rectangle to be its trailing edge, so that's why the rectangle and the border are positioned this way, relative to each other.</p>
+<p id="t-1721"><a data-pagefind-ignore href="?t=1721#t-1721" title="Play at 28:41">28:41</a> And the <code>Border</code> wrapper is positioned within the outer, fixed frame in the way we see above, because the custom alignment guide of its content view — i.e. the rectangle — is propagated up out of the <code>Border</code> wrapper and used for the wrapper's alignment as well.</p>
+<p id="t-1742"><a data-pagefind-ignore href="?t=1742#t-1742" title="Play at 29:02">29:02</a> To mimic SwiftUI, we need to replace our <code>Border</code> view with an overlay implementation using a custom <code>BorderShape</code>. To construct the border shape's path, we first create a rectangle path by insetting the passed-in frame so that the border will be drawn on the inside of a frame. And since our <code>ShapeView</code> displays a shape by filling it, we convert the rectangular path into one that describes the rectangle's edges:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">BorderShape</span>: <span class="hljs-type">Shape_</span> {
+   <span class="hljs-keyword">var</span> <span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span>
+
+   <span class="hljs-keyword">func</span> <span class="hljs-identifier">path</span>(<span class="hljs-identifier">in</span> <span class="hljs-identifier">rect</span>: <span class="hljs-type">CGRect</span>) -&gt; <span class="hljs-type">CGPath</span> {
+       <span class="hljs-identifier">CGPath</span>(<span class="hljs-identifier">rect</span>: <span class="hljs-identifier">rect</span>.<span class="hljs-identifier">insetBy</span>(<span class="hljs-identifier">dx</span>: <span class="hljs-identifier">width</span>/<span class="hljs-number">2</span>, <span class="hljs-identifier">dy</span>: <span class="hljs-identifier">width</span>/<span class="hljs-number">2</span>), <span class="hljs-identifier">transform</span>: <span class="hljs-keyword">nil</span>)
+           .<span class="hljs-identifier">copy</span>(<span class="hljs-identifier">strokingWithWidth</span>: <span class="hljs-identifier">width</span>, <span class="hljs-identifier">lineCap</span>: .<span class="hljs-identifier">butt</span>, <span class="hljs-identifier">lineJoin</span>: .<span class="hljs-identifier">miter</span>, <span class="hljs-identifier">miterLimit</span>: <span class="hljs-number">10</span>)
+   }
+}
+</code></pre>
+<p id="t-1878"><a data-pagefind-ignore href="?t=1878#t-1878" title="Play at 31:18">31:18</a> In the <code>border</code> method on <code>View_</code>, we no longer wrap views in a <code>Border</code>, but instead we overlay a <code>BorderShape</code>:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">border</span>(<span class="hljs-keyword">_</span> <span class="hljs-identifier">color</span>: <span class="hljs-type">NSColor</span>, <span class="hljs-identifier">width</span>: <span class="hljs-type">CGFloat</span> = <span class="hljs-number">1</span>) -&gt; <span class="hljs-keyword">some</span> <span class="hljs-type">View_</span> {
+        <span class="hljs-identifier">overlay</span>(<span class="hljs-identifier">BorderShape</span>(<span class="hljs-identifier">width</span>: <span class="hljs-identifier">width</span>).<span class="hljs-identifier">foregroundColor</span>(<span class="hljs-identifier">color</span>))
+    }
+}
+</code></pre>
+<h2>Aligning Overlays</h2>
+<p id="t-1902"><a data-pagefind-ignore href="?t=1902#t-1902" title="Play at 31:42">31:42</a> To align an overlay with the view it's overlaying, we need a variant of <code>translation</code> that computes the translation between two sibling views (a content view, and an overlay or background). The difference to the method that calculates a translation of a child view is that this new one uses both the custom alignment of <code>self</code> and the custom alignment of the sibling view:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">extension</span> <span class="hljs-type">View_</span> {
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">translation</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View_</span>&gt;(<span class="hljs-identifier">for</span> <span class="hljs-identifier">childView</span>: <span class="hljs-type">V</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">parentSize</span>: <span class="hljs-type">CGSize</span>, <span class="hljs-identifier">childSize</span>: <span class="hljs-type">CGSize</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span>) -&gt; <span class="hljs-type">CGPoint</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">parentPoint</span> = <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">parentSize</span>)
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">childPoint</span> = <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">childSize</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">customX</span>  = <span class="hljs-identifier">childView</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">horizontal</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">childSize</span>) {
+            <span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">x</span> = <span class="hljs-identifier">customX</span>
+        }
+        <span class="hljs-comment">// TODO vertical axis
+</span>        <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">parentPoint</span>.<span class="hljs-identifier">x</span>-<span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">parentPoint</span>.<span class="hljs-identifier">y</span>-<span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">y</span>)
+    }
+    
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">translation</span>&lt;<span class="hljs-identifier">V</span>: <span class="hljs-type">View_</span>&gt;(<span class="hljs-identifier">for</span> <span class="hljs-identifier">sibling</span>: <span class="hljs-type">V</span>, <span class="hljs-identifier">in</span> <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>, <span class="hljs-identifier">siblingSize</span>: <span class="hljs-type">CGSize</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span>) -&gt; <span class="hljs-type">CGPoint</span> {
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">selfPoint</span> = <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">size</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">customX</span>  = <span class="hljs-keyword">self</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">horizontal</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>) {
+            <span class="hljs-identifier">selfPoint</span>.<span class="hljs-identifier">x</span> = <span class="hljs-identifier">customX</span>
+        }
+        <span class="hljs-keyword">var</span> <span class="hljs-identifier">childPoint</span> = <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">point</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">siblingSize</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-identifier">customX</span>  = <span class="hljs-identifier">sibling</span>.<span class="hljs-identifier">_customAlignment</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">alignment</span>.<span class="hljs-identifier">horizontal</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">siblingSize</span>) {
+            <span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">x</span> = <span class="hljs-identifier">customX</span>
+        }
+        <span class="hljs-comment">// TODO vertical axis
+</span>        <span class="hljs-keyword">return</span> <span class="hljs-identifier">CGPoint</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">selfPoint</span>.<span class="hljs-identifier">x</span>-<span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">selfPoint</span>.<span class="hljs-identifier">y</span>-<span class="hljs-identifier">childPoint</span>.<span class="hljs-identifier">y</span>)
+    }
+}
+</code></pre>
+<p id="t-2026"><a data-pagefind-ignore href="?t=2026#t-2026" title="Play at 33:46">33:46</a> In the <code>render</code> method of <code>Overlay</code>, we ask the content view for the translation needed to align the overlay view, and we translate the context accordingly:</p>
+<pre class="highlight"><code class="swift language-swift"><span class="hljs-keyword">struct</span> <span class="hljs-identifier">Overlay</span>&lt;<span class="hljs-identifier">Content</span>: <span class="hljs-type">View_</span>, <span class="hljs-identifier">O</span>: <span class="hljs-type">View_</span>&gt;: <span class="hljs-type">View_</span>, <span class="hljs-type">BuiltinView</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">content</span>: <span class="hljs-type">Content</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">overlay</span>: <span class="hljs-type">O</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-identifier">alignment</span>: <span class="hljs-type">Alignment_</span>
+
+    <span class="hljs-comment">// ...
+</span>
+    <span class="hljs-keyword">func</span> <span class="hljs-identifier">render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-type">RenderingContext</span>, <span class="hljs-identifier">size</span>: <span class="hljs-type">CGSize</span>) {
+        <span class="hljs-identifier">content</span>.<span class="hljs-identifier">_render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">size</span>)
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">childSize</span> = <span class="hljs-identifier">overlay</span>.<span class="hljs-identifier">_size</span>(<span class="hljs-identifier">proposed</span>: <span class="hljs-identifier">ProposedSize</span>(<span class="hljs-identifier">size</span>))
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">saveGState</span>()
+        <span class="hljs-keyword">let</span> <span class="hljs-identifier">t</span> = <span class="hljs-identifier">content</span>.<span class="hljs-identifier">translation</span>(<span class="hljs-identifier">for</span>: <span class="hljs-identifier">overlay</span>, <span class="hljs-identifier">in</span>: <span class="hljs-identifier">size</span>, <span class="hljs-identifier">siblingSize</span>: <span class="hljs-identifier">childSize</span>, <span class="hljs-identifier">alignment</span>: <span class="hljs-identifier">alignment</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">translateBy</span>(<span class="hljs-identifier">x</span>: <span class="hljs-identifier">t</span>.<span class="hljs-identifier">x</span>, <span class="hljs-identifier">y</span>: <span class="hljs-identifier">t</span>.<span class="hljs-identifier">y</span>)
+        <span class="hljs-identifier">overlay</span>.<span class="hljs-identifier">_render</span>(<span class="hljs-identifier">context</span>: <span class="hljs-identifier">context</span>, <span class="hljs-identifier">size</span>: <span class="hljs-identifier">childSize</span>)
+        <span class="hljs-identifier">context</span>.<span class="hljs-identifier">restoreGState</span>()
+    }
+    
+    <span class="hljs-comment">// ...
+</span>}
+</code></pre>
+<p id="t-2080"><a data-pagefind-ignore href="?t=2080#t-2080" title="Play at 34:40">34:40</a> Now our implementation has the same behavior as SwiftUI. But we aren't done yet — next time, we can make alignment work for backgrounds, stacks, and other views that currently throw fatal errors.</p>
+</div></div></section>
+        <p data-pagefind-ignore class="mt+ ms-1"><a class="color-blue no-decoration hover-underline" href="/transcripts/episode233.md" download>Download Transcript as Markdown ↓</a></p>
+      </article>
+      <aside class="p-col max-width-7 center stack l+|width-1/3 xl+|width-3/10 l+|flex-auto static-sidebar">
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Resources</h2><ul class="stack"><li class="flex"><div class="flex-none mr-"><a class="block bgcolor-orange radius-5 hover-bgcolor-blue" href="https://github.com/objcio/S01E233-swiftui-layout-explained-custom-alignment" aria-label="Sample Code"><svg aria-hidden="true" class="block icon-40" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#FFF" fill-rule="evenodd" d="M8 8h3v24H8z"/></svg></a></div><div class="ms-1 lh-125"><h3 class="mb---"><a class="bold color-black hover-underline no-decoration" href="https://github.com/objcio/S01E233-swiftui-layout-explained-custom-alignment">Sample Code</a></h3><p class="color-gray-50">Written in Swift 5.3</p></div></li></ul></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">In Collection</h2><article class="collection-card"><a href="/collections/swiftui-layout-explained" aria-label="SwiftUI Layout Explained"><figure class="mb-" style="background-color:#F2F4F2"><img class="block width-full height-auto" src="/assets/images/collections/SwiftUI%20Layout%20Explained.svg" alt="" loading="lazy"></figure></a>
+  <div class="flex items-center pt--"><h3><a class="inline-block lh-110 no-decoration bold color-black hover-underline" href="/collections/swiftui-layout-explained">SwiftUI Layout Explained</a></h3></div>
+  <p class="ms-1 color-gray-55 lh-125 mt--">14 Episodes<span class="ph---">·</span>6h09min</p><ul class="mt-"><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E225-view-protocols-and-shapes">View Protocols and Shapes</a></span><span class="flex-none pl- pv- color-gray-70">21:06</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E226-fixed-frames">Fixed Frames</a></span><span class="flex-none pl- pv- color-gray-70">24:37</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E227-alignment">Alignment</a></span><span class="flex-none pl- pv- color-gray-70">21:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E228-overlays-geometry-readers">Overlays &amp; Geometry Readers</a></span><span class="flex-none pl- pv- color-gray-70">28:39</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E229-flexible-frames">Flexible Frames</a></span><span class="flex-none pl- pv- color-gray-70">22:05</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E230-ideal-size-and-fixed-size">Ideal Size and Fixed Size</a></span><span class="flex-none pl- pv- color-gray-70">20:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E231-hstack-with-fixed-views">HStack with Fixed Views</a></span><span class="flex-none pl- pv- color-gray-70">25:04</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E232-hstack-with-flexible-views">HStack with Flexible Views</a></span><span class="flex-none pl- pv- color-gray-70">35:11</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E233-custom-alignment">Custom Alignment</a></span><span class="flex-none pl- pv- color-gray-70">35:03</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E234-custom-alignment-part-2">Custom Alignment (Part 2)</a></span><span class="flex-none pl- pv- color-gray-70">35:21</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E235-layout-priorities">Layout Priorities</a></span><span class="flex-none pl- pv- color-gray-70">25:59</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E236-fuzzing-hstack">Fuzzing HStack</a></span><span class="flex-none pl- pv- color-gray-70">36:07</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E237-grids-with-fixed-columns">Grids with Fixed Columns</a></span><span class="flex-none pl- pv- color-gray-70">19:27</span></li><li class="flex items-baseline justify-between ms-1 line-125"><span class="nowrap overflow-hidden text-overflow-ellipsis pv- color-gray-45"><a class="no-decoration color-inherit hover-underline" href="/episodes/S01E238-grids-with-flexible-columns">Grids with Flexible Columns</a></span><span class="flex-none pl- pv- color-gray-70">19:10</span></li></ul>
+</article><p class="ms-1 mt text-right"><a class="no-decoration color-blue hover-underline" href="/collections">See All Collections →</a></p></section>
+        <section class="pb++"><h2 class="color-blue mb smallcaps">Episode Details</h2><ul class="ms-1 stack"><li><dl class="flex justify-between"><dt class="color-gray-60">Released</dt><dd class="color-gray-15 text-right">December 11, 2020</dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/chriseidhof">Chris Eidhof</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Host</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://www.floriankugler.com">Florian Kugler</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Copy Editing</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/deutschbitte">Natalye Childress</a></dd></dl></li><li><dl class="flex justify-between"><dt class="color-gray-60">Transcript</dt><dd class="color-gray-15 text-right"><a class="color-gray-15 hover-underline no-decoration" href="https://twitter.com/juulspee">Juul Spee</a></dd></dl></li></ul></section>
+      </aside>
+    </div>
+  </div></div>
+</div>
+<aside class="bgcolor-pale-gray pt++"><header class="container-h flex items-center justify-between"><div><h2 class="inline-block bold color-black">Recent Episodes</h2><a class="inline-block ms-1 ml- color-blue no-decoration hover-underline" href="/episodes">See All</a></div></header><div class="flex scroller p-edges pt pb++"><div class="scroller__offset flex-none"></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E500-the-end-of-swift-talk" aria-label="Watch The End of Swift Talk">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2197265667-20de7937c4d0e9b641b71049c44d6b7fafa1c4af3ddb8c6de3f2a6b4406ba12b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">7 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E500-the-end-of-swift-talk">The End of Swift Talk</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 500<span class="ph---">·</span><time datetime="2026-09-04">Sep 04 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E499-split-pane-animations-part-2" aria-label="Watch Split Pane Animations (Part 2)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2177623928-4ae559550a21fb9ea52d330b2bf5340174acbe93e58c13da9ab223666f3310eb-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">14 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E499-split-pane-animations-part-2">Split Pane Animations (Part 2)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 499<span class="ph---">·</span><time datetime="2026-07-10">Jul 10 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E498-split-pane-animations-part-1" aria-label="Watch Split Pane Animations (Part 1)">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2175578379-3b6b7306745ed715bdcbb22bd6792a6af5154eea20326336462ba922d0dc2c5b-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">13 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/swiftui">SwiftUI</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E498-split-pane-animations-part-1">Split Pane Animations (Part 1)</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 498<span class="ph---">·</span><time datetime="2026-07-03">Jul 03 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E497-building-a-language-model-mlx" aria-label="Watch Building a Language Model: MLX">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2172764334-2991635349ceeb56fa045fa89da2a44f19d353ac28d84295d52670d4fbedd520-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">34 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E497-building-a-language-model-mlx">Building a Language Model: MLX</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 497<span class="ph---">·</span><time datetime="2026-06-26">Jun 26 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E496-building-a-language-model-fixing-backpropagation" aria-label="Watch Building a Language Model: Fixing Backpropagation">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2170011295-c9fad0c4ea42832755a833be7d5cc2d5c6e540e2c18fbb1772a273d79b00ddfe-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">24 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E496-building-a-language-model-fixing-backpropagation">Building a Language Model: Fixing Backpropagation</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 496<span class="ph---">·</span><time datetime="2026-06-19">Jun 19 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E495-building-a-language-model-gradient-descent" aria-label="Watch Building a Language Model: Gradient Descent">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2167205513-8ca335260c86c6d99bd3a1d23fa86e3aa2a74464fe26fefacbbe9920f022b8dd-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">23 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E495-building-a-language-model-gradient-descent">Building a Language Model: Gradient Descent</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 495<span class="ph---">·</span><time datetime="2026-06-12">Jun 12 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E494-building-a-language-model-computing-the-loss-function" aria-label="Watch Building a Language Model: Computing the Loss Function">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2164442275-a2c03b26417965bb9f0deb6f576f147ab53e0a05f1aac2dc1c504946e325bd61-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">16 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E494-building-a-language-model-computing-the-loss-function">Building a Language Model: Computing the Loss Function</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 494<span class="ph---">·</span><time datetime="2026-06-05">Jun 05 2026</time></p>
+  </div>
+</article></div><div class="flex-110 pr+ min-width-5"><article class="episode-card flex flex-column width-full ">
+  <div class="flex-none"><a class="block ratio overflow-hidden ratio--22/10 radius-3 hover-scale transition-all transition-transform" href="/episodes/S01E493-digrams-with-neural-nets" aria-label="Watch Digrams with Neural Nets">
+    <div class="ratio__container bg-center bg-cover"><img class="static-poster-image" src="https://i.vimeocdn.com/video/2162299603-677ef2653b5c4e7f7b9bcd5be6ccd1b4d9c46df15b046450568d57aedb1382a2-d_590x270" alt="" loading="lazy"></div><div class="absolute position-stretch opacity-60 blend-darken gradient-episode-black"></div>
+    <div class="absolute position-stretch flex flex-column"><div class="mt-auto width-full flex items-center lh-100 ms-1 pa- color-white"><svg aria-hidden="true" class="svg-fill-current icon-26" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 34 36" preserveAspectRatio="xMidYMid meet">
+  <path fill="#FFF" fill-rule="evenodd" d="M6.727 34.89c-.954.554-1.727.12-1.727-1V2.046C5 .94 5.746.53 6.674 1.136l25.652 16.77c.925.604.898 1.546-.053 2.1L6.727 34.89z"/>
+</svg>
+<span class="ml-auto bold text-shadow-20">39 min</span></div></div>
+  </a></div>
+  <div class="flex-auto flex flex-column justify-center pt-"><header><a class="inline-block no-decoration color-blue hover-underline mb-- ms-1" href="/collections/experiments">Experiments</a><h3><a class="block lh-110 no-decoration bold color-black hover-underline " href="/episodes/S01E493-digrams-with-neural-nets">Digrams with Neural Nets</a></h3></header>
+    
+    <p class="color-gray-65 mt-- ms-1">Episode 493<span class="ph---">·</span><time datetime="2026-05-29">May 29 2026</time></p>
+  </div>
+</article></div></div></aside></main>
+  <footer><div class="container"><div class="cols m-|stack++">
+  <div class="col m+|width-1/2"><a class="inline-block mb" href="https://www.objc.io/" aria-label="objc.io"><svg aria-hidden="true" class="logo logo--themed" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 528 158" width="528" height="158">
+  <g id="Logo" fill="none" fill-rule="evenodd">
+    <g id="objc-logo-white-fit">
+      <g id="arrows" fill="#FFA940">
+        <path id="arrow-up" d="M423 73l8-7-45.5-46L340 66l8 7 32-34v86h11V39l32 34z"></path>
+        <path id="arrow-down" d="M520 80l8 7-45.5 46L437 87l8-7 32 34V28h11v86l32-34z"></path>
+      </g>
+      <g id="letters" fill="#0091D9">
+        <path id="letter-c" d="M260.362 124c-15.38 0-25.18-7.104-31.26-16.07C224.534 101.162 222 91.855 222 79c0-12.854 2.535-22.16 7.1-28.927C235.184 41.107 244.815 34 260.196 34c10.136 0 18.417 3.383 24.334 9.136C290.272 48.72 294.327 55.696 295 65h-14.5c-1.172-5.918-3.24-10.022-6.45-13.238-3.382-3.213-8.28-5.242-13.855-5.242-6.592 0-11.156 2.367-14.87 5.583-6.76 5.753-8.622 16.408-8.622 26.898 0 10.49 1.862 21.147 8.62 26.897 3.716 3.216 8.28 5.586 14.872 5.586 5.91 0 11.15-2.2 14.528-5.753 3.044-3.213 5.072-7.105 5.777-12.73H295c-.67 9.136-4.22 16.115-9.966 21.698-6.082 5.92-14.193 9.302-24.672 9.302z"></path>
+        <path id="letter-j" d="M168 156.306V143.94c3.582.675 7.17.846 10.757.846 6.484 0 9.732-5.086 9.243-10.846V36h15v97.77c.002 14.91-7.34 24.23-23.732 24.23-4.438 0-7-.338-11.268-1.694zM188 0h15v15h-15V0z"></path>
+        <path id="letter-b" d="M132.358 124c-9.67 0-20.696-4.724-25.616-13.326L106 122H93V0h15v46c4.58-7.76 15.028-11.75 24.358-11.75 10.007 0 17.98 3.373 23.578 8.604C164.59 51.12 169 64.618 169 79.294c.002 14.173-4.238 27.162-12.38 35.43-5.6 5.735-13.743 9.276-24.262 9.276zm-1.786-78c-6.317 0-10.587 2.513-14.006 5.528-7.173 6.2-9.566 16.42-9.566 26.973 0 10.553 2.393 20.774 9.566 26.972 3.42 3.015 7.69 5.528 14.006 5.528C149.872 111 155 94.08 155 78.5c0-15.578-5.127-32.5-24.428-32.5z"></path>
+        <path id="letter-o" d="M63.844 114.018c-6.25 6.093-15.03 9.982-25.84 9.982s-19.592-3.89-25.843-9.982C2.876 104.884 0 92.534 0 79 0 65.47 2.875 53.117 12.16 43.983 18.41 37.892 27.192 34 38 34c10.81 0 19.59 3.89 25.84 9.982C73.13 53.116 76 65.468 76 79.002c0 13.532-2.868 25.882-12.156 35.016zm-9.85-61.953C50.42 48.528 45.315 46 38.503 46c-6.81 0-11.92 2.526-15.497 6.065C16.875 58.295 15 68.565 15 78.5c0 9.937 1.876 20.206 8.005 26.438C26.58 108.472 31.692 111 38.502 111c6.81 0 11.917-2.526 15.493-6.062C60.125 98.708 62 88.438 62 78.5c0-9.934-1.88-20.206-8.005-26.435z"></path>
+      </g>
+    </g>
+  </g>
+</svg>
+</a><p class="lh-125 color-gray-40">objc.io publishes books, videos, and articles on advanced techniques for iOS and macOS development.</p></div>
+  <nav class="col width-full m+|width-1/2" aria-label="Footer"><div class="cols">
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Learn</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="/">Swift Talk</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/books">Books</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/workshops">Workshops</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/issues">Issues</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">Follow</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/blog">Blog</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="/episodes.rss">RSS</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://twitter.com/objcio">Twitter</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.youtube.com/objcio">YouTube</a></li></ul></div>
+    <div class="col width-1/3"><p class="mb"><span class="smallcaps color-gray-40">More</span></p><ul class="stack-"><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/about">About</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="mailto:mail@objc.io">Email</a></li><li><a class="no-decoration color-gray-60 hover-color-black" href="https://www.objc.io/imprint">Imprint &amp; Legal</a></li></ul></div>
+  </div></nav>
+</div></div></footer>
+</body></html>
