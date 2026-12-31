@@ -23,6 +23,9 @@ public struct BuildConfiguration {
     }
 }
 
+/// Entry pages of the former backend that people may still have bookmarked.
+let retiredPaths = ["subscribe", "subscribe_team", "gift", "account", "account/profile", "account/billing", "account/team_members", "users/auth/github"]
+
 public struct BuildSummary {
     public var episodes: Int
     public var collections: Int
@@ -130,6 +133,10 @@ public struct BuildSummary {
     try write(renderer.redirect(to: "/sitemap.xml"), "sitemap/index.html")
     try write("User-agent: *\nAllow: /\nSitemap: \(renderer.absolute("/sitemap.xml"))\n", "robots.txt")
     try write(renderer.notFound, "404.html")
+    // Subscriptions, gifts, and accounts no longer exist. Deeper paths are handled by 404.html.
+    for path in retiredPaths {
+        try write(renderer.redirect(to: "/", label: "Continue to Swift Talk"), "\(path)/index.html")
+    }
     try copy(config.assets.appendingPathComponent("fonts"), "assets/fonts")
     try copy(config.assets.appendingPathComponent("images/collections"), "assets/images/collections")
     try copy(config.assets.appendingPathComponent("images/logo.svg"), "assets/images/logo.svg")
@@ -138,7 +145,7 @@ public struct BuildSummary {
         try copy(config.assets.appendingPathComponent("images/\(name)"), "assets/images/\(name)")
     }
     try copy(config.assets.appendingPathComponent("favicon.ico"), "favicon.ico")
-    for name in ["static-site.css", "static-site.js", "search.js", "search-results.js"] {
+    for name in ["static-site.css", "static-site.js", "legacy-redirects.js", "search.js", "search-results.js"] {
         try copy(config.siteAssets.appendingPathComponent(name), "assets/\(name)")
     }
     if let executable = config.pagefind {

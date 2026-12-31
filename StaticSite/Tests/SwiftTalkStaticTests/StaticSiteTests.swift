@@ -168,6 +168,15 @@ final class StaticSiteTests: XCTestCase {
         }
     }
 
+    func testRetiredAccountPagesRedirectHome() throws {
+        try buildSite(config)
+        for path in retiredPaths {
+            XCTAssertTrue(try read("\(path)/index.html").contains("content=\"0;url=/\""))
+        }
+        XCTAssertTrue(try read("404.html").contains("/assets/legacy-redirects.js"))
+        XCTAssertFalse(try read("assets/legacy-redirects.js").isEmpty)
+    }
+
     func testMalformedThumbnailHasSafeFallback() throws {
         var episode = try Content(data: config.data, transcripts: config.transcripts, asOf: config.asOf).episodes[0]
         episode.pictureUrl = "https//i.vimeocdn.com/video/123_1920x1080?r=pad"

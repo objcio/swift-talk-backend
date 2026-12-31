@@ -75,8 +75,16 @@ Tests cover formerly paid episodes, full transcripts and Vimeo IDs, release filt
 
 ## Publishing and remaining migration work
 
-Publish only the contents of `_site/`, including `pagefind/`, to a static host. Configure directory indexes (`/episodes/...` → `/episodes/.../index.html`), `404.html` for missing pages, and standard MIME types for HTML, CSS, JavaScript, WebAssembly, JSON, RSS, SVG, fonts, and Markdown. Deploy each build together so the HTML and index stay in sync. Do not deploy the repository root or the original backend Dockerfile. Hosting and DNS cutover are not configured yet.
+Publish only the contents of `_site/`, including `pagefind/`, to a static host. Configure directory indexes (`/episodes/...` → `/episodes/.../index.html`), `404.html` for missing pages, and standard MIME types for HTML, CSS, JavaScript, WebAssembly, JSON, RSS, SVG, fonts, and Markdown. Deploy each build together so the HTML and index stay in sync. Do not deploy the repository root or the original backend Dockerfile. 
 
-Vimeo privacy and embedding permissions must allow the final domain. Public HTML cannot override Vimeo restrictions. If a video is unlisted and requires a privacy hash, add `vimeo_hash` to that episode’s metadata; it is included in the embed URL. No video-download links or expiring Vimeo API URLs are generated.
+The site is hosted on GitHub Pages from the `gh-pages` branch, which contains only generated files. After building and verifying, publish `_site/` with:
 
-Before switching production, reconcile the latest content checkouts, verify formerly paid video playback on the final domain, and migrate any additional historical redirects available from production. Known content links are covered; the former server accepted arbitrary stale title suffixes by episode number, which requires a host redirect rule or a broader alias list to reproduce fully. Retiring subscriptions and backend infrastructure is a separate operational step.
+```sh
+StaticSite/publish.sh
+```
+
+The script commits `_site/` to `gh-pages` with the `CNAME` and `.nojekyll` files Pages needs, without touching the working tree or current branch. The site uses root-relative URLs, so it works only at the root of its domain, not at `objcio.github.io/swift-talk-backend/`.
+
+Vimeo privacy and embedding permissions must allow the final domain. As of December 31, 2026, all 500 videos allow `talk.objc.io`. They are blocked on other hosts, so videos do not play in a local preview. Public HTML cannot override Vimeo restrictions. If a video is unlisted and requires a privacy hash, add `vimeo_hash` to that episode’s metadata; it is included in the embed URL. No video-download links or expiring Vimeo API URLs are generated.
+
+Before switching production, reconcile the latest content checkouts, verify formerly paid video playback on the final domain, and migrate any additional historical redirects available from production. Known content links are covered; other stale title suffixes are resolved by episode number in `404.html`, which needs JavaScript. Former subscription, gift, and account URLs redirect to the home page. Retiring subscriptions and backend infrastructure is a separate operational step.
