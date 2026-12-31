@@ -70,12 +70,12 @@ struct Renderer {
     }
 
     var notFound: String {
-        page(title: "Page not found", path: "/404.html", description: "Find an episode in the Swift Talk archive.", body: "\(pageHeader("Page not found"))<div class=\"container lh-135\"><p>This page isn’t in the archive.</p><p class=\"mt\"><a class=\"color-blue\" href=\"/episodes\">Browse all episodes →</a></p></div>")
+        page(title: "Page not found", path: "/404.html", description: "Find an episode in the Swift Talk archive.", body: "\(pageHeader("Page not found"))<div class=\"container lh-135\"><p>This page isn’t in the archive.</p><p class=\"mt\"><a class=\"color-blue\" href=\"/episodes\">Browse all episodes →</a></p></div><script src=\"/assets/legacy-redirects.js\"></script>")
     }
 
-    func redirect(to path: String) -> String {
+    func redirect(to path: String, label: String = "Continue to the episode") -> String {
         """
-        <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Swift Talk</title><link rel="canonical" href="\(absolute(path).escaped)"><meta http-equiv="refresh" content="0;url=\(path.escaped)"></head><body><a id="redirect" href="\(path.escaped)">Continue to the episode</a><script>location.replace(document.getElementById('redirect').getAttribute('href') + location.search + location.hash);</script></body></html>
+        <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Swift Talk</title><link rel="canonical" href="\(absolute(path).escaped)"><meta http-equiv="refresh" content="0;url=\(path.escaped)"></head><body><a id="redirect" href="\(path.escaped)">\(label.escaped)</a><script>location.replace(document.getElementById('redirect').getAttribute('href') + location.search + location.hash);</script></body></html>
         """
     }
 
